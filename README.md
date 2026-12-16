@@ -6,7 +6,9 @@ Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the
 
 [![Verification progress by paper section. Select the image for the ordered checklist.](docs/roadmap.svg)](ROADMAP.md)
 
-**[Interactive map](https://josiahpark.github.io/farey-lean-formalization/)** · [Ordered proof checklist](ROADMAP.md) · [Theorems and axioms](verification/STATUS.md) · [Verification runs](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml)
+**[Dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph#D4)** · [Full SVG](docs/dependencies.svg) · **[Interactive map](https://josiahpark.github.io/farey-lean-formalization/)** · [Ordered proof checklist](ROADMAP.md) · [Theorems and axioms](verification/STATUS.md) · [Verification runs](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml)
+
+The graph traces upstream prerequisites in teal and downstream consequences in purple. Arrows describe manuscript and formalization dependencies. They do not certify Lean proofs.
 
 Open the interactive map in your browser and filter by Ready, Verified or Waiting. Select a card to inspect its statement, source, prerequisites and dependent results. Green marks an audited lemma, amber marks work with no outstanding prerequisites on this map, and white marks work that depends on other items.
 
@@ -20,7 +22,7 @@ The paper's conditional estimates require explicit inputs. Keep RH, Dirichlet GR
 
 ## Build and audit
 
-Use Python 3.10+ and Elan from this directory. Lean and Mathlib target v4.35.0.
+Use Graphviz (dot), Python 3.10+ and Elan from this directory. Lean and Mathlib target v4.35.0.
 
 ```sh
 python3 verification/check.py

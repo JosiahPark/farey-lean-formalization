@@ -44,11 +44,52 @@ article small{display:block;margin-top:6px}
 #close{display:none}select{width:100%;min-width:0;font-size:17px}
 @media(max-width:850px){main{display:block}aside{display:none}#close{display:block;margin:0 0 12px auto}nav{gap:6px}nav button{padding:7px 9px}nav a{margin:0}h2{font-size:20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:12px 10px;font-size:17px}.state{font-size:12px}}
 @media(max-width:359px){.grid{grid-template-columns:1fr}}
+#views{display:flex;gap:6px;margin:18px 0 12px;align-items:center;flex-wrap:wrap}
+#views button,.toolbar button{font-size:16px}
+#views [aria-pressed=true]{background:var(--selected);border-color:var(--blue)}
+#network{min-width:0}
+#viewport{background:#f3f4f1;overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:70vh;overscroll-behavior:contain}
+#viewport svg{display:block;height:auto;max-width:none}
+#viewport a{text-decoration:none}
+#viewport a:hover rect,#viewport a:focus rect,#viewport a.current rect{stroke:#224675;stroke-width:3}
+#viewport .current rect{fill:#dae8ff}
+#viewport .before rect,#viewport path.before{stroke:#007765;stroke-width:2.5}
+#viewport .after rect,#viewport path.after{stroke:#9753b4;stroke-width:2.5}
+#viewport .dim{opacity:.28}
+#viewport a:hover,#viewport a:focus{opacity:1}
+.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.toolbar button{min-width:44px}
+#legend{font-size:16px;display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+#legend span:before{content:'';display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:3px;background:var(--tag)}
+#legend span:first-child{--tag:#008976}
+#legend span:last-child{--tag:#ad68cd}
+#legend span:nth-child(2){--tag:#678ec5}
+#trace{margin-top:14px;padding:12px 0;border-block:1px solid var(--line)}
+#trace .junction{position:relative;padding-left:21px}
+#trace .junction:before{content:'';position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--line)}
+#trace button{position:relative;font-size:16px}
+#trace button:before{content:'';position:absolute;left:-16px;width:15px;top:50%;height:2px;background:var(--line)}
+#trace .up button{border-left:4px solid #008976}
+#trace .down button{border-left:4px solid #ad68cd}
+#trace strong{display:block;background:var(--selected);padding:9px 12px;border-radius:7px;margin:6px 0;color:var(--blue)}
+#trace small{font-size:13px}
+#trace .switch{border:0;text-decoration:underline;background:none;padding:3px 0}
+#trace .switch:before{display:none}
+[hidden]{display:none!important}
 </style></head>
 <body>
 <header><div><div class="meta">Josiah Park · Lean 4 verification</div><h1>Farey discrepancy</h1></div><div id="count"></div></header>
 <nav aria-label="Filter roadmap"><a href="https://github.com/JosiahPark/farey-lean-formalization/blob/main/ROADMAP.md">Proof checklist ↗</a></nav>
-<main><div id="map"></div><aside aria-label="Proof details"><div id="details"><button id="close">Close ×</button><select aria-label="Work item"></select><article aria-live="polite"></article></div></aside></main>
+<div id="views"><button id="cards">Work items</button><button id="graph">Dependency graph ↗</button></div>
+<main><div id="map"></div>
+<div id="network" hidden>
+<h2 id="context"></h2>
+<div id="legend"><span>Prerequisites</span><span>Selected</span><span>Consequences</span></div>
+<div class="toolbar"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit all</button><button id="center">Recenter</button><label><input id="focus" type="checkbox" checked> Dim unrelated items</label></div>
+<div id="viewport" tabindex="0" aria-label="Scrollable dependency graph">@@GRAPH@@</div>
+<small>Arrows run from an input to the result that uses it. Select a node to trace its paths. These are paper and work-plan links, not Lean import dependencies.</small>
+</div>
+<aside aria-label="Proof details"><div id="details"><button id="close">Close ×</button><select aria-label="Work item"></select><article aria-live="polite"></article></div></aside></main>
 <dialog aria-label="Proof details"></dialog>
 <noscript>Enable JavaScript or open the proof checklist above.</noscript>
 <script>
@@ -87,6 +128,74 @@ function apply(f){
  document.querySelectorAll('section').forEach(s=>s.hidden=!s.querySelector('button:not([hidden])'))
  if(!matches(chosen,f))show(keys.find(k=>matches(k,f))||chosen,false)
 }
+const viewport=$('#viewport'),svg=viewport.querySelector('svg'),network=$('#network')
+const graphNodes=[...svg.querySelectorAll('[data-key]')],edges=[...svg.querySelectorAll('[data-from]')]
+let graphMode=new URLSearchParams(location.search).get('view')==='graph'
+const next=k=>keys.filter(i=>data[i].deps.includes(k))
+function walk(k,step,seen=new Set()){
+ for(const d of step(k))if(!seen.has(d)){seen.add(d);walk(d,step,seen)}
+ return seen
+}
+function moveToSelection(){
+ const n=svg.querySelector('.current').getBoundingClientRect(),v=viewport.getBoundingClientRect()
+ viewport.scrollLeft+=n.left-v.left+(n.width-v.width)/2
+ viewport.scrollTop+=n.top-v.top+(n.height-v.height)/2
+}
+function highlight(){
+ const up=walk(chosen,i=>data[i].deps),down=walk(chosen,next)
+ const focus=$('#focus').checked
+ for(const node of graphNodes){
+  const k=node.dataset.key
+  node.setAttribute('class',k===chosen?'current':up.has(k)?'before':down.has(k)?'after':focus?'dim':'')
+ }
+ for(const edge of edges){
+  const {from,to}=edge.dataset
+  edge.setAttribute('class',up.has(from)&&(up.has(to)||to===chosen)?'before':down.has(to)&&(down.has(from)||from===chosen)?'after':focus?'dim':'')
+ }
+ $('#context').textContent=chosen+' · '+data[chosen].label+' · '+up.size+' upstream · '+down.size+' downstream'
+}
+function setView(on){
+ graphMode=on;network.hidden=!on;$('#map').hidden=on;$('nav').hidden=on
+ $('#cards').setAttribute('aria-pressed',!on);$('#graph').setAttribute('aria-pressed',on)
+ if(on){
+  apply('All');highlight()
+  if(!svg.style.width)zoom(1)
+  else moveToSelection()
+ }
+ updateURL()
+}
+function updateURL(){
+ if(location.protocol.startsWith('http')&&location.search!=='?test')
+  history.replaceState(null,'',location.pathname+(graphMode?'?view=graph':'')+'#'+chosen)
+}
+function zoom(factor){
+ const width=svg.viewBox.baseVal.width
+ const fit=(viewport.clientWidth-2)/width
+ svg.style.width=width*Math.max(fit,Math.min(2.4,factor))+'px'
+ moveToSelection()
+}
+$('#plus').onclick=()=>zoom(svg.getBoundingClientRect().width/svg.viewBox.baseVal.width*1.25)
+$('#minus').onclick=()=>zoom(svg.getBoundingClientRect().width/svg.viewBox.baseVal.width/1.25)
+$('#fit').onclick=()=>zoom(0)
+$('#center').onclick=()=>zoom(1)
+$('#focus').onchange=highlight
+$('#cards').onclick=()=>setView(false)
+$('#graph').onclick=()=>setView(true)
+for(const n of graphNodes)n.onclick=e=>{e.preventDefault();show(n.dataset.key)}
+function trace(k){
+ const root=make(panel,'div','');root.id='trace'
+ const branch=(list,cls)=>{
+  const row=make(root,'div','','junction '+cls)
+  for(const d of list)make(row,'button',d+' · '+data[d].label).onclick=()=>show(d)
+ }
+ const deps=data[k].deps,users=next(k)
+ if(deps.length){make(root,'small','Prerequisites');branch(deps,'up');make(root,'small','↓  Required by')}
+ make(root,'strong',k+' · '+data[k].label)
+ if(users.length){make(root,'small','↓  Used by');branch(users,'down')}
+ if(!deps.length&&!users.length)make(root,'small','Independent of the other listed items.')
+ const go=make(root,'button','View full dependency graph ↗','switch')
+ go.onclick=()=>{if(drawer.open)drawer.close();setView(true);network.scrollIntoView({block:'nearest'})}
+}
 function show(k,open=true){
  chosen=k
  if(!matches(k,filter))apply('All')
@@ -101,16 +210,13 @@ function show(k,open=true){
   make(panel,'a','Farey.'+n+' ↗').href='https://github.com/JosiahPark/farey-lean-formalization/blob/main/'+audit[n].source
   make(panel,'small','Axioms · '+audit[n].axioms.join(', '))
  }
- for(const [label,deps] of [['Prerequisites',a.deps],['Used by',keys.filter(i=>data[i].deps.includes(k))]]){
-  if(label==='Used by'&&!deps.length)continue
-  make(panel,'p',label,'meta')
-  if(!deps.length)make(panel,'p','No earlier items required.')
-  for(const d of deps)make(panel,'button',d+' · '+data[d].label).onclick=()=>show(d)
- }
+ trace(k)
+ highlight()
+ if(graphMode)moveToSelection()
  if(mobile.matches&&open&&!drawer.open)drawer.showModal()
  details.parentElement.scrollTop=0
- if(open&&!mobile.matches)$('#'+k).scrollIntoView({block:'nearest'})
- if(open&&location.protocol.startsWith('http'))history.replaceState(null,'','#'+k)
+ if(open&&!mobile.matches&&!graphMode)$('#'+k).scrollIntoView({block:'nearest'})
+ if(open)updateURL()
 }
 function layout(){
  if(drawer.open)drawer.close()
@@ -120,7 +226,8 @@ $('#close').onclick=()=>drawer.close()
 picker.onchange=()=>show(picker.value)
 mobile.onchange=layout;layout();apply('All')
 const hash=location.hash.slice(1)
-show(keys.includes(hash)?hash:first,keys.includes(hash))
+show(keys.includes(hash)?hash:first,keys.includes(hash)&&!graphMode)
+setView(graphMode)
 if(location.search==='?test'){
  for(const f of ['Ready','Verified','Waiting','All']){
   apply(f)
@@ -130,12 +237,25 @@ if(location.search==='?test'){
   $('#'+k).click()
   if(picker.value!==k||!panel.innerText.includes(data[k].statement)||drawer.open!==mobile.matches)throw Error(k)
   if(document.documentElement.scrollWidth>innerWidth||details.scrollWidth>details.clientWidth+1)throw Error('overflow '+k)
-  for(const button of panel.querySelectorAll('button')){
+  for(const button of panel.querySelectorAll('.junction button')){
    button.click()
    if(picker.value!==button.textContent.split(' ')[0])throw Error('link '+k)
   }
   if(drawer.open)$('#close').click()
  }
+ setView(true)
+ if(edges.length!==keys.reduce((s,k)=>s+data[k].deps.length,0))throw Error('edges')
+ for(const n of graphNodes){
+  n.dispatchEvent(new MouseEvent('click',{cancelable:true}))
+  if(!n.classList.contains('current')||chosen!==n.dataset.key)throw Error('graph navigation')
+  if(drawer.open)drawer.close()
+ }
+ show('A3',false)
+ if(!svg.querySelector('[data-key="F4"].after'))throw Error('downstream path')
+ show('D6',false)
+ if(!svg.querySelector('[data-key="E2"].before'))throw Error('upstream path')
+ $('#fit').click();$('#center').click()
+ if(document.documentElement.scrollWidth>innerWidth)throw Error('graph overflow')
  document.body.dataset.tested='yes'
 }
 </script></body></html>

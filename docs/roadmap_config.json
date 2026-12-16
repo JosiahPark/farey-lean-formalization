@@ -142,7 +142,7 @@
       [
         "Exact exponent",
         "Theorem 4.2. For 0 < a ≤ (9π²)^(1/3), show the limsup of log(1 + max(0,−J_K(Xₙ))) / log Xₙ equals Θ − 1/2, including the subpower reconstruction variant.",
-        "B4 B5 C3 D3",
+        "B4 B5 C3 D3 E2",
         "Exponent"
       ],
       [
@@ -167,7 +167,7 @@
       [
         "Mertens transfer",
         "Theorem 5.1. Under RH and the cited Mertens inputs, transfer each envelope to the Farey quantities.",
-        "B3",
+        "B3 C3",
         "Bounds"
       ],
       [
@@ -185,7 +185,7 @@
       [
         "Explicit cutoff",
         "Corollary 5.4. Under RH, verify (5.8) for log X ≥ 2 × 10⁷ with the original H and T.",
-        "E3",
+        "E3 C2",
         "Bounds"
       ],
       [
@@ -216,13 +216,13 @@
       [
         "Density limit",
         "Theorem 7.3. Under the same hypotheses, obtain the natural-density asymptotic with the specified spectral constant.",
-        "F2 B3",
+        "F2 B3 F1",
         "Density"
       ],
       [
         "Consequences",
         "Corollary 7.4. Prove the pointwise estimate and track the resulting transport, quadrature, rank and counting bounds.",
-        "F3 A2 A6 B6",
+        "F3 A2 A6 B6 B3",
         "Applications"
       ]
     ]

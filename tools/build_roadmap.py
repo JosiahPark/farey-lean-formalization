@@ -33,6 +33,10 @@ status=['# Lean verification report','','Each row is a named theorem from the im
 for name,v in audit.items():
     status.append(f"| [Farey.{name}](../{v['source']}) | {', '.join(v['axioms']) or 'None'} |")
 save('verification/STATUS.md','\n'.join(status)+'\n')
+from graph import render
+from graphlib import TopologicalSorter
+deps_by_id={g+str(i):row[2].split() for g,_,_,rows in groups for i,row in enumerate(rows,1)}
+list(TopologicalSorter(deps_by_id).static_order())
 cards={}
 md=['# Farey verification roadmap','','[Map](docs/roadmap.svg) · [Axiom report](verification/STATUS.md) · [Paper](https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/main/Farey_Discrepancy_Mean_Sq.pdf)','','Take the first unchecked item whose prerequisites are verified. Read the corresponding statement and hypotheses in the paper. Add its proof to the indicated module, import it in Farey.lean and append its theorem name to the item in docs/roadmap_config.json. CI checks these names and regenerates the reports. A checked sublemma covers only its own statement.']
 for g,title,ref,rows in groups:
@@ -40,14 +44,17 @@ for g,title,ref,rows in groups:
     for i,(label,statement,deps,module,*names) in enumerate(rows,1):
         key=g+str(i)
         path='Farey/'+module+'.lean'
-        if any(d not in cards for d in deps.split()): raise ValueError(key)
-        if names and not all(cards[d]['names'] for d in deps.split()): raise ValueError(key)
+        if any(d not in deps_by_id for d in deps.split()): raise ValueError(key)
+
         for n in names:
             if audit[n]['source'].split('#')[0]!=path: raise ValueError(n)
         cards[key]=dict(label=label,statement=statement,deps=deps.split(),path=path,names=names)
         links=', '.join('['+n+']('+audit[n]['source']+')' for n in names)
         md+=['- ['+('x' if names else ' ')+'] **'+key+' · '+label+'** — '+statement,
              '  - Needs '+(deps or 'no earlier item')+' · '+(links or 'Target `'+path+'`')]
+for k,a in cards.items():
+    if a['names'] and not all(cards[d]['names'] for d in a['deps']): raise ValueError(k)
+md.insert(4,'[Interactive dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph) · [Full SVG](docs/dependencies.svg)\n')
 save('ROADMAP.md','\n'.join(md)+'\n')
 total=len(cards)
 count=sum(bool(v['names']) for v in cards.values())
@@ -89,6 +96,8 @@ for g,title,ref,rows in groups:
 svg.append('</svg>')
 image=''.join(svg)
 save('docs/roadmap.svg',image)
-page=Path('tools/template.html').read_text().replace('@@GROUPS@@',json.dumps([g[:3] for g in groups],ensure_ascii=False)).replace('@@DATA@@',json.dumps(cards,ensure_ascii=False)).replace('@@AUDIT@@',json.dumps(audit))
+graph=render(cards)
+save('docs/dependencies.svg',graph)
+page=Path('tools/template.html').read_text().replace('@@GRAPH@@',graph).replace('@@GROUPS@@',json.dumps([g[:3] for g in groups],ensure_ascii=False)).replace('@@DATA@@',json.dumps(cards,ensure_ascii=False)).replace('@@AUDIT@@',json.dumps(audit))
 save('docs/index.html',page)
 print(headline)

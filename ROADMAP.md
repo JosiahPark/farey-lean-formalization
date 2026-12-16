@@ -2,6 +2,8 @@
 
 [Map](docs/roadmap.svg) · [Axiom report](verification/STATUS.md) · [Paper](https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/main/Farey_Discrepancy_Mean_Sq.pdf)
 
+[Interactive dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph) · [Full SVG](docs/dependencies.svg)
+
 Take the first unchecked item whose prerequisites are verified. Read the corresponding statement and hypotheses in the paper. Add its proof to the indicated module, import it in Farey.lean and append its theorem name to the item in docs/roadmap_config.json. CI checks these names and regenerates the reports. A checked sublemma covers only its own statement.
 
 ## A · Discrepancy and transport (§1)
@@ -52,7 +54,7 @@ Take the first unchecked item whose prerequisites are verified. Read the corresp
 - [ ] **D3 · Quadrature** — Lemma 4.1. Prove the holomorphic continuation of the sampled Gaussian quadrature error with weights (2a/3)n^(−1/3).
   - Needs no earlier item · Target `Farey/Quadrature.lean`
 - [ ] **D4 · Exact exponent** — Theorem 4.2. For 0 < a ≤ (9π²)^(1/3), show the limsup of log(1 + max(0,−J_K(Xₙ))) / log Xₙ equals Θ − 1/2, including the subpower reconstruction variant.
-  - Needs B4 B5 C3 D3 · Target `Farey/Exponent.lean`
+  - Needs B4 B5 C3 D3 E2 · Target `Farey/Exponent.lean`
 - [ ] **D5 · Limsup criterion** — Show that vanishing of this nonnegative limsup is equivalent to the family of lower bounds for every ε > 0.
   - Needs D1 D2 · Target `Farey/Sampling.lean`
 - [ ] **D6 · Corollary 4.3** — Use zero symmetry to deduce RH iff for every ε > 0 a constant C exists with J_K(Xₙ) ≥ −C Xₙ^ε for all n ≥ 1.
@@ -61,13 +63,13 @@ Take the first unchecked item whose prerequisites are verified. Read the corresp
 ## E · Conditional estimates (§§5–6)
 
 - [ ] **E1 · Mertens transfer** — Theorem 5.1. Under RH and the cited Mertens inputs, transfer each envelope to the Farey quantities.
-  - Needs B3 · Target `Farey/Bounds.lean`
+  - Needs B3 C3 · Target `Farey/Bounds.lean`
 - [ ] **E2 · Local reciprocal** — Lemma 5.2. Derive the local reciprocal estimate in the indicated zero-free half-plane.
   - Needs no earlier item · Target `Farey/Reciprocal.lean`
 - [ ] **E3 · Smoothed bound** — Theorem 5.3. Under RH, prove (5.6) with its explicit constants and deduce (5.7).
   - Needs E2 C3 · Target `Farey/Bounds.lean`
 - [ ] **E4 · Explicit cutoff** — Corollary 5.4. Under RH, verify (5.8) for log X ≥ 2 × 10⁷ with the original H and T.
-  - Needs E3 · Target `Farey/Bounds.lean`
+  - Needs E3 C2 · Target `Farey/Bounds.lean`
 - [ ] **E5 · Inert primes** — Theorem 6.1. Assuming Dirichlet GRH, prove (6.4) and (6.5), including removal of higher prime powers.
   - Needs no earlier item · Target `Farey/InertPrimes.lean`
 
@@ -78,6 +80,6 @@ Take the first unchecked item whose prerequisites are verified. Read the corresp
 - [ ] **F2 · Spectral input** — Lemma 7.2. Under RH, simplicity and (7.6), establish the spectral approximation needed for the mean square.
   - Needs no earlier item · Target `Farey/Spectrum.lean`
 - [ ] **F3 · Density limit** — Theorem 7.3. Under the same hypotheses, obtain the natural-density asymptotic with the specified spectral constant.
-  - Needs F2 B3 · Target `Farey/Density.lean`
+  - Needs F2 B3 F1 · Target `Farey/Density.lean`
 - [ ] **F4 · Consequences** — Corollary 7.4. Prove the pointwise estimate and track the resulting transport, quadrature, rank and counting bounds.
-  - Needs F3 A2 A6 B6 · Target `Farey/Applications.lean`
+  - Needs F3 A2 A6 B6 B3 · Target `Farey/Applications.lean`

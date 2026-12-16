@@ -39,6 +39,7 @@ jobs:
       - run: lake update
       - run: lake exe cache get
       - run: lake build
+      - run: command -v dot || (sudo apt-get update && sudo apt-get install -y graphviz)
       - run: bash verification/audit.sh
       - name: Test all roadmap selections in Chrome
         run: |
@@ -52,7 +53,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add ROADMAP.md docs/index.html docs/roadmap.svg verification/STATUS.json verification/STATUS.md
+          git add docs/dependencies.svg ROADMAP.md docs/index.html docs/roadmap.svg verification/STATUS.json verification/STATUS.md
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Refresh verified Farey roadmap [skip ci]'
           gh auth setup-git
