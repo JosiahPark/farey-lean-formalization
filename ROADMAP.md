@@ -18,8 +18,8 @@ Take the first unchecked item whose prerequisites are verified. Read the corresp
   - Needs no earlier item · [reflection_sum](Farey/Discrepancy.lean#L33)
 - [x] **A5 · Farey reflection** — Construct the ordered reduced nodes of order n, omit zero and retain one. Prove the two sum hypotheses of A4 from reflection and the arithmetic series.
   - Needs no earlier item · [positiveNodes_sum](Farey/Nodes.lean#L76), [node_sum](Farey/Nodes.lean#L114), [grid_sum](Farey/Nodes.lean#L137), [farey_reflection_sum](Farey/Nodes.lean#L160)
-- [ ] **A6 · Transport formula** — Prove (1.1), W₂² = E/m + 1/(3m²), for the empirical measure and uniform measure using the monotone coupling.
-  - Needs A3 A4 A5 · Target `Farey/Transport.lean`
+- [x] **A6 · Transport formula** — Equation (1.1). The monotone plan attains the least squared cost E(n)/m + 1/(3m²) over split Borel couplings with the prescribed marginals.
+  - Needs A3 A4 A5 · [integrate_cell](Farey/Transport.lean#L11), [farey_cell_cost](Farey/Transport.lean#L23), [price_step](Farey/Transport.lean#L46), [cell_minimum](Farey/Transport.lean#L53), [node_strict](Farey/Transport.lean#L90), [diagonal_eval](Farey/Transport.lean#L120), [diagonal_admissible](Farey/Transport.lean#L131), [monotone_optimal](Farey/Transport.lean#L141), [transport_formula](Farey/Transport.lean#L163)
 
 ## B · Quadratic form and Mellin transform (§2)
 

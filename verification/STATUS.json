@@ -182,5 +182,77 @@
       "Quot.sound",
       "propext"
     ]
+  },
+  "integrate_cell": {
+    "source": "Farey/Transport.lean#L11",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "farey_cell_cost": {
+    "source": "Farey/Transport.lean#L23",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "price_step": {
+    "source": "Farey/Transport.lean#L46",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "cell_minimum": {
+    "source": "Farey/Transport.lean#L53",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "node_strict": {
+    "source": "Farey/Transport.lean#L90",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "diagonal_eval": {
+    "source": "Farey/Transport.lean#L120",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "diagonal_admissible": {
+    "source": "Farey/Transport.lean#L131",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "monotone_optimal": {
+    "source": "Farey/Transport.lean#L141",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "transport_formula": {
+    "source": "Farey/Transport.lean#L163",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
   }
 }

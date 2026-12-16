@@ -27,3 +27,12 @@ Each row is a named theorem from the imported Farey modules checked by the axiom
 | [Farey.tendsto_negativePartExponent_iff_subpower](../Farey/Subpower.lean#L114) | Classical.choice, Quot.sound, propext |
 | [Farey.limsup_negativePartExponent_iff_subpower](../Farey/Subpower.lean#L125) | Classical.choice, Quot.sound, propext |
 | [Farey.bounded_limsup_negativePartExponent_iff_subpower](../Farey/Subpower.lean#L144) | Classical.choice, Quot.sound, propext |
+| [Farey.integrate_cell](../Farey/Transport.lean#L11) | Classical.choice, Quot.sound, propext |
+| [Farey.farey_cell_cost](../Farey/Transport.lean#L23) | Classical.choice, Quot.sound, propext |
+| [Farey.price_step](../Farey/Transport.lean#L46) | Classical.choice, Quot.sound, propext |
+| [Farey.cell_minimum](../Farey/Transport.lean#L53) | Classical.choice, Quot.sound, propext |
+| [Farey.node_strict](../Farey/Transport.lean#L90) | Classical.choice, Quot.sound, propext |
+| [Farey.diagonal_eval](../Farey/Transport.lean#L120) | Classical.choice, Quot.sound, propext |
+| [Farey.diagonal_admissible](../Farey/Transport.lean#L131) | Classical.choice, Quot.sound, propext |
+| [Farey.monotone_optimal](../Farey/Transport.lean#L141) | Classical.choice, Quot.sound, propext |
+| [Farey.transport_formula](../Farey/Transport.lean#L163) | Classical.choice, Quot.sound, propext |
