@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)} *,*::before,*::after{box-sizing:border-box} body{margin:0;font:14px system-ui,sans-serif} [hidden]{display:none!important}</style>
+<title>Farey verification roadmap</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+/* Layout (same language as the steklov-lean map and the entropy-quotients-lean roadmap): header strip, then a pannable SVG map (roadmap sections as horizontal bands, paper results as a spine at right), detail drawer at right / bottom on phones */
+:root{
+  --bg:#f3f4f1; --panel:#fbfbf9; --ink:#1d2430; --muted:#5d6675; --rule:#d6d9d2; --band:#e9ebe5;
+  --paper:#2e8a57; --paperbg:#d7eedf; --cond:#c48413; --condbg:#f7e6c2; --supp:#8b93a1; --suppbg:#e3e6ea;
+  --open:#c0392f; --openbg:#f6dcd8; --ext:#1f5fa8; --extbg:#dbe9f7; --accent:#2b4a7a; --edge:#7b8698;
+  --given:#6a3fb5; --givenbg:#e8def8;
+  --display:"Newsreader", Georgia, serif; --body:"IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif; --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14181f; --panel:#1b2029; --ink:#e4e7ec; --muted:#9aa3b2; --rule:#2e3542; --band:#1a1f27;
+  --paper:#5cc08a; --paperbg:#1e3a2b; --cond:#e6a93c; --condbg:#3d3018; --supp:#8e97a6; --suppbg:#262c36;
+  --open:#ef6b5f; --openbg:#3e2220; --ext:#7fb0ec; --extbg:#1c2c40; --accent:#8fb0e6; --edge:#7f8aa0; --given:#b79cf0; --givenbg:#2d2440; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181f; --panel:#1b2029; --ink:#e4e7ec; --muted:#9aa3b2; --rule:#2e3542; --band:#1a1f27;
+  --paper:#5cc08a; --paperbg:#1e3a2b; --cond:#e6a93c; --condbg:#3d3018; --supp:#8e97a6; --suppbg:#262c36;
+  --open:#ef6b5f; --openbg:#3e2220; --ext:#7fb0ec; --extbg:#1c2c40; --accent:#8fb0e6; --edge:#7f8aa0; --given:#b79cf0; --givenbg:#2d2440; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;display:flex;flex-direction:column}
+header{padding-block:14px 10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-end}
+header>div{min-width:0}
+h1{font-family:var(--display);font-weight:600;font-size:26px;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:13px;margin-top:2px;max-width:66ch}
+.sub a{color:inherit}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.stat b{display:block;font-family:var(--mono);font-size:18px;font-weight:500}
+.stat span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stat.link{cursor:pointer}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--rule)}
+.chip{font:inherit;font-size:12.5px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed="true"]{border-color:var(--ink)}
+.chip[aria-pressed="false"]{opacity:.5}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible,.tl:focus-visible,.ref:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+input[type=search]{font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);min-width:0;width:200px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:6px;padding:4px 9px;cursor:pointer}
+.spacer{flex:1}
+main{flex:1;display:flex;min-height:0;position:relative}
+#wrap{flex:1;overflow:auto;min-width:0;cursor:grab}
+#wrap.drag{cursor:grabbing}
+svg{display:block}
+.bandlbl{font-family:var(--body);font-weight:600;font-size:12px;letter-spacing:.07em;text-transform:uppercase;fill:var(--muted)}
+.bandref{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+.node rect.box{fill:var(--panel);stroke:var(--rule);stroke-width:1}
+.node.next rect.box{stroke:var(--accent);stroke-width:2}
+.node.skipped rect.box,.node.decision rect.box{stroke-dasharray:4 3}
+.node text.id{font-family:var(--mono);font-size:11px;font-weight:500;fill:var(--ink)}
+.node text.nm{font-family:var(--mono);font-size:10.5px;fill:var(--ink)}
+.node text.ct{font-family:var(--body);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;fill:var(--muted)}
+.node text.ct.nx{fill:var(--accent);font-weight:600}
+.node{cursor:pointer}
+.node:hover rect.box,.node.sel rect.box{stroke:var(--ink);stroke-width:2}
+.node.dim,.rnode.dim{opacity:.18}
+.edge{fill:none;stroke:var(--edge);stroke-width:1;opacity:.45}
+.edge.hot{stroke:var(--accent);opacity:1;stroke-width:2}
+.edge.dim,.redge.dim{opacity:.06}
+.redge{fill:none;stroke-dasharray:4 3;stroke-width:1.2;opacity:.6}
+.redge.hot{opacity:1;stroke-width:2}
+.rnode{cursor:pointer}
+.rnode rect{stroke-width:1.5}
+.rnode.proved rect{fill:var(--paperbg);stroke:var(--paper)}
+.rnode.stated rect{fill:var(--condbg);stroke:var(--cond)}
+.rnode.conditional rect{fill:var(--givenbg);stroke:var(--given)}
+.rnode.missing rect{fill:var(--suppbg);stroke:var(--supp);stroke-dasharray:4 3}
+.rnode.external rect{fill:var(--extbg);stroke:var(--ext);stroke-dasharray:4 3}
+.rnode.main rect{stroke-width:2.5}
+.rnode:hover rect,.rnode.sel rect{stroke:var(--ink)}
+.rnode text.rt{font-family:var(--display);font-size:14px;font-weight:600;fill:var(--ink)}
+.rnode text{font-family:var(--body);font-size:11.5px;fill:var(--ink)}
+.small{font-family:var(--body);font-size:11px;fill:var(--muted)}
+aside{width:380px;max-width:100%;border-left:1px solid var(--rule);background:var(--panel);overflow:auto;padding-block:14px 24px;padding-left:16px;padding-right:max(16px,env(safe-area-inset-right,0px))}
+aside h2{font-family:var(--display);font-size:20px;margin:0 0 2px;font-weight:600;word-break:break-word}
+aside h3{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:16px 0 4px;font-weight:600}
+aside .area{color:var(--muted);font-size:12px;margin-bottom:10px}
+aside p{line-height:1.45;margin:0 0 8px}
+aside code,.hint code{font-family:var(--mono);font-size:11.5px;background:var(--band);padding:0 3px;border-radius:2px;word-break:break-word}
+aside a{color:var(--accent)}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--band);margin:6px 0 12px}
+.pill{display:inline-block;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;border-radius:3px;padding:1px 5px;margin-right:6px;vertical-align:1px}
+.p-done,.p-proved{background:var(--paperbg);color:var(--paper)} .p-written,.p-stated{background:var(--condbg);color:var(--cond)} .p-open,.p-missing{background:var(--suppbg);color:var(--supp)} .p-skipped,.p-decision{background:var(--band);color:var(--muted);outline:1px dashed var(--muted)} .p-next{background:var(--accent);color:var(--panel)} .p-external{background:var(--extbg);color:var(--ext)} .p-conditional{background:var(--givenbg);color:var(--given)} .p-failing{background:var(--openbg);color:var(--open)}
+.note{border-left:3px solid var(--cond);background:var(--condbg);padding:6px 9px;margin:8px 0;font-size:13px;line-height:1.4;border-radius:0 4px 4px 0}
+.note.plain{border-left-color:var(--rule);background:var(--band)}
+.step{margin:12px 0 4px;font-size:13px;line-height:1.4}
+.step .mk{color:var(--paper);font-weight:700}
+.refs{display:flex;flex-wrap:wrap;gap:6px}
+.ref{font:inherit;font-family:var(--mono);font-size:11.5px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:4px;padding:2px 7px;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.hint{color:var(--muted);font-size:13px;line-height:1.45}
+.hint ul{padding-left:18px;margin:4px 0}
+.src{font-size:12px;color:var(--muted);margin-top:14px;border-top:1px solid var(--rule);padding-top:8px}
+@media (max-width:760px){main{flex-direction:column} #wrap{flex:none;height:55vh} aside{width:auto;border-left:0;border-top:1px solid var(--rule);max-height:45vh;padding-left:max(16px,env(safe-area-inset-left,0px))} input[type=search]{width:140px}}
+@media (prefers-reduced-motion:no-preference){.node rect.box,.edge,.redge{transition:opacity .15s,stroke .15s}}
+aside{font-size:16px;overflow-wrap:anywhere}
+.ref{font-size:13px;min-height:28px;max-width:100%;text-align:left}
+.btn,.chip{min-height:32px;display:inline-flex;align-items:center;text-decoration:none}
+.node:focus-visible rect,.rnode:focus-visible rect{stroke:var(--accent);stroke-width:3}
+#side .refs{margin-bottom:10px}
+#side .src{font:12px var(--mono)}
+#side h3{font-size:12px}
+#side h2{font-size:24px}
+#wrap{min-height:0}
+@media(max-width:760px){
+body{height:100dvh}header{gap:5px;padding:9px 12px}h1{font-size:22px}
+.stats{gap:12px}.stat b{font-size:14px}.stat span{font-size:10px}
+.controls{gap:5px;padding:6px 10px}.controls .spacer,#nextchip{display:none!important}
+#wrap{height:auto;flex:1 1 52%}aside{flex:1 1 48%;max-height:none;min-height:0;padding:12px}
+.sub{font-size:12px}.chip,.btn{padding:4px 7px}
+}
+</style>
+
+<script>
+const requestedView=new URLSearchParams(location.search).get('view');
+if(requestedView==='graph'||requestedView==='cards')location.replace('explorer.html'+location.search+location.hash);
+</script></head>
+<body>
+<header>
+  <div>
+    <h1>Farey verification roadmap</h1>
+    <div class="sub">Josiah Park · <a href="https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/main/Farey_Discrepancy_Mean_Sq.pdf">Manuscript</a> · <a href="https://github.com/JosiahPark/farey-lean-formalization/blob/main/ROADMAP.md">Checklist</a> · <a href="https://github.com/JosiahPark/farey-lean-formalization/blob/main/verification/STATUS.md">Axiom audit</a></div>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+<div class="controls">
+  <button class="chip" data-f="done" aria-pressed="true"><span class="dot" style="background:var(--paper)"></span>Verified</button>
+  <button class="chip" data-f="written" aria-pressed="true"><span class="dot" style="background:var(--cond)"></span>Ready</button>
+  <button class="chip" data-f="open" aria-pressed="true"><span class="dot" style="background:var(--supp)"></span>Waiting</button>
+  <span class="chip" id="nextchip" style="cursor:default"><span class="dot" style="background:var(--panel);border:2px solid var(--accent)"></span>Next item</span>
+  <a class="btn" id="graphLink" href="explorer.html?view=graph">Dependency graph</a>
+  <a class="btn" id="cardsLink" href="explorer.html">Work items</a>
+  <span class="spacer"></span>
+  <input type="search" id="q" placeholder="Find item or theorem" aria-label="Find item or theorem">
+  <button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="zfit">Fit</button>
+</div>
+<main>
+  <div id="wrap"><svg id="map" role="group" aria-label="Roadmap items by section, with the paper results they feed"></svg></div>
+  <aside id="side" aria-live="polite"></aside>
+</main>
+<script>
+
+/* Adapted from JosiahPark/stealth-non-lattice, stealth-lean/docs/roadmap.html.
+   The build supplies the Farey declarations, statements and result mappings. */
+const REPO="JosiahPark/farey-lean-formalization", BASE="";
+const cards=@@DATA@@, audit=@@AUDIT@@, groups=@@GROUPS@@, resultsData=@@RESULTS@@;
+const CFG={bandRef:Object.fromEntries(groups.map(([id,,ref])=>[id,ref]))};
+const SNAPSHOT={theorems:Object.keys(audit).length,verified:Object.keys(audit).length};
+const STATUS_TEXT={done:"verified",written:"ready",open:"waiting"};
+const STATUS_COL = {done: "var(--paper)", written: "var(--cond)", open: "var(--supp)", skipped: "var(--muted)", decision: "var(--muted)"};
+const RES_TEXT = {proved: "proved", conditional: "from named hypotheses", stated: "in progress", missing: "open", external: "external"};
+const RES_SHORT = {conditional: "conditional"};
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("map"), side = document.getElementById("side"), wrap = document.getElementById("wrap");
+const filt = {done: true, written: true, open: true, skipped: true};
+let scale = 1, sel = null, M = null, src = SNAPSHOT, fitted = false;
+
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => `<a href="${/^https?:/.test(u) ? u : `https://github.com/${REPO}/blob/main/${BASE}${u.replace(/^\.\.\//, "")}`}" target="_blank" rel="noopener">${t}</a>`);
+const trunc = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+
+function model(){
+ const byId=Object.create(null), deps={}, usedBy={}, feeds={};
+ const R={items:[],bands:[]};
+ for(const [key,title] of groups){
+   const items=[];
+   for(const [id,c] of Object.entries(cards)){
+    if(!id.startsWith(key))continue;
+    const it={id,band:key,short:c.label,text:c.statement,notes:c.names.map(n=>"Farey."+n),status:({Verified:"done",Ready:"written",Waiting:"open"})[c.state]};
+    items.push(it);R.items.push(it);byId[id]=it;deps[id]=c.deps;
+    for(const d of c.deps)(usedBy[d] ||= []).push(id);
+   }
+   R.bands.push({key,title,items});
+ }
+ const next=R.items.find(it=>it.status==="written");
+ if(next) next.next=true;
+ const results=resultsData.map(([id,name,sub,target,items,main])=>{
+   if(!items.includes(target)||items.some(i=>!byId[i]))throw Error(id);
+   for(const i of items)(feeds[i] ||= []).push(id);
+   const status=items.every(i=>byId[i].status==="done")?"proved":items.some(i=>byId[i].status==="done")?"stated":"missing";
+   return {id,name,sub,target,items,main,status};
+ });
+  // layout
+  const NW = 184, NH = 44, GX = 12, GY = 12, PER = 3, X0 = 24;
+  let y = 16; const bands = [];
+  for (const b of R.bands) {
+    b.items.forEach((it, i) => { const r = Math.floor(i / PER), c = i % PER; it.x = X0 + c * (NW + GX); it.y = y + 32 + r * (NH + GY); });
+    const h = 32 + Math.ceil(b.items.length / PER) * (NH + GY) + 6;
+    bands.push({...b, y, h}); y += h + 10;
+  }
+  const spineX = X0 + PER * (NW + GX) + 48, RW = 224, RH = 52;
+  results.forEach((r, i) => { r.x = spineX; r.y = 96 + i * (RH + 12); r.w = RW; r.h = RH; });
+  const H = Math.max(y + 10, results.length ? results[results.length - 1].y + RH + 24 : 0);
+  return {R, byId, deps, usedBy, results, feeds, next, bands, L: {NW, NH, W: spineX + RW + 24, H, spineX}};
+}
+
+function draw() {
+  const {L} = M;
+  svg.innerHTML = "";
+  svg.setAttribute("viewBox", `0 0 ${L.W} ${L.H}`);
+  svg.setAttribute("width", L.W * scale); svg.setAttribute("height", L.H * scale);
+  const gB = el("g", {}, svg), gE = el("g", {}, svg), gN = el("g", {}, svg);
+  M.bands.forEach((b, i) => {
+    el("rect", {x: 8, y: b.y, width: L.spineX - 32, height: b.h, rx: 6, fill: i % 2 ? "var(--bg)" : "var(--band)"}, gB);
+    const label = b.key === "Done" ? b.title : `${b.key}. ${b.title.replace(/\s*\(`[^)]*\)\s*$/, "")}`;
+    const t = el("text", {x: 24, y: b.y + 20, class: "bandlbl"}, gB); t.textContent = trunc(label, 70);
+    const r = el("text", {x: L.spineX - 40, y: b.y + 20, class: "bandref", "text-anchor": "end"}, gB); r.textContent = CFG.bandRef[b.key] || "";
+  });
+  const lbl = el("text", {x: L.spineX, y: 36, class: "bandlbl"}, gB); lbl.textContent = "Paper results";
+  ["Dashed lines connect supporting work", "to paper results. Select a result to", "inspect its statement and assumptions."].forEach((s,k)=>{el("text",{x:L.spineX,y:54+14*k,class:"small"},gB).textContent=s;});
+  const curve = (x1, y1, x2, y2) => { const mx = (x1 + x2) / 2; return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`; };
+  const edges = [];
+  for (const [a, ds] of Object.entries(M.deps)) for (const d of ds) {
+    const A = M.byId[a], B = M.byId[d];
+    const p = el("path", {d: curve(B.x + L.NW / 2, B.y + L.NH / 2, A.x + L.NW / 2, A.y + L.NH / 2), class: "edge"}, gE);
+    p.dataset.a = a; p.dataset.b = d; edges.push(p);
+  }
+  const RCOL = {proved: "var(--paper)", conditional: "var(--given)", stated: "var(--cond)", missing: "var(--supp)", external: "var(--ext)"};
+  for (const r of M.results) for (const i of r.items) {
+    const it = M.byId[i];
+    const p = el("path", {d: curve(it.x + L.NW, it.y + L.NH / 2, r.x, r.y + r.h / 2), class: "redge", stroke: RCOL[r.status] || "var(--supp)"}, gE);
+    p.dataset.a = i; p.dataset.b = r.id; edges.push(p);
+  }
+  for (const r of M.results) {
+    const g = el("g", {class: `rnode ${r.status}${r.main ? " main" : ""}`, tabindex: 0, role: "button", "aria-label": r.name}, gN);
+    g.dataset.id = r.id;
+    el("rect", {x: r.x, y: r.y, width: r.w, height: r.h, rx: 7}, g);
+    const t1 = el("text", {x: r.x + 11, y: r.y + 21, class: "rt"}, g); t1.textContent = r.name;
+    const t2 = el("text", {x: r.x + r.w - 10, y: r.y + 20, class: "small", "text-anchor": "end"}, g); t2.textContent = RES_SHORT[r.status] || RES_TEXT[r.status] || r.status;
+    const t3 = el("text", {x: r.x + 11, y: r.y + 39, class: "small"}, g); t3.textContent = r.sub;
+    const ti = el("title", {}, g); ti.textContent = `${r.name}: ${RES_TEXT[r.status] || r.status}. Roadmap items: ${r.items.join(", ") || "none"}`;
+    g.addEventListener("click", () => selectResult(r.id));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectResult(r.id); } });
+    g.addEventListener("mouseenter", () => hot(r.id)); g.addEventListener("mouseleave", () => hot(sel));
+  }
+  for (const it of M.R.items) {
+    const key = it.status === "decision" ? "skipped" : it.status;
+    const g = el("g", {class: `node ${it.status}${it.next ? " next" : ""}${filt[key] ? "" : " dim"}`, tabindex: 0, role: "button", "aria-label": `${it.id} ${it.short}`}, gN);
+    g.dataset.id = it.id;
+    el("rect", {x: it.x, y: it.y, width: L.NW, height: L.NH, rx: 5, class: "box"}, g);
+    const t = el("text", {x: it.x + 8, y: it.y + 17, class: "id"}, g); t.textContent = it.id;
+    const nm = el("text", {x: it.x + 8 + 8 * it.id.length + 6, y: it.y + 17, class: "nm"}, g); nm.textContent = trunc(it.short, 23 - it.id.length);
+    const ct = el("text", {x: it.x + L.NW - 8, y: it.y + 36, class: "ct" + (it.next ? " nx" : ""), "text-anchor": "end"}, g); ct.textContent = it.next ? "next" : STATUS_TEXT[it.status];
+    el("rect", {x: it.x + 8, y: it.y + 29, width: L.NW - 94, height: 6, rx: 1, fill: STATUS_COL[it.status], opacity: it.status === "skipped" || it.status === "decision" ? .35 : 1}, g);
+    const ti = el("title", {}, g); ti.textContent = `${it.id}: ${it.text.replace(/`/g, "")}`;
+    g.addEventListener("click", () => select(it.id));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(it.id); } });
+    g.addEventListener("mouseenter", () => hot(it.id)); g.addEventListener("mouseleave", () => hot(sel));
+  }
+  svg._edges = edges;
+  hot(sel);
+  applySearch();
+}
+function hot(id) {
+  for (const p of svg._edges || []) { const on = id && (p.dataset.a === id || p.dataset.b === id); p.classList.toggle("hot", !!on); p.classList.toggle("dim", !!id && !on); }
+  svg.querySelectorAll(".node,.rnode").forEach(n => n.classList.toggle("sel", n.dataset.id === sel));
+}
+const pill = s => `<span class="pill p-${s}">${esc(STATUS_TEXT[s] || RES_TEXT[s] || s)}</span>`;
+function refBtn(id) {
+  const it = M.byId[id], r = M.results.find(x => x.id === id);
+  const col = it ? STATUS_COL[it.status] : r ? ({proved: "var(--paper)", conditional: "var(--given)", stated: "var(--cond)", missing: "var(--supp)", external: "var(--ext)"}[r.status]) : "var(--supp)";
+  return `<button class="ref" data-ref="${esc(id)}"><span class="dot" style="background:${col}"></span>${esc(it ? id + " " + it.short : r ? r.name : id)}</button>`;
+}
+function wireRefs() {
+  side.querySelectorAll("[data-ref]").forEach(b => b.addEventListener("click", () => { const id = b.dataset.ref; M.byId[id] ? select(id, true) : selectResult(id, true); }));
+}
+
+function sync(id,key){
+ if(location.protocol.startsWith("http")&&location.search!=="?test")history.replaceState(null,"","#"+id);
+ document.getElementById("graphLink").href="explorer.html?view=graph#"+key;
+ document.getElementById("cardsLink").href="explorer.html#"+key;
+ side.scrollTop=0;
+}
+function select(id, scroll) {
+  sel = id; hot(id);
+  const it = M.byId[id], band = M.bands.find(b => b.key === it.band);
+  const needs = M.deps[id] || [], unl = M.usedBy[id] || [], fd = M.feeds[id] || [];
+  const blocked = needs.filter(d => M.byId[d].status !== "done");
+  side.innerHTML = `<h2>${esc(id)} · ${esc(it.short)}</h2>
+    <div class="area">${esc(band.key === "Done" ? band.title : band.key + ". " + band.title.replace(/\s*\(`[^)]*\)\s*$/, ""))}${CFG.bandRef[band.key] ? " · " + esc(CFG.bandRef[band.key]) : ""}</div>
+    <div>${pill(it.status)}${it.next ? pill("next") : ""}</div>
+    <p style="margin-top:10px">${md(it.text)}</p>
+
+    <h3>${it.notes.length?"Audited declarations":"Planned module"}</h3>
+    <code>${esc(cards[id].path)}</code>
+    ${cards[id].names.map(n=>`<p><a href="https://github.com/${REPO}/blob/main/${esc(audit[n].source)}">Farey.${esc(n)}</a></p><div class="src">${esc(audit[n].axioms.join(", "))}</div>`).join("")}
+    ${needs.length ? `<h3>Needs${blocked.length ? ` · ${blocked.length} not done` : " · all done"}</h3><div class="refs">${needs.map(refBtn).join("")}</div>` : ""}
+    ${unl.length ? `<h3>Unlocks</h3><div class="refs">${unl.map(refBtn).join("")}</div>` : ""}
+    ${fd.length ? `<h3>Feeds</h3><div class="refs">${fd.map(refBtn).join("")}</div>` : ""}`;
+  sync(id,id);
+  wireRefs();
+  if (scroll) scrollTo(it.x + M.L.NW / 2, it.y);
+}
+function selectResult(id, scroll) {
+  sel = id; hot(id);
+  const r = M.results.find(x => x.id === id);
+
+  const extra=cards[r.target].statement;
+  sync(id,r.target);
+  side.innerHTML = `<h2>${esc(r.name)}</h2><div class="area">${esc(r.sub)}</div><div>${pill(r.status)}</div>
+    ${extra ? `<p style="margin-top:10px">${esc(extra)}</p>` : ""}
+    <h3>Roadmap items</h3><div class="refs">${r.items.map(refBtn).join("") || "<span class='hint'>none yet</span>"}</div>`;
+  wireRefs();
+  if (scroll) scrollTo(r.x + r.w / 2, r.y);
+}
+function scrollTo(x, y) { wrap.scrollTo({left: x * scale - wrap.clientWidth / 2, top: y * scale - wrap.clientHeight / 3, behavior: "smooth"}); }
+
+function intro(){
+ side.innerHTML='<h2>Reading the proof</h2><p>Each band covers a section of the manuscript. Solid lines connect work items to their prerequisites. Dashed lines lead to the paper results on the right.</p><p>Choose a box to read its statement, follow its dependencies or open an audited Lean declaration.</p><p>Ready means all listed prerequisites are verified. Conditional estimates retain the assumptions in their statements. The RH equivalence remains open in this formalization.</p><h3>Start here</h3><div class="refs">'+[M.next?.id,"T42","C43","T73"].filter(Boolean).map(refBtn).join("")+'</div>';
+ wireRefs();
+}
+function stats() {
+  const its = M.R.items, c = s => its.filter(i => i.status === s).length;
+  const total = its.length;
+  document.getElementById("stats").innerHTML =
+    `<div class="stat"><b>${c("done")}/${total}</b><span>items done</span></div>` +
+    (src.theorems != null ? `<a class="stat link" href="https://github.com/${REPO}/blob/main/${BASE}verification/STATUS.md" target="_blank" rel="noopener" style="color:inherit;text-decoration:none" title="theorems that compile and depend only on Lean's three standard axioms, out of all theorems in the library. Opens verification/STATUS.md."><b>${src.verified}/${src.theorems}</b><span>theorems verified ↗</span></a>` : "") +
+    `<div class="stat"><b style="color:var(--cond)">${c("written")}</b><span>ready</span></div>` +
+    `<div class="stat"><b style="color:var(--supp)">${c("open") + c("decision")}</b><span>waiting</span></div>` +
+    (M.next ? `<div class="stat link" id="nextstat" role="button" tabindex="0"><b style="color:var(--accent)">${esc(M.next.id)}</b><span>next item</span></div>` : "");
+  const ns = document.getElementById("nextstat");
+  if (ns) { ns.onclick = () => select(M.next.id, true); ns.onkeydown = e => { if (e.key === "Enter") select(M.next.id, true); }; }
+  document.getElementById("nextchip").style.display = M.next ? "" : "none";
+}
+function render() {
+  M = model(src); stats(); draw();
+  if (sel && (M.byId[sel])) select(sel); else if (sel && M.results.find(r => r.id === sel)) selectResult(sel); else intro();
+  if (!fitted) { setScale(Math.max(.91,Math.min(1.15,wrap.clientWidth/M.L.W))); fitted = true; }
+}
+function setScale(s) { scale = Math.max(.35, Math.min(2.2, s)); svg.setAttribute("width", M.L.W * scale); svg.setAttribute("height", M.L.H * scale); }
+document.getElementById("zin").onclick = () => setScale(scale * 1.2);
+document.getElementById("zout").onclick = () => setScale(scale / 1.2);
+document.getElementById("zfit").onclick = () => setScale(wrap.clientWidth / M.L.W);
+document.querySelectorAll(".chip[data-f]").forEach(b => b.addEventListener("click", () => { const f = b.dataset.f; filt[f] = !filt[f]; b.setAttribute("aria-pressed", String(filt[f])); draw(); }));
+let dr = null;
+wrap.addEventListener("pointerdown", e => { if (e.pointerType==="touch" || e.target.closest(".node,.rnode")) return; dr = {x: e.clientX, y: e.clientY, l: wrap.scrollLeft, t: wrap.scrollTop}; wrap.classList.add("drag"); });
+addEventListener("pointermove", e => { if (!dr) return; wrap.scrollLeft = dr.l - (e.clientX - dr.x); wrap.scrollTop = dr.t - (e.clientY - dr.y); });
+addEventListener("pointerup", () => { dr = null; wrap.classList.remove("drag"); });
+function applySearch() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  svg.querySelectorAll(".node").forEach(n => {
+    const it = M.byId[n.dataset.id];
+    const hit = !q || (it.id + " " + it.short + " " + it.text + " " + it.notes.join(" ")+" "+(M.feeds[it.id]||[]).map(id=>M.results.find(r=>r.id===id).name).join(" ")).toLowerCase().includes(q);
+    n.style.opacity = hit ? "" : ".15";
+  });
+}
+document.getElementById("q").addEventListener("input", applySearch);
+
+
+render();
+function openHash(){
+ const id=location.hash.slice(1);
+ if(M.byId[id]) select(id,true);
+ else if(M.results.some(r=>r.id===id)) selectResult(id,true);
+}
+openHash();addEventListener("hashchange",openHash);
+if(location.search==="?test"){
+ if(svg.querySelectorAll(".edge").length!==Object.values(cards).reduce((n,c)=>n+c.deps.length,0))throw Error("missing edges");
+ for(const node of svg.querySelectorAll(".node,.rnode")){
+  node.dispatchEvent(new MouseEvent("click"));
+  if(sel!==node.dataset.id||!side.querySelector("h2"))throw Error(sel);
+  for(const b of side.querySelectorAll("[data-ref]")){
+    b.click();if(sel!==b.dataset.ref)throw Error(b.dataset.ref);
+  }
+ }
+ if(document.documentElement.scrollWidth>innerWidth)throw Error("page overflow");
+ document.body.dataset.tested="yes";
+}
+</script></body></html>
+

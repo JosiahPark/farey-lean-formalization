@@ -99,5 +99,14 @@ save('docs/roadmap.svg',image)
 graph=render(cards)
 save('docs/dependencies.svg',graph)
 page=Path('tools/template.html').read_text().replace('@@GRAPH@@',graph).replace('@@GROUPS@@',json.dumps([g[:3] for g in groups],ensure_ascii=False)).replace('@@DATA@@',json.dumps(cards,ensure_ascii=False)).replace('@@AUDIT@@',json.dumps(audit))
-save('docs/index.html',page)
+save('docs/explorer.html',page)
+results=json.loads(Path('tools/results.json').read_text())
+if len({r[0] for r in results}) != len(results): raise ValueError('Duplicate result ID')
+for key,name,sub,target,items,main in results:
+    if key in cards or target not in items or not set(items)<=cards.keys():
+        raise ValueError(key)
+template=Path('tools/stealth.html').read_text()
+for name,value in [('DATA',cards),('AUDIT',audit),('GROUPS',[g[:3] for g in groups]),('RESULTS',results)]:
+    template=template.replace('@@'+name+'@@',json.dumps(value,ensure_ascii=False).replace('<',r'\u003c'))
+save('docs/index.html',template)
 print(headline)

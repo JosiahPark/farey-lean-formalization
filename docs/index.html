@@ -1,331 +1,377 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Farey discrepancy · Lean roadmap</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)} *,*::before,*::after{box-sizing:border-box} body{margin:0;font:14px system-ui,sans-serif} [hidden]{display:none!important}</style>
+<title>Farey verification roadmap</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
 <style>
-:root{--bg:#f3f4f1;--paper:#fbfbf9;--ink:#1d2430;--muted:#505b6a;--line:#cdd3ce;--blue:#2b4a7a;--green:#166340;--amber:#805000;--selected:#e6edf8;--serif:Newsreader,Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14181f;--paper:#1b2029;--ink:#edf1f5;--muted:#bac4d1;--line:#414c5a;--blue:#a5c9ff;--green:#80dcaf;--amber:#ffd485;--selected:#22334a}}
-*{box-sizing:border-box}
-body{margin:0 auto;max-width:1450px;padding:clamp(14px,3vw,44px);background:var(--bg);color:var(--ink);font:18px/1.48 "IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif}
-button,a,select{font:inherit;color:var(--blue);cursor:pointer}
-button,select{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:9px 12px;min-height:44px}
-button:hover,select:hover{border-color:var(--blue)}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{padding-bottom:18px;border-bottom:1px solid var(--line)}
-h1,h2,h3,p{margin:0}h1,h3{font:600 clamp(34px,4vw,52px)/1.08 var(--serif);letter-spacing:-.025em;margin-top:10px}
-h2{font:600 22px/1.25 "IBM Plex Sans Condensed",system-ui,sans-serif;margin:0 0 12px}
-h3{font-size:32px;margin:14px 0}
-small,.meta,code{font:500 14px/1.55 var(--mono);color:var(--muted);overflow-wrap:anywhere}
-.meta{font-size:13px;letter-spacing:.06em;text-transform:uppercase}
-nav{justify-content:start;margin:18px 0 24px}
-nav button{font-size:16px;padding:8px 14px}
-nav [aria-pressed=true]{background:var(--blue);color:var(--paper);border-color:var(--blue)}
-nav a{margin-left:auto;font-size:16px}
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,32%);gap:clamp(20px,3vw,42px);align-items:start}
-section{margin-bottom:30px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
-.card[hidden]{display:none}.card{text-align:left;display:flex;flex-direction:column;gap:6px;padding:13px 14px;color:var(--ink);font-weight:600;line-height:1.28;overflow-wrap:anywhere}
-.card[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:-2px;background:var(--selected)}
-.card .line{width:100%;gap:4px}
-.state{font:500 13px/1.5 var(--mono);color:var(--muted)}
-.Verified{color:var(--green)}.Ready{color:var(--amber)}
-aside,dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:22px;overflow:auto;overflow-wrap:anywhere}
-aside{position:sticky;top:16px;max-height:calc(100dvh - 32px)}
-dialog{position:fixed;inset:auto 0 0;width:100%;max-width:100%;margin:0;max-height:85dvh;padding-bottom:calc(22px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
-dialog::backdrop{background:#10192588}body:has(dialog[open]){overflow:hidden}
-article{line-height:1.56}article .meta{margin:20px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
-article button{display:block;font-size:17px;text-align:left;margin-top:6px;width:100%}
-article a,article code{display:block;font:500 15px/1.6 var(--mono)}
-article small{display:block;margin-top:6px}
-#close{display:none}select{width:100%;min-width:0;font-size:17px}
-@media(max-width:850px){main{display:block}aside{display:none}#close{display:block;margin:0 0 12px auto}nav{gap:6px}nav button{padding:7px 9px}nav a{margin:0}h2{font-size:20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:12px 10px;font-size:17px}.state{font-size:12px}}
-@media(max-width:359px){.grid{grid-template-columns:1fr}}
-#views{display:flex;gap:6px;margin:18px 0 12px;align-items:center;flex-wrap:wrap}
-#views button,.toolbar button{font-size:16px}
-#views [aria-pressed=true]{background:var(--selected);border-color:var(--blue)}
-#network{min-width:0}
-#viewport{background:#f3f4f1;overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:70vh;overscroll-behavior:contain}
-#viewport svg{display:block;height:auto;max-width:none}
-#viewport a{text-decoration:none}
-#viewport a:hover rect,#viewport a:focus rect,#viewport a.current rect{stroke:#224675;stroke-width:3}
-#viewport .current rect{fill:#dae8ff}
-#viewport .before rect,#viewport path.before{stroke:#007765;stroke-width:2.5}
-#viewport .after rect,#viewport path.after{stroke:#9753b4;stroke-width:2.5}
-#viewport .dim{opacity:.28}
-#viewport a:hover,#viewport a:focus{opacity:1}
-.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
-.toolbar button{min-width:44px}
-#legend{font-size:16px;display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
-#legend span:before{content:'';display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:3px;background:var(--tag)}
-#legend span:first-child{--tag:#008976}
-#legend span:last-child{--tag:#ad68cd}
-#legend span:nth-child(2){--tag:#678ec5}
-#trace{margin-top:14px;padding:12px 0;border-block:1px solid var(--line)}
-#trace .junction{position:relative;padding-left:21px}
-#trace .junction:before{content:'';position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--line)}
-#trace button{position:relative;font-size:16px}
-#trace button:before{content:'';position:absolute;left:-16px;width:15px;top:50%;height:2px;background:var(--line)}
-#trace .up button{border-left:4px solid #008976}
-#trace .down button{border-left:4px solid #ad68cd}
-#trace strong{display:block;background:var(--selected);padding:9px 12px;border-radius:7px;margin:6px 0;color:var(--blue)}
-#trace small{font-size:13px}
-#trace .switch{border:0;text-decoration:underline;background:none;padding:3px 0}
-#trace .switch:before{display:none}
-[hidden]{display:none!important}
-</style></head>
-<body>
-<header><div><div class="meta">Josiah Park · Lean 4 verification</div><h1>Farey discrepancy</h1></div><div id="count"></div></header>
-<nav aria-label="Filter roadmap"><a href="https://github.com/JosiahPark/farey-lean-formalization/blob/main/ROADMAP.md">Proof checklist ↗</a></nav>
-<div id="views"><button id="cards">Work items</button><button id="graph">Dependency graph ↗</button></div>
-<main><div id="map"></div>
-<div id="network" hidden>
-<h2 id="context"></h2>
-<div id="legend"><span>Prerequisites</span><span>Selected</span><span>Consequences</span></div>
-<div class="toolbar"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit all</button><button id="center">Recenter</button><label><input id="focus" type="checkbox" checked> Dim unrelated items</label></div>
-<div id="viewport" tabindex="0" aria-label="Scrollable dependency graph"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 1288.2 857.0" width="1288" role="group" aria-label="Paper dependencies from prerequisites to results" font-family="Arial,sans-serif">
-<defs><marker id="tip" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#64748b"/></marker></defs>
-<path data-from="A1" data-to="A2" d="M711.3,400.0 C711.3,408.8 711.3,418.8 711.3,428.2" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>A1 → A2</title></path>
-<path data-from="A2" data-to="F4" d="M647.1,487.8 C619.9,498.2 588.2,510.4 560.2,521.1" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>A2 → F4</title></path>
-<path data-from="A3" data-to="A6" d="M858.7,137.8 C857.8,146.6 856.7,156.6 855.8,166.0" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>A3 → A6</title></path>
-<path data-from="A4" data-to="A6" d="M985.0,138.1 C962.7,148.3 936.7,160.3 913.6,170.8" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>A4 → A6</title></path>
-<path data-from="A5" data-to="A6" d="M728.1,50.7 C736.6,74.6 751.9,111.2 773.3,137.8 782.7,149.5 794.9,160.4 806.8,169.5" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>A5 → A6</title></path>
-<path data-from="A5" data-to="B1" d="M689.9,50.7 C677.8,60.4 663.8,71.7 651.2,81.9" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>A5 → B1</title></path>
-<path data-from="A5" data-to="B6" d="M721.9,50.7 C725.0,97.6 731.7,200.5 735.1,253.4" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>A5 → B6</title></path>
-<path data-from="A6" data-to="B6" d="M819.4,225.5 C806.1,235.3 790.7,246.7 776.9,257.0" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>A6 → B6</title></path>
-<path data-from="A6" data-to="F4" d="M858.7,225.3 C871.4,280.2 893.3,414.8 824.3,487.4 786.1,527.6 631.6,513.0 577.3,524.4 577.0,524.5 576.7,524.5 576.5,524.6" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>A6 → F4</title></path>
-<path data-from="B1" data-to="B2" d="M614.3,137.8 C614.3,146.6 614.3,156.6 614.3,166.0" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>B1 → B2</title></path>
-<path data-from="B2" data-to="B3" d="M540.6,225.6 C509.0,236.1 472.0,248.5 439.6,259.3" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>B2 → B3</title></path>
-<path data-from="B2" data-to="B6" d="M649.5,225.5 C663.8,235.4 680.4,246.9 695.3,257.3" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>B2 → B6</title></path>
-<path data-from="B3" data-to="B4" d="M286.9,313.0 C256.4,323.5 220.7,335.8 189.5,346.5" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>B3 → B4</title></path>
-<path data-from="B3" data-to="E1" d="M278.0,292.6 C190.2,298.9 57.0,314.1 22.3,349.6 -12.9,385.5 4.3,411.0 4.3,461.2 4.3,461.2 4.3,461.2 4.3,550.6 4.3,626.1 84.1,672.3 150.5,697.8" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>B3 → E1</title></path>
-<path data-from="B3" data-to="F1" d="M398.7,312.9 C415.2,322.9 434.4,334.5 451.6,344.9" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>B3 → F1</title></path>
-<path data-from="B3" data-to="F3" d="M278.1,311.9 C260.7,320.9 244.6,333.1 234.3,349.6 222.5,368.6 220.5,382.4 234.3,400.0 234.5,400.2 323.5,422.1 395.0,439.6" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>B3 → F3</title></path>
-<path data-from="B3" data-to="F4" d="M438.7,299.4 C497.1,309.2 569.0,325.8 587.3,349.6 604.9,372.5 577.0,478.3 571.3,487.4 563.6,499.7 552.5,510.4 540.8,519.2" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>B3 → F4</title></path>
-<path data-from="B4" data-to="C1" d="M113.4,400.0 C114.5,408.8 115.8,418.8 117.0,428.2" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>B4 → C1</title></path>
-<path data-from="B4" data-to="D4" d="M151.6,400.5 C169.6,411.4 190.6,424.5 209.3,437.0 296.3,495.2 308.2,525.1 400.3,574.8 498.9,628.0 620.7,671.3 701.5,697.1" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>B4 → D4</title></path>
-<path data-from="B5" data-to="D4" d="M834.8,575.0 C825.5,605.4 809.5,657.4 799.2,691.1" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>B5 → D4</title></path>
-<path data-from="B6" data-to="F4" d="M771.5,313.0 C782.5,323.0 793.4,335.5 799.3,349.6 822.9,406.1 838.9,440.7 799.3,487.4 766.9,525.6 626.1,513.7 577.3,524.4 577.0,524.5 576.7,524.5 576.5,524.6" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>B6 → F4</title></path>
-<path data-from="C1" data-to="C2" d="M124.4,487.4 C125.5,496.2 126.8,506.2 128.0,515.6" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>C1 → C2</title></path>
-<path data-from="C2" data-to="C3" d="M165.2,575.1 C178.5,584.9 193.8,596.3 207.7,606.6" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>C2 → C3</title></path>
-<path data-from="C2" data-to="E4" d="M127.4,575.2 C120.8,615.4 113.8,696.4 150.3,749.6 159.6,763.2 172.9,773.9 187.3,782.3" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>C2 → E4</title></path>
-<path data-from="C3" data-to="D4" d="M327.5,656.2 C337.8,658.3 348.3,660.4 358.3,662.2 476.3,683.4 613.5,701.8 700.9,712.8" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>C3 → D4</title></path>
-<path data-from="C3" data-to="E1" d="M244.7,662.2 C243.8,671.0 242.8,681.0 241.8,690.4" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>C3 → E1</title></path>
-<path data-from="C3" data-to="E3" d="M295.4,662.5 C315.4,672.6 338.7,684.4 359.4,695.0" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>C3 → E3</title></path>
-<path data-from="D1" data-to="D5" d="M1170.4,400.0 C1163.5,409.3 1155.6,420.1 1148.3,429.9" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>D1 → D5</title></path>
-<path data-from="D2" data-to="D5" d="M1043.9,400.3 C1057.1,410.1 1072.3,421.5 1086.0,431.8" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>D2 → D5</title></path>
-<path data-from="D3" data-to="D4" d="M986.8,575.0 C945.2,606.2 873.2,660.3 828.6,693.9" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>D3 → D4</title></path>
-<path data-from="D4" data-to="D6" d="M855.5,750.0 C883.7,760.4 916.6,772.7 945.5,783.4" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>D4 → D6</title></path>
-<path data-from="E2" data-to="D4" d="M682.8,575.0 C704.8,605.6 742.6,658.3 766.7,692.0" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>E2 → D4</title></path>
-<path data-from="E2" data-to="E3" d="M629.7,575.2 C584.4,606.5 506.0,660.7 457.6,694.1" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>E2 → E3</title></path>
-<path data-from="D5" data-to="D6" d="M1122.7,487.9 C1120.0,510.7 1115.1,545.4 1107.3,574.8 1087.6,649.6 1053.1,733.7 1033.6,778.5" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>D5 → D6</title></path>
-<path data-from="E3" data-to="E4" d="M374.9,749.9 C358.4,759.9 339.1,771.5 321.9,781.9" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>E3 → E4</title></path>
-<path data-from="F1" data-to="F3" d="M494.7,400.0 C493.1,408.9 491.2,419.0 489.4,428.5" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>F1 → F3</title></path>
-<path data-from="F2" data-to="F3" d="M368.4,400.3 C387.5,410.4 409.7,422.1 429.4,432.6" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>F2 → F3</title></path>
-<path data-from="F3" data-to="F4" d="M484.7,487.4 C485.2,496.2 485.8,506.2 486.4,515.6" fill="none" stroke="#8591a1" stroke-width="1.6" marker-end="url(#tip)"><title>F3 → F4</title></path>
-<a data-key="A1" href="https://josiahpark.github.io/farey-lean-formalization/#A1" transform="translate(711.3 374.8)" aria-label="A1 Energy positivity, Verified"><title>A1 · For any positive-node list, the sum of squared deviations from k/m is nonnegative.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#d7eedf" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#16583c">A1 · VERIFIED</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Energy positivity</text></a>
-<a data-key="A2" href="https://josiahpark.github.io/farey-lean-formalization/#A2" transform="translate(711.3 462.2)" aria-label="A2 Rank error, Verified"><title>A2 · For m &gt; 0, the mean squared error of predicting k by m aₖ equals m E.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#d7eedf" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#16583c">A2 · VERIFIED</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Rank error</text></a>
-<a data-key="A3" href="https://josiahpark.github.io/farey-lean-formalization/#A3" transform="translate(861.3 112.6)" aria-label="A3 Cell integration, Verified"><title>A3 · Expand the difference of endpoint cubes divided by three as the quadratic cell error plus its linear and constant terms for m ≠ 0.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#d7eedf" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#16583c">A3 · VERIFIED</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Cell integration</text></a>
-<a data-key="A4" href="https://josiahpark.github.io/farey-lean-formalization/#A4" transform="translate(1038.3 112.6)" aria-label="A4 Cancellation, Verified"><title>A4 · Assuming both node sums equal (m+1)/2, the sum of aₖ − k/m vanishes.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#d7eedf" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#16583c">A4 · VERIFIED</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Cancellation</text></a>
-<a data-key="A5" href="https://josiahpark.github.io/farey-lean-formalization/#A5" transform="translate(720.3 25.2)" aria-label="A5 Farey reflection, Ready"><title>A5 · Construct the ordered reduced nodes of order n, omit zero and retain one. Prove the two sum hypotheses of A4 from reflection and the arithmetic series.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffedce" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#794807">A5 · READY</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Farey reflection</text></a>
-<a data-key="A6" href="https://josiahpark.github.io/farey-lean-formalization/#A6" transform="translate(852.3 200.0)" aria-label="A6 Transport formula, Waiting"><title>A6 · Prove (1.1), W₂² = E/m + 1/(3m²), for the empirical measure and uniform measure using the monotone coupling.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">A6 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Transport formula</text></a>
-<a data-key="B1" href="https://josiahpark.github.io/farey-lean-formalization/#B1" transform="translate(614.3 112.6)" aria-label="B1 Ramanujan sums, Waiting"><title>B1 · Rewrite the exponential sum over positive Farey nodes as the sum of d M(n/d) over divisors d of h with d ≤ n.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">B1 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Ramanujan sums</text></a>
-<a data-key="B2" href="https://josiahpark.github.io/farey-lean-formalization/#B2" transform="translate(614.3 200.0)" aria-label="B2 Parseval step, Waiting"><title>B2 · Compute the centered discrepancy integral both by intervals and by Fourier coefficients to obtain 12mE + 1 = vᵀGv.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">B2 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Parseval step</text></a>
-<a data-key="B3" href="https://josiahpark.github.io/farey-lean-formalization/#B3" transform="translate(358.3 287.4)" aria-label="B3 Divisor squares, Waiting"><title>B3 · Factor gcd(a,b)² by Jordan totients and obtain vᵀGv = ∑ w(d) F(n/d)² with the paper’s weight bounds. This completes Lemma 2.1 with B2.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">B3 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Divisor squares</text></a>
-<a data-key="B4" href="https://josiahpark.github.io/farey-lean-formalization/#B4" transform="translate(110.3 374.8)" aria-label="B4 Signed transform, Waiting"><title>B4 · Construct the signed arithmetic sum and identify its Mellin transform and the poles relevant to zero detection.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">B4 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Signed transform</text></a>
-<a data-key="B5" href="https://josiahpark.github.io/farey-lean-formalization/#B5" transform="translate(842.3 549.6)" aria-label="B5 Positivity, Ready"><title>B5 · Lemma 2.2. Prove singularity at the finite real abscissa of convergence for the nonnegative transforms used here.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffedce" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#794807">B5 · READY</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Positivity</text></a>
-<a data-key="B6" href="https://josiahpark.github.io/farey-lean-formalization/#B6" transform="translate(737.3 287.4)" aria-label="B6 Sobolev error, Waiting"><title>B6 · Prove (1.2) by integration by parts, including the equality case in the Sobolev seminorm unit ball.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">B6 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Sobolev error</text></a>
-<a data-key="C1" href="https://josiahpark.github.io/farey-lean-formalization/#C1" transform="translate(121.3 462.2)" aria-label="C1 Gaussian integral, Waiting"><title>C1 · Justify Mellin inversion and Gaussian smoothing for V, including the integrable majorants.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">C1 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Gaussian integral</text></a>
-<a data-key="C2" href="https://josiahpark.github.io/farey-lean-formalization/#C2" transform="translate(132.3 549.6)" aria-label="C2 Truncation error, Waiting"><title>C2 · Bound the errors from replacing the reciprocal zeta factor by the finite Möbius polynomial and truncating the contour.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">C2 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Truncation error</text></a>
-<a data-key="C3" href="https://josiahpark.github.io/farey-lean-formalization/#C3" transform="translate(247.3 637.0)" aria-label="C3 Theorem 3.1, Waiting"><title>C3 · For each fixed K ≥ 1, prove J_K(X) + V*(X)/√X = O_K((log X)^(−K−1/2)).</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">C3 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Theorem 3.1</text></a>
-<a data-key="D1" href="https://josiahpark.github.io/farey-lean-formalization/#D1" transform="translate(1188.3 374.8)" aria-label="D1 Negative part, Verified"><title>D1 · For nonnegative B, the lower bound −B(n) ≤ J(n) for n ≥ 1 is equivalent to max(0,−J(n)) ≤ B(n).</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#d7eedf" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#16583c">D1 · VERIFIED</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Negative part</text></a>
-<a data-key="D2" href="https://josiahpark.github.io/farey-lean-formalization/#D2" transform="translate(1011.3 374.8)" aria-label="D2 Finite prefix, Verified"><title>D2 · For strictly positive W, extend a tail bound J(n) ≥ −C W(n) to n ≥ 1 by increasing the constant.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#d7eedf" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#16583c">D2 · VERIFIED</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Finite prefix</text></a>
-<a data-key="D3" href="https://josiahpark.github.io/farey-lean-formalization/#D3" transform="translate(1019.3 549.6)" aria-label="D3 Quadrature, Ready"><title>D3 · Lemma 4.1. Prove the holomorphic continuation of the sampled Gaussian quadrature error with weights (2a/3)n^(−1/3).</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffedce" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#794807">D3 · READY</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Quadrature</text></a>
-<a data-key="D4" href="https://josiahpark.github.io/farey-lean-formalization/#D4" transform="translate(789.3 724.4)" aria-label="D4 Exact exponent, Waiting"><title>D4 · Theorem 4.2. For 0 &lt; a ≤ (9π²)^(1/3), show the limsup of log(1 + max(0,−J_K(Xₙ))) / log Xₙ equals Θ − 1/2, including the subpower reconstruction variant.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">D4 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Exact exponent</text></a>
-<a data-key="E2" href="https://josiahpark.github.io/farey-lean-formalization/#E2" transform="translate(665.3 549.6)" aria-label="E2 Local reciprocal, Ready"><title>E2 · Lemma 5.2. Derive the local reciprocal estimate in the indicated zero-free half-plane.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffedce" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#794807">E2 · READY</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Local reciprocal</text></a>
-<a data-key="D5" href="https://josiahpark.github.io/farey-lean-formalization/#D5" transform="translate(1125.3 462.2)" aria-label="D5 Limsup criterion, Ready"><title>D5 · Show that vanishing of this nonnegative limsup is equivalent to the family of lower bounds for every ε &gt; 0.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffedce" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#794807">D5 · READY</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Limsup criterion</text></a>
-<a data-key="D6" href="https://josiahpark.github.io/farey-lean-formalization/#D6" transform="translate(1019.3 811.8)" aria-label="D6 Corollary 4.3, Waiting"><title>D6 · Use zero symmetry to deduce RH iff for every ε &gt; 0 a constant C exists with J_K(Xₙ) ≥ −C Xₙ^ε for all n ≥ 1.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">D6 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Corollary 4.3</text></a>
-<a data-key="E1" href="https://josiahpark.github.io/farey-lean-formalization/#E1" transform="translate(238.3 724.4)" aria-label="E1 Mertens transfer, Waiting"><title>E1 · Theorem 5.1. Under RH and the cited Mertens inputs, transfer each envelope to the Farey quantities.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">E1 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Mertens transfer</text></a>
-<a data-key="E3" href="https://josiahpark.github.io/farey-lean-formalization/#E3" transform="translate(415.3 724.4)" aria-label="E3 Smoothed bound, Waiting"><title>E3 · Theorem 5.3. Under RH, prove (5.6) with its explicit constants and deduce (5.7).</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">E3 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Smoothed bound</text></a>
-<a data-key="E4" href="https://josiahpark.github.io/farey-lean-formalization/#E4" transform="translate(274.3 811.8)" aria-label="E4 Explicit cutoff, Waiting"><title>E4 · Corollary 5.4. Under RH, verify (5.8) for log X ≥ 2 × 10⁷ with the original H and T.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">E4 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Explicit cutoff</text></a>
-<a data-key="E5" href="https://josiahpark.github.io/farey-lean-formalization/#E5" transform="translate(1029.3 200.0)" aria-label="E5 Inert primes, Ready"><title>E5 · Theorem 6.1. Assuming Dirichlet GRH, prove (6.4) and (6.5), including removal of higher prime powers.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffedce" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#794807">E5 · READY</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Inert primes</text></a>
-<a data-key="F1" href="https://josiahpark.github.io/farey-lean-formalization/#F1" transform="translate(499.3 374.8)" aria-label="F1 Weak Mertens, Waiting"><title>F1 · Theorem 7.1. Prove the equivalence of (7.1), (7.2) and the logarithmic dyadic Farey sum (7.3) without assuming RH.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">F1 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Weak Mertens</text></a>
-<a data-key="F2" href="https://josiahpark.github.io/farey-lean-formalization/#F2" transform="translate(322.3 374.8)" aria-label="F2 Spectral input, Ready"><title>F2 · Lemma 7.2. Under RH, simplicity and (7.6), establish the spectral approximation needed for the mean square.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffedce" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#794807">F2 · READY</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Spectral input</text></a>
-<a data-key="F3" href="https://josiahpark.github.io/farey-lean-formalization/#F3" transform="translate(483.3 462.2)" aria-label="F3 Density limit, Waiting"><title>F3 · Theorem 7.3. Under the same hypotheses, obtain the natural-density asymptotic with the specified spectral constant.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">F3 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Density limit</text></a>
-<a data-key="F4" href="https://josiahpark.github.io/farey-lean-formalization/#F4" transform="translate(488.3 549.6)" aria-label="F4 Consequences, Waiting"><title>F4 · Corollary 7.4. Prove the pointwise estimate and track the resulting transport, quadrature, rank and counting bounds.</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="#ffffff" stroke="#acb7bd"/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#475569">F4 · WAITING</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">Consequences</text></a>
-</svg></div>
-<small>Arrows run from an input to the result that uses it. Select a node to trace its paths. These are paper and work-plan links, not Lean import dependencies.</small>
-</div>
-<aside aria-label="Proof details"><div id="details"><button id="close">Close ×</button><select aria-label="Work item"></select><article aria-live="polite"></article></div></aside></main>
-<dialog aria-label="Proof details"></dialog>
-<noscript>Enable JavaScript or open the proof checklist above.</noscript>
+/* Layout (same language as the steklov-lean map and the entropy-quotients-lean roadmap): header strip, then a pannable SVG map (roadmap sections as horizontal bands, paper results as a spine at right), detail drawer at right / bottom on phones */
+:root{
+  --bg:#f3f4f1; --panel:#fbfbf9; --ink:#1d2430; --muted:#5d6675; --rule:#d6d9d2; --band:#e9ebe5;
+  --paper:#2e8a57; --paperbg:#d7eedf; --cond:#c48413; --condbg:#f7e6c2; --supp:#8b93a1; --suppbg:#e3e6ea;
+  --open:#c0392f; --openbg:#f6dcd8; --ext:#1f5fa8; --extbg:#dbe9f7; --accent:#2b4a7a; --edge:#7b8698;
+  --given:#6a3fb5; --givenbg:#e8def8;
+  --display:"Newsreader", Georgia, serif; --body:"IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif; --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14181f; --panel:#1b2029; --ink:#e4e7ec; --muted:#9aa3b2; --rule:#2e3542; --band:#1a1f27;
+  --paper:#5cc08a; --paperbg:#1e3a2b; --cond:#e6a93c; --condbg:#3d3018; --supp:#8e97a6; --suppbg:#262c36;
+  --open:#ef6b5f; --openbg:#3e2220; --ext:#7fb0ec; --extbg:#1c2c40; --accent:#8fb0e6; --edge:#7f8aa0; --given:#b79cf0; --givenbg:#2d2440; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181f; --panel:#1b2029; --ink:#e4e7ec; --muted:#9aa3b2; --rule:#2e3542; --band:#1a1f27;
+  --paper:#5cc08a; --paperbg:#1e3a2b; --cond:#e6a93c; --condbg:#3d3018; --supp:#8e97a6; --suppbg:#262c36;
+  --open:#ef6b5f; --openbg:#3e2220; --ext:#7fb0ec; --extbg:#1c2c40; --accent:#8fb0e6; --edge:#7f8aa0; --given:#b79cf0; --givenbg:#2d2440; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;display:flex;flex-direction:column}
+header{padding-block:14px 10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-end}
+header>div{min-width:0}
+h1{font-family:var(--display);font-weight:600;font-size:26px;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:13px;margin-top:2px;max-width:66ch}
+.sub a{color:inherit}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.stat b{display:block;font-family:var(--mono);font-size:18px;font-weight:500}
+.stat span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stat.link{cursor:pointer}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--rule)}
+.chip{font:inherit;font-size:12.5px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed="true"]{border-color:var(--ink)}
+.chip[aria-pressed="false"]{opacity:.5}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible,.tl:focus-visible,.ref:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+input[type=search]{font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);min-width:0;width:200px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:6px;padding:4px 9px;cursor:pointer}
+.spacer{flex:1}
+main{flex:1;display:flex;min-height:0;position:relative}
+#wrap{flex:1;overflow:auto;min-width:0;cursor:grab}
+#wrap.drag{cursor:grabbing}
+svg{display:block}
+.bandlbl{font-family:var(--body);font-weight:600;font-size:12px;letter-spacing:.07em;text-transform:uppercase;fill:var(--muted)}
+.bandref{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+.node rect.box{fill:var(--panel);stroke:var(--rule);stroke-width:1}
+.node.next rect.box{stroke:var(--accent);stroke-width:2}
+.node.skipped rect.box,.node.decision rect.box{stroke-dasharray:4 3}
+.node text.id{font-family:var(--mono);font-size:11px;font-weight:500;fill:var(--ink)}
+.node text.nm{font-family:var(--mono);font-size:10.5px;fill:var(--ink)}
+.node text.ct{font-family:var(--body);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;fill:var(--muted)}
+.node text.ct.nx{fill:var(--accent);font-weight:600}
+.node{cursor:pointer}
+.node:hover rect.box,.node.sel rect.box{stroke:var(--ink);stroke-width:2}
+.node.dim,.rnode.dim{opacity:.18}
+.edge{fill:none;stroke:var(--edge);stroke-width:1;opacity:.45}
+.edge.hot{stroke:var(--accent);opacity:1;stroke-width:2}
+.edge.dim,.redge.dim{opacity:.06}
+.redge{fill:none;stroke-dasharray:4 3;stroke-width:1.2;opacity:.6}
+.redge.hot{opacity:1;stroke-width:2}
+.rnode{cursor:pointer}
+.rnode rect{stroke-width:1.5}
+.rnode.proved rect{fill:var(--paperbg);stroke:var(--paper)}
+.rnode.stated rect{fill:var(--condbg);stroke:var(--cond)}
+.rnode.conditional rect{fill:var(--givenbg);stroke:var(--given)}
+.rnode.missing rect{fill:var(--suppbg);stroke:var(--supp);stroke-dasharray:4 3}
+.rnode.external rect{fill:var(--extbg);stroke:var(--ext);stroke-dasharray:4 3}
+.rnode.main rect{stroke-width:2.5}
+.rnode:hover rect,.rnode.sel rect{stroke:var(--ink)}
+.rnode text.rt{font-family:var(--display);font-size:14px;font-weight:600;fill:var(--ink)}
+.rnode text{font-family:var(--body);font-size:11.5px;fill:var(--ink)}
+.small{font-family:var(--body);font-size:11px;fill:var(--muted)}
+aside{width:380px;max-width:100%;border-left:1px solid var(--rule);background:var(--panel);overflow:auto;padding-block:14px 24px;padding-left:16px;padding-right:max(16px,env(safe-area-inset-right,0px))}
+aside h2{font-family:var(--display);font-size:20px;margin:0 0 2px;font-weight:600;word-break:break-word}
+aside h3{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:16px 0 4px;font-weight:600}
+aside .area{color:var(--muted);font-size:12px;margin-bottom:10px}
+aside p{line-height:1.45;margin:0 0 8px}
+aside code,.hint code{font-family:var(--mono);font-size:11.5px;background:var(--band);padding:0 3px;border-radius:2px;word-break:break-word}
+aside a{color:var(--accent)}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--band);margin:6px 0 12px}
+.pill{display:inline-block;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;border-radius:3px;padding:1px 5px;margin-right:6px;vertical-align:1px}
+.p-done,.p-proved{background:var(--paperbg);color:var(--paper)} .p-written,.p-stated{background:var(--condbg);color:var(--cond)} .p-open,.p-missing{background:var(--suppbg);color:var(--supp)} .p-skipped,.p-decision{background:var(--band);color:var(--muted);outline:1px dashed var(--muted)} .p-next{background:var(--accent);color:var(--panel)} .p-external{background:var(--extbg);color:var(--ext)} .p-conditional{background:var(--givenbg);color:var(--given)} .p-failing{background:var(--openbg);color:var(--open)}
+.note{border-left:3px solid var(--cond);background:var(--condbg);padding:6px 9px;margin:8px 0;font-size:13px;line-height:1.4;border-radius:0 4px 4px 0}
+.note.plain{border-left-color:var(--rule);background:var(--band)}
+.step{margin:12px 0 4px;font-size:13px;line-height:1.4}
+.step .mk{color:var(--paper);font-weight:700}
+.refs{display:flex;flex-wrap:wrap;gap:6px}
+.ref{font:inherit;font-family:var(--mono);font-size:11.5px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:4px;padding:2px 7px;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.hint{color:var(--muted);font-size:13px;line-height:1.45}
+.hint ul{padding-left:18px;margin:4px 0}
+.src{font-size:12px;color:var(--muted);margin-top:14px;border-top:1px solid var(--rule);padding-top:8px}
+@media (max-width:760px){main{flex-direction:column} #wrap{flex:none;height:55vh} aside{width:auto;border-left:0;border-top:1px solid var(--rule);max-height:45vh;padding-left:max(16px,env(safe-area-inset-left,0px))} input[type=search]{width:140px}}
+@media (prefers-reduced-motion:no-preference){.node rect.box,.edge,.redge{transition:opacity .15s,stroke .15s}}
+aside{font-size:16px;overflow-wrap:anywhere}
+.ref{font-size:13px;min-height:28px;max-width:100%;text-align:left}
+.btn,.chip{min-height:32px;display:inline-flex;align-items:center;text-decoration:none}
+.node:focus-visible rect,.rnode:focus-visible rect{stroke:var(--accent);stroke-width:3}
+#side .refs{margin-bottom:10px}
+#side .src{font:12px var(--mono)}
+#side h3{font-size:12px}
+#side h2{font-size:24px}
+#wrap{min-height:0}
+@media(max-width:760px){
+body{height:100dvh}header{gap:5px;padding:9px 12px}h1{font-size:22px}
+.stats{gap:12px}.stat b{font-size:14px}.stat span{font-size:10px}
+.controls{gap:5px;padding:6px 10px}.controls .spacer,#nextchip{display:none!important}
+#wrap{height:auto;flex:1 1 52%}aside{flex:1 1 48%;max-height:none;min-height:0;padding:12px}
+.sub{font-size:12px}.chip,.btn{padding:4px 7px}
+}
+</style>
+
 <script>
-const data={"A1": {"label": "Energy positivity", "statement": "For any positive-node list, the sum of squared deviations from k/m is nonnegative.", "deps": [], "path": "Farey/Discrepancy.lean", "names": ["energy_nonneg"], "state": "Verified"}, "A2": {"label": "Rank error", "statement": "For m > 0, the mean squared error of predicting k by m aₖ equals m E.", "deps": ["A1"], "path": "Farey/Discrepancy.lean", "names": ["rank_error"], "state": "Verified"}, "A3": {"label": "Cell integration", "statement": "Expand the difference of endpoint cubes divided by three as the quadratic cell error plus its linear and constant terms for m ≠ 0.", "deps": [], "path": "Farey/Discrepancy.lean", "names": ["cell_error"], "state": "Verified"}, "A4": {"label": "Cancellation", "statement": "Assuming both node sums equal (m+1)/2, the sum of aₖ − k/m vanishes.", "deps": [], "path": "Farey/Discrepancy.lean", "names": ["reflection_sum"], "state": "Verified"}, "A5": {"label": "Farey reflection", "statement": "Construct the ordered reduced nodes of order n, omit zero and retain one. Prove the two sum hypotheses of A4 from reflection and the arithmetic series.", "deps": [], "path": "Farey/Nodes.lean", "names": [], "state": "Ready"}, "A6": {"label": "Transport formula", "statement": "Prove (1.1), W₂² = E/m + 1/(3m²), for the empirical measure and uniform measure using the monotone coupling.", "deps": ["A3", "A4", "A5"], "path": "Farey/Transport.lean", "names": [], "state": "Waiting"}, "B1": {"label": "Ramanujan sums", "statement": "Rewrite the exponential sum over positive Farey nodes as the sum of d M(n/d) over divisors d of h with d ≤ n.", "deps": ["A5"], "path": "Farey/Quadratic.lean", "names": [], "state": "Waiting"}, "B2": {"label": "Parseval step", "statement": "Compute the centered discrepancy integral both by intervals and by Fourier coefficients to obtain 12mE + 1 = vᵀGv.", "deps": ["B1"], "path": "Farey/Quadratic.lean", "names": [], "state": "Waiting"}, "B3": {"label": "Divisor squares", "statement": "Factor gcd(a,b)² by Jordan totients and obtain vᵀGv = ∑ w(d) F(n/d)² with the paper’s weight bounds. This completes Lemma 2.1 with B2.", "deps": ["B2"], "path": "Farey/Quadratic.lean", "names": [], "state": "Waiting"}, "B4": {"label": "Signed transform", "statement": "Construct the signed arithmetic sum and identify its Mellin transform and the poles relevant to zero detection.", "deps": ["B3"], "path": "Farey/Mellin.lean", "names": [], "state": "Waiting"}, "B5": {"label": "Positivity", "statement": "Lemma 2.2. Prove singularity at the finite real abscissa of convergence for the nonnegative transforms used here.", "deps": [], "path": "Farey/Positivity.lean", "names": [], "state": "Ready"}, "B6": {"label": "Sobolev error", "statement": "Prove (1.2) by integration by parts, including the equality case in the Sobolev seminorm unit ball.", "deps": ["A5", "A6", "B2"], "path": "Farey/Transport.lean", "names": [], "state": "Waiting"}, "C1": {"label": "Gaussian integral", "statement": "Justify Mellin inversion and Gaussian smoothing for V, including the integrable majorants.", "deps": ["B4"], "path": "Farey/Gaussian.lean", "names": [], "state": "Waiting"}, "C2": {"label": "Truncation error", "statement": "Bound the errors from replacing the reciprocal zeta factor by the finite Möbius polynomial and truncating the contour.", "deps": ["C1"], "path": "Farey/Gaussian.lean", "names": [], "state": "Waiting"}, "C3": {"label": "Theorem 3.1", "statement": "For each fixed K ≥ 1, prove J_K(X) + V*(X)/√X = O_K((log X)^(−K−1/2)).", "deps": ["C2"], "path": "Farey/Gaussian.lean", "names": [], "state": "Waiting"}, "D1": {"label": "Negative part", "statement": "For nonnegative B, the lower bound −B(n) ≤ J(n) for n ≥ 1 is equivalent to max(0,−J(n)) ≤ B(n).", "deps": [], "path": "Farey/Sampling.lean", "names": ["one_sided_iff"], "state": "Verified"}, "D2": {"label": "Finite prefix", "statement": "For strictly positive W, extend a tail bound J(n) ≥ −C W(n) to n ≥ 1 by increasing the constant.", "deps": [], "path": "Farey/Sampling.lean", "names": ["absorb_prefix"], "state": "Verified"}, "D3": {"label": "Quadrature", "statement": "Lemma 4.1. Prove the holomorphic continuation of the sampled Gaussian quadrature error with weights (2a/3)n^(−1/3).", "deps": [], "path": "Farey/Quadrature.lean", "names": [], "state": "Ready"}, "D4": {"label": "Exact exponent", "statement": "Theorem 4.2. For 0 < a ≤ (9π²)^(1/3), show the limsup of log(1 + max(0,−J_K(Xₙ))) / log Xₙ equals Θ − 1/2, including the subpower reconstruction variant.", "deps": ["B4", "B5", "C3", "D3", "E2"], "path": "Farey/Exponent.lean", "names": [], "state": "Waiting"}, "D5": {"label": "Limsup criterion", "statement": "Show that vanishing of this nonnegative limsup is equivalent to the family of lower bounds for every ε > 0.", "deps": ["D1", "D2"], "path": "Farey/Sampling.lean", "names": [], "state": "Ready"}, "D6": {"label": "Corollary 4.3", "statement": "Use zero symmetry to deduce RH iff for every ε > 0 a constant C exists with J_K(Xₙ) ≥ −C Xₙ^ε for all n ≥ 1.", "deps": ["D4", "D5"], "path": "Farey/Criterion.lean", "names": [], "state": "Waiting"}, "E1": {"label": "Mertens transfer", "statement": "Theorem 5.1. Under RH and the cited Mertens inputs, transfer each envelope to the Farey quantities.", "deps": ["B3", "C3"], "path": "Farey/Bounds.lean", "names": [], "state": "Waiting"}, "E2": {"label": "Local reciprocal", "statement": "Lemma 5.2. Derive the local reciprocal estimate in the indicated zero-free half-plane.", "deps": [], "path": "Farey/Reciprocal.lean", "names": [], "state": "Ready"}, "E3": {"label": "Smoothed bound", "statement": "Theorem 5.3. Under RH, prove (5.6) with its explicit constants and deduce (5.7).", "deps": ["E2", "C3"], "path": "Farey/Bounds.lean", "names": [], "state": "Waiting"}, "E4": {"label": "Explicit cutoff", "statement": "Corollary 5.4. Under RH, verify (5.8) for log X ≥ 2 × 10⁷ with the original H and T.", "deps": ["E3", "C2"], "path": "Farey/Bounds.lean", "names": [], "state": "Waiting"}, "E5": {"label": "Inert primes", "statement": "Theorem 6.1. Assuming Dirichlet GRH, prove (6.4) and (6.5), including removal of higher prime powers.", "deps": [], "path": "Farey/InertPrimes.lean", "names": [], "state": "Ready"}, "F1": {"label": "Weak Mertens", "statement": "Theorem 7.1. Prove the equivalence of (7.1), (7.2) and the logarithmic dyadic Farey sum (7.3) without assuming RH.", "deps": ["B3"], "path": "Farey/MeanSquare.lean", "names": [], "state": "Waiting"}, "F2": {"label": "Spectral input", "statement": "Lemma 7.2. Under RH, simplicity and (7.6), establish the spectral approximation needed for the mean square.", "deps": [], "path": "Farey/Spectrum.lean", "names": [], "state": "Ready"}, "F3": {"label": "Density limit", "statement": "Theorem 7.3. Under the same hypotheses, obtain the natural-density asymptotic with the specified spectral constant.", "deps": ["F2", "B3", "F1"], "path": "Farey/Density.lean", "names": [], "state": "Waiting"}, "F4": {"label": "Consequences", "statement": "Corollary 7.4. Prove the pointwise estimate and track the resulting transport, quadrature, rank and counting bounds.", "deps": ["F3", "A2", "A6", "B6", "B3"], "path": "Farey/Applications.lean", "names": [], "state": "Waiting"}},audit={"energy_nonneg": {"source": "Farey/Discrepancy.lean#L9", "axioms": ["Classical.choice", "Quot.sound", "propext"]}, "rank_error": {"source": "Farey/Discrepancy.lean#L13", "axioms": ["Classical.choice", "Quot.sound", "propext"]}, "cell_error": {"source": "Farey/Discrepancy.lean#L25", "axioms": ["Classical.choice", "Quot.sound", "propext"]}, "reflection_sum": {"source": "Farey/Discrepancy.lean#L32", "axioms": ["Classical.choice", "Quot.sound", "propext"]}, "one_sided_iff": {"source": "Farey/Sampling.lean#L6", "axioms": ["Classical.choice", "Quot.sound", "propext"]}, "absorb_prefix": {"source": "Farey/Sampling.lean#L17", "axioms": ["Classical.choice", "Quot.sound", "propext"]}},groups=[["A", "Discrepancy and transport", "§1"], ["B", "Quadratic form and Mellin transform", "§2"], ["C", "Gaussian reconstruction", "§3"], ["D", "Sparse sampling and the RH criterion", "§4"], ["E", "Conditional estimates", "§§5–6"], ["F", "Mean squares and applications", "§7"]]
-const $=s=>document.querySelector(s),keys=Object.keys(data),mobile=matchMedia('(max-width:850px)')
-const picker=$('select'),panel=$('article'),drawer=$('dialog'),details=$('#details')
-const first=keys.find(k=>data[k].state==='Ready')||keys[0]
-let chosen=first,filter='All'
-function make(parent,tag,text,cls=''){
- const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e
-}
-function status(parent,a){
- make(parent,'span',({Verified:'✓ ',Ready:'● ',Waiting:'○ '})[a.state]+a.state,'state '+a.state)
-}
-const matches=(key,f)=>f==='All'||data[key].state===f
-$('#count').textContent=keys.filter(k=>matches(k,'Verified')).length+' of '+keys.length+' work items verified'
-for(const f of ['All','Ready','Verified','Waiting']){
- const b=make($('nav'),'button',f+' · '+keys.filter(k=>matches(k,f)).length)
- b.dataset.filter=f;b.onclick=()=>apply(f);$('nav').insertBefore(b,$('nav a'))
-}
-for(const [id,title,ref] of groups){
- const block=make($('#map'),'section','')
- make(block,'h2',ref+'  ·  '+title)
- const grid=make(block,'div','','grid')
- for(const k of keys.filter(k=>k.startsWith(id))){
-  const a=data[k],b=make(grid,'button','','card');b.id=k
-  const top=make(b,'span','','line');make(top,'small',k);status(top,a)
-  make(b,'span',a.label);b.onclick=()=>show(k)
-  picker.add(new Option(k+' · '+a.label,k))
+const requestedView=new URLSearchParams(location.search).get('view');
+if(requestedView==='graph'||requestedView==='cards')location.replace('explorer.html'+location.search+location.hash);
+</script></head>
+<body>
+<header>
+  <div>
+    <h1>Farey verification roadmap</h1>
+    <div class="sub">Josiah Park · <a href="https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/main/Farey_Discrepancy_Mean_Sq.pdf">Manuscript</a> · <a href="https://github.com/JosiahPark/farey-lean-formalization/blob/main/ROADMAP.md">Checklist</a> · <a href="https://github.com/JosiahPark/farey-lean-formalization/blob/main/verification/STATUS.md">Axiom audit</a></div>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+<div class="controls">
+  <button class="chip" data-f="done" aria-pressed="true"><span class="dot" style="background:var(--paper)"></span>Verified</button>
+  <button class="chip" data-f="written" aria-pressed="true"><span class="dot" style="background:var(--cond)"></span>Ready</button>
+  <button class="chip" data-f="open" aria-pressed="true"><span class="dot" style="background:var(--supp)"></span>Waiting</button>
+  <span class="chip" id="nextchip" style="cursor:default"><span class="dot" style="background:var(--panel);border:2px solid var(--accent)"></span>Next item</span>
+  <a class="btn" id="graphLink" href="explorer.html?view=graph">Dependency graph</a>
+  <a class="btn" id="cardsLink" href="explorer.html">Work items</a>
+  <span class="spacer"></span>
+  <input type="search" id="q" placeholder="Find item or theorem" aria-label="Find item or theorem">
+  <button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="zfit">Fit</button>
+</div>
+<main>
+  <div id="wrap"><svg id="map" role="group" aria-label="Roadmap items by section, with the paper results they feed"></svg></div>
+  <aside id="side" aria-live="polite"></aside>
+</main>
+<script>
+
+/* Adapted from JosiahPark/stealth-non-lattice, stealth-lean/docs/roadmap.html.
+   The build supplies the Farey declarations, statements and result mappings. */
+const REPO="JosiahPark/farey-lean-formalization", BASE="";
+const cards={"A1": {"label": "Energy positivity", "statement": "For any positive-node list, the sum of squared deviations from k/m is nonnegative.", "deps": [], "path": "Farey/Discrepancy.lean", "names": ["energy_nonneg"], "state": "Verified"}, "A2": {"label": "Rank error", "statement": "For m > 0, the mean squared error of predicting k by m aₖ equals m E.", "deps": ["A1"], "path": "Farey/Discrepancy.lean", "names": ["rank_error"], "state": "Verified"}, "A3": {"label": "Cell integration", "statement": "Expand the difference of endpoint cubes divided by three as the quadratic cell error plus its linear and constant terms for m ≠ 0.", "deps": [], "path": "Farey/Discrepancy.lean", "names": ["cell_error"], "state": "Verified"}, "A4": {"label": "Cancellation", "statement": "Assuming both node sums equal (m+1)/2, the sum of aₖ − k/m vanishes.", "deps": [], "path": "Farey/Discrepancy.lean", "names": ["reflection_sum"], "state": "Verified"}, "A5": {"label": "Farey reflection", "statement": "Construct the ordered reduced nodes of order n, omit zero and retain one. Prove the two sum hypotheses of A4 from reflection and the arithmetic series.", "deps": [], "path": "Farey/Nodes.lean", "names": [], "state": "Ready"}, "A6": {"label": "Transport formula", "statement": "Prove (1.1), W₂² = E/m + 1/(3m²), for the empirical measure and uniform measure using the monotone coupling.", "deps": ["A3", "A4", "A5"], "path": "Farey/Transport.lean", "names": [], "state": "Waiting"}, "B1": {"label": "Ramanujan sums", "statement": "Rewrite the exponential sum over positive Farey nodes as the sum of d M(n/d) over divisors d of h with d ≤ n.", "deps": ["A5"], "path": "Farey/Quadratic.lean", "names": [], "state": "Waiting"}, "B2": {"label": "Parseval step", "statement": "Compute the centered discrepancy integral both by intervals and by Fourier coefficients to obtain 12mE + 1 = vᵀGv.", "deps": ["B1"], "path": "Farey/Quadratic.lean", "names": [], "state": "Waiting"}, "B3": {"label": "Divisor squares", "statement": "Factor gcd(a,b)² by Jordan totients and obtain vᵀGv = ∑ w(d) F(n/d)² with the paper’s weight bounds. This completes Lemma 2.1 with B2.", "deps": ["B2"], "path": "Farey/Quadratic.lean", "names": [], "state": "Waiting"}, "B4": {"label": "Signed transform", "statement": "Construct the signed arithmetic sum and identify its Mellin transform and the poles relevant to zero detection.", "deps": ["B3"], "path": "Farey/Mellin.lean", "names": [], "state": "Waiting"}, "B5": {"label": "Positivity", "statement": "Lemma 2.2. Prove singularity at the finite real abscissa of convergence for the nonnegative transforms used here.", "deps": [], "path": "Farey/Positivity.lean", "names": [], "state": "Ready"}, "B6": {"label": "Sobolev error", "statement": "Prove (1.2) by integration by parts, including the equality case in the Sobolev seminorm unit ball.", "deps": ["A5", "A6", "B2"], "path": "Farey/Transport.lean", "names": [], "state": "Waiting"}, "C1": {"label": "Gaussian integral", "statement": "Justify Mellin inversion and Gaussian smoothing for V, including the integrable majorants.", "deps": ["B4"], "path": "Farey/Gaussian.lean", "names": [], "state": "Waiting"}, "C2": {"label": "Truncation error", "statement": "Bound the errors from replacing the reciprocal zeta factor by the finite Möbius polynomial and truncating the contour.", "deps": ["C1"], "path": "Farey/Gaussian.lean", "names": [], "state": "Waiting"}, "C3": {"label": "Theorem 3.1", "statement": "For each fixed K ≥ 1, prove J_K(X) + V*(X)/√X = O_K((log X)^(−K−1/2)).", "deps": ["C2"], "path": "Farey/Gaussian.lean", "names": [], "state": "Waiting"}, "D1": {"label": "Negative part", "statement": "For nonnegative B, the lower bound −B(n) ≤ J(n) for n ≥ 1 is equivalent to max(0,−J(n)) ≤ B(n).", "deps": [], "path": "Farey/Sampling.lean", "names": ["one_sided_iff"], "state": "Verified"}, "D2": {"label": "Finite prefix", "statement": "For strictly positive W, extend a tail bound J(n) ≥ −C W(n) to n ≥ 1 by increasing the constant.", "deps": [], "path": "Farey/Sampling.lean", "names": ["absorb_prefix"], "state": "Verified"}, "D3": {"label": "Quadrature", "statement": "Lemma 4.1. Prove the holomorphic continuation of the sampled Gaussian quadrature error with weights (2a/3)n^(−1/3).", "deps": [], "path": "Farey/Quadrature.lean", "names": [], "state": "Ready"}, "D4": {"label": "Exact exponent", "statement": "Theorem 4.2. For 0 \u003c a ≤ (9π²)^(1/3), show the limsup of log(1 + max(0,−J_K(Xₙ))) / log Xₙ equals Θ − 1/2, including the subpower reconstruction variant.", "deps": ["B4", "B5", "C3", "D3", "E2"], "path": "Farey/Exponent.lean", "names": [], "state": "Waiting"}, "D5": {"label": "Limsup criterion", "statement": "Show that vanishing of this nonnegative limsup is equivalent to the family of lower bounds for every ε > 0.", "deps": ["D1", "D2"], "path": "Farey/Sampling.lean", "names": [], "state": "Ready"}, "D6": {"label": "Corollary 4.3", "statement": "Use zero symmetry to deduce RH iff for every ε > 0 a constant C exists with J_K(Xₙ) ≥ −C Xₙ^ε for all n ≥ 1.", "deps": ["D4", "D5"], "path": "Farey/Criterion.lean", "names": [], "state": "Waiting"}, "E1": {"label": "Mertens transfer", "statement": "Theorem 5.1. Under RH and the cited Mertens inputs, transfer each envelope to the Farey quantities.", "deps": ["B3", "C3"], "path": "Farey/Bounds.lean", "names": [], "state": "Waiting"}, "E2": {"label": "Local reciprocal", "statement": "Lemma 5.2. Derive the local reciprocal estimate in the indicated zero-free half-plane.", "deps": [], "path": "Farey/Reciprocal.lean", "names": [], "state": "Ready"}, "E3": {"label": "Smoothed bound", "statement": "Theorem 5.3. Under RH, prove (5.6) with its explicit constants and deduce (5.7).", "deps": ["E2", "C3"], "path": "Farey/Bounds.lean", "names": [], "state": "Waiting"}, "E4": {"label": "Explicit cutoff", "statement": "Corollary 5.4. Under RH, verify (5.8) for log X ≥ 2 × 10⁷ with the original H and T.", "deps": ["E3", "C2"], "path": "Farey/Bounds.lean", "names": [], "state": "Waiting"}, "E5": {"label": "Inert primes", "statement": "Theorem 6.1. Assuming Dirichlet GRH, prove (6.4) and (6.5), including removal of higher prime powers.", "deps": [], "path": "Farey/InertPrimes.lean", "names": [], "state": "Ready"}, "F1": {"label": "Weak Mertens", "statement": "Theorem 7.1. Prove the equivalence of (7.1), (7.2) and the logarithmic dyadic Farey sum (7.3) without assuming RH.", "deps": ["B3"], "path": "Farey/MeanSquare.lean", "names": [], "state": "Waiting"}, "F2": {"label": "Spectral input", "statement": "Lemma 7.2. Under RH, simplicity and (7.6), establish the spectral approximation needed for the mean square.", "deps": [], "path": "Farey/Spectrum.lean", "names": [], "state": "Ready"}, "F3": {"label": "Density limit", "statement": "Theorem 7.3. Under the same hypotheses, obtain the natural-density asymptotic with the specified spectral constant.", "deps": ["F2", "B3", "F1"], "path": "Farey/Density.lean", "names": [], "state": "Waiting"}, "F4": {"label": "Consequences", "statement": "Corollary 7.4. Prove the pointwise estimate and track the resulting transport, quadrature, rank and counting bounds.", "deps": ["F3", "A2", "A6", "B6", "B3"], "path": "Farey/Applications.lean", "names": [], "state": "Waiting"}}, audit={"energy_nonneg": {"source": "Farey/Discrepancy.lean#L9", "axioms": ["Classical.choice", "Quot.sound", "propext"]}, "rank_error": {"source": "Farey/Discrepancy.lean#L13", "axioms": ["Classical.choice", "Quot.sound", "propext"]}, "cell_error": {"source": "Farey/Discrepancy.lean#L25", "axioms": ["Classical.choice", "Quot.sound", "propext"]}, "reflection_sum": {"source": "Farey/Discrepancy.lean#L32", "axioms": ["Classical.choice", "Quot.sound", "propext"]}, "one_sided_iff": {"source": "Farey/Sampling.lean#L6", "axioms": ["Classical.choice", "Quot.sound", "propext"]}, "absorb_prefix": {"source": "Farey/Sampling.lean#L17", "axioms": ["Classical.choice", "Quot.sound", "propext"]}}, groups=[["A", "Discrepancy and transport", "§1"], ["B", "Quadratic form and Mellin transform", "§2"], ["C", "Gaussian reconstruction", "§3"], ["D", "Sparse sampling and the RH criterion", "§4"], ["E", "Conditional estimates", "§§5–6"], ["F", "Mean squares and applications", "§7"]], resultsData=[["P11", "Equation 1.1", "Optimal transport", "A6", ["A3", "A4", "A5", "A6"], false], ["P12", "Equation 1.2", "Sobolev quadrature", "B6", ["A6", "B2", "B6"], false], ["L21", "Lemma 2.1", "Quadratic identity", "B3", ["B1", "B2", "B3"], false], ["L22", "Lemma 2.2", "Positivity principle", "B5", ["B5"], false], ["T31", "Theorem 3.1", "Gaussian reconstruction", "C3", ["C1", "C2", "C3"], true], ["L41", "Lemma 4.1", "Holomorphic quadrature", "D3", ["D3"], false], ["T42", "Theorem 4.2", "Exact sampled exponent", "D4", ["B4", "B5", "C3", "D3", "E2", "D4"], true], ["C43", "Corollary 4.3", "One-sided RH criterion", "D6", ["D1", "D2", "D4", "D5", "D6"], true], ["T51", "Theorem 5.1", "Mertens transfer under RH", "E1", ["B3", "C3", "E1"], false], ["L52", "Lemma 5.2", "Reciprocal zeta estimate", "E2", ["E2"], false], ["T53", "Theorem 5.3", "Smoothed bound under RH", "E3", ["C3", "E2", "E3"], false], ["C54", "Corollary 5.4", "Explicit cutoff under RH", "E4", ["C2", "E3", "E4"], false], ["T61", "Theorem 6.1", "Inert primes under Dirichlet GRH", "E5", ["E5"], false], ["T71", "Theorem 7.1", "Weak Mertens equivalence", "F1", ["B3", "F1"], false], ["L72", "Lemma 7.2", "Spectral approximation", "F2", ["F2"], false], ["T73", "Theorem 7.3", "Conditional density limit", "F3", ["F1", "F2", "B3", "F3"], true], ["C74", "Corollary 7.4", "Bounds and applications", "F4", ["B3", "F3", "F4"], false]];
+const CFG={bandRef:Object.fromEntries(groups.map(([id,,ref])=>[id,ref]))};
+const SNAPSHOT={theorems:Object.keys(audit).length,verified:Object.keys(audit).length};
+const STATUS_TEXT={done:"verified",written:"ready",open:"waiting"};
+const STATUS_COL = {done: "var(--paper)", written: "var(--cond)", open: "var(--supp)", skipped: "var(--muted)", decision: "var(--muted)"};
+const RES_TEXT = {proved: "proved", conditional: "from named hypotheses", stated: "in progress", missing: "open", external: "external"};
+const RES_SHORT = {conditional: "conditional"};
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("map"), side = document.getElementById("side"), wrap = document.getElementById("wrap");
+const filt = {done: true, written: true, open: true, skipped: true};
+let scale = 1, sel = null, M = null, src = SNAPSHOT, fitted = false;
+
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => `<a href="${/^https?:/.test(u) ? u : `https://github.com/${REPO}/blob/main/${BASE}${u.replace(/^\.\.\//, "")}`}" target="_blank" rel="noopener">${t}</a>`);
+const trunc = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+
+function model(){
+ const byId=Object.create(null), deps={}, usedBy={}, feeds={};
+ const R={items:[],bands:[]};
+ for(const [key,title] of groups){
+   const items=[];
+   for(const [id,c] of Object.entries(cards)){
+    if(!id.startsWith(key))continue;
+    const it={id,band:key,short:c.label,text:c.statement,notes:c.names.map(n=>"Farey."+n),status:({Verified:"done",Ready:"written",Waiting:"open"})[c.state]};
+    items.push(it);R.items.push(it);byId[id]=it;deps[id]=c.deps;
+    for(const d of c.deps)(usedBy[d] ||= []).push(id);
+   }
+   R.bands.push({key,title,items});
  }
-}
-function apply(f){
- filter=f
- document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===f))
- for(const k of keys)$('#'+k).hidden=!matches(k,f)
- document.querySelectorAll('section').forEach(s=>s.hidden=!s.querySelector('button:not([hidden])'))
- if(!matches(chosen,f))show(keys.find(k=>matches(k,f))||chosen,false)
-}
-const viewport=$('#viewport'),svg=viewport.querySelector('svg'),network=$('#network')
-const graphNodes=[...svg.querySelectorAll('[data-key]')],edges=[...svg.querySelectorAll('[data-from]')]
-let graphMode=new URLSearchParams(location.search).get('view')==='graph'
-const next=k=>keys.filter(i=>data[i].deps.includes(k))
-function walk(k,step,seen=new Set()){
- for(const d of step(k))if(!seen.has(d)){seen.add(d);walk(d,step,seen)}
- return seen
-}
-function moveToSelection(){
- const n=svg.querySelector('.current').getBoundingClientRect(),v=viewport.getBoundingClientRect()
- viewport.scrollLeft+=n.left-v.left+(n.width-v.width)/2
- viewport.scrollTop+=n.top-v.top+(n.height-v.height)/2
-}
-function highlight(){
- const up=walk(chosen,i=>data[i].deps),down=walk(chosen,next)
- const focus=$('#focus').checked
- for(const node of graphNodes){
-  const k=node.dataset.key
-  node.setAttribute('class',k===chosen?'current':up.has(k)?'before':down.has(k)?'after':focus?'dim':'')
- }
- for(const edge of edges){
-  const {from,to}=edge.dataset
-  edge.setAttribute('class',up.has(from)&&(up.has(to)||to===chosen)?'before':down.has(to)&&(down.has(from)||from===chosen)?'after':focus?'dim':'')
- }
- $('#context').textContent=chosen+' · '+data[chosen].label+' · '+up.size+' upstream · '+down.size+' downstream'
-}
-function setView(on){
- graphMode=on;network.hidden=!on;$('#map').hidden=on;$('nav').hidden=on
- $('#cards').setAttribute('aria-pressed',!on);$('#graph').setAttribute('aria-pressed',on)
- if(on){
-  apply('All');highlight()
-  if(!svg.style.width)zoom(1)
-  else moveToSelection()
- }
- updateURL()
-}
-function updateURL(){
- if(location.protocol.startsWith('http')&&location.search!=='?test')
-  history.replaceState(null,'',location.pathname+(graphMode?'?view=graph':'')+'#'+chosen)
-}
-function zoom(factor){
- const width=svg.viewBox.baseVal.width
- const fit=(viewport.clientWidth-2)/width
- svg.style.width=width*Math.max(fit,Math.min(2.4,factor))+'px'
- moveToSelection()
-}
-$('#plus').onclick=()=>zoom(svg.getBoundingClientRect().width/svg.viewBox.baseVal.width*1.25)
-$('#minus').onclick=()=>zoom(svg.getBoundingClientRect().width/svg.viewBox.baseVal.width/1.25)
-$('#fit').onclick=()=>zoom(0)
-$('#center').onclick=()=>zoom(1)
-$('#focus').onchange=highlight
-$('#cards').onclick=()=>setView(false)
-$('#graph').onclick=()=>setView(true)
-for(const n of graphNodes)n.onclick=e=>{e.preventDefault();show(n.dataset.key)}
-function trace(k){
- const root=make(panel,'div','');root.id='trace'
- const branch=(list,cls)=>{
-  const row=make(root,'div','','junction '+cls)
-  for(const d of list)make(row,'button',d+' · '+data[d].label).onclick=()=>show(d)
- }
- const deps=data[k].deps,users=next(k)
- if(deps.length){make(root,'small','Prerequisites');branch(deps,'up');make(root,'small','↓  Required by')}
- make(root,'strong',k+' · '+data[k].label)
- if(users.length){make(root,'small','↓  Used by');branch(users,'down')}
- if(!deps.length&&!users.length)make(root,'small','Independent of the other listed items.')
- const go=make(root,'button','View full dependency graph ↗','switch')
- go.onclick=()=>{if(drawer.open)drawer.close();setView(true);network.scrollIntoView({block:'nearest'})}
-}
-function show(k,open=true){
- chosen=k
- if(!matches(k,filter))apply('All')
- const a=data[k];picker.value=k
- for(const j of keys)$('#'+j).setAttribute('aria-pressed',j===k)
- panel.replaceChildren()
- make(panel,'h3',a.label);status(panel,a)
- make(panel,'p','Statement','meta');make(panel,'p',a.statement)
- make(panel,'p',a.names.length?'Lean source':'Planned module','meta')
- make(panel,'code',a.path)
- for(const n of a.names){
-  make(panel,'a','Farey.'+n+' ↗').href='https://github.com/JosiahPark/farey-lean-formalization/blob/main/'+audit[n].source
-  make(panel,'small','Axioms · '+audit[n].axioms.join(', '))
- }
- trace(k)
- highlight()
- if(graphMode)moveToSelection()
- if(mobile.matches&&open&&!drawer.open)drawer.showModal()
- details.parentElement.scrollTop=0
- if(open&&!mobile.matches&&!graphMode)$('#'+k).scrollIntoView({block:'nearest'})
- if(open)updateURL()
-}
-function layout(){
- if(drawer.open)drawer.close()
- ;(mobile.matches?drawer:$('aside')).append(details)
-}
-$('#close').onclick=()=>drawer.close()
-picker.onchange=()=>show(picker.value)
-mobile.onchange=layout;layout();apply('All')
-const hash=location.hash.slice(1)
-show(keys.includes(hash)?hash:first,keys.includes(hash)&&!graphMode)
-setView(graphMode)
-if(location.search==='?test'){
- for(const f of ['Ready','Verified','Waiting','All']){
-  apply(f)
-  for(const k of keys)if($('#'+k).hidden===matches(k,f))throw Error(f)
- }
- for(const k of keys){
-  $('#'+k).click()
-  if(picker.value!==k||!panel.innerText.includes(data[k].statement)||drawer.open!==mobile.matches)throw Error(k)
-  if(document.documentElement.scrollWidth>innerWidth||details.scrollWidth>details.clientWidth+1)throw Error('overflow '+k)
-  for(const button of panel.querySelectorAll('.junction button')){
-   button.click()
-   if(picker.value!==button.textContent.split(' ')[0])throw Error('link '+k)
+ const next=R.items.find(it=>it.status==="written");
+ if(next) next.next=true;
+ const results=resultsData.map(([id,name,sub,target,items,main])=>{
+   if(!items.includes(target)||items.some(i=>!byId[i]))throw Error(id);
+   for(const i of items)(feeds[i] ||= []).push(id);
+   const status=items.every(i=>byId[i].status==="done")?"proved":items.some(i=>byId[i].status==="done")?"stated":"missing";
+   return {id,name,sub,target,items,main,status};
+ });
+  // layout
+  const NW = 184, NH = 44, GX = 12, GY = 12, PER = 3, X0 = 24;
+  let y = 16; const bands = [];
+  for (const b of R.bands) {
+    b.items.forEach((it, i) => { const r = Math.floor(i / PER), c = i % PER; it.x = X0 + c * (NW + GX); it.y = y + 32 + r * (NH + GY); });
+    const h = 32 + Math.ceil(b.items.length / PER) * (NH + GY) + 6;
+    bands.push({...b, y, h}); y += h + 10;
   }
-  if(drawer.open)$('#close').click()
+  const spineX = X0 + PER * (NW + GX) + 48, RW = 224, RH = 52;
+  results.forEach((r, i) => { r.x = spineX; r.y = 96 + i * (RH + 12); r.w = RW; r.h = RH; });
+  const H = Math.max(y + 10, results.length ? results[results.length - 1].y + RH + 24 : 0);
+  return {R, byId, deps, usedBy, results, feeds, next, bands, L: {NW, NH, W: spineX + RW + 24, H, spineX}};
+}
+
+function draw() {
+  const {L} = M;
+  svg.innerHTML = "";
+  svg.setAttribute("viewBox", `0 0 ${L.W} ${L.H}`);
+  svg.setAttribute("width", L.W * scale); svg.setAttribute("height", L.H * scale);
+  const gB = el("g", {}, svg), gE = el("g", {}, svg), gN = el("g", {}, svg);
+  M.bands.forEach((b, i) => {
+    el("rect", {x: 8, y: b.y, width: L.spineX - 32, height: b.h, rx: 6, fill: i % 2 ? "var(--bg)" : "var(--band)"}, gB);
+    const label = b.key === "Done" ? b.title : `${b.key}. ${b.title.replace(/\s*\(`[^)]*\)\s*$/, "")}`;
+    const t = el("text", {x: 24, y: b.y + 20, class: "bandlbl"}, gB); t.textContent = trunc(label, 70);
+    const r = el("text", {x: L.spineX - 40, y: b.y + 20, class: "bandref", "text-anchor": "end"}, gB); r.textContent = CFG.bandRef[b.key] || "";
+  });
+  const lbl = el("text", {x: L.spineX, y: 36, class: "bandlbl"}, gB); lbl.textContent = "Paper results";
+  ["Dashed lines connect supporting work", "to paper results. Select a result to", "inspect its statement and assumptions."].forEach((s,k)=>{el("text",{x:L.spineX,y:54+14*k,class:"small"},gB).textContent=s;});
+  const curve = (x1, y1, x2, y2) => { const mx = (x1 + x2) / 2; return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`; };
+  const edges = [];
+  for (const [a, ds] of Object.entries(M.deps)) for (const d of ds) {
+    const A = M.byId[a], B = M.byId[d];
+    const p = el("path", {d: curve(B.x + L.NW / 2, B.y + L.NH / 2, A.x + L.NW / 2, A.y + L.NH / 2), class: "edge"}, gE);
+    p.dataset.a = a; p.dataset.b = d; edges.push(p);
+  }
+  const RCOL = {proved: "var(--paper)", conditional: "var(--given)", stated: "var(--cond)", missing: "var(--supp)", external: "var(--ext)"};
+  for (const r of M.results) for (const i of r.items) {
+    const it = M.byId[i];
+    const p = el("path", {d: curve(it.x + L.NW, it.y + L.NH / 2, r.x, r.y + r.h / 2), class: "redge", stroke: RCOL[r.status] || "var(--supp)"}, gE);
+    p.dataset.a = i; p.dataset.b = r.id; edges.push(p);
+  }
+  for (const r of M.results) {
+    const g = el("g", {class: `rnode ${r.status}${r.main ? " main" : ""}`, tabindex: 0, role: "button", "aria-label": r.name}, gN);
+    g.dataset.id = r.id;
+    el("rect", {x: r.x, y: r.y, width: r.w, height: r.h, rx: 7}, g);
+    const t1 = el("text", {x: r.x + 11, y: r.y + 21, class: "rt"}, g); t1.textContent = r.name;
+    const t2 = el("text", {x: r.x + r.w - 10, y: r.y + 20, class: "small", "text-anchor": "end"}, g); t2.textContent = RES_SHORT[r.status] || RES_TEXT[r.status] || r.status;
+    const t3 = el("text", {x: r.x + 11, y: r.y + 39, class: "small"}, g); t3.textContent = r.sub;
+    const ti = el("title", {}, g); ti.textContent = `${r.name}: ${RES_TEXT[r.status] || r.status}. Roadmap items: ${r.items.join(", ") || "none"}`;
+    g.addEventListener("click", () => selectResult(r.id));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectResult(r.id); } });
+    g.addEventListener("mouseenter", () => hot(r.id)); g.addEventListener("mouseleave", () => hot(sel));
+  }
+  for (const it of M.R.items) {
+    const key = it.status === "decision" ? "skipped" : it.status;
+    const g = el("g", {class: `node ${it.status}${it.next ? " next" : ""}${filt[key] ? "" : " dim"}`, tabindex: 0, role: "button", "aria-label": `${it.id} ${it.short}`}, gN);
+    g.dataset.id = it.id;
+    el("rect", {x: it.x, y: it.y, width: L.NW, height: L.NH, rx: 5, class: "box"}, g);
+    const t = el("text", {x: it.x + 8, y: it.y + 17, class: "id"}, g); t.textContent = it.id;
+    const nm = el("text", {x: it.x + 8 + 8 * it.id.length + 6, y: it.y + 17, class: "nm"}, g); nm.textContent = trunc(it.short, 23 - it.id.length);
+    const ct = el("text", {x: it.x + L.NW - 8, y: it.y + 36, class: "ct" + (it.next ? " nx" : ""), "text-anchor": "end"}, g); ct.textContent = it.next ? "next" : STATUS_TEXT[it.status];
+    el("rect", {x: it.x + 8, y: it.y + 29, width: L.NW - 94, height: 6, rx: 1, fill: STATUS_COL[it.status], opacity: it.status === "skipped" || it.status === "decision" ? .35 : 1}, g);
+    const ti = el("title", {}, g); ti.textContent = `${it.id}: ${it.text.replace(/`/g, "")}`;
+    g.addEventListener("click", () => select(it.id));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(it.id); } });
+    g.addEventListener("mouseenter", () => hot(it.id)); g.addEventListener("mouseleave", () => hot(sel));
+  }
+  svg._edges = edges;
+  hot(sel);
+  applySearch();
+}
+function hot(id) {
+  for (const p of svg._edges || []) { const on = id && (p.dataset.a === id || p.dataset.b === id); p.classList.toggle("hot", !!on); p.classList.toggle("dim", !!id && !on); }
+  svg.querySelectorAll(".node,.rnode").forEach(n => n.classList.toggle("sel", n.dataset.id === sel));
+}
+const pill = s => `<span class="pill p-${s}">${esc(STATUS_TEXT[s] || RES_TEXT[s] || s)}</span>`;
+function refBtn(id) {
+  const it = M.byId[id], r = M.results.find(x => x.id === id);
+  const col = it ? STATUS_COL[it.status] : r ? ({proved: "var(--paper)", conditional: "var(--given)", stated: "var(--cond)", missing: "var(--supp)", external: "var(--ext)"}[r.status]) : "var(--supp)";
+  return `<button class="ref" data-ref="${esc(id)}"><span class="dot" style="background:${col}"></span>${esc(it ? id + " " + it.short : r ? r.name : id)}</button>`;
+}
+function wireRefs() {
+  side.querySelectorAll("[data-ref]").forEach(b => b.addEventListener("click", () => { const id = b.dataset.ref; M.byId[id] ? select(id, true) : selectResult(id, true); }));
+}
+
+function sync(id,key){
+ if(location.protocol.startsWith("http")&&location.search!=="?test")history.replaceState(null,"","#"+id);
+ document.getElementById("graphLink").href="explorer.html?view=graph#"+key;
+ document.getElementById("cardsLink").href="explorer.html#"+key;
+ side.scrollTop=0;
+}
+function select(id, scroll) {
+  sel = id; hot(id);
+  const it = M.byId[id], band = M.bands.find(b => b.key === it.band);
+  const needs = M.deps[id] || [], unl = M.usedBy[id] || [], fd = M.feeds[id] || [];
+  const blocked = needs.filter(d => M.byId[d].status !== "done");
+  side.innerHTML = `<h2>${esc(id)} · ${esc(it.short)}</h2>
+    <div class="area">${esc(band.key === "Done" ? band.title : band.key + ". " + band.title.replace(/\s*\(`[^)]*\)\s*$/, ""))}${CFG.bandRef[band.key] ? " · " + esc(CFG.bandRef[band.key]) : ""}</div>
+    <div>${pill(it.status)}${it.next ? pill("next") : ""}</div>
+    <p style="margin-top:10px">${md(it.text)}</p>
+
+    <h3>${it.notes.length?"Audited declarations":"Planned module"}</h3>
+    <code>${esc(cards[id].path)}</code>
+    ${cards[id].names.map(n=>`<p><a href="https://github.com/${REPO}/blob/main/${esc(audit[n].source)}">Farey.${esc(n)}</a></p><div class="src">${esc(audit[n].axioms.join(", "))}</div>`).join("")}
+    ${needs.length ? `<h3>Needs${blocked.length ? ` · ${blocked.length} not done` : " · all done"}</h3><div class="refs">${needs.map(refBtn).join("")}</div>` : ""}
+    ${unl.length ? `<h3>Unlocks</h3><div class="refs">${unl.map(refBtn).join("")}</div>` : ""}
+    ${fd.length ? `<h3>Feeds</h3><div class="refs">${fd.map(refBtn).join("")}</div>` : ""}`;
+  sync(id,id);
+  wireRefs();
+  if (scroll) scrollTo(it.x + M.L.NW / 2, it.y);
+}
+function selectResult(id, scroll) {
+  sel = id; hot(id);
+  const r = M.results.find(x => x.id === id);
+
+  const extra=cards[r.target].statement;
+  sync(id,r.target);
+  side.innerHTML = `<h2>${esc(r.name)}</h2><div class="area">${esc(r.sub)}</div><div>${pill(r.status)}</div>
+    ${extra ? `<p style="margin-top:10px">${esc(extra)}</p>` : ""}
+    <h3>Roadmap items</h3><div class="refs">${r.items.map(refBtn).join("") || "<span class='hint'>none yet</span>"}</div>`;
+  wireRefs();
+  if (scroll) scrollTo(r.x + r.w / 2, r.y);
+}
+function scrollTo(x, y) { wrap.scrollTo({left: x * scale - wrap.clientWidth / 2, top: y * scale - wrap.clientHeight / 3, behavior: "smooth"}); }
+
+function intro(){
+ side.innerHTML='<h2>Reading the proof</h2><p>Each band covers a section of the manuscript. Solid lines connect work items to their prerequisites. Dashed lines lead to the paper results on the right.</p><p>Choose a box to read its statement, follow its dependencies or open an audited Lean declaration.</p><p>Ready means all listed prerequisites are verified. Conditional estimates retain the assumptions in their statements. The RH equivalence remains open in this formalization.</p><h3>Start here</h3><div class="refs">'+[M.next?.id,"T42","C43","T73"].filter(Boolean).map(refBtn).join("")+'</div>';
+ wireRefs();
+}
+function stats() {
+  const its = M.R.items, c = s => its.filter(i => i.status === s).length;
+  const total = its.length;
+  document.getElementById("stats").innerHTML =
+    `<div class="stat"><b>${c("done")}/${total}</b><span>items done</span></div>` +
+    (src.theorems != null ? `<a class="stat link" href="https://github.com/${REPO}/blob/main/${BASE}verification/STATUS.md" target="_blank" rel="noopener" style="color:inherit;text-decoration:none" title="theorems that compile and depend only on Lean's three standard axioms, out of all theorems in the library. Opens verification/STATUS.md."><b>${src.verified}/${src.theorems}</b><span>theorems verified ↗</span></a>` : "") +
+    `<div class="stat"><b style="color:var(--cond)">${c("written")}</b><span>ready</span></div>` +
+    `<div class="stat"><b style="color:var(--supp)">${c("open") + c("decision")}</b><span>waiting</span></div>` +
+    (M.next ? `<div class="stat link" id="nextstat" role="button" tabindex="0"><b style="color:var(--accent)">${esc(M.next.id)}</b><span>next item</span></div>` : "");
+  const ns = document.getElementById("nextstat");
+  if (ns) { ns.onclick = () => select(M.next.id, true); ns.onkeydown = e => { if (e.key === "Enter") select(M.next.id, true); }; }
+  document.getElementById("nextchip").style.display = M.next ? "" : "none";
+}
+function render() {
+  M = model(src); stats(); draw();
+  if (sel && (M.byId[sel])) select(sel); else if (sel && M.results.find(r => r.id === sel)) selectResult(sel); else intro();
+  if (!fitted) { setScale(Math.max(.91,Math.min(1.15,wrap.clientWidth/M.L.W))); fitted = true; }
+}
+function setScale(s) { scale = Math.max(.35, Math.min(2.2, s)); svg.setAttribute("width", M.L.W * scale); svg.setAttribute("height", M.L.H * scale); }
+document.getElementById("zin").onclick = () => setScale(scale * 1.2);
+document.getElementById("zout").onclick = () => setScale(scale / 1.2);
+document.getElementById("zfit").onclick = () => setScale(wrap.clientWidth / M.L.W);
+document.querySelectorAll(".chip[data-f]").forEach(b => b.addEventListener("click", () => { const f = b.dataset.f; filt[f] = !filt[f]; b.setAttribute("aria-pressed", String(filt[f])); draw(); }));
+let dr = null;
+wrap.addEventListener("pointerdown", e => { if (e.pointerType==="touch" || e.target.closest(".node,.rnode")) return; dr = {x: e.clientX, y: e.clientY, l: wrap.scrollLeft, t: wrap.scrollTop}; wrap.classList.add("drag"); });
+addEventListener("pointermove", e => { if (!dr) return; wrap.scrollLeft = dr.l - (e.clientX - dr.x); wrap.scrollTop = dr.t - (e.clientY - dr.y); });
+addEventListener("pointerup", () => { dr = null; wrap.classList.remove("drag"); });
+function applySearch() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  svg.querySelectorAll(".node").forEach(n => {
+    const it = M.byId[n.dataset.id];
+    const hit = !q || (it.id + " " + it.short + " " + it.text + " " + it.notes.join(" ")+" "+(M.feeds[it.id]||[]).map(id=>M.results.find(r=>r.id===id).name).join(" ")).toLowerCase().includes(q);
+    n.style.opacity = hit ? "" : ".15";
+  });
+}
+document.getElementById("q").addEventListener("input", applySearch);
+
+
+render();
+function openHash(){
+ const id=location.hash.slice(1);
+ if(M.byId[id]) select(id,true);
+ else if(M.results.some(r=>r.id===id)) selectResult(id,true);
+}
+openHash();addEventListener("hashchange",openHash);
+if(location.search==="?test"){
+ if(svg.querySelectorAll(".edge").length!==Object.values(cards).reduce((n,c)=>n+c.deps.length,0))throw Error("missing edges");
+ for(const node of svg.querySelectorAll(".node,.rnode")){
+  node.dispatchEvent(new MouseEvent("click"));
+  if(sel!==node.dataset.id||!side.querySelector("h2"))throw Error(sel);
+  for(const b of side.querySelectorAll("[data-ref]")){
+    b.click();if(sel!==b.dataset.ref)throw Error(b.dataset.ref);
+  }
  }
- setView(true)
- if(edges.length!==keys.reduce((s,k)=>s+data[k].deps.length,0))throw Error('edges')
- for(const n of graphNodes){
-  n.dispatchEvent(new MouseEvent('click',{cancelable:true}))
-  if(!n.classList.contains('current')||chosen!==n.dataset.key)throw Error('graph navigation')
-  if(drawer.open)drawer.close()
- }
- show('A3',false)
- if(!svg.querySelector('[data-key="F4"].after'))throw Error('downstream path')
- show('D6',false)
- if(!svg.querySelector('[data-key="E2"].before'))throw Error('upstream path')
- $('#fit').click();$('#center').click()
- if(document.documentElement.scrollWidth>innerWidth)throw Error('graph overflow')
- document.body.dataset.tested='yes'
+ if(document.documentElement.scrollWidth>innerWidth)throw Error("page overflow");
+ document.body.dataset.tested="yes";
 }
 </script></body></html>
+

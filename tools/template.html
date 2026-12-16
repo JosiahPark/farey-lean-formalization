@@ -80,7 +80,7 @@ article small{display:block;margin-top:6px}
 <body>
 <header><div><div class="meta">Josiah Park · Lean 4 verification</div><h1>Farey discrepancy</h1></div><div id="count"></div></header>
 <nav aria-label="Filter roadmap"><a href="https://github.com/JosiahPark/farey-lean-formalization/blob/main/ROADMAP.md">Proof checklist ↗</a></nav>
-<div id="views"><button id="cards">Work items</button><button id="graph">Dependency graph ↗</button></div>
+<div id="views"><a id="overview" href="index.html">Proof roadmap ↗</a><button id="cards">Work items</button><button id="graph">Dependency graph ↗</button></div>
 <main><div id="map"></div>
 <div id="network" hidden>
 <h2 id="context"></h2>
@@ -198,6 +198,7 @@ function trace(k){
 }
 function show(k,open=true){
  chosen=k
+ $('#overview').href='index.html#'+k
  if(!matches(k,filter))apply('All')
  const a=data[k];picker.value=k
  for(const j of keys)$('#'+j).setAttribute('aria-pressed',j===k)
