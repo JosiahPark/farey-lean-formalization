@@ -2,7 +2,7 @@
 
 Formalization project for Josiah Park’s [Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero boundary](https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/main/Farey_Discrepancy_Mean_Sq.pdf), 14 December 2026.
 
-**Status** · Six Lean proofs await compilation. Exact rational tests passed at orders 1–100. The sampled criterion and analytic theorems remain open in this project. No proof of RH is claimed.
+**Status** · [Six Lean lemmas compiled and passed the axiom audit](https://github.com/JosiahPark/farey-lean-formalization/actions/runs/49863562563) at dba1f63. Exact rational tests passed at orders 1–100. The sampled criterion and analytic theorems remain open in this project. No proof of RH is claimed.
 
 [Explore the roadmap](docs/index.html) by downloading the HTML and opening it locally. The graph below shows the main dependencies.
 
