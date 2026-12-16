@@ -20,6 +20,22 @@ def check_prices(nodes, n):
                 if 0 <= j < m and own > (nodes[j]-t)**2 - prices[j]:
                     raise ValueError(('dual feasibility', n, i, j, t))
 
+def check_fourier(nodes, n, M):
+    """Exact grid weights and a separate floating-point character regression."""
+    from collections import Counter
+    from cmath import exp, pi
+    weights = Counter()
+    for d in range(1, n+1):
+        for j in range(1, d+1):
+            weights[Q(j, d)] += M[n//d]
+    if weights != Counter(nodes):
+        raise ValueError(('grid weights', n))
+    for h in range(1, 101):
+        rhs = sum(d*M[n//d] for d in range(1, n+1) if h % d == 0)
+        lhs = sum(exp(2j*pi*((h*x.numerator) % x.denominator)/x.denominator) for x in nodes)
+        if abs(lhs-rhs) > 1e-9:
+            raise ValueError(('Fourier sum', n, h, lhs, rhs))
+
 def check(limit):
     P = [primes(i) for i in range(limit+1)]
     M, F, w = [0], [Q(0)], [0]
@@ -30,6 +46,7 @@ def check(limit):
     for n in range(1,limit+1):
         I = range(1,n+1)
         A = sorted({Q(i,j) for j in I for i in range(1,j+1)})
+        check_fourier(A, n, M)
         m = len(A)
         check_prices(A, n)
         E = sum((x-Q(k,m))**2 for k,x in enumerate(A,1))
@@ -43,4 +60,5 @@ def check(limit):
 
 if __name__ == '__main__':
     check(100)
+
 

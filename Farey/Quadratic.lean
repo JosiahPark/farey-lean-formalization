@@ -25,9 +25,7 @@ theorem sum_multiples {R : Type*} [AddCommMonoid R] (n d : ℕ) (hd : 0 < d)
     obtain ⟨hk₁,hk₂⟩ := mem_Icc.mp hk
     have he := Nat.div_mul_cancel hdiv
     refine ⟨k/d,mem_Icc.mpr ⟨?_,(Nat.le_div_iff_mul_le hd).mpr (he.le.trans hk₂)⟩,he⟩
-    by_contra! hz
-    rw [show k/d=0 by omega, zero_mul] at he
-    omega
+    exact (Nat.le_div_iff_mul_le hd).mpr (by simpa using Nat.le_of_dvd hk₁ hdiv)
   · intro _ _; rfl
 
 theorem mobius_mass (n : ℕ) (hn : 0 < n) :
@@ -69,7 +67,7 @@ theorem grid_reindex (n d : ℕ) (hd : 0 < d) (hdn : d ≤ n) (f : ℚ → ℂ) 
     ∑ j ∈ Icc 1 d, f ((j : ℚ)/d) =
       ∑ q ∈ (positiveNodes n).filter (fun q => q.den ∣ d), f q := by
   have hdq : (0 : ℚ) < d := by exact_mod_cast hd
-  apply sum_bij (fun j _ => (j : ℚ)/d)
+  apply sum_bij (fun (j : ℕ) _ => (j : ℚ)/d)
   · intro j hj
     obtain ⟨hj₁,hj₂⟩ := mem_Icc.mp hj
     have hv : ((j : ℚ)/d).den ∣ d := by
@@ -117,6 +115,89 @@ theorem farey_grid_decomposition (n : ℕ) (f : ℚ → ℂ) :
       intro q hq
       have hw := denominator_weight n q.den q.den_pos ((mem_positiveNodes n q).mp hq).2.2
       rw [← sum_filter, ← sum_mul, ← Int.cast_sum, hw, Int.cast_one, one_mul]
+
+
+/-- The positive Fourier convention in Lemma 2.1. -/
+def phase (h : ℕ) (q : ℚ) : ℂ :=
+  Complex.exp (((h : ℂ) * (q : ℂ)) * (2 * Real.pi * Complex.I))
+
+def gridRoot (h d : ℕ) : ℂ :=
+  Complex.exp (((h : ℂ) / d) * (2 * Real.pi * Complex.I))
+
+theorem grid_root_one (h d : ℕ) (hd : 0 < d) : gridRoot h d = 1 ↔ d ∣ h := by
+  have hn : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
+  have ht : (2 * (Real.pi : ℂ) * Complex.I) ≠ 0 := by
+    exact mul_ne_zero (mul_ne_zero (by norm_num) (by exact_mod_cast Real.pi_ne_zero))
+      Complex.I_ne_zero
+  rw [gridRoot, Complex.exp_eq_one_iff]
+  constructor
+  · rintro ⟨z,hz⟩
+    have he := (div_eq_iff hn).mp (mul_right_cancel₀ ht hz)
+    have hi : (h : ℤ) = z * (d : ℤ) := by exact_mod_cast he
+    exact Int.ofNat_dvd.mp ⟨z,by rw [mul_comm]; exact hi⟩
+  · rintro ⟨k,rfl⟩
+    refine ⟨(k : ℤ),?_⟩
+    push_cast
+    field_simp
+
+theorem grid_root_pow (h d : ℕ) (hd : 0 < d) : gridRoot h d ^ d = 1 := by
+  have hn : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
+  rw [gridRoot, ← Complex.exp_nat_mul, Complex.exp_eq_one_iff]
+  refine ⟨(h : ℤ),?_⟩
+  push_cast
+  field_simp
+
+theorem phase_grid (h j d : ℕ) : phase h ((j : ℚ)/d) = gridRoot h d ^ j := by
+  rw [phase, gridRoot, ← Complex.exp_nat_mul]
+  push_cast
+  congr 1
+  ring
+
+theorem full_grid_sum (h d : ℕ) (hd : 0 < d) :
+    ∑ j ∈ Icc 1 d, phase h ((j : ℚ)/d) = if d ∣ h then (d : ℂ) else 0 := by
+  have shift : ∑ j ∈ Icc 1 d, phase h ((j : ℚ)/d) =
+      (∑ j ∈ range d, gridRoot h d ^ j) * gridRoot h d := by
+    rw [sum_mul]
+    symm
+    apply sum_bij (fun j _ => j+1)
+    · intro j hj
+      exact mem_Icc.mpr ⟨by omega,mem_range.mp hj⟩
+    · intro i _ j _ he
+      omega
+    · intro j hj
+      obtain ⟨h₁,h₂⟩ := mem_Icc.mp hj
+      exact ⟨j-1,mem_range.mpr (by omega),by omega⟩
+    · intro j _
+      rw [phase_grid, pow_succ]
+  rw [shift]
+  split_ifs with hdiv
+  · simp [(grid_root_one h d hd).mpr hdiv]
+  · have hz := (grid_root_one h d hd).not.mpr hdiv
+    have hs := geom_sum_mul (gridRoot h d) d
+    rw [grid_root_pow h d hd, sub_self] at hs
+    rw [(mul_eq_zero.mp hs).resolve_right (sub_ne_zero.mpr hz), zero_mul]
+
+/-- B1. The ordered positive Farey sum is an integer-valued divisor sum. -/
+theorem ramanujan_sum (n h : ℕ) (hh : 0 < h) :
+    ∑ i : Fin (positiveNodes n).card, phase h (orderedNodes n i) =
+      ∑ d ∈ h.divisors.filter (fun d => d ≤ n), (d : ℂ) * (mertens (n/d) : ℂ) := by
+  have he := sum_image (f := phase h) (s := (univ : Finset (Fin (positiveNodes n).card)))
+    (g := orderedNodes n) (orderedNodes n).injective.injOn
+  have him : image (orderedNodes n) univ = positiveNodes n :=
+    Finset.image_orderEmbOfFin_univ (positiveNodes n) rfl
+  rw [him] at he
+  rw [← he, farey_grid_decomposition]
+  have hfilter : h.divisors.filter (fun d => d ≤ n) =
+      (Icc 1 n).filter (fun d => d ∣ h) := by
+    ext d
+    simp only [mem_filter,mem_Icc]
+    exact ⟨fun hd => ⟨⟨Nat.pos_of_mem_divisors hd.1,hd.2⟩,Nat.dvd_of_mem_divisors hd.1⟩,
+      fun hd => ⟨Nat.mem_divisors.mpr ⟨hd.2,hh.ne'⟩,hd.1.2⟩⟩
+  rw [hfilter, sum_filter]
+  refine sum_congr rfl ?_
+  intro d hd
+  rw [full_grid_sum h d (mem_Icc.mp hd).1]
+  split_ifs <;> simp [mul_comm]
 
 end
 end Farey
