@@ -19,6 +19,17 @@ Each row is a named theorem from the imported Farey modules checked by the axiom
 | [Farey.grid_sum](../Farey/Nodes.lean#L137) | Classical.choice, Quot.sound, propext |
 | [Farey.positiveNodes_card_pos](../Farey/Nodes.lean#L152) | Classical.choice, Quot.sound, propext |
 | [Farey.farey_reflection_sum](../Farey/Nodes.lean#L160) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_multiples](../Farey/Quadratic.lean#L12) | Classical.choice, Quot.sound, propext |
+| [Farey.mobius_mass](../Farey/Quadratic.lean#L32) | Classical.choice, Quot.sound, propext |
+| [Farey.denominator_weight](../Farey/Quadratic.lean#L59) | Classical.choice, Quot.sound, propext |
+| [Farey.grid_reindex](../Farey/Quadratic.lean#L67) | Classical.choice, Quot.sound, propext |
+| [Farey.farey_grid_decomposition](../Farey/Quadratic.lean#L102) | Classical.choice, Quot.sound, propext |
+| [Farey.grid_root_one](../Farey/Quadratic.lean#L128) | Classical.choice, Quot.sound, propext |
+| [Farey.grid_root_pow](../Farey/Quadratic.lean#L144) | Classical.choice, Quot.sound, propext |
+| [Farey.phase_grid](../Farey/Quadratic.lean#L151) | Classical.choice, Quot.sound, propext |
+| [Farey.full_grid_sum](../Farey/Quadratic.lean#L157) | Classical.choice, Quot.sound, propext |
+| [Farey.ramanujan_sum](../Farey/Quadratic.lean#L182) | Classical.choice, Quot.sound, propext |
+| [Farey.node_ramanujan_sum](../Farey/Quadratic.lean#L204) | Classical.choice, Quot.sound, propext |
 | [Farey.one_sided_iff](../Farey/Sampling.lean#L7) | Classical.choice, Quot.sound, propext |
 | [Farey.absorb_prefix](../Farey/Sampling.lean#L18) | Classical.choice, Quot.sound, propext |
 | [Farey.negativePartExponent_nonneg](../Farey/Subpower.lean#L23) | Classical.choice, Quot.sound, propext |

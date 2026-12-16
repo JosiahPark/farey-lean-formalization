@@ -119,6 +119,94 @@
       "propext"
     ]
   },
+  "sum_multiples": {
+    "source": "Farey/Quadratic.lean#L12",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mobius_mass": {
+    "source": "Farey/Quadratic.lean#L32",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "denominator_weight": {
+    "source": "Farey/Quadratic.lean#L59",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "grid_reindex": {
+    "source": "Farey/Quadratic.lean#L67",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "farey_grid_decomposition": {
+    "source": "Farey/Quadratic.lean#L102",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "grid_root_one": {
+    "source": "Farey/Quadratic.lean#L128",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "grid_root_pow": {
+    "source": "Farey/Quadratic.lean#L144",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "phase_grid": {
+    "source": "Farey/Quadratic.lean#L151",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "full_grid_sum": {
+    "source": "Farey/Quadratic.lean#L157",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "ramanujan_sum": {
+    "source": "Farey/Quadratic.lean#L182",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "node_ramanujan_sum": {
+    "source": "Farey/Quadratic.lean#L204",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "one_sided_iff": {
     "source": "Farey/Sampling.lean#L7",
     "axioms": [

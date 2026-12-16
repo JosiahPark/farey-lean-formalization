@@ -23,8 +23,8 @@ Take the first unchecked item whose prerequisites are verified. Read the corresp
 
 ## B · Quadratic form and Mellin transform (§2)
 
-- [ ] **B1 · Ramanujan sums** — Rewrite the exponential sum over positive Farey nodes as the sum of d M(n/d) over divisors d of h with d ≤ n.
-  - Needs A5 · Target `Farey/Quadratic.lean`
+- [x] **B1 · Ramanujan sums** — For every positive h, the sum of exp(2πihq) over the ordered positive Farey nodes q equals ∑_{d∣h, d≤n} d M(⌊n/d⌋). The grid decomposition holds for every complex test function.
+  - Needs A5 · [sum_multiples](Farey/Quadratic.lean#L12), [mobius_mass](Farey/Quadratic.lean#L32), [denominator_weight](Farey/Quadratic.lean#L59), [grid_reindex](Farey/Quadratic.lean#L67), [farey_grid_decomposition](Farey/Quadratic.lean#L102), [grid_root_one](Farey/Quadratic.lean#L128), [grid_root_pow](Farey/Quadratic.lean#L144), [phase_grid](Farey/Quadratic.lean#L151), [full_grid_sum](Farey/Quadratic.lean#L157), [ramanujan_sum](Farey/Quadratic.lean#L182), [node_ramanujan_sum](Farey/Quadratic.lean#L204)
 - [ ] **B2 · Parseval step** — Compute the centered discrepancy integral both by intervals and by Fourier coefficients to obtain 12mE + 1 = vᵀGv.
   - Needs B1 · Target `Farey/Quadratic.lean`
 - [ ] **B3 · Divisor squares** — Factor gcd(a,b)² by Jordan totients and obtain vᵀGv = ∑ w(d) F(n/d)² with the paper’s weight bounds. This completes Lemma 2.1 with B2.
