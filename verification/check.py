@@ -1,4 +1,4 @@
-"""Independent exact-rational regressions for the positive-node convention."""
+"""Exact arithmetic and numerical Fourier regressions for the positive-node convention."""
 from fractions import Fraction as Q
 from math import gcd, prod
 
@@ -56,9 +56,7 @@ def check(limit):
         if not (12*m*E+1 == V == S and T == E/m+Q(1,3*m*m)
                 and sum(A)==Q(m+1,2) and F[n]==sum(Q(M[n//a],a) for a in I)):
             raise ValueError((n,E,V,S,T))
-    print(f'Exact arithmetic passed for all orders 1 through {limit}')
+    print(f'Exact arithmetic and Fourier comparisons passed for all orders 1 through {limit}')
 
 if __name__ == '__main__':
     check(100)
-
-

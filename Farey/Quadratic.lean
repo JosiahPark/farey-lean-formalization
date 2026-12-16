@@ -1,5 +1,6 @@
 import Farey.Nodes
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 
 namespace Farey
 noncomputable section
@@ -93,7 +94,7 @@ theorem grid_reindex (n d : ℕ) (hd : 0 < d) (hdn : d ≤ n) (f : ℚ → ℂ) 
       rw [hr, Nat.cast_mul, Nat.cast_mul, hcast, mul_div_mul_right _ _ (by positivity : (r : ℚ) ≠ 0),
           Rat.num_div_den]
     rw [← he] at hpos hle
-    have h₁ : (0 : ℚ) < j := pos_of_div_pos_right hpos hdq.le
+    have h₁ : (0 : ℚ) < j := (div_pos_iff_of_pos_right hdq).mp hpos
     have h₂ := (div_le_one hdq).mp hle
     exact ⟨j, mem_Icc.mpr ⟨show 0 < j by exact_mod_cast h₁,by exact_mod_cast h₂⟩, he⟩
   · intro _ _; rfl
@@ -198,6 +199,33 @@ theorem ramanujan_sum (n h : ℕ) (hh : 0 < h) :
   intro d hd
   rw [full_grid_sum h d (mem_Icc.mp hd).1]
   split_ifs <;> simp [mul_comm]
+
+/-- The same identity in the paper's one-based order, ready for Parseval. -/
+theorem node_ramanujan_sum (n h : ℕ) (hh : 0 < h) :
+    (∑ k ∈ Icc 1 (positiveNodes n).card,
+      Complex.exp (2 * Real.pi * Complex.I * h * (node n k : ℂ))) =
+      ∑ d ∈ h.divisors with d ≤ n, (d : ℂ) * (mertens (n / d) : ℂ) := by
+  rw [← ramanujan_sum n h hh]
+  apply sum_bij (fun k hk =>
+    (⟨k - 1, by have := mem_Icc.mp hk; omega⟩ : Fin (positiveNodes n).card))
+  · intro k hk
+    exact mem_univ _
+  · intro a ha b hb he
+    have := mem_Icc.mp ha
+    have := mem_Icc.mp hb
+    have hv : a - 1 = b - 1 := congrArg Fin.val he
+    omega
+  · intro i _
+    refine ⟨i.val + 1, mem_Icc.mpr ⟨by omega, by omega⟩, ?_⟩
+    apply Fin.ext
+    simp
+  · intro k hk
+    have hl : k - 1 < (positiveNodes n).card := by
+      have := mem_Icc.mp hk
+      omega
+    simp only [node, hl, dite_true, Complex.ofReal_ratCast, phase]
+    congr 1
+    ring
 
 end
 end Farey

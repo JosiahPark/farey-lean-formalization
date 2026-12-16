@@ -78,7 +78,8 @@
         "grid_root_pow",
         "phase_grid",
         "full_grid_sum",
-        "ramanujan_sum"
+        "ramanujan_sum",
+        "node_ramanujan_sum"
       ],
       [
         "Parseval step",
