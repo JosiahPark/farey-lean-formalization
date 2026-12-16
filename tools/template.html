@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Farey discrepancy · Lean roadmap</title>
+<style>
+body{background:#f6f7f4;color:#1d2935;font:16px/1.55 system-ui;margin:auto;max-width:1320px;padding:2vw}
+main{display:grid;grid-template-columns: minmax(0, 3fr) minmax(290px,1fr);gap:20px;align-items:start}
+aside{position:sticky;top:16px;background:white;padding:22px;border-radius:14px;box-shadow:0 3px 16px #172e2712}
+svg{width:100%;height:auto}g{cursor:pointer}g:hover rect,g:focus rect,g.sel rect{stroke:#174667;stroke-width:2}
+button,select{background:white;color:#15394c;border:1px solid #bbc9c7;border-radius:7px;padding:8px;margin:3px;max-width:100%}button{cursor:pointer}a{color:#126047;overflow-wrap:anywhere}small{color:#536274}
+h2{line-height:1.2}header{margin:0 2% 14px} @media(max-width:840px){main{display:flex;flex-direction:column-reverse}aside{position:static;width:100%;box-sizing:border-box}section{width:100%;overflow:auto}svg{min-width:710px}}
+</style><header><strong>Josiah Park · Lean 4</strong> &nbsp; Select a work item to inspect its statement, prerequisites and proof.</header>
+<main><section>@@SVG@@</section><aside><select aria-label="Work item"></select><article aria-live="polite"></article></aside></main>
+<script>
+const data=@@DATA@@, audit=@@AUDIT@@, picker=document.querySelector('select'), panel=document.querySelector('article')
+for(const [k,a] of Object.entries(data)){
+ picker.add(new Option(k+' · '+a.label,k))
+ const el=document.getElementById(k)
+ el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',k+' '+a.label)
+ el.onclick=()=>show(k)
+ el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();show(k)}}
+}
+function show(k){
+ const a=data[k];picker.value=k
+ document.querySelectorAll('g').forEach(g=>g.classList.toggle('sel',g.id===k))
+ panel.replaceChildren()
+ function add(tag,t){const el=document.createElement(tag);el.textContent=t;panel.append(el);return el}
+ add('p',k+' · '+a.state);add('h2',a.label);add('p',a.statement)
+ add('small',a.names.length?'Lean source':'Planned module');add('p',a.path)
+ for(const n of a.names){add('a','Farey.'+n).href='https://github.com/JosiahPark/farey-lean-formalization/blob/main/'+audit[n].source;add('p',audit[n].axioms.join(', '))}
+ add('p',a.deps.length?'Prerequisites':'No earlier items required')
+ for(const d of a.deps)add('button',d+' · '+data[d].label).onclick=()=>show(d)
+ const next=Object.keys(data).filter(i=>data[i].deps.includes(k))
+ if(next.length)add('p','Used by')
+ for(const d of next)add('button',d+' · '+data[d].label).onclick=()=>show(d)
+}
+picker.onchange=()=>show(picker.value);show(Object.keys(data).find(k=>data[k].state==='Ready')||'A1')
+if(location.search==='?test'){
+ for(const k of Object.keys(data)){
+  document.getElementById(k).dispatchEvent(new MouseEvent('click'))
+  if(picker.value!==k||!panel.innerText.includes(data[k].statement))throw Error(k)
+  for(const button of panel.querySelectorAll('button')){
+   button.click()
+   if(picker.value!==button.textContent.split(' ')[0])throw Error('link '+k)
+  }
+ }
+ document.body.dataset.tested='yes'
+}
+</script></html>

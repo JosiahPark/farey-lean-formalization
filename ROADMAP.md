@@ -1,0 +1,83 @@
+# Farey verification roadmap
+
+[Map](docs/roadmap.svg) · [Axiom report](verification/STATUS.md) · [Paper](https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/main/Farey_Discrepancy_Mean_Sq.pdf)
+
+Take the first unchecked item whose prerequisites are verified. Read the corresponding statement and hypotheses in the paper. Add its proof to the indicated module, import it in Farey.lean and append its theorem name to the item in docs/roadmap_config.json. CI checks these names and regenerates the reports. A checked sublemma covers only its own statement.
+
+## A · Discrepancy and transport (§1)
+
+- [x] **A1 · Energy positivity** — For any positive-node list, the sum of squared deviations from k/m is nonnegative.
+  - Needs no earlier item · [energy_nonneg](Farey/Discrepancy.lean#L9)
+- [x] **A2 · Rank error** — For m > 0, the mean squared error of predicting k by m aₖ equals m E.
+  - Needs A1 · [rank_error](Farey/Discrepancy.lean#L13)
+- [x] **A3 · Cell integration** — Expand the difference of endpoint cubes divided by three as the quadratic cell error plus its linear and constant terms for m ≠ 0.
+  - Needs no earlier item · [cell_error](Farey/Discrepancy.lean#L25)
+- [x] **A4 · Cancellation** — Assuming both node sums equal (m+1)/2, the sum of aₖ − k/m vanishes.
+  - Needs no earlier item · [reflection_sum](Farey/Discrepancy.lean#L32)
+- [ ] **A5 · Farey reflection** — Construct the ordered reduced nodes of order n, omit zero and retain one. Prove the two sum hypotheses of A4 from reflection and the arithmetic series.
+  - Needs no earlier item · Target `Farey/Nodes.lean`
+- [ ] **A6 · Transport formula** — Prove (1.1), W₂² = E/m + 1/(3m²), for the empirical measure and uniform measure using the monotone coupling.
+  - Needs A3 A4 A5 · Target `Farey/Transport.lean`
+
+## B · Quadratic form and Mellin transform (§2)
+
+- [ ] **B1 · Ramanujan sums** — Rewrite the exponential sum over positive Farey nodes as the sum of d M(n/d) over divisors d of h with d ≤ n.
+  - Needs A5 · Target `Farey/Quadratic.lean`
+- [ ] **B2 · Parseval step** — Compute the centered discrepancy integral both by intervals and by Fourier coefficients to obtain 12mE + 1 = vᵀGv.
+  - Needs B1 · Target `Farey/Quadratic.lean`
+- [ ] **B3 · Divisor squares** — Factor gcd(a,b)² by Jordan totients and obtain vᵀGv = ∑ w(d) F(n/d)² with the paper’s weight bounds. This completes Lemma 2.1 with B2.
+  - Needs B2 · Target `Farey/Quadratic.lean`
+- [ ] **B4 · Signed transform** — Construct the signed arithmetic sum and identify its Mellin transform and the poles relevant to zero detection.
+  - Needs B3 · Target `Farey/Mellin.lean`
+- [ ] **B5 · Positivity** — Lemma 2.2. Prove singularity at the finite real abscissa of convergence for the nonnegative transforms used here.
+  - Needs no earlier item · Target `Farey/Positivity.lean`
+- [ ] **B6 · Sobolev error** — Prove (1.2) by integration by parts, including the equality case in the Sobolev seminorm unit ball.
+  - Needs A5 A6 B2 · Target `Farey/Transport.lean`
+
+## C · Gaussian reconstruction (§3)
+
+- [ ] **C1 · Gaussian integral** — Justify Mellin inversion and Gaussian smoothing for V, including the integrable majorants.
+  - Needs B4 · Target `Farey/Gaussian.lean`
+- [ ] **C2 · Truncation error** — Bound the errors from replacing the reciprocal zeta factor by the finite Möbius polynomial and truncating the contour.
+  - Needs C1 · Target `Farey/Gaussian.lean`
+- [ ] **C3 · Theorem 3.1** — For each fixed K ≥ 1, prove J_K(X) + V*(X)/√X = O_K((log X)^(−K−1/2)).
+  - Needs C2 · Target `Farey/Gaussian.lean`
+
+## D · Sparse sampling and the RH criterion (§4)
+
+- [x] **D1 · Negative part** — For nonnegative B, the lower bound −B(n) ≤ J(n) for n ≥ 1 is equivalent to max(0,−J(n)) ≤ B(n).
+  - Needs no earlier item · [one_sided_iff](Farey/Sampling.lean#L6)
+- [x] **D2 · Finite prefix** — For strictly positive W, extend a tail bound J(n) ≥ −C W(n) to n ≥ 1 by increasing the constant.
+  - Needs no earlier item · [absorb_prefix](Farey/Sampling.lean#L17)
+- [ ] **D3 · Quadrature** — Lemma 4.1. Prove the holomorphic continuation of the sampled Gaussian quadrature error with weights (2a/3)n^(−1/3).
+  - Needs no earlier item · Target `Farey/Quadrature.lean`
+- [ ] **D4 · Exact exponent** — Theorem 4.2. For 0 < a ≤ (9π²)^(1/3), show the limsup of log(1 + max(0,−J_K(Xₙ))) / log Xₙ equals Θ − 1/2, including the subpower reconstruction variant.
+  - Needs B4 B5 C3 D3 · Target `Farey/Exponent.lean`
+- [ ] **D5 · Limsup criterion** — Show that vanishing of this nonnegative limsup is equivalent to the family of lower bounds for every ε > 0.
+  - Needs D1 D2 · Target `Farey/Sampling.lean`
+- [ ] **D6 · Corollary 4.3** — Use zero symmetry to deduce RH iff for every ε > 0 a constant C exists with J_K(Xₙ) ≥ −C Xₙ^ε for all n ≥ 1.
+  - Needs D4 D5 · Target `Farey/Criterion.lean`
+
+## E · Conditional estimates (§§5–6)
+
+- [ ] **E1 · Mertens transfer** — Theorem 5.1. Under RH and the cited Mertens inputs, transfer each envelope to the Farey quantities.
+  - Needs B3 · Target `Farey/Bounds.lean`
+- [ ] **E2 · Local reciprocal** — Lemma 5.2. Derive the local reciprocal estimate in the indicated zero-free half-plane.
+  - Needs no earlier item · Target `Farey/Reciprocal.lean`
+- [ ] **E3 · Smoothed bound** — Theorem 5.3. Under RH, prove (5.6) with its explicit constants and deduce (5.7).
+  - Needs E2 C3 · Target `Farey/Bounds.lean`
+- [ ] **E4 · Explicit cutoff** — Corollary 5.4. Under RH, verify (5.8) for log X ≥ 2 × 10⁷ with the original H and T.
+  - Needs E3 · Target `Farey/Bounds.lean`
+- [ ] **E5 · Inert primes** — Theorem 6.1. Assuming Dirichlet GRH, prove (6.4) and (6.5), including removal of higher prime powers.
+  - Needs no earlier item · Target `Farey/InertPrimes.lean`
+
+## F · Mean squares and applications (§7)
+
+- [ ] **F1 · Weak Mertens** — Theorem 7.1. Prove the equivalence of (7.1), (7.2) and the logarithmic dyadic Farey sum (7.3) without assuming RH.
+  - Needs B3 · Target `Farey/MeanSquare.lean`
+- [ ] **F2 · Spectral input** — Lemma 7.2. Under RH, simplicity and (7.6), establish the spectral approximation needed for the mean square.
+  - Needs no earlier item · Target `Farey/Spectrum.lean`
+- [ ] **F3 · Density limit** — Theorem 7.3. Under the same hypotheses, obtain the natural-density asymptotic with the specified spectral constant.
+  - Needs F2 B3 · Target `Farey/Density.lean`
+- [ ] **F4 · Consequences** — Corollary 7.4. Prove the pointwise estimate and track the resulting transport, quadrature, rank and counting bounds.
+  - Needs F3 A2 A6 B6 · Target `Farey/Applications.lean`

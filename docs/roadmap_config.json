@@ -1,0 +1,230 @@
+[
+  [
+    "A",
+    "Discrepancy and transport",
+    "§1",
+    [
+      [
+        "Energy positivity",
+        "For any positive-node list, the sum of squared deviations from k/m is nonnegative.",
+        "",
+        "Discrepancy",
+        "energy_nonneg"
+      ],
+      [
+        "Rank error",
+        "For m > 0, the mean squared error of predicting k by m aₖ equals m E.",
+        "A1",
+        "Discrepancy",
+        "rank_error"
+      ],
+      [
+        "Cell integration",
+        "Expand the difference of endpoint cubes divided by three as the quadratic cell error plus its linear and constant terms for m ≠ 0.",
+        "",
+        "Discrepancy",
+        "cell_error"
+      ],
+      [
+        "Cancellation",
+        "Assuming both node sums equal (m+1)/2, the sum of aₖ − k/m vanishes.",
+        "",
+        "Discrepancy",
+        "reflection_sum"
+      ],
+      [
+        "Farey reflection",
+        "Construct the ordered reduced nodes of order n, omit zero and retain one. Prove the two sum hypotheses of A4 from reflection and the arithmetic series.",
+        "",
+        "Nodes"
+      ],
+      [
+        "Transport formula",
+        "Prove (1.1), W₂² = E/m + 1/(3m²), for the empirical measure and uniform measure using the monotone coupling.",
+        "A3 A4 A5",
+        "Transport"
+      ]
+    ]
+  ],
+  [
+    "B",
+    "Quadratic form and Mellin transform",
+    "§2",
+    [
+      [
+        "Ramanujan sums",
+        "Rewrite the exponential sum over positive Farey nodes as the sum of d M(n/d) over divisors d of h with d ≤ n.",
+        "A5",
+        "Quadratic"
+      ],
+      [
+        "Parseval step",
+        "Compute the centered discrepancy integral both by intervals and by Fourier coefficients to obtain 12mE + 1 = vᵀGv.",
+        "B1",
+        "Quadratic"
+      ],
+      [
+        "Divisor squares",
+        "Factor gcd(a,b)² by Jordan totients and obtain vᵀGv = ∑ w(d) F(n/d)² with the paper’s weight bounds. This completes Lemma 2.1 with B2.",
+        "B2",
+        "Quadratic"
+      ],
+      [
+        "Signed transform",
+        "Construct the signed arithmetic sum and identify its Mellin transform and the poles relevant to zero detection.",
+        "B3",
+        "Mellin"
+      ],
+      [
+        "Positivity",
+        "Lemma 2.2. Prove singularity at the finite real abscissa of convergence for the nonnegative transforms used here.",
+        "",
+        "Positivity"
+      ],
+      [
+        "Sobolev error",
+        "Prove (1.2) by integration by parts, including the equality case in the Sobolev seminorm unit ball.",
+        "A5 A6 B2",
+        "Transport"
+      ]
+    ]
+  ],
+  [
+    "C",
+    "Gaussian reconstruction",
+    "§3",
+    [
+      [
+        "Gaussian integral",
+        "Justify Mellin inversion and Gaussian smoothing for V, including the integrable majorants.",
+        "B4",
+        "Gaussian"
+      ],
+      [
+        "Truncation error",
+        "Bound the errors from replacing the reciprocal zeta factor by the finite Möbius polynomial and truncating the contour.",
+        "C1",
+        "Gaussian"
+      ],
+      [
+        "Theorem 3.1",
+        "For each fixed K ≥ 1, prove J_K(X) + V*(X)/√X = O_K((log X)^(−K−1/2)).",
+        "C2",
+        "Gaussian"
+      ]
+    ]
+  ],
+  [
+    "D",
+    "Sparse sampling and the RH criterion",
+    "§4",
+    [
+      [
+        "Negative part",
+        "For nonnegative B, the lower bound −B(n) ≤ J(n) for n ≥ 1 is equivalent to max(0,−J(n)) ≤ B(n).",
+        "",
+        "Sampling",
+        "one_sided_iff"
+      ],
+      [
+        "Finite prefix",
+        "For strictly positive W, extend a tail bound J(n) ≥ −C W(n) to n ≥ 1 by increasing the constant.",
+        "",
+        "Sampling",
+        "absorb_prefix"
+      ],
+      [
+        "Quadrature",
+        "Lemma 4.1. Prove the holomorphic continuation of the sampled Gaussian quadrature error with weights (2a/3)n^(−1/3).",
+        "",
+        "Quadrature"
+      ],
+      [
+        "Exact exponent",
+        "Theorem 4.2. For 0 < a ≤ (9π²)^(1/3), show the limsup of log(1 + max(0,−J_K(Xₙ))) / log Xₙ equals Θ − 1/2, including the subpower reconstruction variant.",
+        "B4 B5 C3 D3",
+        "Exponent"
+      ],
+      [
+        "Limsup criterion",
+        "Show that vanishing of this nonnegative limsup is equivalent to the family of lower bounds for every ε > 0.",
+        "D1 D2",
+        "Sampling"
+      ],
+      [
+        "Corollary 4.3",
+        "Use zero symmetry to deduce RH iff for every ε > 0 a constant C exists with J_K(Xₙ) ≥ −C Xₙ^ε for all n ≥ 1.",
+        "D4 D5",
+        "Criterion"
+      ]
+    ]
+  ],
+  [
+    "E",
+    "Conditional estimates",
+    "§§5–6",
+    [
+      [
+        "Mertens transfer",
+        "Theorem 5.1. Under RH and the cited Mertens inputs, transfer each envelope to the Farey quantities.",
+        "B3",
+        "Bounds"
+      ],
+      [
+        "Local reciprocal",
+        "Lemma 5.2. Derive the local reciprocal estimate in the indicated zero-free half-plane.",
+        "",
+        "Reciprocal"
+      ],
+      [
+        "Smoothed bound",
+        "Theorem 5.3. Under RH, prove (5.6) with its explicit constants and deduce (5.7).",
+        "E2 C3",
+        "Bounds"
+      ],
+      [
+        "Explicit cutoff",
+        "Corollary 5.4. Under RH, verify (5.8) for log X ≥ 2 × 10⁷ with the original H and T.",
+        "E3",
+        "Bounds"
+      ],
+      [
+        "Inert primes",
+        "Theorem 6.1. Assuming Dirichlet GRH, prove (6.4) and (6.5), including removal of higher prime powers.",
+        "",
+        "InertPrimes"
+      ]
+    ]
+  ],
+  [
+    "F",
+    "Mean squares and applications",
+    "§7",
+    [
+      [
+        "Weak Mertens",
+        "Theorem 7.1. Prove the equivalence of (7.1), (7.2) and the logarithmic dyadic Farey sum (7.3) without assuming RH.",
+        "B3",
+        "MeanSquare"
+      ],
+      [
+        "Spectral input",
+        "Lemma 7.2. Under RH, simplicity and (7.6), establish the spectral approximation needed for the mean square.",
+        "",
+        "Spectrum"
+      ],
+      [
+        "Density limit",
+        "Theorem 7.3. Under the same hypotheses, obtain the natural-density asymptotic with the specified spectral constant.",
+        "F2 B3",
+        "Density"
+      ],
+      [
+        "Consequences",
+        "Corollary 7.4. Prove the pointwise estimate and track the resulting transport, quadrature, rank and counting bounds.",
+        "F3 A2 A6 B6",
+        "Applications"
+      ]
+    ]
+  ]
+]

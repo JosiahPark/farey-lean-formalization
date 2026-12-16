@@ -1,0 +1,50 @@
+{
+  "energy_nonneg": {
+    "source": "Farey/Discrepancy.lean#L9",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rank_error": {
+    "source": "Farey/Discrepancy.lean#L13",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "cell_error": {
+    "source": "Farey/Discrepancy.lean#L25",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "reflection_sum": {
+    "source": "Farey/Discrepancy.lean#L32",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "one_sided_iff": {
+    "source": "Farey/Sampling.lean#L6",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "absorb_prefix": {
+    "source": "Farey/Sampling.lean#L17",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  }
+}
