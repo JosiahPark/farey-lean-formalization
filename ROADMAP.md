@@ -9,15 +9,15 @@ Take the first unchecked item whose prerequisites are verified. Read the corresp
 ## A · Discrepancy and transport (§1)
 
 - [x] **A1 · Energy positivity** — For any positive-node list, the sum of squared deviations from k/m is nonnegative.
-  - Needs no earlier item · [energy_nonneg](Farey/Discrepancy.lean#L9)
+  - Needs no earlier item · [energy_nonneg](Farey/Discrepancy.lean#L10)
 - [x] **A2 · Rank error** — For m > 0, the mean squared error of predicting k by m aₖ equals m E.
-  - Needs A1 · [rank_error](Farey/Discrepancy.lean#L13)
+  - Needs A1 · [rank_error](Farey/Discrepancy.lean#L14)
 - [x] **A3 · Cell integration** — Expand the difference of endpoint cubes divided by three as the quadratic cell error plus its linear and constant terms for m ≠ 0.
-  - Needs no earlier item · [cell_error](Farey/Discrepancy.lean#L25)
+  - Needs no earlier item · [cell_error](Farey/Discrepancy.lean#L26)
 - [x] **A4 · Cancellation** — Assuming both node sums equal (m+1)/2, the sum of aₖ − k/m vanishes.
-  - Needs no earlier item · [reflection_sum](Farey/Discrepancy.lean#L32)
-- [ ] **A5 · Farey reflection** — Construct the ordered reduced nodes of order n, omit zero and retain one. Prove the two sum hypotheses of A4 from reflection and the arithmetic series.
-  - Needs no earlier item · Target `Farey/Nodes.lean`
+  - Needs no earlier item · [reflection_sum](Farey/Discrepancy.lean#L33)
+- [x] **A5 · Farey reflection** — Construct the ordered reduced nodes of order n, omit zero and retain one. Prove the two sum hypotheses of A4 from reflection and the arithmetic series.
+  - Needs no earlier item · [positiveNodes_sum](Farey/Nodes.lean#L76), [node_sum](Farey/Nodes.lean#L114), [grid_sum](Farey/Nodes.lean#L137), [farey_reflection_sum](Farey/Nodes.lean#L160)
 - [ ] **A6 · Transport formula** — Prove (1.1), W₂² = E/m + 1/(3m²), for the empirical measure and uniform measure using the monotone coupling.
   - Needs A3 A4 A5 · Target `Farey/Transport.lean`
 
@@ -48,15 +48,15 @@ Take the first unchecked item whose prerequisites are verified. Read the corresp
 ## D · Sparse sampling and the RH criterion (§4)
 
 - [x] **D1 · Negative part** — For nonnegative B, the lower bound −B(n) ≤ J(n) for n ≥ 1 is equivalent to max(0,−J(n)) ≤ B(n).
-  - Needs no earlier item · [one_sided_iff](Farey/Sampling.lean#L6)
+  - Needs no earlier item · [one_sided_iff](Farey/Sampling.lean#L7)
 - [x] **D2 · Finite prefix** — For strictly positive W, extend a tail bound J(n) ≥ −C W(n) to n ≥ 1 by increasing the constant.
-  - Needs no earlier item · [absorb_prefix](Farey/Sampling.lean#L17)
+  - Needs no earlier item · [absorb_prefix](Farey/Sampling.lean#L18)
 - [ ] **D3 · Quadrature** — Lemma 4.1. Prove the holomorphic continuation of the sampled Gaussian quadrature error with weights (2a/3)n^(−1/3).
   - Needs no earlier item · Target `Farey/Quadrature.lean`
 - [ ] **D4 · Exact exponent** — Theorem 4.2. For 0 < a ≤ (9π²)^(1/3), show the limsup of log(1 + max(0,−J_K(Xₙ))) / log Xₙ equals Θ − 1/2, including the subpower reconstruction variant.
   - Needs B4 B5 C3 D3 E2 · Target `Farey/Exponent.lean`
-- [ ] **D5 · Limsup criterion** — Show that vanishing of this nonnegative limsup is equivalent to the family of lower bounds for every ε > 0.
-  - Needs D1 D2 · Target `Farey/Sampling.lean`
+- [x] **D5 · Limsup criterion** — Show that vanishing of this nonnegative exponent is equivalent to the family of lower bounds for every ε > 0. Lean proves the convergence form and the real-limsup form with upper boundedness.
+  - Needs D1 D2 · [tendsto_negativePartExponent_iff_subpower](Farey/Subpower.lean#L114), [limsup_negativePartExponent_iff_subpower](Farey/Subpower.lean#L125), [bounded_limsup_negativePartExponent_iff_subpower](Farey/Subpower.lean#L144)
 - [ ] **D6 · Corollary 4.3** — Use zero symmetry to deduce RH iff for every ε > 0 a constant C exists with J_K(Xₙ) ≥ −C Xₙ^ε for all n ≥ 1.
   - Needs D4 D5 · Target `Farey/Criterion.lean`
 

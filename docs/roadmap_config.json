@@ -36,7 +36,11 @@
         "Farey reflection",
         "Construct the ordered reduced nodes of order n, omit zero and retain one. Prove the two sum hypotheses of A4 from reflection and the arithmetic series.",
         "",
-        "Nodes"
+        "Nodes",
+        "positiveNodes_sum",
+        "node_sum",
+        "grid_sum",
+        "farey_reflection_sum"
       ],
       [
         "Transport formula",
@@ -147,9 +151,12 @@
       ],
       [
         "Limsup criterion",
-        "Show that vanishing of this nonnegative limsup is equivalent to the family of lower bounds for every ε > 0.",
+        "Show that vanishing of this nonnegative exponent is equivalent to the family of lower bounds for every ε > 0. Lean proves the convergence form and the real-limsup form with upper boundedness.",
         "D1 D2",
-        "Sampling"
+        "Subpower",
+        "tendsto_negativePartExponent_iff_subpower",
+        "limsup_negativePartExponent_iff_subpower",
+        "bounded_limsup_negativePartExponent_iff_subpower"
       ],
       [
         "Corollary 4.3",

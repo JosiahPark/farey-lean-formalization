@@ -1,6 +1,6 @@
 {
   "energy_nonneg": {
-    "source": "Farey/Discrepancy.lean#L9",
+    "source": "Farey/Discrepancy.lean#L10",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8,7 +8,7 @@
     ]
   },
   "rank_error": {
-    "source": "Farey/Discrepancy.lean#L13",
+    "source": "Farey/Discrepancy.lean#L14",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16,7 +16,7 @@
     ]
   },
   "cell_error": {
-    "source": "Farey/Discrepancy.lean#L25",
+    "source": "Farey/Discrepancy.lean#L26",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24,7 +24,95 @@
     ]
   },
   "reflection_sum": {
-    "source": "Farey/Discrepancy.lean#L32",
+    "source": "Farey/Discrepancy.lean#L33",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mem_closedNodes": {
+    "source": "Farey/Nodes.lean#L18",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mem_positiveNodes": {
+    "source": "Farey/Nodes.lean#L43",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "closedNodes_reflection": {
+    "source": "Farey/Nodes.lean#L52",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "closedNodes_sum": {
+    "source": "Farey/Nodes.lean#L57",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "positiveNodes_sum": {
+    "source": "Farey/Nodes.lean#L76",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "orderedNodes_mem": {
+    "source": "Farey/Nodes.lean#L93",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "orderedNodes_sum": {
+    "source": "Farey/Nodes.lean#L97",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "node_sum": {
+    "source": "Farey/Nodes.lean#L114",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "grid_sum": {
+    "source": "Farey/Nodes.lean#L137",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "positiveNodes_card_pos": {
+    "source": "Farey/Nodes.lean#L152",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "farey_reflection_sum": {
+    "source": "Farey/Nodes.lean#L160",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32,7 +120,7 @@
     ]
   },
   "one_sided_iff": {
-    "source": "Farey/Sampling.lean#L6",
+    "source": "Farey/Sampling.lean#L7",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -40,7 +128,55 @@
     ]
   },
   "absorb_prefix": {
-    "source": "Farey/Sampling.lean#L17",
+    "source": "Farey/Sampling.lean#L18",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "negativePartExponent_nonneg": {
+    "source": "Farey/Subpower.lean#L23",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "subpower_lower_bounds_of_tendsto": {
+    "source": "Farey/Subpower.lean#L53",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendsto_negativePartExponent_of_subpower": {
+    "source": "Farey/Subpower.lean#L74",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendsto_negativePartExponent_iff_subpower": {
+    "source": "Farey/Subpower.lean#L114",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "limsup_negativePartExponent_iff_subpower": {
+    "source": "Farey/Subpower.lean#L125",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "bounded_limsup_negativePartExponent_iff_subpower": {
+    "source": "Farey/Subpower.lean#L144",
     "axioms": [
       "Classical.choice",
       "Quot.sound",

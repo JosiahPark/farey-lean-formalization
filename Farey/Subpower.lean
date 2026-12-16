@@ -1,0 +1,157 @@
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Topology.Order.LiminfLimsup
+import Mathlib.Tactic
+
+/-!
+# The subpower lower-bound criterion
+
+This standalone module proves the analytic D5 equivalence, without depending on
+the construction of the sampled values. The primary statement uses convergence
+to zero. A real-valued `Filter.limsup` version is supplied with the necessary
+eventual upper-boundedness hypothesis: in a conditionally complete order, an
+unbounded sequence can have the default real limsup value zero.
+-/
+
+open Filter
+
+namespace Farey
+
+/-- The nonnegative logarithmic growth exponent of the negative part. -/
+noncomputable def negativePartExponent (J X : ℕ → ℝ) (n : ℕ) : ℝ :=
+  Real.log (1 + max 0 (-J n)) / Real.log (X n)
+
+theorem negativePartExponent_nonneg (J X : ℕ → ℝ)
+    (hX : ∀ n, 1 < X n) (n : ℕ) : 0 ≤ negativePartExponent J X n := by
+  exact div_nonneg (Real.log_nonneg (by linarith [le_max_left 0 (-J n)]))
+    (Real.log_pos (hX n)).le
+
+/-- A standalone finite-prefix absorption lemma; no information about the
+specific sampling scheme is needed. -/
+private theorem subpower_absorb_prefix (J W : ℕ → ℝ) (hw : ∀ n, 0 < W n)
+    (N : ℕ) (C : ℝ) (tail : ∀ n ≥ N, -(C * W n) ≤ J n) :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ n ≥ 1, -(D * W n) ≤ J n := by
+  induction N generalizing C with
+  | zero =>
+    refine ⟨max C 0, le_max_right _ _, ?_⟩
+    intro n _
+    exact le_trans (neg_le_neg (mul_le_mul_of_nonneg_right
+      (le_max_left C 0) (hw n).le)) (tail n (Nat.zero_le n))
+  | succ N ih =>
+    let D := max C (-J N / W N)
+    apply ih D
+    intro n hn
+    by_cases he : n = N
+    · subst n
+      have h : -J N ≤ D * W N := (div_le_iff₀ (hw N)).mp (le_max_right _ _)
+      linarith
+    · exact le_trans (neg_le_neg (mul_le_mul_of_nonneg_right
+        (le_max_left C _) (hw n).le)) (tail n (by omega))
+
+/-- Vanishing logarithmic growth implies every subpower lower bound, including
+all indices `n ≥ 1` after absorption of the finite prefix. This direction does
+not require `X` to tend to infinity. -/
+theorem subpower_lower_bounds_of_tendsto (J X : ℕ → ℝ)
+    (hX : ∀ n, 1 < X n)
+    (h : Tendsto (negativePartExponent J X) atTop (nhds 0)) :
+    ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 ≤ C ∧
+      ∀ n ≥ 1, -(C * (X n) ^ ε) ≤ J n := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := eventually_atTop.mp ((tendsto_order.mp h).2 ε hε)
+  apply subpower_absorb_prefix J (fun n => (X n) ^ ε)
+    (fun n => Real.rpow_pos_of_pos (by linarith [hX n]) ε) N 1
+  intro n hn
+  have hlog : Real.log (1 + max 0 (-J n)) ≤ ε * Real.log (X n) :=
+    (div_le_iff₀ (Real.log_pos (hX n))).mp (hN n hn).le
+  rw [← Real.log_rpow (by linarith [hX n] : 0 < X n) ε] at hlog
+  have hb : 1 + max 0 (-J n) ≤ (X n) ^ ε :=
+    (Real.log_le_log_iff (by positivity)
+      (Real.rpow_pos_of_pos (by linarith [hX n]) ε)).mp hlog
+  have := le_max_right 0 (-J n)
+  linarith
+
+/-- Every subpower lower bound implies vanishing logarithmic growth when the
+sampling scale tends to infinity. Constants may depend on the exponent. -/
+theorem tendsto_negativePartExponent_of_subpower (J X : ℕ → ℝ)
+    (hX : ∀ n, 1 < X n) (hXtop : Tendsto X atTop atTop)
+    (h : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 ≤ C ∧
+      ∀ n ≥ 1, -(C * (X n) ^ ε) ≤ J n) :
+    Tendsto (negativePartExponent J X) atTop (nhds 0) := by
+  apply tendsto_order.mpr
+  constructor
+  · intro a ha
+    exact Eventually.of_forall fun n => lt_of_lt_of_le ha
+      (negativePartExponent_nonneg J X hX n)
+  · intro ε hε
+    obtain ⟨C, hC, hbound⟩ := h (ε / 2) (by linarith)
+    have hsmall : Tendsto (fun n => Real.log (1 + C) / Real.log (X n))
+        atTop (nhds 0) :=
+      tendsto_const_nhds.div_atTop (Real.tendsto_log_atTop.comp hXtop)
+    filter_upwards [(tendsto_order.mp hsmall).2 (ε / 2) (by linarith),
+      eventually_ge_atTop (1 : ℕ)] with n hn hn1
+    have hpow : 1 ≤ (X n) ^ (ε / 2) :=
+      Real.one_le_rpow (hX n).le (by linarith)
+    have hneg : max 0 (-J n) ≤ C * (X n) ^ (ε / 2) := by
+      apply max_le
+      · positivity
+      · linarith [hbound n hn1]
+    have harg : 1 + max 0 (-J n) ≤ (1 + C) * (X n) ^ (ε / 2) := by
+      nlinarith
+    have hlog := Real.log_le_log (by positivity : 0 < 1 + max 0 (-J n)) harg
+    rw [Real.log_mul (by linarith : 1 + C ≠ 0)
+      (ne_of_gt (Real.rpow_pos_of_pos (by linarith [hX n]) (ε / 2))),
+      Real.log_rpow (by linarith [hX n] : 0 < X n)] at hlog
+    have hdiv : negativePartExponent J X n ≤
+        Real.log (1 + C) / Real.log (X n) + ε / 2 := by
+      unfold negativePartExponent
+      apply (div_le_iff₀ (Real.log_pos (hX n))).mpr
+      have hz : Real.log (X n) ≠ 0 := ne_of_gt (Real.log_pos (hX n))
+      field_simp [hz]
+      nlinarith
+    linarith
+
+/-- D5 in its convergence-to-zero formulation. This is equivalent to the
+family of one-sided subpower bounds, with no extra boundedness assumption. -/
+theorem tendsto_negativePartExponent_iff_subpower (J X : ℕ → ℝ)
+    (hX : ∀ n, 1 < X n) (hXtop : Tendsto X atTop atTop) :
+    Tendsto (negativePartExponent J X) atTop (nhds 0) ↔
+      ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 ≤ C ∧
+        ∀ n ≥ 1, -(C * (X n) ^ ε) ≤ J n :=
+  ⟨subpower_lower_bounds_of_tendsto J X hX,
+    tendsto_negativePartExponent_of_subpower J X hX hXtop⟩
+
+/-- For an eventually upper-bounded exponent, the ordinary real limsup
+criterion is exactly the subpower lower-bound criterion. Nonnegativity supplies
+the lower boundedness needed to turn vanishing limsup into convergence. -/
+theorem limsup_negativePartExponent_iff_subpower (J X : ℕ → ℝ)
+    (hX : ∀ n, 1 < X n) (hXtop : Tendsto X atTop atTop)
+    (hb : IsBoundedUnder (· ≤ ·) atTop (negativePartExponent J X)) :
+    limsup (negativePartExponent J X) atTop = 0 ↔
+      ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 ≤ C ∧
+        ∀ n ≥ 1, -(C * (X n) ^ ε) ≤ J n := by
+  rw [← tendsto_negativePartExponent_iff_subpower J X hX hXtop]
+  constructor
+  · intro hlim
+    have hnonneg : ∀ᶠ n in atTop, 0 ≤ negativePartExponent J X n :=
+      Eventually.of_forall (negativePartExponent_nonneg J X hX)
+    exact tendsto_of_le_liminf_of_limsup_le
+      (le_liminf_of_le hb.isCobounded_ge hnonneg) hlim.le hb
+      (isBoundedUnder_of_eventually_ge hnonneg)
+  · exact fun ht => ht.limsup_eq
+
+/-- A formulation without an external boundedness hypothesis: zero real
+limsup *and* eventual upper boundedness are equivalent to all subpower bounds.
+The conjunction avoids the default-value issue of real-valued `limsup`. -/
+theorem bounded_limsup_negativePartExponent_iff_subpower (J X : ℕ → ℝ)
+    (hX : ∀ n, 1 < X n) (hXtop : Tendsto X atTop atTop) :
+    (IsBoundedUnder (· ≤ ·) atTop (negativePartExponent J X) ∧
+      limsup (negativePartExponent J X) atTop = 0) ↔
+      ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 ≤ C ∧
+        ∀ n ≥ 1, -(C * (X n) ^ ε) ≤ J n := by
+  constructor
+  · rintro ⟨hb, hlim⟩
+    exact (limsup_negativePartExponent_iff_subpower J X hX hXtop hb).mp hlim
+  · intro h
+    have ht := tendsto_negativePartExponent_of_subpower J X hX hXtop h
+    exact ⟨ht.isBoundedUnder_le, ht.limsup_eq⟩
+
+end Farey
