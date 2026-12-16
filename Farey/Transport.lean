@@ -1,5 +1,5 @@
 import Farey.Nodes
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib
 
 namespace Farey
 open Finset
@@ -29,7 +29,7 @@ theorem farey_cell_cost {n : ℕ} (hn : 1 ≤ n) :
   simp only [integrate_cell _ _ hm]
   rw [sum_add_distrib, sum_add_distrib, ← sum_div, ← sum_div, farey_reflection_sum n hn,
       zero_div, add_zero, sum_const, nsmul_eq_mul, Nat.card_Icc, Nat.add_sub_cancel]
-  unfold energy
+  congr 1
   field_simp
   <;> ring
 
