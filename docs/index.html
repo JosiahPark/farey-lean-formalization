@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farey verification roadmap</title>
+<style>body{max-width:740px;margin:6vh auto;padding:0 5%;background:#faf9f6;color:#172f40;font:17px/1.55 system-ui}h1{font:2.6em Georgia;margin:0}small{letter-spacing:.13em;color:#17645c}details{border-top:1px solid #bbcbd0;padding:16px 0}summary{cursor:pointer;font-weight:600}b{color:#865513}p{max-width:62ch}a{color:#17645c}</style>
+<small>NUMBER THEORY &nbsp; / &nbsp; LEAN 4</small><h1>Farey discrepancy</h1>
+<p>Six draft proofs · No confirmed Lean build yet. Expand a result to see what remains.</p>
+<details open><summary>§1 · Transport and ranks — draft</summary>Rank error, cubic cell expansion and cancellation are drafted. Prove reflection for the actual nodes before combining them.</details>
+<details><summary>2.1 · Quadratic identity — tested</summary>All three forms agree exactly through order 100. The general proof needs Ramanujan sums, Parseval and the Jordan totient decomposition.</details>
+<details><summary>2.2 → 3.1 → 4.2 · Analytic route — open</summary>Formalize the positivity principle, Mellin poles and Gaussian reconstruction. Combine these with holomorphic quadrature (4.1) to obtain the exact sampled exponent.</details>
+<details><summary>4.3 · Sparse criterion — partial draft</summary>The prefix and sign reductions are drafted. The key remaining step is to connect the exponent to the zeta-zero boundary for every admissible sampling parameter.</details>
+<details><summary>§§5–7 · Consequences — open</summary>Separate RH and Dirichlet GRH inputs from the unconditional equivalence in 7.1. Theorem 7.3 additionally needs simplicity and the negative moment hypothesis.</details>
+<p><a href="https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/main/Farey_Discrepancy_Mean_Sq.pdf">Read the manuscript ↗</a></p></html>
