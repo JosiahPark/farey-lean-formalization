@@ -44,9 +44,18 @@
       ],
       [
         "Transport formula",
-        "Prove (1.1), W₂² = E/m + 1/(3m²), for the empirical measure and uniform measure using the monotone coupling.",
+        "Equation (1.1). The monotone plan attains the least squared cost E(n)/m + 1/(3m²) over split Borel couplings with the prescribed marginals.",
         "A3 A4 A5",
-        "Transport"
+        "Transport",
+        "integrate_cell",
+        "farey_cell_cost",
+        "price_step",
+        "cell_minimum",
+        "node_strict",
+        "diagonal_eval",
+        "diagonal_admissible",
+        "monotone_optimal",
+        "transport_formula"
       ]
     ]
   ],
