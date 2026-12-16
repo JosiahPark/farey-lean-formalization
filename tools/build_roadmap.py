@@ -53,13 +53,14 @@ total=len(cards)
 count=sum(bool(v['names']) for v in cards.values())
 headline=f'{count} of {total} work items verified'
 height=106+sum(58+68*((len(r)+3)//4) for _,_,_,r in groups)
-svg=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {height}" width="960" height="{height}" font-family="Arial,sans-serif" role="img" aria-label="Farey roadmap. {headline}">']
+svg=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {height}" width="960" height="{height}" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Farey roadmap. {headline}">']
 def rect(x,y,w,h,color,r=8):
     svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{color}"/>')
 def txt(x,y,s,size=15,c='#1d2935',weight=500):
-    svg.append(f'<text x="{x}" y="{y}" fill="{c}" font-size="{size}" font-weight="{weight}">{esc(s)}</text>')
+    font='font-family="ui-monospace, Menlo, Consolas, monospace"' if size in (12,14) else ''
+    svg.append(f'<text {font} x="{x}" y="{y}" fill="{c}" font-size="{size}" font-weight="{weight}">{esc(s)}</text>')
 rect(0,0,960,height,'#f6f7f4')
-txt(24,35,'Farey discrepancy',24,weight=700)
+txt(24,35,'Farey discrepancy',24,weight=600)
 txt(24,64,headline,16,'#156044',600)
 txt(545,36,'VERIFIED',13,'#156044',700)
 txt(664,36,'READY',13,'#91580e',700)
@@ -69,7 +70,7 @@ rect(24,79,912*count/total,6,'#248363')
 y=99
 for g,title,ref,rows in groups:
     rect(14,y,932,40+68*((len(rows)+3)//4),'#e9ebe5')
-    txt(28,y+26,g+'    '+title,17,weight=700)
+    txt(28,y+26,g+'    '+title,17,weight=600)
     txt(855,y+26,ref,15)
     for i in range(len(rows)):
         k=g+str(i+1)
@@ -81,13 +82,13 @@ for g,title,ref,rows in groups:
         yy=y+38+68*(i//4)
         svg.append(f'<g id="{k}"><title>{esc(a["statement"])}</title>')
         rect(x,yy,219,58,bg)
-        txt(x+11,yy+21,k+'   '+state.upper(),12,fg,700)
-        txt(x+11,yy+44,a['label'],15,fg,600)
+        txt(x+11,yy+21,k+'   '+state.upper(),12,fg,600)
+        txt(x+11,yy+44,a['label'],14,fg,500)
         svg.append('</g>')
     y+=58+68*((len(rows)+3)//4)
 svg.append('</svg>')
 image=''.join(svg)
 save('docs/roadmap.svg',image)
-page=Path('tools/template.html').read_text().replace('@@SVG@@',image).replace('@@DATA@@',json.dumps(cards,ensure_ascii=False)).replace('@@AUDIT@@',json.dumps(audit))
+page=Path('tools/template.html').read_text().replace('@@GROUPS@@',json.dumps([g[:3] for g in groups],ensure_ascii=False)).replace('@@DATA@@',json.dumps(cards,ensure_ascii=False)).replace('@@AUDIT@@',json.dumps(audit))
 save('docs/index.html',page)
 print(headline)

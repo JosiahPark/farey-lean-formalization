@@ -6,9 +6,9 @@ Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the
 
 [![Verification progress by paper section. Select the image for the ordered checklist.](docs/roadmap.svg)](ROADMAP.md)
 
-**[Interactive map](https://raw.githubusercontent.com/JosiahPark/farey-lean-formalization/main/docs/index.html)** · [Ordered proof checklist](ROADMAP.md) · [Theorems and axioms](verification/STATUS.md) · [Verification runs](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml)
+**[Interactive map](https://josiahpark.github.io/farey-lean-formalization/)** · [Ordered proof checklist](ROADMAP.md) · [Theorems and axioms](verification/STATUS.md) · [Verification runs](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml)
 
-Save the interactive map as an HTML file and open it in a browser. Select a card to inspect its statement, source, prerequisites and dependent results. Green marks an audited lemma, amber marks work with no outstanding prerequisites on this map, and white marks work that depends on other items.
+Open the interactive map in your browser and filter by Ready, Verified or Waiting. Select a card to inspect its statement, source, prerequisites and dependent results. Green marks an audited lemma, amber marks work with no outstanding prerequisites on this map, and white marks work that depends on other items.
 
 ## Scope
 

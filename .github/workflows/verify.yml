@@ -42,8 +42,11 @@ jobs:
       - run: bash verification/audit.sh
       - name: Test all roadmap selections in Chrome
         run: |
-          google-chrome --headless --disable-gpu --dump-dom "file://$PWD/docs/index.html?test" > "$RUNNER_TEMP/map.html"
-          grep -q 'data-tested="yes"' "$RUNNER_TEMP/map.html"
+          for size in 1440,900 390,844 320,640; do
+            echo "Testing $size"
+            google-chrome --headless --disable-gpu --window-size="$size" --dump-dom "file://$PWD/docs/index.html?test" > "$RUNNER_TEMP/map.html"
+            grep -q 'data-tested="yes"' "$RUNNER_TEMP/map.html"
+          done
       - name: Publish audited reports on main
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
