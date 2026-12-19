@@ -1,10 +1,16 @@
 # Farey verification roadmap
 
-[Map](docs/roadmap.svg) · [Axiom report](verification/STATUS.md) · [Paper](https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/main/Farey_Discrepancy_Mean_Sq.pdf)
+[Map](docs/roadmap.svg) · [Interactive dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph) · [Full SVG](docs/dependencies.svg) · [Paper](https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/main/Farey_Discrepancy_Mean_Sq.pdf)
 
-[Interactive dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph) · [Full SVG](docs/dependencies.svg)
+**43 public theorems audited** across 6 modules · [Axiom report](verification/STATUS.md)
 
-Take the first unchecked item whose prerequisites are verified. Read the corresponding statement and hypotheses in the paper. Add its proof to the indicated module, import it in Farey.lean and append its theorem name to the item in docs/roadmap_config.json. CI checks these names and regenerates the reports. A checked sublemma covers only its own statement.
+**10 of 30 work items verified** · 6 ready · 14 waiting
+
+**1 of 17 paper results verified** · 3 partial · 13 open · [Paper results](#paper-results)
+
+**Next in checklist order** · [B2 · Parseval step](https://josiahpark.github.io/farey-lean-formalization/#B2)
+
+**Also ready** · [B5 · Positivity](https://josiahpark.github.io/farey-lean-formalization/#B5), [D3 · Quadrature](https://josiahpark.github.io/farey-lean-formalization/#D3), [E2 · Local reciprocal](https://josiahpark.github.io/farey-lean-formalization/#E2), [E5 · Inert primes](https://josiahpark.github.io/farey-lean-formalization/#E5), [F2 · Spectral input](https://josiahpark.github.io/farey-lean-formalization/#F2)
 
 ## A · Discrepancy and transport (§1)
 
@@ -83,3 +89,31 @@ Take the first unchecked item whose prerequisites are verified. Read the corresp
   - Needs F2 B3 F1 · Target `Farey/Density.lean`
 - [ ] **F4 · Consequences** — Corollary 7.4. Prove the pointwise estimate and track the resulting transport, quadrature, rank and counting bounds.
   - Needs F3 A2 A6 B6 B3 · Target `Farey/Applications.lean`
+
+## Paper results
+
+Verified means all listed items have audited proofs in the stated formulation. Partial means only some do. Open means none of the listed items has a proof yet. Select a result to inspect its statement or an item to trace its prerequisites.
+
+| Paper result | Status | Verified items | Remaining items |
+| --- | --- | --- | --- |
+| [Equation 1.1](https://josiahpark.github.io/farey-lean-formalization/#P11) · Optimal transport | Verified | [A3](https://josiahpark.github.io/farey-lean-formalization/#A3), [A4](https://josiahpark.github.io/farey-lean-formalization/#A4), [A5](https://josiahpark.github.io/farey-lean-formalization/#A5), [A6](https://josiahpark.github.io/farey-lean-formalization/#A6) | — |
+| [Equation 1.2](https://josiahpark.github.io/farey-lean-formalization/#P12) · Sobolev quadrature | Partial | [A6](https://josiahpark.github.io/farey-lean-formalization/#A6) | [B2](https://josiahpark.github.io/farey-lean-formalization/#B2), [B6](https://josiahpark.github.io/farey-lean-formalization/#B6) |
+| [Lemma 2.1](https://josiahpark.github.io/farey-lean-formalization/#L21) · Quadratic identity | Partial | [B1](https://josiahpark.github.io/farey-lean-formalization/#B1) | [B2](https://josiahpark.github.io/farey-lean-formalization/#B2), [B3](https://josiahpark.github.io/farey-lean-formalization/#B3) |
+| [Lemma 2.2](https://josiahpark.github.io/farey-lean-formalization/#L22) · Positivity principle | Open | — | [B5](https://josiahpark.github.io/farey-lean-formalization/#B5) |
+| [Theorem 3.1](https://josiahpark.github.io/farey-lean-formalization/#T31) · Gaussian reconstruction | Open | — | [C1](https://josiahpark.github.io/farey-lean-formalization/#C1), [C2](https://josiahpark.github.io/farey-lean-formalization/#C2), [C3](https://josiahpark.github.io/farey-lean-formalization/#C3) |
+| [Lemma 4.1](https://josiahpark.github.io/farey-lean-formalization/#L41) · Holomorphic quadrature | Open | — | [D3](https://josiahpark.github.io/farey-lean-formalization/#D3) |
+| [Theorem 4.2](https://josiahpark.github.io/farey-lean-formalization/#T42) · Exact sampled exponent | Open | — | [B4](https://josiahpark.github.io/farey-lean-formalization/#B4), [B5](https://josiahpark.github.io/farey-lean-formalization/#B5), [C3](https://josiahpark.github.io/farey-lean-formalization/#C3), [D3](https://josiahpark.github.io/farey-lean-formalization/#D3), [E2](https://josiahpark.github.io/farey-lean-formalization/#E2), [D4](https://josiahpark.github.io/farey-lean-formalization/#D4) |
+| [Corollary 4.3](https://josiahpark.github.io/farey-lean-formalization/#C43) · One-sided RH criterion | Partial | [D1](https://josiahpark.github.io/farey-lean-formalization/#D1), [D2](https://josiahpark.github.io/farey-lean-formalization/#D2), [D5](https://josiahpark.github.io/farey-lean-formalization/#D5) | [D4](https://josiahpark.github.io/farey-lean-formalization/#D4), [D6](https://josiahpark.github.io/farey-lean-formalization/#D6) |
+| [Theorem 5.1](https://josiahpark.github.io/farey-lean-formalization/#T51) · Mertens transfer under RH | Open | — | [B3](https://josiahpark.github.io/farey-lean-formalization/#B3), [C3](https://josiahpark.github.io/farey-lean-formalization/#C3), [E1](https://josiahpark.github.io/farey-lean-formalization/#E1) |
+| [Lemma 5.2](https://josiahpark.github.io/farey-lean-formalization/#L52) · Reciprocal zeta estimate | Open | — | [E2](https://josiahpark.github.io/farey-lean-formalization/#E2) |
+| [Theorem 5.3](https://josiahpark.github.io/farey-lean-formalization/#T53) · Smoothed bound under RH | Open | — | [C3](https://josiahpark.github.io/farey-lean-formalization/#C3), [E2](https://josiahpark.github.io/farey-lean-formalization/#E2), [E3](https://josiahpark.github.io/farey-lean-formalization/#E3) |
+| [Corollary 5.4](https://josiahpark.github.io/farey-lean-formalization/#C54) · Explicit cutoff under RH | Open | — | [C2](https://josiahpark.github.io/farey-lean-formalization/#C2), [E3](https://josiahpark.github.io/farey-lean-formalization/#E3), [E4](https://josiahpark.github.io/farey-lean-formalization/#E4) |
+| [Theorem 6.1](https://josiahpark.github.io/farey-lean-formalization/#T61) · Inert primes under Dirichlet GRH | Open | — | [E5](https://josiahpark.github.io/farey-lean-formalization/#E5) |
+| [Theorem 7.1](https://josiahpark.github.io/farey-lean-formalization/#T71) · Weak Mertens equivalence | Open | — | [B3](https://josiahpark.github.io/farey-lean-formalization/#B3), [F1](https://josiahpark.github.io/farey-lean-formalization/#F1) |
+| [Lemma 7.2](https://josiahpark.github.io/farey-lean-formalization/#L72) · Spectral approximation | Open | — | [F2](https://josiahpark.github.io/farey-lean-formalization/#F2) |
+| [Theorem 7.3](https://josiahpark.github.io/farey-lean-formalization/#T73) · Conditional density limit | Open | — | [F1](https://josiahpark.github.io/farey-lean-formalization/#F1), [F2](https://josiahpark.github.io/farey-lean-formalization/#F2), [B3](https://josiahpark.github.io/farey-lean-formalization/#B3), [F3](https://josiahpark.github.io/farey-lean-formalization/#F3) |
+| [Corollary 7.4](https://josiahpark.github.io/farey-lean-formalization/#C74) · Bounds and applications | Open | — | [B3](https://josiahpark.github.io/farey-lean-formalization/#B3), [F3](https://josiahpark.github.io/farey-lean-formalization/#F3), [F4](https://josiahpark.github.io/farey-lean-formalization/#F4) |
+
+## Updating the roadmap
+
+Choose a ready item and read its hypotheses in the paper. Add its proof to the indicated module, import it in `Farey.lean` and list its theorem names in [the roadmap data](docs/roadmap_config.json) once the item is complete. CI audits the declarations and regenerates the reports using the [paper result mappings](tools/results.json).

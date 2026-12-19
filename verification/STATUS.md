@@ -1,6 +1,25 @@
 # Lean verification report
 
-Each row is a named theorem from the imported Farey modules checked by the axiom audit. Hypotheses remain in the linked statements.
+**43 public theorems audited** across 6 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+
+**10 of 30 work items verified** · 6 ready · 14 waiting · [Checklist](../ROADMAP.md)
+
+**1 of 17 paper results verified** · 3 partial · 13 open · [Remaining steps](../ROADMAP.md#paper-results)
+
+The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
+
+A paper result requires every work item listed for it. Several theorems can support one item.
+
+| Module | Audited theorems |
+| --- | ---: |
+| [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
+| [Nodes.lean](../Farey/Nodes.lean) | 11 |
+| [Quadratic.lean](../Farey/Quadratic.lean) | 11 |
+| [Sampling.lean](../Farey/Sampling.lean) | 2 |
+| [Subpower.lean](../Farey/Subpower.lean) | 6 |
+| [Transport.lean](../Farey/Transport.lean) | 9 |
+
+## Axiom dependencies
 
 | Declaration | Kernel dependencies |
 |---|---|

@@ -1,7 +1,14 @@
 """Run from the repository root. Only an audited declaration can turn a card green."""
-from pathlib import Path
+from collections import Counter
+from graphlib import TopologicalSorter
 from html import escape as esc
+from pathlib import Path
 import json, re, sys
+from graph import render
+
+SITE = 'https://josiahpark.github.io/farey-lean-formalization/'
+RUNS = 'https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain'
+ALLOWED = {'propext', 'Quot.sound', 'Classical.choice'}
 
 def save(path, data):
     Path(path).write_text(data if isinstance(data,str) else json.dumps(data,indent=2,ensure_ascii=False)+'\n')
@@ -22,25 +29,20 @@ if len(sys.argv)>1:
         m=re.search(re.escape("'Farey."+name+"'")+r" (?:does not depend on any axioms|depends on axioms:\s*\[([^\]]*)\])", log)
         if not m: raise ValueError('No audit for '+name)
         ax=sorted(x.strip() for x in (m[1] or '').split(',') if x.strip())
-        if set(ax)-{'propext','Quot.sound','Classical.choice'}: raise ValueError(name)
         audit[name]={'source':src[name],'axioms':ax}
-    if not audit: raise ValueError('Empty audit')
-    save('verification/STATUS.json',audit)
 else:
     audit=json.loads(Path('verification/STATUS.json').read_text())
+if not audit: raise ValueError('Empty audit')
 if {k:v['source'] for k,v in audit.items()}!=src: raise ValueError('Refresh audit')
-status=['# Lean verification report','','Each row is a named theorem from the imported Farey modules checked by the axiom audit. Hypotheses remain in the linked statements.','','| Declaration | Kernel dependencies |','|---|---|']
 for name,v in audit.items():
-    status.append(f"| [Farey.{name}](../{v['source']}) | {', '.join(v['axioms']) or 'None'} |")
-save('verification/STATUS.md','\n'.join(status)+'\n')
-from graph import render
-from graphlib import TopologicalSorter
+    if set(v['axioms'])-ALLOWED: raise ValueError('Unexpected axiom in '+name)
+
 deps_by_id={g+str(i):row[2].split() for g,_,_,rows in groups for i,row in enumerate(rows,1)}
 list(TopologicalSorter(deps_by_id).static_order())
 cards={}
-md=['# Farey verification roadmap','','[Map](docs/roadmap.svg) · [Axiom report](verification/STATUS.md) · [Paper](https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/main/Farey_Discrepancy_Mean_Sq.pdf)','','Take the first unchecked item whose prerequisites are verified. Read the corresponding statement and hypotheses in the paper. Add its proof to the indicated module, import it in Farey.lean and append its theorem name to the item in docs/roadmap_config.json. CI checks these names and regenerates the reports. A checked sublemma covers only its own statement.']
+checklist=[]
 for g,title,ref,rows in groups:
-    md+=['',f'## {g} · {title} ({ref})','']
+    checklist+=['',f'## {g} · {title} ({ref})','']
     for i,(label,statement,deps,module,*names) in enumerate(rows,1):
         key=g+str(i)
         path='Farey/'+module+'.lean'
@@ -50,17 +52,82 @@ for g,title,ref,rows in groups:
             if audit[n]['source'].split('#')[0]!=path: raise ValueError(n)
         cards[key]=dict(label=label,statement=statement,deps=deps.split(),path=path,names=names)
         links=', '.join('['+n+']('+audit[n]['source']+')' for n in names)
-        md+=['- ['+('x' if names else ' ')+'] **'+key+' · '+label+'** — '+statement,
-             '  - Needs '+(deps or 'no earlier item')+' · '+(links or 'Target `'+path+'`')]
+        checklist+=['- ['+('x' if names else ' ')+'] **'+key+' · '+label+'** — '+statement,
+                    '  - Needs '+(deps or 'no earlier item')+' · '+(links or 'Target `'+path+'`')]
 for k,a in cards.items():
-    if a['names'] and not all(cards[d]['names'] for d in a['deps']): raise ValueError(k)
-md.insert(4,'[Interactive dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph) · [Full SVG](docs/dependencies.svg)\n')
-save('ROADMAP.md','\n'.join(md)+'\n')
+    unblocked=all(cards[d]['names'] for d in a['deps'])
+    if a['names'] and not unblocked: raise ValueError(k)
+    a['state']='Verified' if a['names'] else ('Ready' if unblocked else 'Waiting')
+
+def item_links(keys, labels=False):
+    return ', '.join(f"[{k} · {cards[k]['label']}]({SITE}#{k})" if labels else
+                     f'[{k}]({SITE}#{k})' for k in keys) or '—'
+
+# Both the checklist and the interactive page use the same paper-result classifications.
+results=json.loads(Path('tools/results.json').read_text())
+if len({r[0] for r in results}) != len(results): raise ValueError('Duplicate result ID')
+result_rows=[]
+result_states=Counter()
+for row in results:
+    key,name,sub,target,items,main=row
+    if key in cards or target not in items or not set(items)<=cards.keys() or len(items)!=len(set(items)):
+        raise ValueError(key)
+    done=[i for i in items if cards[i]['state']=='Verified']
+    todo=[i for i in items if i not in done]
+    state='Verified' if not todo else ('Partial' if done else 'Open')
+    result_states[state]+=1
+    row.append(state)
+    result_rows.append(f'| [{name}]({SITE}#{key}) · {sub} | {state} | {item_links(done)} | {item_links(todo)} |')
+
 total=len(cards)
-count=sum(bool(v['names']) for v in cards.values())
+count=sum(a['state']=='Verified' for a in cards.values())
+ready=[k for k,a in cards.items() if a['state']=='Ready']
+waiting=total-count-len(ready)
 headline=f'{count} of {total} work items verified'
+items_summary=f'**{headline}** · {len(ready)} ready · {waiting} waiting'
+results_summary=(f"**{result_states['Verified']} of {len(results)} paper results verified**"
+                 f" · {result_states['Partial']} partial · {result_states['Open']} open")
+modules=Counter(v['source'].split('#')[0] for v in audit.values())
+audit_summary=f'**{len(audit)} public theorems audited** across {len(modules)} modules'
+status=[
+    '# Lean verification report', '',
+    f'{audit_summary} · [Audit data](STATUS.json) · [CI runs on main]({RUNS})', '',
+    f'{items_summary} · [Checklist](../ROADMAP.md)', '',
+    f'{results_summary} · [Remaining steps](../ROADMAP.md#paper-results)', '',
+    'The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. '
+    'Private helpers have no separate row. All hypotheses in the linked statements still apply.', '',
+    'A paper result requires every work item listed for it. Several theorems can support one item.', '',
+    '| Module | Audited theorems |', '| --- | ---: |',
+    *[f'| [{Path(path).name}](../{path}) | {n} |' for path,n in modules.items()],
+    '', '## Axiom dependencies', '', '| Declaration | Kernel dependencies |','|---|---|']
+for name,v in audit.items():
+    status.append(f"| [Farey.{name}](../{v['source']}) | {', '.join(v['axioms']) or 'None'} |")
+if len(sys.argv)>1: save('verification/STATUS.json',audit)
+save('verification/STATUS.md','\n'.join(status)+'\n')
+
+md=[
+    '# Farey verification roadmap', '',
+    f'[Map](docs/roadmap.svg) · [Interactive dependency graph]({SITE}?view=graph) · [Full SVG](docs/dependencies.svg) · '
+    '[Paper](https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/main/Farey_Discrepancy_Mean_Sq.pdf)', '',
+    f'{audit_summary} · [Axiom report](verification/STATUS.md)', '', items_summary, '',
+    f'{results_summary} · [Paper results](#paper-results)', '']
+if ready:
+    md.append(f'**Next in checklist order** · {item_links(ready[:1], labels=True)}')
+    if len(ready)>1: md+=['',f'**Also ready** · {item_links(ready[1:], labels=True)}']
+md+=checklist+[
+    '', '## Paper results', '',
+    'Verified means all listed items have audited proofs in the stated formulation. Partial means only some do. '
+    'Open means none of the listed items has a proof yet. Select a result to inspect its statement or an item to trace its prerequisites.', '',
+    '| Paper result | Status | Verified items | Remaining items |', '| --- | --- | --- | --- |',
+    *result_rows, '', '## Updating the roadmap', '',
+    'Choose a ready item and read its hypotheses in the paper. Add its proof to the indicated module, import it in `Farey.lean` '
+    'and list its theorem names in [the roadmap data](docs/roadmap_config.json) once the item is complete. '
+    'CI audits the declarations and regenerates the reports using the [paper result mappings](tools/results.json).']
+save('ROADMAP.md','\n'.join(md)+'\n')
+
 height=106+sum(58+68*((len(r)+3)//4) for _,_,_,r in groups)
-svg=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {height}" width="960" height="{height}" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Farey roadmap. {headline}">']
+coverage=f"{len(audit)} audited theorems · {result_states['Verified']} of {len(results)} paper results verified"
+svg=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {height}" width="960" height="{height}" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Farey roadmap. {headline}. {coverage}. {len(ready)} ready, {waiting} waiting.">']
 def rect(x,y,w,h,color,r=8):
     svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{color}"/>')
 def txt(x,y,s,size=15,c='#1d2935',weight=500):
@@ -69,9 +136,10 @@ def txt(x,y,s,size=15,c='#1d2935',weight=500):
 rect(0,0,960,height,'#f6f7f4')
 txt(24,35,'Farey discrepancy',24,weight=600)
 txt(24,64,headline,16,'#156044',600)
-txt(545,36,'VERIFIED',13,'#156044',700)
-txt(664,36,'READY',13,'#91580e',700)
-txt(764,36,'NEEDS EARLIER ITEMS',13,'#586473',700)
+txt(460,35,coverage,16,weight=600)
+txt(460,64,f'{count} VERIFIED',13,'#156044',700)
+txt(605,64,f'{len(ready)} READY',13,'#91580e',700)
+txt(725,64,f'{waiting} WAITING',13,'#586473',700)
 rect(24,79,912,6,'#dfe3de')
 rect(24,79,912*count/total,6,'#248363')
 y=99
@@ -82,8 +150,7 @@ for g,title,ref,rows in groups:
     for i in range(len(rows)):
         k=g+str(i+1)
         a=cards[k]
-        state='Verified' if a['names'] else ('Ready' if all(cards[d]['names'] for d in a['deps']) else 'Waiting')
-        a['state']=state
+        state=a['state']
         bg,fg={'Verified':('#d0ecde','#10583d'),'Ready':('#ffedce','#834909'),'Waiting':('#ffffff','#465566')}[state]
         x=26+229*(i%4)
         yy=y+38+68*(i//4)
@@ -100,11 +167,6 @@ graph=render(cards)
 save('docs/dependencies.svg',graph)
 page=Path('tools/template.html').read_text().replace('@@GRAPH@@',graph).replace('@@GROUPS@@',json.dumps([g[:3] for g in groups],ensure_ascii=False)).replace('@@DATA@@',json.dumps(cards,ensure_ascii=False)).replace('@@AUDIT@@',json.dumps(audit))
 save('docs/explorer.html',page)
-results=json.loads(Path('tools/results.json').read_text())
-if len({r[0] for r in results}) != len(results): raise ValueError('Duplicate result ID')
-for key,name,sub,target,items,main in results:
-    if key in cards or target not in items or not set(items)<=cards.keys():
-        raise ValueError(key)
 template=Path('tools/stealth.html').read_text()
 for name,value in [('DATA',cards),('AUDIT',audit),('GROUPS',[g[:3] for g in groups]),('RESULTS',results)]:
     template=template.replace('@@'+name+'@@',json.dumps(value,ensure_ascii=False).replace('<',r'\u003c'))
