@@ -173,7 +173,7 @@ function model(){
    const items=[];
    for(const [id,c] of Object.entries(cards)){
     if(!id.startsWith(key))continue;
-    const it={id,band:key,short:c.label,text:c.statement,notes:c.names.map(n=>"Farey."+n),status:({Verified:"done",Ready:"written",Waiting:"open"})[c.state]};
+    const it={id,band:key,short:c.label,text:c.statement,notes:(c.support||c.names).map(n=>"Farey."+n),status:({Verified:"done",Ready:"written",Waiting:"open"})[c.state]};
     items.push(it);R.items.push(it);byId[id]=it;deps[id]=c.deps;
     for(const d of c.deps)(usedBy[d] ||= []).push(id);
    }
@@ -289,9 +289,9 @@ function select(id, scroll) {
     <div>${pill(it.status)}${it.next ? pill("next") : ""}</div>
     <p style="margin-top:10px">${md(it.text)}</p>
 
-    <h3>${it.notes.length?"Audited declarations":"Planned module"}</h3>
+    <h3>${cards[id].support?"Supporting lemmas only":it.notes.length?"Audited declarations":"Planned module"}</h3>
     <code>${esc(cards[id].path)}</code>
-    ${cards[id].names.map(n=>`<p><a href="https://github.com/${REPO}/blob/main/${esc(audit[n].source)}">Farey.${esc(n)}</a></p><div class="src">${esc(audit[n].axioms.join(", "))}</div>`).join("")}
+    ${(cards[id].support||cards[id].names).map(n=>`<p><a href="https://github.com/${REPO}/blob/main/${esc(audit[n].source)}">Farey.${esc(n)}</a></p><div class="src">${esc(audit[n].axioms.join(", "))}</div>`).join("")}
     ${needs.length ? `<h3>Needs${blocked.length ? ` · ${blocked.length} not done` : " · all done"}</h3><div class="refs">${needs.map(refBtn).join("")}</div>` : ""}
     ${unl.length ? `<h3>Unlocks</h3><div class="refs">${unl.map(refBtn).join("")}</div>` : ""}
     ${fd.length ? `<h3>Feeds</h3><div class="refs">${fd.map(refBtn).join("")}</div>` : ""}`;
@@ -386,6 +386,10 @@ if(location.search==="?test"){
  for(const node of svg.querySelectorAll(".node,.rnode")){
   node.dispatchEvent(new MouseEvent("click"));
   if(sel!==node.dataset.id||!side.querySelector("h2"))throw Error(sel);
+  if(cards[sel]?.support){
+    const links=side.querySelectorAll("a");
+    if(cards[sel].state==="Verified"||links.length!==cards[sel].support.length)throw Error("support "+sel);
+  }
   for(const b of side.querySelectorAll("[data-ref]")){
     b.click();if(sel!==b.dataset.ref)throw Error(b.dataset.ref);
   }

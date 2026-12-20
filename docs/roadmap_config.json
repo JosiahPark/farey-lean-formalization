@@ -207,9 +207,19 @@
       ],
       [
         "Corollary 4.4",
-        "Use zero symmetry to deduce RH iff for every ε > 0 a constant C exists with J_K(Xₙ) ≥ −C Xₙ^ε for all n ≥ 1.",
+        "For Xₙ = exp(a n^(2/3)), a > 0, RH is equivalent to J(n) ≥ −C Xₙ^ε for all n ≥ 1 with some C for each ε > 0, assuming the exponent is eventually bounded above with limsup Θ − 1/2 and Θ is the supremum of the real parts of nontrivial zeros. Supply these hypotheses for J(n) = J_K(Xₙ) using Theorem 4.3.",
         "D4 D5",
-        "Criterion"
+        "Criterion",
+        {
+          "support": [
+            "reflect_zero_left",
+            "rh_iff_zero_upper_bound",
+            "sampleScale_eq",
+            "one_lt_sampleScale",
+            "tendsto_sampleScale",
+            "rh_iff_subpower_of_exact_exponent"
+          ]
+        }
       ]
     ]
   ],

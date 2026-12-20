@@ -7,17 +7,27 @@ Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the
 [![Verify Farey on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 **[Interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/)** · [Paper results](ROADMAP.md#paper-results) · [Axiom audit](verification/STATUS.md)
 
-**20 December 2026 review.** The [Lean audit on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain) covers **85 public theorems** across nine modules, all depending only on `propext`, `Classical.choice` and `Quot.sound`. They support **13 of 30 work items** (A1–A6, B1–B3, B6, D1, D2 and D5). Of 17 paper results, **three** have all their mapped items verified, five have partial support and nine remain open.
+**20 December 2026 review.** The [Lean audit on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain) covers **91 public theorems** across ten modules, all depending only on `propext`, `Classical.choice` and `Quot.sound`. They support **13 of 30 work items** (A1–A6, B1–B3, B6, D1, D2 and D5). Of 17 paper results, **three** have all their mapped items verified, five have partial support and nine remain open.
 
 | Result | What Lean establishes | What remains |
 | --- | --- | --- |
 | [Equation 1.1](https://josiahpark.github.io/farey-lean-formalization/#P11) | The diagonal plan attains the minimum squared cost E(n)/m + 1/(3m²) over split Borel plans. | All listed steps are complete. The identification with the paper’s joint measures is outside the Lean proof. |
 | [Lemma 2.1](https://josiahpark.github.io/farey-lean-formalization/#L21) | `lemma_2_1`: 12 m E(n) + 1 = vᵀGv = ∑_{d ≤ n} w(d) F(n/d)², with F = ∑ f, \|f(j)\| ≤ 1 and 6/π² ≤ w(d) ≤ 1. | All listed steps are complete. |
 | [Equation 1.2](https://josiahpark.github.io/farey-lean-formalization/#P12) | `sobolev_eq_transport`: over absolutely continuous f on [0, 1] with ∫₀¹ f′² ≤ 1, the largest equal-weight quadrature error is the square root of the least transport cost in (1.1), and it is attained. | All listed steps are complete. |
-| [Corollary 4.4](https://josiahpark.github.io/farey-lean-formalization/#C44) | D1, D2 and D5 give the abstract one-sided bound criterion. | [Theorem 4.3](https://josiahpark.github.io/farey-lean-formalization/#T43) (D4) and the deduction using zero symmetry (D6). |
+| [Corollary 4.4](https://josiahpark.github.io/farey-lean-formalization/#C44) | D1, D2 and D5 give the abstract criterion. [Criterion.lean](Farey/Criterion.lean) proves zero reflection and the conditional deduction for the paper’s scale. | Prove [Theorem 4.3](https://josiahpark.github.io/farey-lean-formalization/#T43) (D4), then instantiate the deduction for the actual sampled values (D6). |
 | Theorems [5.1](https://josiahpark.github.io/farey-lean-formalization/#T51), [7.1](https://josiahpark.github.io/farey-lean-formalization/#T71), [7.3](https://josiahpark.github.io/farey-lean-formalization/#T73) and Corollary [7.4](https://josiahpark.github.io/farey-lean-formalization/#C74) | B3 supplies the divisor-square form of Lemma 2.1 used in each. | C3 and E1 for Theorem 5.1; [F1 · Weak Mertens](https://josiahpark.github.io/farey-lean-formalization/#F1) (ready) for Theorem 7.1; F2–F4 for Sections 7.2–7.4. |
 
-**The exact sampled exponent and the equivalence with RH remain unproved in Lean.** The [generated checklist](ROADMAP.md) lists the currently ready items and the outstanding steps for every result.
+**Theorem 4.3 remains open.** The conditional deduction in D6 does not establish the exponent identity for the paper’s samples or prove RH.
+
+### Next proofs
+
+The [checklist by result](ROADMAP.md#paper-results) traces each unfinished result back to the items that can start now. “Ready” means all listed prerequisites have audited proofs.
+
+| Goal | Ready now | Next steps |
+| --- | --- | --- |
+| Sampled exponent and RH criterion | [B4](https://josiahpark.github.io/farey-lean-formalization/#B4) signed transform, B5 positivity, D3 holomorphic quadrature, E2 reciprocal zeta | Start with B4 to enable C1–C3. Combine reconstruction with B5, D3 and E2 in D4. Apply the conditional deduction in D6. |
+| Mean squares and applications | F1 weak Mertens equivalence, F2 spectral approximation | Prove F1 independently of RH. Keep RH, simplicity and (7.6) explicit in F2, then combine these results for F3 and F4. |
+| Conditional bounds and inert primes | E2 reciprocal zeta, E5 inert primes | C3 also feeds E1 and E3. E4 needs E3 and C2. E5 can proceed independently under Dirichlet GRH. |
 
 [![Verification progress by paper section. Select the image for the ordered checklist.](docs/roadmap.svg)](ROADMAP.md)
 
@@ -40,6 +50,8 @@ B3 in [Divisor.lean](Farey/Divisor.lean) writes gcd(a,b)² = ∑_{d ∣ gcd(a,b)
 B6 in [Sobolev.lean](Farey/Sobolev.lean) takes the continuous representatives of H¹(0,1) to be the absolutely continuous functions on [0, 1] (`SobolevBall` asks for ∫₀¹ f′² ≤ 1). Integration by parts and Abel summation over the nodes give I_n(f) − ∫₀¹ f = −∫₀¹ f′ K with K = N/m − x (`quadError_eq`). Cauchy–Schwarz bounds the error by ‖K‖₂, the function with derivative −K/‖K‖₂ attains the bound, and ∫₀¹ K² = E/m + 1/(3m²) follows from B2 and ∫₀¹ D = 0.
 
 D5 in [Subpower.lean](Farey/Subpower.lean) assumes X(n) > 1 and X(n) → ∞. The negative-part exponent tends to zero exactly when every ε > 0 admits a constant C ≥ 0 with J(n) ≥ −C X(n)^ε for all n ≥ 1. The real-valued limsup formulation includes eventual upper boundedness. Applying this criterion to the paper’s sampled expression still requires the analytic reconstruction and exact exponent theorem.
+
+D6 in [Criterion.lean](Farey/Criterion.lean) uses the functional equation for completed ζ to prove `rh_iff_zero_upper_bound` for Mathlib’s `RiemannHypothesis`. For a > 0, `sampleScale` agrees with exp(a n^(2/3)) at every n ≥ 1 and repeats the first scale at index 0. The theorem `rh_iff_subpower_of_exact_exponent` takes an arbitrary sequence J. It requires Θ to be the least upper bound of the real parts of nontrivial zeros, eventual upper boundedness of the exponent, and its limsup identity Θ − 1/2. These inputs must still be supplied for J(n) = J_K(Xₙ) in the range of Theorem 4.3.
 
 The [exact arithmetic tests](verification/check.py) compare all three expressions in (2.1) and the squared transport formula for orders 1–100. They use positive Farey nodes, including 1 and omitting 0. The tests also compare adjusted costs at both ends of each cell against all targets through order 15, then against neighboring and extreme targets through order 100. Finite tests cannot establish a general theorem.
 

@@ -7,3 +7,4 @@ import Farey.Quadratic
 import Farey.Divisor
 import Farey.Parseval
 import Farey.Sobolev
+import Farey.Criterion
