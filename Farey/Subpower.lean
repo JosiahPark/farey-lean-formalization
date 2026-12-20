@@ -211,4 +211,54 @@ theorem frequent_violations_of_off_line
   intro n hn
   exact le_of_not_gt (fun hlt => htail ⟨n, hn, hlt⟩)
 
+/-- Duplicate the first sample at the unused index zero so its logarithm
+is positive. All positive indices retain the paper's numbering. -/
+noncomputable def sparseScale (a : ℝ) (n : ℕ) : ℝ :=
+  Real.exp (a * ((max n 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ))
+
+theorem sparseScale_eq (a : ℝ) (n : ℕ) (hn : 1 ≤ n) :
+    sparseScale a n = Real.exp (a * (n : ℝ) ^ (2 / 3 : ℝ)) := by
+  simp only [sparseScale, max_eq_left hn]
+
+theorem sparseScale_gt_one (a : ℝ) (ha : 0 < a) (n : ℕ) :
+    1 < sparseScale a n := by
+  have hn : 0 < max n 1 := lt_of_lt_of_le Nat.zero_lt_one (le_max_right _ _)
+  unfold sparseScale
+  apply Real.one_lt_exp_iff.mpr
+  positivity
+
+theorem sparseScale_tendsto (a : ℝ) (ha : 0 < a) :
+    Tendsto (sparseScale a) atTop atTop := by
+  have hm : Tendsto (fun n : ℕ => max n 1) atTop atTop :=
+    tendsto_atTop_mono (fun n => le_max_left n 1) tendsto_id
+  have hc : Tendsto (fun n : ℕ => ((max n 1 : ℕ) : ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.comp hm
+  have hp := (tendsto_rpow_atTop (show (0 : ℝ) < 2 / 3 by norm_num)).comp hc
+  exact Real.tendsto_exp_atTop.comp (hp.const_mul_atTop ha)
+
+/-- The sampling hypotheses of D5 are automatic for every positive a.
+Only the analytic inputs to the exact exponent and the zero-set facts
+remain as assumptions in this specialization. -/
+theorem sparse_critical_line_iff
+    (S : Set ℝ) (Θ : ℝ) (hne : S.Nonempty)
+    (hsym : ∀ x ∈ S, 1 - x ∈ S) (hlub : IsLUB S Θ)
+    (J : ℕ → ℝ) (a : ℝ) (ha : 0 < a)
+    (hb : IsBoundedUnder (· ≤ ·) atTop (negativePartExponent J (sparseScale a)))
+    (hexp : limsup (negativePartExponent J (sparseScale a)) atTop = Θ - 1 / 2) :
+    (∀ x ∈ S, x = 1 / 2) ↔
+      ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 ≤ C ∧
+        ∀ n ≥ 1, -(C * Real.exp (a * (n : ℝ) ^ (2 / 3 : ℝ)) ^ ε) ≤ J n := by
+  rw [critical_line_iff_subpower_of_exact_exponent S Θ hne hsym hlub J
+    (sparseScale a) (sparseScale_gt_one a ha) (sparseScale_tendsto a ha) hb hexp]
+  constructor
+  · intro h ε hε
+    obtain ⟨C, hC, hbound⟩ := h ε hε
+    refine ⟨C, hC, fun n hn => ?_⟩
+    simpa only [sparseScale_eq a n hn] using hbound n hn
+  · intro h ε hε
+    obtain ⟨C, hC, hbound⟩ := h ε hε
+    refine ⟨C, hC, fun n hn => ?_⟩
+    rw [sparseScale_eq a n hn]
+    exact hbound n hn
+
 end Farey
