@@ -1,10 +1,10 @@
 # Lean verification report
 
-**94 public theorems audited** across 10 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**104 public theorems audited** across 11 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**13 of 30 work items verified** · 7 ready · 10 waiting · [Checklist](../ROADMAP.md)
+**14 of 33 work items verified** · 7 ready · 12 waiting · [Checklist](../ROADMAP.md)
 
-**3 of 17 paper results verified** · 5 partial · 9 open · [Remaining steps](../ROADMAP.md#paper-results)
+**3 of 17 paper results verified** · 6 partial · 8 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -15,6 +15,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
+| [Mellin.lean](../Farey/Mellin.lean) | 10 |
 | [Nodes.lean](../Farey/Nodes.lean) | 11 |
 | [Parseval.lean](../Farey/Parseval.lean) | 18 |
 | [Quadratic.lean](../Farey/Quadratic.lean) | 11 |
@@ -49,6 +50,16 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.abs_fareyf_le](../Farey/Divisor.lean#L228) | Classical.choice, Quot.sound, propext |
 | [Farey.weight_le_one](../Farey/Divisor.lean#L245) | Classical.choice, Quot.sound, propext |
 | [Farey.inv_zeta_two_le_weight](../Farey/Divisor.lean#L263) | Classical.choice, Quot.sound, propext |
+| [Farey.cutoffB_nonneg](../Farey/Mellin.lean#L48) | Classical.choice, Quot.sound, propext |
+| [Farey.cutoffB_eq_one](../Farey/Mellin.lean#L55) | Classical.choice, Quot.sound, propext |
+| [Farey.cutoffB_eq_zero](../Farey/Mellin.lean#L67) | Classical.choice, Quot.sound, propext |
+| [Farey.cutoffB_eq_of_mem](../Farey/Mellin.lean#L80) | Classical.choice, Quot.sound, propext |
+| [Farey.cutoffB_le_one](../Farey/Mellin.lean#L99) | Classical.choice, Quot.sound, propext |
+| [Farey.mellin_cutoffB](../Farey/Mellin.lean#L188) | Classical.choice, Quot.sound, propext |
+| [Farey.multiplierW_eq](../Farey/Mellin.lean#L206) | Classical.choice, Quot.sound, propext |
+| [Farey.multiplierW_one](../Farey/Mellin.lean#L214) | Classical.choice, Quot.sound, propext |
+| [Farey.re_eq_one_of_multiplierW_eq_zero](../Farey/Mellin.lean#L220) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_multiplierW_le](../Farey/Mellin.lean#L237) | Classical.choice, Quot.sound, propext |
 | [Farey.mem_closedNodes](../Farey/Nodes.lean#L18) | Classical.choice, Quot.sound, propext |
 | [Farey.mem_positiveNodes](../Farey/Nodes.lean#L43) | Classical.choice, Quot.sound, propext |
 | [Farey.closedNodes_reflection](../Farey/Nodes.lean#L52) | Classical.choice, Quot.sound, propext |
