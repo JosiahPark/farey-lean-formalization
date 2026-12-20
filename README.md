@@ -1,20 +1,21 @@
 # Farey discrepancy and sparse sampling
 
-Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero boundary*](https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/main/Farey_Discrepancy_Mean_Sq.pdf) ([16 December 2026 revision](https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/1bb57298afb65a35bb5fc8511b81666aa43b6c59431a10c8eab7ddfbf36987ae/Farey_Discrepancy_Mean_Sq.tex)).
+Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero boundary*](https://arxiv.org/abs/2612.25953v1), arXiv:2612.25953v1 [math.NT], 16 December 2026. Result and equation numbers in this repository follow the arXiv version.
 
 ## Lean verification status
 
 [![Verify Farey on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 **[Interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/)** · [Paper results](ROADMAP.md#paper-results) · [Axiom audit](verification/STATUS.md)
 
-**19 December 2026 review.** The [16 December Lean run](https://github.com/JosiahPark/farey-lean-formalization/actions/runs/49917549161) at [`b3d836d2b6`](https://github.com/JosiahPark/farey-lean-formalization/commit/b3d836d2b605e3156db4027cbad869cb4c6773d15b228e1de5fbafa582ff57d2) audited **43 public theorems** across six modules. They support **10 of 30 work items** (A1–A6, B1, D1, D2 and D5). Of 17 paper results, **one** has all its mapped items verified, three have partial support and 13 remain open.
+**20 December 2026 review.** The [Lean audit on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain) covers **85 public theorems** across nine modules, all depending only on `propext`, `Classical.choice` and `Quot.sound`. They support **13 of 30 work items** (A1–A6, B1–B3, B6, D1, D2 and D5). Of 17 paper results, **three** have all their mapped items verified, five have partial support and nine remain open.
 
 | Result | What Lean establishes | What remains |
 | --- | --- | --- |
-| [Equation 1.1](https://josiahpark.github.io/farey-lean-formalization/#P11) | The diagonal plan attains the minimum squared cost over split Borel plans. | All listed steps are complete. The identification with the paper’s joint measures is outside the Lean proof. |
-| [Lemma 2.1](https://josiahpark.github.io/farey-lean-formalization/#L21) | B1 gives the Ramanujan sum for ordered rational nodes and their one-based real indexing. | [B2 · Parseval](https://josiahpark.github.io/farey-lean-formalization/#B2) is next, followed by B3 on divisor squares. |
-| [Equation 1.2](https://josiahpark.github.io/farey-lean-formalization/#P12) | A6 supplies the optimal transport cost. | B2 and the Sobolev equality case in B6. |
-| [Corollary 4.3](https://josiahpark.github.io/farey-lean-formalization/#C43) | D1, D2 and D5 give the abstract one-sided bound criterion. | [Theorem 4.2](https://josiahpark.github.io/farey-lean-formalization/#T42) (D4) and the deduction using zero symmetry (D6). |
+| [Equation 1.1](https://josiahpark.github.io/farey-lean-formalization/#P11) | The diagonal plan attains the minimum squared cost E(n)/m + 1/(3m²) over split Borel plans. | All listed steps are complete. The identification with the paper’s joint measures is outside the Lean proof. |
+| [Lemma 2.1](https://josiahpark.github.io/farey-lean-formalization/#L21) | `lemma_2_1`: 12 m E(n) + 1 = vᵀGv = ∑_{d ≤ n} w(d) F(n/d)², with F = ∑ f, \|f(j)\| ≤ 1 and 6/π² ≤ w(d) ≤ 1. | All listed steps are complete. |
+| [Equation 1.2](https://josiahpark.github.io/farey-lean-formalization/#P12) | `sobolev_eq_transport`: over absolutely continuous f on [0, 1] with ∫₀¹ f′² ≤ 1, the largest equal-weight quadrature error is the square root of the least transport cost in (1.1), and it is attained. | All listed steps are complete. |
+| [Corollary 4.4](https://josiahpark.github.io/farey-lean-formalization/#C44) | D1, D2 and D5 give the abstract one-sided bound criterion. | [Theorem 4.3](https://josiahpark.github.io/farey-lean-formalization/#T43) (D4) and the deduction using zero symmetry (D6). |
+| Theorems [5.1](https://josiahpark.github.io/farey-lean-formalization/#T51), [7.1](https://josiahpark.github.io/farey-lean-formalization/#T71), [7.3](https://josiahpark.github.io/farey-lean-formalization/#T73) and Corollary [7.4](https://josiahpark.github.io/farey-lean-formalization/#C74) | B3 supplies the divisor-square form of Lemma 2.1 used in each. | C3 and E1 for Theorem 5.1; [F1 · Weak Mertens](https://josiahpark.github.io/farey-lean-formalization/#F1) (ready) for Theorem 7.1; F2–F4 for Sections 7.2–7.4. |
 
 **The exact sampled exponent and the equivalence with RH remain unproved in Lean.** The [generated checklist](ROADMAP.md) lists the currently ready items and the outstanding steps for every result.
 
@@ -31,6 +32,12 @@ A5 in [Nodes.lean](Farey/Nodes.lean) orders the positive reduced Farey nodes wit
 A6 in [Transport.lean](Farey/Transport.lean) proves that the diagonal plan attains the minimum in (1.1). A plan consists of Borel measures indexed by source cell and target node. Only the restrictions to the source cells are used. Testing against all sums uᵢ(t) + vⱼ fixes the uniform source and equal target masses. The proof integrates each cell, applies reflection, and uses a dual price at each target to bound every competing plan. The paper states the minimization over joint measures.
 
 B1 in [Quadratic.lean](Farey/Quadratic.lean) first proves a finite grid decomposition for arbitrary complex functions on rational nodes. Möbius cancellation assigns each reduced node total weight one. Applying the decomposition to the positive exponential gives the divisor sum in Lemma 2.1 for every positive integer frequency, both for `orderedNodes` and for the one-based real nodes `node n k`. The regression suite checks the grid weights exactly and compares frequencies 1–100 numerically at each order.
+
+B2 in [Parseval.lean](Farey/Parseval.lean) computes ∫₀¹ D² for the centered discrepancy D(x) = N(x) − m x + 1/2 in two ways. Between consecutive nodes D is linear, which gives m E(n) + 1/12 (`integral_discrepancy_sq`). The grid decomposition of B1 gives D(x) = −∑_{d ≤ n} M(n/d) ψ(dx) on [0, 1] with ψ(t) = {t} − 1/2 (`discrepancy_eq`), and Franel's integral ∫₀¹ ψ(ax) ψ(bx) dx = gcd(a,b)²/(12ab) (`franel_integral`) then gives vᵀGv/12. The paper evaluates this second integral by Parseval. Franel's integral is the same Fourier computation in elementary form: it is proved from Hermite's identity, periodicity and reduction to coprime a and b.
+
+B3 in [Divisor.lean](Farey/Divisor.lean) writes gcd(a,b)² = ∑_{d ∣ gcd(a,b)} J₂(d) with Jordan's totient J₂ = μ * (·)², proves J₂(d) = d² w(d), and regroups vᵀGv by d. It also proves F = ∑ f with f = μ * (1/j) = j⁻¹ ∏_{p ∣ j} (1 − p), |f(j)| ≤ 1, w(d) ≤ 1 and 6/π² ≤ w(d), the last from the Euler product for ζ(2).
+
+B6 in [Sobolev.lean](Farey/Sobolev.lean) takes the continuous representatives of H¹(0,1) to be the absolutely continuous functions on [0, 1] (`SobolevBall` asks for ∫₀¹ f′² ≤ 1). Integration by parts and Abel summation over the nodes give I_n(f) − ∫₀¹ f = −∫₀¹ f′ K with K = N/m − x (`quadError_eq`). Cauchy–Schwarz bounds the error by ‖K‖₂, the function with derivative −K/‖K‖₂ attains the bound, and ∫₀¹ K² = E/m + 1/(3m²) follows from B2 and ∫₀¹ D = 0.
 
 D5 in [Subpower.lean](Farey/Subpower.lean) assumes X(n) > 1 and X(n) → ∞. The negative-part exponent tends to zero exactly when every ε > 0 admits a constant C ≥ 0 with J(n) ≥ −C X(n)^ε for all n ≥ 1. The real-valued limsup formulation includes eventual upper boundedness. Applying this criterion to the paper’s sampled expression still requires the analytic reconstruction and exact exponent theorem.
 

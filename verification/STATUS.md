@@ -1,10 +1,10 @@
 # Lean verification report
 
-**70 public theorems audited** across 8 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**85 public theorems audited** across 9 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**10 of 30 work items verified** · 6 ready · 14 waiting · [Checklist](../ROADMAP.md)
+**13 of 30 work items verified** · 7 ready · 10 waiting · [Checklist](../ROADMAP.md)
 
-**1 of 17 paper results verified** · 3 partial · 13 open · [Remaining steps](../ROADMAP.md#paper-results)
+**3 of 17 paper results verified** · 5 partial · 9 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -18,6 +18,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Parseval.lean](../Farey/Parseval.lean) | 18 |
 | [Quadratic.lean](../Farey/Quadratic.lean) | 11 |
 | [Sampling.lean](../Farey/Sampling.lean) | 2 |
+| [Sobolev.lean](../Farey/Sobolev.lean) | 15 |
 | [Subpower.lean](../Farey/Subpower.lean) | 6 |
 | [Transport.lean](../Farey/Transport.lean) | 9 |
 
@@ -53,20 +54,20 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.abs_saw_le](../Farey/Parseval.lean#L34) | Classical.choice, Quot.sound, propext |
 | [Farey.measurable_saw](../Farey/Parseval.lean#L40) | Classical.choice, Quot.sound, propext |
 | [Farey.sum_saw_add_div](../Farey/Parseval.lean#L48) | Classical.choice, Quot.sound, propext |
-| [Farey.intervalIntegrable_saw_mul](../Farey/Parseval.lean#L63) | Classical.choice, Quot.sound, propext |
-| [Farey.integral_comp_natCast_mul](../Farey/Parseval.lean#L77) | Classical.choice, Quot.sound, propext |
-| [Farey.sum_saw_coprime](../Farey/Parseval.lean#L94) | Classical.choice, Quot.sound, propext |
-| [Farey.franel_step](../Farey/Parseval.lean#L126) | Classical.choice, Quot.sound, propext |
-| [Farey.franel_coprime](../Farey/Parseval.lean#L177) | Classical.choice, Quot.sound, propext |
-| [Farey.franel_integral](../Farey/Parseval.lean#L195) | Classical.choice, Quot.sound, propext |
-| [Farey.farey_grid_decomposition_real](../Farey/Parseval.lean#L244) | Classical.choice, Quot.sound, propext |
+| [Farey.intervalIntegrable_saw_mul](../Farey/Parseval.lean#L64) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_comp_natCast_mul](../Farey/Parseval.lean#L78) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_saw_coprime](../Farey/Parseval.lean#L95) | Classical.choice, Quot.sound, propext |
+| [Farey.franel_step](../Farey/Parseval.lean#L128) | Classical.choice, Quot.sound, propext |
+| [Farey.franel_coprime](../Farey/Parseval.lean#L179) | Classical.choice, Quot.sound, propext |
+| [Farey.franel_integral](../Farey/Parseval.lean#L197) | Classical.choice, Quot.sound, propext |
+| [Farey.farey_grid_decomposition_real](../Farey/Parseval.lean#L246) | Classical.choice, Quot.sound, propext |
 | [Farey.countBelow_grid](../Farey/Parseval.lean#L282) | Classical.choice, Quot.sound, propext |
 | [Farey.discrepancy_eq](../Farey/Parseval.lean#L315) | Classical.choice, Quot.sound, propext |
 | [Farey.integral_discrepancy_sq_eq_gcdForm](../Farey/Parseval.lean#L335) | Classical.choice, Quot.sound, propext |
 | [Farey.node_card](../Farey/Parseval.lean#L379) | Classical.choice, Quot.sound, propext |
-| [Farey.integral_discrepancy_sq](../Farey/Parseval.lean#L472) | Classical.choice, Quot.sound, propext |
-| [Farey.parseval_step](../Farey/Parseval.lean#L531) | Classical.choice, Quot.sound, propext |
-| [Farey.lemma_2_1](../Farey/Parseval.lean#L539) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_discrepancy_sq](../Farey/Parseval.lean#L473) | Classical.choice, Quot.sound, propext |
+| [Farey.parseval_step](../Farey/Parseval.lean#L533) | Classical.choice, Quot.sound, propext |
+| [Farey.lemma_2_1](../Farey/Parseval.lean#L541) | Classical.choice, Quot.sound, propext |
 | [Farey.sum_multiples](../Farey/Quadratic.lean#L12) | Classical.choice, Quot.sound, propext |
 | [Farey.mobius_mass](../Farey/Quadratic.lean#L32) | Classical.choice, Quot.sound, propext |
 | [Farey.denominator_weight](../Farey/Quadratic.lean#L59) | Classical.choice, Quot.sound, propext |
@@ -80,6 +81,21 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.node_ramanujan_sum](../Farey/Quadratic.lean#L204) | Classical.choice, Quot.sound, propext |
 | [Farey.one_sided_iff](../Farey/Sampling.lean#L7) | Classical.choice, Quot.sound, propext |
 | [Farey.absorb_prefix](../Farey/Sampling.lean#L18) | Classical.choice, Quot.sound, propext |
+| [Farey.intervalIntegrable_of_bdd](../Farey/Sobolev.lean#L30) | Classical.choice, Quot.sound, propext |
+| [Farey.measurable_countBelow](../Farey/Sobolev.lean#L40) | Classical.choice, Quot.sound, propext |
+| [Farey.countBelow_le](../Farey/Sobolev.lean#L49) | Classical.choice, Quot.sound, propext |
+| [Farey.intervalIntegrable_saw_comp](../Farey/Sobolev.lean#L57) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_saw_natCast_mul](../Farey/Sobolev.lean#L82) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_discrepancy](../Farey/Sobolev.lean#L93) | Classical.choice, Quot.sound, propext |
+| [Farey.measurable_kernel](../Farey/Sobolev.lean#L112) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_kernel_le](../Farey/Sobolev.lean#L115) | Classical.choice, Quot.sound, propext |
+| [Farey.intervalIntegrable_kernel](../Farey/Sobolev.lean#L125) | Classical.choice, Quot.sound, propext |
+| [Farey.intervalIntegrable_kernel_sq](../Farey/Sobolev.lean#L129) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_kernel_sq](../Farey/Sobolev.lean#L163) | Classical.choice, Quot.sound, propext |
+| [Farey.quadError_eq](../Farey/Sobolev.lean#L221) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_integral_deriv_mul_kernel_le](../Farey/Sobolev.lean#L319) | Classical.choice, Quot.sound, propext |
+| [Farey.sobolev_worst_case](../Farey/Sobolev.lean#L395) | Classical.choice, Quot.sound, propext |
+| [Farey.sobolev_eq_transport](../Farey/Sobolev.lean#L446) | Classical.choice, Quot.sound, propext |
 | [Farey.negativePartExponent_nonneg](../Farey/Subpower.lean#L23) | Classical.choice, Quot.sound, propext |
 | [Farey.subpower_lower_bounds_of_tendsto](../Farey/Subpower.lean#L53) | Classical.choice, Quot.sound, propext |
 | [Farey.tendsto_negativePartExponent_of_subpower](../Farey/Subpower.lean#L74) | Classical.choice, Quot.sound, propext |

@@ -224,7 +224,7 @@
     ]
   },
   "intervalIntegrable_saw_mul": {
-    "source": "Farey/Parseval.lean#L63",
+    "source": "Farey/Parseval.lean#L64",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -232,7 +232,7 @@
     ]
   },
   "integral_comp_natCast_mul": {
-    "source": "Farey/Parseval.lean#L77",
+    "source": "Farey/Parseval.lean#L78",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -240,7 +240,7 @@
     ]
   },
   "sum_saw_coprime": {
-    "source": "Farey/Parseval.lean#L94",
+    "source": "Farey/Parseval.lean#L95",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -248,7 +248,7 @@
     ]
   },
   "franel_step": {
-    "source": "Farey/Parseval.lean#L126",
+    "source": "Farey/Parseval.lean#L128",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -256,7 +256,7 @@
     ]
   },
   "franel_coprime": {
-    "source": "Farey/Parseval.lean#L177",
+    "source": "Farey/Parseval.lean#L179",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -264,7 +264,7 @@
     ]
   },
   "franel_integral": {
-    "source": "Farey/Parseval.lean#L195",
+    "source": "Farey/Parseval.lean#L197",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -272,7 +272,7 @@
     ]
   },
   "farey_grid_decomposition_real": {
-    "source": "Farey/Parseval.lean#L244",
+    "source": "Farey/Parseval.lean#L246",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -312,7 +312,7 @@
     ]
   },
   "integral_discrepancy_sq": {
-    "source": "Farey/Parseval.lean#L472",
+    "source": "Farey/Parseval.lean#L473",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320,7 +320,7 @@
     ]
   },
   "parseval_step": {
-    "source": "Farey/Parseval.lean#L531",
+    "source": "Farey/Parseval.lean#L533",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -328,7 +328,7 @@
     ]
   },
   "lemma_2_1": {
-    "source": "Farey/Parseval.lean#L539",
+    "source": "Farey/Parseval.lean#L541",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -433,6 +433,126 @@
   },
   "absorb_prefix": {
     "source": "Farey/Sampling.lean#L18",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "intervalIntegrable_of_bdd": {
+    "source": "Farey/Sobolev.lean#L30",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "measurable_countBelow": {
+    "source": "Farey/Sobolev.lean#L40",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "countBelow_le": {
+    "source": "Farey/Sobolev.lean#L49",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "intervalIntegrable_saw_comp": {
+    "source": "Farey/Sobolev.lean#L57",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_saw_natCast_mul": {
+    "source": "Farey/Sobolev.lean#L82",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_discrepancy": {
+    "source": "Farey/Sobolev.lean#L93",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "measurable_kernel": {
+    "source": "Farey/Sobolev.lean#L112",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_kernel_le": {
+    "source": "Farey/Sobolev.lean#L115",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "intervalIntegrable_kernel": {
+    "source": "Farey/Sobolev.lean#L125",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "intervalIntegrable_kernel_sq": {
+    "source": "Farey/Sobolev.lean#L129",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_kernel_sq": {
+    "source": "Farey/Sobolev.lean#L163",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "quadError_eq": {
+    "source": "Farey/Sobolev.lean#L221",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_integral_deriv_mul_kernel_le": {
+    "source": "Farey/Sobolev.lean#L319",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sobolev_worst_case": {
+    "source": "Farey/Sobolev.lean#L395",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sobolev_eq_transport": {
+    "source": "Farey/Sobolev.lean#L446",
     "axioms": [
       "Classical.choice",
       "Quot.sound",

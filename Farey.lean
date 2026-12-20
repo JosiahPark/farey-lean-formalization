@@ -6,3 +6,4 @@ import Farey.Transport
 import Farey.Quadratic
 import Farey.Divisor
 import Farey.Parseval
+import Farey.Sobolev
