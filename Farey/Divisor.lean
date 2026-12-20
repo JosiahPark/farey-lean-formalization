@@ -126,7 +126,7 @@ theorem sum_divisors_sq_weight {r : ℕ} (hr : r ≠ 0) :
 private lemma gcd_sq_split {n a b : ℕ} (ha : a ∈ Icc 1 n) (hb : b ∈ Icc 1 n) :
     (Nat.gcd a b : ℝ) ^ 2 =
       ∑ d ∈ Icc 1 n, if d ∣ a ∧ d ∣ b then (d : ℝ) ^ 2 * weight d else 0 := by
-  have ha1 := (mem_Icc.mp ha).1
+  have ha1 : 0 < a := (mem_Icc.mp ha).1
   have hg : Nat.gcd a b ≠ 0 := (Nat.gcd_pos_of_pos_left b ha1).ne'
   rw [← sum_divisors_sq_weight hg, ← sum_filter]
   refine sum_congr ?_ fun _ _ => rfl
@@ -163,14 +163,14 @@ theorem gcdForm_eq_weighted (n : ℕ) :
     _ = ∑ d ∈ Icc 1 n, (d : ℝ) ^ 2 * weight d *
           ((∑ a ∈ Icc 1 n, if d ∣ a then mobiusVector n a / a else 0) *
             (∑ b ∈ Icc 1 n, if d ∣ b then mobiusVector n b / b else 0)) := by
-        simp only [sum_mul_sum, mul_sum]
-        symm
-        rw [sum_comm]
+        simp only [sum_mul_sum]
+        simp only [mul_sum]
+        conv_rhs => rw [sum_comm]
         refine sum_congr rfl fun a _ => ?_
-        rw [sum_comm]
+        exact sum_comm
     _ = ∑ d ∈ Icc 1 n, weight d * fareyF (n / d) ^ 2 := by
         refine sum_congr rfl fun d hd => ?_
-        have hd0 := (mem_Icc.mp hd).1
+        have hd0 : 0 < d := (mem_Icc.mp hd).1
         rw [divisible_part hd0]
         have : (d : ℝ) ≠ 0 := by exact_mod_cast hd0.ne'
         field_simp
@@ -192,7 +192,6 @@ private lemma moebius_div_sum {j : ℕ} (hj : j ≠ 0) :
   simp only [natId_apply] at hprod
   rw [fareyf, ← hprod, mul_sum, ← Nat.sum_div_divisors j (fun a => (moebius (j / a) : ℝ) / a)]
   refine sum_congr rfl fun d hd => ?_
-  dsimp only
   have hd' := Nat.dvd_of_mem_divisors hd
   have hdpos := Nat.pos_of_mem_divisors hd
   rw [Nat.div_div_self hd' hj, Nat.cast_div hd' (by exact_mod_cast hdpos.ne')]
@@ -207,7 +206,7 @@ theorem fareyF_eq_sum (N : ℕ) : fareyF N = ∑ j ∈ Icc 1 N, fareyf j := by
   calc fareyF N
       = ∑ a ∈ Icc 1 N, ∑ j ∈ Icc 1 N, if a ∣ j then (moebius (j / a) : ℝ) / a else 0 := by
         refine sum_congr rfl fun a ha => ?_
-        have ha1 := (mem_Icc.mp ha).1
+        have ha1 : 0 < a := (mem_Icc.mp ha).1
         rw [← sum_filter, sum_multiples N a ha1 (fun j => (moebius (j / a) : ℝ) / a), mertens,
           Int.cast_sum, sum_div]
         refine sum_congr rfl fun c _ => ?_
@@ -215,7 +214,7 @@ theorem fareyF_eq_sum (N : ℕ) : fareyF N = ∑ j ∈ Icc 1 N, fareyf j := by
     _ = ∑ j ∈ Icc 1 N, fareyf j := by
         rw [sum_comm]
         refine sum_congr rfl fun j hj => ?_
-        have hj1 := (mem_Icc.mp hj).1
+        have hj1 : 0 < j := (mem_Icc.mp hj).1
         rw [← moebius_div_sum hj1.ne', ← sum_filter]
         refine sum_congr ?_ fun _ _ => rfl
         ext a
@@ -230,11 +229,12 @@ theorem fareyF_eq_sum (N : ℕ) : fareyF N = ∑ j ∈ Icc 1 N, fareyf j := by
 theorem abs_fareyf_le {j : ℕ} (hj : 0 < j) : |fareyf j| ≤ 1 := by
   have hprod : |∏ p ∈ j.primeFactors, (1 - (p : ℝ))| ≤ ∏ p ∈ j.primeFactors, (p : ℝ) := by
     rw [abs_prod]
-    refine prod_le_prod (fun _ _ => abs_nonneg _) fun p hp => ?_
+    refine prod_le_prod₀ (fun _ _ => abs_nonneg _) fun p hp => ?_
     have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_lt.le
     rw [abs_of_nonpos (by linarith)]
     linarith
   have hrad : (∏ p ∈ j.primeFactors, (p : ℝ)) ≤ j := by
+    rw [← Nat.cast_prod]
     exact_mod_cast Nat.le_of_dvd hj (Nat.prod_primeFactors_dvd j)
   have hjpos : (0 : ℝ) < j := by exact_mod_cast hj
   rw [fareyf, abs_mul, abs_of_pos (one_div_pos.mpr hjpos)]
@@ -244,7 +244,7 @@ theorem abs_fareyf_le {j : ℕ} (hj : 0 < j) : |fareyf j| ≤ 1 := by
 
 /-- `w(d) ≤ 1`. -/
 theorem weight_le_one (d : ℕ) : weight d ≤ 1 := by
-  refine prod_le_one (fun p hp => ?_) fun p hp => ?_
+  refine prod_le_one₀ (fun p hp => ?_) fun p hp => ?_
   · have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_lt.le
     have hp2 : (1 : ℝ) ≤ (p : ℝ) ^ 2 := by nlinarith
     have : 1 / (p : ℝ) ^ 2 ≤ 1 := by rw [div_le_one (by linarith)]; exact hp2
