@@ -83,15 +83,36 @@
       ],
       [
         "Parseval step",
-        "Compute the centered discrepancy integral both by intervals and by Fourier coefficients to obtain 12mE + 1 = vᵀGv.",
+        "Compute ∫₀¹ D² by intervals (m E + 1/12) and through D(x) = −∑ M(n/d) ψ(dx) with Franel's integral ∫₀¹ ψ(ax)ψ(bx) = gcd(a,b)²/(12ab), giving 12mE + 1 = vᵀGv.",
         "B1",
-        "Quadratic"
+        "Parseval",
+        "sum_saw_add_div",
+        "sum_saw_coprime",
+        "franel_step",
+        "franel_coprime",
+        "franel_integral",
+        "farey_grid_decomposition_real",
+        "countBelow_grid",
+        "discrepancy_eq",
+        "integral_discrepancy_sq_eq_gcdForm",
+        "node_card",
+        "integral_discrepancy_sq",
+        "parseval_step"
       ],
       [
         "Divisor squares",
-        "Factor gcd(a,b)² by Jordan totients and obtain vᵀGv = ∑ w(d) F(n/d)² with the paper’s weight bounds. This completes Lemma 2.1 with B2.",
+        "Factor gcd(a,b)² by Jordan's totient J₂ = μ * (·)² and obtain vᵀGv = ∑ w(d) F(n/d)², F = ∑ f with f = μ * (1/j), |f(j)| ≤ 1 and 6/π² ≤ w(d) ≤ 1. With B2 this completes Lemma 2.1.",
         "B2",
-        "Quadratic"
+        "Divisor",
+        "sum_moebius_mul_eq_prod",
+        "sum_divisors_jordanTwo",
+        "jordanTwo_apply",
+        "sum_divisors_sq_weight",
+        "gcdForm_eq_weighted",
+        "fareyF_eq_sum",
+        "abs_fareyf_le",
+        "weight_le_one",
+        "inv_zeta_two_le_weight"
       ],
       [
         "Signed transform",
@@ -107,9 +128,15 @@
       ],
       [
         "Sobolev error",
-        "Prove (1.2) by integration by parts, including the equality case in the Sobolev seminorm unit ball.",
+        "Equation (1.2). For absolutely continuous f on [0, 1] with ∫₀¹ f'² ≤ 1, integration by parts gives I_n(f) − ∫₀¹ f = −∫₀¹ f′K with K = N/m − x; Cauchy–Schwarz and the extremal f′ ∝ −K show the worst case equals W₂(νₙ, λ).",
         "A5 A6 B2",
-        "Transport"
+        "Sobolev",
+        "integral_discrepancy",
+        "integral_kernel_sq",
+        "quadError_eq",
+        "abs_integral_deriv_mul_kernel_le",
+        "sobolev_worst_case",
+        "sobolev_eq_transport"
       ]
     ]
   ],

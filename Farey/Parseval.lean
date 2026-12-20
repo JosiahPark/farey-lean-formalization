@@ -358,7 +358,7 @@ theorem integral_discrepancy_sq_eq_gcdForm (n : ℕ) (hn : 0 < n) :
 /-- Breakpoints `0 = p₀ < p₁ < ⋯ < p_m = 1`. -/
 def breakpoint (n k : ℕ) : ℝ := if k = 0 then 0 else node n k
 
-private lemma node_strictMono (n : ℕ) : StrictMonoOn (node n) (Icc 1 (positiveNodes n).card) := by
+lemma node_strictMono (n : ℕ) : StrictMonoOn (node n) (Icc 1 (positiveNodes n).card) := by
   intro i hi j hj hij
   change i ∈ Icc 1 (positiveNodes n).card at hi
   change j ∈ Icc 1 (positiveNodes n).card at hj
@@ -370,7 +370,7 @@ private lemma node_strictMono (n : ℕ) : StrictMonoOn (node n) (Icc 1 (positive
   exact Rat.cast_lt.mpr ((orderedNodes n).strictMono (show
     (⟨i - 1, h₁⟩ : Fin (positiveNodes n).card) < ⟨j - 1, h₂⟩ from (show i - 1 < j - 1 by omega)))
 
-private lemma node_pos (n k : ℕ) (hk : k ∈ Icc 1 (positiveNodes n).card) : 0 < node n k := by
+lemma node_pos (n k : ℕ) (hk : k ∈ Icc 1 (positiveNodes n).card) : 0 < node n k := by
   have h : k - 1 < (positiveNodes n).card := by have := mem_Icc.mp hk; omega
   simp only [node, h, dite_true]
   exact_mod_cast ((mem_positiveNodes n _).mp (orderedNodes_mem n ⟨k - 1, h⟩)).1
@@ -386,7 +386,7 @@ theorem node_card (n : ℕ) (hn : 0 < n) : node n (positiveNodes n).card = 1 := 
   simp only [node, hlt, dite_true, orderedNodes]
   rw [orderEmbOfFin_last rfl hm, hmax, Rat.cast_one]
 
-private lemma breakpoint_lt (n : ℕ) (hn : 0 < n) {k : ℕ} (hk : k < (positiveNodes n).card) :
+lemma breakpoint_lt (n : ℕ) (hn : 0 < n) {k : ℕ} (hk : k < (positiveNodes n).card) :
     breakpoint n k < breakpoint n (k + 1) := by
   have hk1 : k + 1 ∈ Icc 1 (positiveNodes n).card := mem_Icc.mpr ⟨by omega, by omega⟩
   rcases Nat.eq_zero_or_pos k with rfl | hpos
@@ -396,7 +396,7 @@ private lemma breakpoint_lt (n : ℕ) (hn : 0 < n) {k : ℕ} (hk : k < (positive
   · simp only [breakpoint, hpos.ne', Nat.add_one_ne_zero, ↓reduceIte]
     exact node_strictMono n (mem_Icc.mpr ⟨hpos, hk.le⟩) hk1 (Nat.lt_succ_self k)
 
-private lemma count_on_piece (n : ℕ) {k : ℕ} (hk : k < (positiveNodes n).card) {x : ℝ}
+lemma count_on_piece (n : ℕ) {k : ℕ} (hk : k < (positiveNodes n).card) {x : ℝ}
     (hx1 : breakpoint n k ≤ x) (hx2 : x < breakpoint n (k + 1)) : countBelow n x = k := by
   unfold countBelow
   have hk1 : k + 1 ∈ Icc 1 (positiveNodes n).card := mem_Icc.mpr ⟨by omega, by omega⟩
@@ -462,7 +462,7 @@ private lemma piece_integrable (n : ℕ) (hn : 0 < n) {k : ℕ} (hk : k < (posit
   filter_upwards [h] with x hx
   exact hx.symm
 
-private lemma sum_Icc_one_eq_sum_range (f : ℕ → ℝ) :
+lemma sum_Icc_one_eq_sum_range (f : ℕ → ℝ) :
     ∀ m : ℕ, ∑ k ∈ Icc 1 m, f k = ∑ k ∈ range m, f (k + 1)
   | 0 => by simp
   | m + 1 => by
