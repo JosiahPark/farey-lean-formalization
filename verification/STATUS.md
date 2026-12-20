@@ -1,6 +1,6 @@
 # Lean verification report
 
-**43 public theorems audited** across 6 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**70 public theorems audited** across 8 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
 **10 of 30 work items verified** · 6 ready · 14 waiting · [Checklist](../ROADMAP.md)
 
@@ -13,7 +13,9 @@ A paper result requires every work item listed for it. Several theorems can supp
 | Module | Audited theorems |
 | --- | ---: |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
+| [Divisor.lean](../Farey/Divisor.lean) | 9 |
 | [Nodes.lean](../Farey/Nodes.lean) | 11 |
+| [Parseval.lean](../Farey/Parseval.lean) | 18 |
 | [Quadratic.lean](../Farey/Quadratic.lean) | 11 |
 | [Sampling.lean](../Farey/Sampling.lean) | 2 |
 | [Subpower.lean](../Farey/Subpower.lean) | 6 |
@@ -27,6 +29,15 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.rank_error](../Farey/Discrepancy.lean#L14) | Classical.choice, Quot.sound, propext |
 | [Farey.cell_error](../Farey/Discrepancy.lean#L26) | Classical.choice, Quot.sound, propext |
 | [Farey.reflection_sum](../Farey/Discrepancy.lean#L33) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_moebius_mul_eq_prod](../Farey/Divisor.lean#L44) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_divisors_jordanTwo](../Farey/Divisor.lean#L81) | Classical.choice, Quot.sound, propext |
+| [Farey.jordanTwo_apply](../Farey/Divisor.lean#L103) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_divisors_sq_weight](../Farey/Divisor.lean#L119) | Classical.choice, Quot.sound, propext |
+| [Farey.gcdForm_eq_weighted](../Farey/Divisor.lean#L150) | Classical.choice, Quot.sound, propext |
+| [Farey.fareyF_eq_sum](../Farey/Divisor.lean#L204) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_fareyf_le](../Farey/Divisor.lean#L228) | Classical.choice, Quot.sound, propext |
+| [Farey.weight_le_one](../Farey/Divisor.lean#L245) | Classical.choice, Quot.sound, propext |
+| [Farey.inv_zeta_two_le_weight](../Farey/Divisor.lean#L263) | Classical.choice, Quot.sound, propext |
 | [Farey.mem_closedNodes](../Farey/Nodes.lean#L18) | Classical.choice, Quot.sound, propext |
 | [Farey.mem_positiveNodes](../Farey/Nodes.lean#L43) | Classical.choice, Quot.sound, propext |
 | [Farey.closedNodes_reflection](../Farey/Nodes.lean#L52) | Classical.choice, Quot.sound, propext |
@@ -38,6 +49,24 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.grid_sum](../Farey/Nodes.lean#L137) | Classical.choice, Quot.sound, propext |
 | [Farey.positiveNodes_card_pos](../Farey/Nodes.lean#L152) | Classical.choice, Quot.sound, propext |
 | [Farey.farey_reflection_sum](../Farey/Nodes.lean#L160) | Classical.choice, Quot.sound, propext |
+| [Farey.saw_add_natCast](../Farey/Parseval.lean#L31) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_saw_le](../Farey/Parseval.lean#L34) | Classical.choice, Quot.sound, propext |
+| [Farey.measurable_saw](../Farey/Parseval.lean#L40) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_saw_add_div](../Farey/Parseval.lean#L48) | Classical.choice, Quot.sound, propext |
+| [Farey.intervalIntegrable_saw_mul](../Farey/Parseval.lean#L63) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_comp_natCast_mul](../Farey/Parseval.lean#L77) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_saw_coprime](../Farey/Parseval.lean#L94) | Classical.choice, Quot.sound, propext |
+| [Farey.franel_step](../Farey/Parseval.lean#L126) | Classical.choice, Quot.sound, propext |
+| [Farey.franel_coprime](../Farey/Parseval.lean#L177) | Classical.choice, Quot.sound, propext |
+| [Farey.franel_integral](../Farey/Parseval.lean#L195) | Classical.choice, Quot.sound, propext |
+| [Farey.farey_grid_decomposition_real](../Farey/Parseval.lean#L244) | Classical.choice, Quot.sound, propext |
+| [Farey.countBelow_grid](../Farey/Parseval.lean#L282) | Classical.choice, Quot.sound, propext |
+| [Farey.discrepancy_eq](../Farey/Parseval.lean#L315) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_discrepancy_sq_eq_gcdForm](../Farey/Parseval.lean#L335) | Classical.choice, Quot.sound, propext |
+| [Farey.node_card](../Farey/Parseval.lean#L379) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_discrepancy_sq](../Farey/Parseval.lean#L472) | Classical.choice, Quot.sound, propext |
+| [Farey.parseval_step](../Farey/Parseval.lean#L531) | Classical.choice, Quot.sound, propext |
+| [Farey.lemma_2_1](../Farey/Parseval.lean#L539) | Classical.choice, Quot.sound, propext |
 | [Farey.sum_multiples](../Farey/Quadratic.lean#L12) | Classical.choice, Quot.sound, propext |
 | [Farey.mobius_mass](../Farey/Quadratic.lean#L32) | Classical.choice, Quot.sound, propext |
 | [Farey.denominator_weight](../Farey/Quadratic.lean#L59) | Classical.choice, Quot.sound, propext |

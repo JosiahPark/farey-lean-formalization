@@ -1,8 +1,8 @@
 # Farey verification roadmap
 
-[Map](docs/roadmap.svg) · [Interactive dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph) · [Full SVG](docs/dependencies.svg) · [Paper](https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/main/Farey_Discrepancy_Mean_Sq.pdf)
+[Map](docs/roadmap.svg) · [Interactive dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph) · [Full SVG](docs/dependencies.svg) · [Paper · arXiv:2612.25953v1](https://arxiv.org/abs/2612.25953v1)
 
-**43 public theorems audited** across 6 modules · [Axiom report](verification/STATUS.md)
+**70 public theorems audited** across 8 modules · [Axiom report](verification/STATUS.md)
 
 **10 of 30 work items verified** · 6 ready · 14 waiting
 
@@ -59,22 +59,22 @@
   - Needs no earlier item · [absorb_prefix](Farey/Sampling.lean#L18)
 - [ ] **D3 · Quadrature** — Lemma 4.1. Prove the holomorphic continuation of the sampled Gaussian quadrature error with weights (2a/3)n^(−1/3).
   - Needs no earlier item · Target `Farey/Quadrature.lean`
-- [ ] **D4 · Exact exponent** — Theorem 4.2. For 0 < a ≤ (9π²)^(1/3), show the limsup of log(1 + max(0,−J_K(Xₙ))) / log Xₙ equals Θ − 1/2, including the subpower reconstruction variant.
+- [ ] **D4 · Exact exponent** — Theorem 4.3. For 0 < a ≤ (9π²)^(1/3), show the limsup of log(1 + max(0,−J_K(Xₙ))) / log Xₙ equals Θ − 1/2, including the subpower reconstruction variant.
   - Needs B4 B5 C3 D3 E2 · Target `Farey/Exponent.lean`
 - [x] **D5 · Limsup criterion** — Show that vanishing of this nonnegative exponent is equivalent to the family of lower bounds for every ε > 0. Lean proves the convergence form and the real-limsup form with upper boundedness.
   - Needs D1 D2 · [tendsto_negativePartExponent_iff_subpower](Farey/Subpower.lean#L114), [limsup_negativePartExponent_iff_subpower](Farey/Subpower.lean#L125), [bounded_limsup_negativePartExponent_iff_subpower](Farey/Subpower.lean#L144)
-- [ ] **D6 · Corollary 4.3** — Use zero symmetry to deduce RH iff for every ε > 0 a constant C exists with J_K(Xₙ) ≥ −C Xₙ^ε for all n ≥ 1.
+- [ ] **D6 · Corollary 4.4** — Use zero symmetry to deduce RH iff for every ε > 0 a constant C exists with J_K(Xₙ) ≥ −C Xₙ^ε for all n ≥ 1.
   - Needs D4 D5 · Target `Farey/Criterion.lean`
 
 ## E · Conditional estimates (§§5–6)
 
 - [ ] **E1 · Mertens transfer** — Theorem 5.1. Under RH and the cited Mertens inputs, transfer each envelope to the Farey quantities.
   - Needs B3 C3 · Target `Farey/Bounds.lean`
-- [ ] **E2 · Local reciprocal** — Lemma 5.2. Derive the local reciprocal estimate in the indicated zero-free half-plane.
+- [ ] **E2 · Local reciprocal** — Lemma 4.2. Assuming ζ has no zeros with Re s > β (1/2 ≤ β ≤ 1), bound 1/ζ(σ+it) for β + 1/L ≤ σ ≤ 2 as in (4.2). With β = Θ the bound is unconditional.
   - Needs no earlier item · Target `Farey/Reciprocal.lean`
-- [ ] **E3 · Smoothed bound** — Theorem 5.3. Under RH, prove (5.6) with its explicit constants and deduce (5.7).
+- [ ] **E3 · Smoothed bound** — Theorem 5.2. Under RH and for log X ≥ 1, prove the explicit bound (5.5) for V*(X)/√X and deduce (5.6) for J_K.
   - Needs E2 C3 · Target `Farey/Bounds.lean`
-- [ ] **E4 · Explicit cutoff** — Corollary 5.4. Under RH, verify (5.8) for log X ≥ 2 × 10⁷ with the original H and T.
+- [ ] **E4 · Explicit cutoff** — Corollary 5.3. Under RH, for L = log X ≥ 2 × 10⁷ with H = ⌈√X e^(2√L)⌉ and T = 4√L, verify (5.7): |J_{H,T}(X)| ≤ e^(3√L).
   - Needs E3 C2 · Target `Farey/Bounds.lean`
 - [ ] **E5 · Inert primes** — Theorem 6.1. Assuming Dirichlet GRH, prove (6.4) and (6.5), including removal of higher prime powers.
   - Needs no earlier item · Target `Farey/InertPrimes.lean`
@@ -102,12 +102,12 @@ Verified means all listed items have audited proofs in the stated formulation. P
 | [Lemma 2.2](https://josiahpark.github.io/farey-lean-formalization/#L22) · Positivity principle | Open | — | [B5](https://josiahpark.github.io/farey-lean-formalization/#B5) |
 | [Theorem 3.1](https://josiahpark.github.io/farey-lean-formalization/#T31) · Gaussian reconstruction | Open | — | [C1](https://josiahpark.github.io/farey-lean-formalization/#C1), [C2](https://josiahpark.github.io/farey-lean-formalization/#C2), [C3](https://josiahpark.github.io/farey-lean-formalization/#C3) |
 | [Lemma 4.1](https://josiahpark.github.io/farey-lean-formalization/#L41) · Holomorphic quadrature | Open | — | [D3](https://josiahpark.github.io/farey-lean-formalization/#D3) |
-| [Theorem 4.2](https://josiahpark.github.io/farey-lean-formalization/#T42) · Exact sampled exponent | Open | — | [B4](https://josiahpark.github.io/farey-lean-formalization/#B4), [B5](https://josiahpark.github.io/farey-lean-formalization/#B5), [C3](https://josiahpark.github.io/farey-lean-formalization/#C3), [D3](https://josiahpark.github.io/farey-lean-formalization/#D3), [E2](https://josiahpark.github.io/farey-lean-formalization/#E2), [D4](https://josiahpark.github.io/farey-lean-formalization/#D4) |
-| [Corollary 4.3](https://josiahpark.github.io/farey-lean-formalization/#C43) · One-sided RH criterion | Partial | [D1](https://josiahpark.github.io/farey-lean-formalization/#D1), [D2](https://josiahpark.github.io/farey-lean-formalization/#D2), [D5](https://josiahpark.github.io/farey-lean-formalization/#D5) | [D4](https://josiahpark.github.io/farey-lean-formalization/#D4), [D6](https://josiahpark.github.io/farey-lean-formalization/#D6) |
+| [Lemma 4.2](https://josiahpark.github.io/farey-lean-formalization/#L42) · Reciprocal zeta estimate | Open | — | [E2](https://josiahpark.github.io/farey-lean-formalization/#E2) |
+| [Theorem 4.3](https://josiahpark.github.io/farey-lean-formalization/#T43) · Exact sampled exponent | Open | — | [B4](https://josiahpark.github.io/farey-lean-formalization/#B4), [B5](https://josiahpark.github.io/farey-lean-formalization/#B5), [C3](https://josiahpark.github.io/farey-lean-formalization/#C3), [D3](https://josiahpark.github.io/farey-lean-formalization/#D3), [E2](https://josiahpark.github.io/farey-lean-formalization/#E2), [D4](https://josiahpark.github.io/farey-lean-formalization/#D4) |
+| [Corollary 4.4](https://josiahpark.github.io/farey-lean-formalization/#C44) · One-sided RH criterion | Partial | [D1](https://josiahpark.github.io/farey-lean-formalization/#D1), [D2](https://josiahpark.github.io/farey-lean-formalization/#D2), [D5](https://josiahpark.github.io/farey-lean-formalization/#D5) | [D4](https://josiahpark.github.io/farey-lean-formalization/#D4), [D6](https://josiahpark.github.io/farey-lean-formalization/#D6) |
 | [Theorem 5.1](https://josiahpark.github.io/farey-lean-formalization/#T51) · Mertens transfer under RH | Open | — | [B3](https://josiahpark.github.io/farey-lean-formalization/#B3), [C3](https://josiahpark.github.io/farey-lean-formalization/#C3), [E1](https://josiahpark.github.io/farey-lean-formalization/#E1) |
-| [Lemma 5.2](https://josiahpark.github.io/farey-lean-formalization/#L52) · Reciprocal zeta estimate | Open | — | [E2](https://josiahpark.github.io/farey-lean-formalization/#E2) |
-| [Theorem 5.3](https://josiahpark.github.io/farey-lean-formalization/#T53) · Smoothed bound under RH | Open | — | [C3](https://josiahpark.github.io/farey-lean-formalization/#C3), [E2](https://josiahpark.github.io/farey-lean-formalization/#E2), [E3](https://josiahpark.github.io/farey-lean-formalization/#E3) |
-| [Corollary 5.4](https://josiahpark.github.io/farey-lean-formalization/#C54) · Explicit cutoff under RH | Open | — | [C2](https://josiahpark.github.io/farey-lean-formalization/#C2), [E3](https://josiahpark.github.io/farey-lean-formalization/#E3), [E4](https://josiahpark.github.io/farey-lean-formalization/#E4) |
+| [Theorem 5.2](https://josiahpark.github.io/farey-lean-formalization/#T52) · Smoothed bound under RH | Open | — | [C3](https://josiahpark.github.io/farey-lean-formalization/#C3), [E2](https://josiahpark.github.io/farey-lean-formalization/#E2), [E3](https://josiahpark.github.io/farey-lean-formalization/#E3) |
+| [Corollary 5.3](https://josiahpark.github.io/farey-lean-formalization/#C53) · Explicit cutoff under RH | Open | — | [C2](https://josiahpark.github.io/farey-lean-formalization/#C2), [E3](https://josiahpark.github.io/farey-lean-formalization/#E3), [E4](https://josiahpark.github.io/farey-lean-formalization/#E4) |
 | [Theorem 6.1](https://josiahpark.github.io/farey-lean-formalization/#T61) · Inert primes under Dirichlet GRH | Open | — | [E5](https://josiahpark.github.io/farey-lean-formalization/#E5) |
 | [Theorem 7.1](https://josiahpark.github.io/farey-lean-formalization/#T71) · Weak Mertens equivalence | Open | — | [B3](https://josiahpark.github.io/farey-lean-formalization/#B3), [F1](https://josiahpark.github.io/farey-lean-formalization/#F1) |
 | [Lemma 7.2](https://josiahpark.github.io/farey-lean-formalization/#L72) · Spectral approximation | Open | — | [F2](https://josiahpark.github.io/farey-lean-formalization/#F2) |

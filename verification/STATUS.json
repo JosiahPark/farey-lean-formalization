@@ -31,6 +31,78 @@
       "propext"
     ]
   },
+  "sum_moebius_mul_eq_prod": {
+    "source": "Farey/Divisor.lean#L44",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sum_divisors_jordanTwo": {
+    "source": "Farey/Divisor.lean#L81",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "jordanTwo_apply": {
+    "source": "Farey/Divisor.lean#L103",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sum_divisors_sq_weight": {
+    "source": "Farey/Divisor.lean#L119",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "gcdForm_eq_weighted": {
+    "source": "Farey/Divisor.lean#L150",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "fareyF_eq_sum": {
+    "source": "Farey/Divisor.lean#L204",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_fareyf_le": {
+    "source": "Farey/Divisor.lean#L228",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "weight_le_one": {
+    "source": "Farey/Divisor.lean#L245",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inv_zeta_two_le_weight": {
+    "source": "Farey/Divisor.lean#L263",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "mem_closedNodes": {
     "source": "Farey/Nodes.lean#L18",
     "axioms": [
@@ -113,6 +185,150 @@
   },
   "farey_reflection_sum": {
     "source": "Farey/Nodes.lean#L160",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "saw_add_natCast": {
+    "source": "Farey/Parseval.lean#L31",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_saw_le": {
+    "source": "Farey/Parseval.lean#L34",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "measurable_saw": {
+    "source": "Farey/Parseval.lean#L40",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sum_saw_add_div": {
+    "source": "Farey/Parseval.lean#L48",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "intervalIntegrable_saw_mul": {
+    "source": "Farey/Parseval.lean#L63",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_comp_natCast_mul": {
+    "source": "Farey/Parseval.lean#L77",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sum_saw_coprime": {
+    "source": "Farey/Parseval.lean#L94",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "franel_step": {
+    "source": "Farey/Parseval.lean#L126",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "franel_coprime": {
+    "source": "Farey/Parseval.lean#L177",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "franel_integral": {
+    "source": "Farey/Parseval.lean#L195",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "farey_grid_decomposition_real": {
+    "source": "Farey/Parseval.lean#L244",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "countBelow_grid": {
+    "source": "Farey/Parseval.lean#L282",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "discrepancy_eq": {
+    "source": "Farey/Parseval.lean#L315",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_discrepancy_sq_eq_gcdForm": {
+    "source": "Farey/Parseval.lean#L335",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "node_card": {
+    "source": "Farey/Parseval.lean#L379",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_discrepancy_sq": {
+    "source": "Farey/Parseval.lean#L472",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "parseval_step": {
+    "source": "Farey/Parseval.lean#L531",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "lemma_2_1": {
+    "source": "Farey/Parseval.lean#L539",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
