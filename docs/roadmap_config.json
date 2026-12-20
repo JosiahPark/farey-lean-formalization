@@ -165,7 +165,7 @@
       ],
       [
         "Exact exponent",
-        "Theorem 4.2. For 0 < a ≤ (9π²)^(1/3), show the limsup of log(1 + max(0,−J_K(Xₙ))) / log Xₙ equals Θ − 1/2, including the subpower reconstruction variant.",
+        "Theorem 4.3. For 0 < a ≤ (9π²)^(1/3), show the limsup of log(1 + max(0,−J_K(Xₙ))) / log Xₙ equals Θ − 1/2, including the subpower reconstruction variant.",
         "B4 B5 C3 D3 E2",
         "Exponent"
       ],
@@ -179,7 +179,7 @@
         "bounded_limsup_negativePartExponent_iff_subpower"
       ],
       [
-        "Corollary 4.3",
+        "Corollary 4.4",
         "Use zero symmetry to deduce RH iff for every ε > 0 a constant C exists with J_K(Xₙ) ≥ −C Xₙ^ε for all n ≥ 1.",
         "D4 D5",
         "Criterion"
@@ -199,19 +199,19 @@
       ],
       [
         "Local reciprocal",
-        "Lemma 5.2. Derive the local reciprocal estimate in the indicated zero-free half-plane.",
+        "Lemma 4.2. Assuming ζ has no zeros with Re s > β (1/2 ≤ β ≤ 1), bound 1/ζ(σ+it) for β + 1/L ≤ σ ≤ 2 as in (4.2). With β = Θ the bound is unconditional.",
         "",
         "Reciprocal"
       ],
       [
         "Smoothed bound",
-        "Theorem 5.3. Under RH, prove (5.6) with its explicit constants and deduce (5.7).",
+        "Theorem 5.2. Under RH and for log X ≥ 1, prove the explicit bound (5.5) for V*(X)/√X and deduce (5.6) for J_K.",
         "E2 C3",
         "Bounds"
       ],
       [
         "Explicit cutoff",
-        "Corollary 5.4. Under RH, verify (5.8) for log X ≥ 2 × 10⁷ with the original H and T.",
+        "Corollary 5.3. Under RH, for L = log X ≥ 2 × 10⁷ with H = ⌈√X e^(2√L)⌉ and T = 4√L, verify (5.7): |J_{H,T}(X)| ≤ e^(3√L).",
         "E3 C2",
         "Bounds"
       ],

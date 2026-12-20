@@ -108,7 +108,7 @@ save('verification/STATUS.md','\n'.join(status)+'\n')
 md=[
     '# Farey verification roadmap', '',
     f'[Map](docs/roadmap.svg) · [Interactive dependency graph]({SITE}?view=graph) · [Full SVG](docs/dependencies.svg) · '
-    '[Paper](https://github.com/JosiahPark/Farey-Sequences-and-RH/blob/main/Farey_Discrepancy_Mean_Sq.pdf)', '',
+    '[Paper · arXiv:2612.25953v1](https://arxiv.org/abs/2612.25953v1)', '',
     f'{audit_summary} · [Axiom report](verification/STATUS.md)', '', items_summary, '',
     f'{results_summary} · [Paper results](#paper-results)', '']
 if ready:
