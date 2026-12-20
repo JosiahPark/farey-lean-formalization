@@ -47,6 +47,30 @@
       "propext"
     ]
   },
+  "zeroRealParts_lub": {
+    "source": "Farey/Criterion.lean#L103",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rh_iff_sparse_of_exact_exponent": {
+    "source": "Farey/Criterion.lean#L113",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "frequent_violations_of_not_rh": {
+    "source": "Farey/Criterion.lean#L133",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "energy_nonneg": {
     "source": "Farey/Discrepancy.lean#L10",
     "axioms": [

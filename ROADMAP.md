@@ -2,7 +2,7 @@
 
 [Map](docs/roadmap.svg) · [Interactive dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph) · [Full SVG](docs/dependencies.svg) · [Paper · arXiv:2612.25953v1](https://arxiv.org/abs/2612.25953v1)
 
-**91 public theorems audited** across 10 modules · [Axiom report](verification/STATUS.md)
+**94 public theorems audited** across 10 modules · [Axiom report](verification/STATUS.md)
 
 **13 of 30 work items verified** · 7 ready · 10 waiting
 

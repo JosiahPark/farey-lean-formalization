@@ -1,6 +1,6 @@
 # Lean verification report
 
-**91 public theorems audited** across 10 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**94 public theorems audited** across 10 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
 **13 of 30 work items verified** · 7 ready · 10 waiting · [Checklist](../ROADMAP.md)
 
@@ -12,7 +12,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 
 | Module | Audited theorems |
 | --- | ---: |
-| [Criterion.lean](../Farey/Criterion.lean) | 6 |
+| [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
 | [Nodes.lean](../Farey/Nodes.lean) | 11 |
@@ -33,6 +33,9 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.one_lt_sampleScale](../Farey/Criterion.lean#L69) | Classical.choice, Quot.sound, propext |
 | [Farey.tendsto_sampleScale](../Farey/Criterion.lean#L74) | Classical.choice, Quot.sound, propext |
 | [Farey.rh_iff_subpower_of_exact_exponent](../Farey/Criterion.lean#L85) | Classical.choice, Quot.sound, propext |
+| [Farey.zeroRealParts_lub](../Farey/Criterion.lean#L103) | Classical.choice, Quot.sound, propext |
+| [Farey.rh_iff_sparse_of_exact_exponent](../Farey/Criterion.lean#L113) | Classical.choice, Quot.sound, propext |
+| [Farey.frequent_violations_of_not_rh](../Farey/Criterion.lean#L133) | Classical.choice, Quot.sound, propext |
 | [Farey.energy_nonneg](../Farey/Discrepancy.lean#L10) | Classical.choice, Quot.sound, propext |
 | [Farey.rank_error](../Farey/Discrepancy.lean#L14) | Classical.choice, Quot.sound, propext |
 | [Farey.cell_error](../Farey/Discrepancy.lean#L26) | Classical.choice, Quot.sound, propext |
