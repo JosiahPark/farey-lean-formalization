@@ -38,7 +38,7 @@ for name,v in audit.items():
     if set(v['axioms'])-ALLOWED: raise ValueError('Unexpected axiom in '+name)
 
 deps_by_id={g+str(i):row[2].split() for g,_,_,rows in groups for i,row in enumerate(rows,1)}
-dependency_order=list(TopologicalSorter(deps_by_id).static_order())
+list(TopologicalSorter(deps_by_id).static_order())
 cards={}
 checklist=[]
 for g,title,ref,rows in groups:
@@ -48,20 +48,10 @@ for g,title,ref,rows in groups:
         path='Farey/'+module+'.lean'
         if any(d not in deps_by_id for d in deps.split()): raise ValueError(key)
 
-        # Supporting lemmas are auditable even while the full item is blocked.
-        support = []
-        if names and isinstance(names[-1], dict):
-            support = names.pop()['support']
-            if names or not support or not isinstance(support, list):
-                raise ValueError('Invalid supporting declarations for '+key)
-        for n in names or support:
+        for n in names:
             if audit[n]['source'].split('#')[0]!=path: raise ValueError(n)
         cards[key]=dict(label=label,statement=statement,deps=deps.split(),path=path,names=names)
-        if support:
-            cards[key]['support']=support
-        links=', '.join('['+n+']('+audit[n]['source']+')' for n in names or support)
-        if support:
-            links='Supporting lemmas only · '+links
+        links=', '.join('['+n+']('+audit[n]['source']+')' for n in names)
         checklist+=['- ['+('x' if names else ' ')+'] **'+key+' · '+label+'** — '+statement,
                     '  - Needs '+(deps or 'no earlier item')+' · '+(links or 'Target `'+path+'`')]
 for k,a in cards.items():
@@ -72,14 +62,6 @@ for k,a in cards.items():
 def item_links(keys, labels=False):
     return ', '.join(f"[{k} · {cards[k]['label']}]({SITE}#{k})" if labels else
                      f'[{k}]({SITE}#{k})' for k in keys) or '—'
-
-def ready_prerequisites(items):
-    """Include indirect prerequisites, once each and in checklist order."""
-    needed=set(items)
-    for key in reversed(dependency_order):
-        if key in needed:
-            needed.update(deps_by_id[key])
-    return [k for k in cards if k in needed and cards[k]['state']=='Ready']
 
 # Both the checklist and the interactive page use the same paper-result classifications.
 results=json.loads(Path('tools/results.json').read_text())
@@ -94,9 +76,8 @@ for row in results:
     todo=[i for i in items if i not in done]
     state='Verified' if not todo else ('Partial' if done else 'Open')
     result_states[state]+=1
-    starts=ready_prerequisites(todo)
-    row.extend([state, starts])
-    result_rows.append(f'| [{name}]({SITE}#{key}) · {sub} | {state} | {item_links(done)} | {item_links(todo)} | {item_links(starts)} |')
+    row.append(state)
+    result_rows.append(f'| [{name}]({SITE}#{key}) · {sub} | {state} | {item_links(done)} | {item_links(todo)} |')
 
 total=len(cards)
 count=sum(a['state']=='Verified' for a in cards.values())
@@ -136,13 +117,12 @@ if ready:
 md+=checklist+[
     '', '## Paper results', '',
     'Verified means all listed items have audited proofs in the stated formulation. Partial means only some do. '
-    'Open means none of the listed items has a proof yet. The last column traces unfinished items back to all ready prerequisites, including indirect ones.', '',
-    '| Paper result | Status | Verified items | Remaining items | Ready to start |', '| --- | --- | --- | --- | --- |',
+    'Open means none of the listed items has a proof yet. Select a result to inspect its statement or an item to trace its prerequisites.', '',
+    '| Paper result | Status | Verified items | Remaining items |', '| --- | --- | --- | --- |',
     *result_rows, '', '## Updating the roadmap', '',
     'Choose a ready item and read its hypotheses in the paper. Add its proof to the indicated module, import it in `Farey.lean` '
     'and list its theorem names in [the roadmap data](docs/roadmap_config.json) once the item is complete. '
-    'For an incomplete item, use a final object such as `{"support": ["lemma_name"]}` in place of theorem names. '
-    'These links do not count toward completion. CI audits the declarations and regenerates the reports using the [paper result mappings](tools/results.json).']
+    'CI audits the declarations and regenerates the reports using the [paper result mappings](tools/results.json).']
 save('ROADMAP.md','\n'.join(md)+'\n')
 
 height=106+sum(58+68*((len(r)+3)//4) for _,_,_,r in groups)

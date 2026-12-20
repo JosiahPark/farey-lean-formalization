@@ -117,7 +117,7 @@
       [
         "Signed transform",
         "Construct the signed arithmetic sum and identify its Mellin transform and the poles relevant to zero detection.",
-        "B3",
+        "B3 B7 B8 B9",
         "Mellin"
       ],
       [
@@ -137,6 +137,34 @@
         "abs_integral_deriv_mul_kernel_le",
         "sobolev_worst_case",
         "sobolev_eq_transport"
+      ],
+      [
+        "Cutoff transform",
+        "For b(v) = ∫₁² 1_{tv≤1} dt and W(s) = ∫₁² t^(−s) dt: 0 ≤ b ≤ 1, b = 1 on (0, 1/2], b = 1/v − 1 on [1/2, 1], b = 0 on [1, ∞); ∫₀^∞ b(v) v^(s−1) dv = W(s)/s for Re s > 0; W(s) = (2^(1−s) − 1)/(1 − s) for s ≠ 1, W(1) = log 2, |W(s)| ≤ 1 for Re s ≥ 0, and every zero of W has real part 1.",
+        "",
+        "Mellin",
+        "cutoffB_nonneg",
+        "cutoffB_eq_one",
+        "cutoffB_eq_zero",
+        "cutoffB_eq_of_mem",
+        "cutoffB_le_one",
+        "mellin_cutoffB",
+        "multiplierW_eq",
+        "multiplierW_one",
+        "re_eq_one_of_multiplierW_eq_zero",
+        "norm_multiplierW_le"
+      ],
+      [
+        "Dirichlet series",
+        "For Re s > 1, the series ∑ f(j) j^(−s) with f = μ * (1/j) converges absolutely and equals ζ(s+1)/ζ(s).",
+        "B3",
+        "Mellin"
+      ],
+      [
+        "Mellin identity",
+        "Equation (2.3). V(X) = ∑ f(j) b(j/X) = ∫₁² F(X/t) dt vanishes for X < 1 and satisfies |V(X)| ≤ X; for Re s > 1, ∫₀^∞ V(X) X^(−s−1) dX = W(s)ζ(s+1)/(sζ(s)).",
+        "B7 B8",
+        "Mellin"
       ]
     ]
   ],
@@ -207,22 +235,9 @@
       ],
       [
         "Corollary 4.4",
-        "For Xₙ = exp(a n^(2/3)), a > 0, Lean derives RH iff each ε > 0 admits C ≥ 0 with J(n) ≥ −C Xₙ^ε for all n ≥ 1. If RH fails, a fixed ε gives arbitrarily late violations for every C. Both deductions require eventual upper boundedness of the exponent and its limsup formula Θ − 1/2. Prove these for J(n) = J_K(Xₙ) in Theorem 4.3.",
+        "Use zero symmetry to deduce RH iff for every ε > 0 a constant C exists with J_K(Xₙ) ≥ −C Xₙ^ε for all n ≥ 1.",
         "D4 D5",
-        "Criterion",
-        {
-          "support": [
-            "reflect_zero_left",
-            "rh_iff_zero_upper_bound",
-            "sampleScale_eq",
-            "one_lt_sampleScale",
-            "tendsto_sampleScale",
-            "rh_iff_subpower_of_exact_exponent",
-            "zeroRealParts_lub",
-            "rh_iff_sparse_of_exact_exponent",
-            "frequent_violations_of_not_rh"
-          ]
-        }
+        "Criterion"
       ]
     ]
   ],

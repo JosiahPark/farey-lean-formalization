@@ -173,7 +173,7 @@ function model(){
    const items=[];
    for(const [id,c] of Object.entries(cards)){
     if(!id.startsWith(key))continue;
-    const it={id,band:key,short:c.label,text:c.statement,notes:(c.support||c.names).map(n=>"Farey."+n),status:({Verified:"done",Ready:"written",Waiting:"open"})[c.state]};
+    const it={id,band:key,short:c.label,text:c.statement,notes:c.names.map(n=>"Farey."+n),status:({Verified:"done",Ready:"written",Waiting:"open"})[c.state]};
     items.push(it);R.items.push(it);byId[id]=it;deps[id]=c.deps;
     for(const d of c.deps)(usedBy[d] ||= []).push(id);
    }
@@ -181,12 +181,12 @@ function model(){
  }
  const next=R.items.find(it=>it.status==="written");
  if(next) next.next=true;
- const results=resultsData.map(([id,name,sub,target,items,main,state,starts])=>{
+ const results=resultsData.map(([id,name,sub,target,items,main,state])=>{
    if(!items.includes(target)||items.some(i=>!byId[i]))throw Error(id);
    for(const i of items)(feeds[i] ||= []).push(id);
    const status=({Verified:"proved",Partial:"stated",Open:"missing"})[state];
    if(!status)throw Error("Unknown result status for "+id);
-   return {id,name,sub,target,items,main,status,starts};
+   return {id,name,sub,target,items,main,status};
  });
   // layout
   const NW = 184, NH = 44, GX = 12, GY = 12, PER = 3, X0 = 24;
@@ -289,9 +289,9 @@ function select(id, scroll) {
     <div>${pill(it.status)}${it.next ? pill("next") : ""}</div>
     <p style="margin-top:10px">${md(it.text)}</p>
 
-    <h3>${cards[id].support?"Supporting lemmas only":it.notes.length?"Audited declarations":"Planned module"}</h3>
+    <h3>${it.notes.length?"Audited declarations":"Planned module"}</h3>
     <code>${esc(cards[id].path)}</code>
-    ${(cards[id].support||cards[id].names).map(n=>`<p><a href="https://github.com/${REPO}/blob/main/${esc(audit[n].source)}">Farey.${esc(n)}</a></p><div class="src">${esc(audit[n].axioms.join(", "))}</div>`).join("")}
+    ${cards[id].names.map(n=>`<p><a href="https://github.com/${REPO}/blob/main/${esc(audit[n].source)}">Farey.${esc(n)}</a></p><div class="src">${esc(audit[n].axioms.join(", "))}</div>`).join("")}
     ${needs.length ? `<h3>Needs${blocked.length ? ` · ${blocked.length} not done` : " · all done"}</h3><div class="refs">${needs.map(refBtn).join("")}</div>` : ""}
     ${unl.length ? `<h3>Unlocks</h3><div class="refs">${unl.map(refBtn).join("")}</div>` : ""}
     ${fd.length ? `<h3>Feeds</h3><div class="refs">${fd.map(refBtn).join("")}</div>` : ""}`;
@@ -305,14 +305,13 @@ function selectResult(id, scroll) {
 
   const extra=cards[r.target].statement;
   const done=r.items.filter(i=>M.byId[i].status==="done");
-  const waiting=r.items.filter(i=>M.byId[i].status==="open");
+  const todo=r.items.filter(i=>M.byId[i].status!=="done");
   sync(id,r.target);
   side.innerHTML = `<h2>${esc(r.name)}</h2><div class="area">${esc(r.sub)}</div><div>${pill(r.status)}</div>
     ${extra ? `<p style="margin-top:10px">${esc(extra)}</p>` : ""}
-    ${r.starts.length ? `<h3>Ready to start</h3><div class="refs">${r.starts.map(refBtn).join("")}</div>` : ""}
-    ${waiting.length ? `<h3>Waiting for prerequisites</h3><div class="refs">${waiting.map(refBtn).join("")}</div>` : ""}
     <h3>Verified items · ${done.length} of ${r.items.length}</h3>
-    ${done.length ? `<div class="refs">${done.map(refBtn).join("")}</div>` : ""}`;
+    ${done.length ? `<div class="refs">${done.map(refBtn).join("")}</div>` : ""}
+    ${todo.length ? `<h3>Remaining items</h3><div class="refs">${todo.map(refBtn).join("")}</div>` : ""}`;
   wireRefs();
   if (scroll) scrollTo(r.x + r.w / 2, r.y);
 }
@@ -323,11 +322,11 @@ function intro(){
  side.innerHTML=`<h2>Paper results</h2>
    <p><strong>${count("proved")} verified · ${count("stated")} partial · ${count("missing")} open</strong></p>
    <p>A result is verified once all its listed items have audited proofs. Partial means only some do. Each proof retains its stated hypotheses.</p>
-   ${cards.D6?.support && cards.D4.state!=="Verified" ? '<p class="note">Lean verifies the conditional deduction in D6. Applying it to the paper’s samples still requires the exact exponent in Theorem 4.3.</p>' : ""}
+   ${M.results.some(r=>r.id==="C44"&&r.status!=="proved") ? '<p class="note">The equivalence with RH remains unproved in Lean.</p>' : ""}
    <h3>Start here</h3><div class="refs">${[M.next?.id,"T43","C44","T73"].filter(Boolean).map(refBtn).join("")}</div>
    <h3>Reading the map</h3>
    <p>Solid lines connect items to prerequisites. Dashed lines lead to paper results. A ready item has no outstanding prerequisites.</p>
-   <p>Select a result to see which proofs can start now, including indirect prerequisites. Select a work item to inspect its Lean declarations or planned module.</p>`;
+   <p>Select a result to see its remaining steps. Select a verified item to open its Lean declarations.</p>`;
  wireRefs();
 }
 function stats() {
@@ -381,19 +380,12 @@ if(location.search==="?test"){
   const completed=r.items.filter(i=>cards[i].state==="Verified").length;
   if(r.status!==(completed===r.items.length?"proved":completed?"stated":"missing"))throw Error("result status "+r.id);
   selectResult(r.id);
-  const keys=new Set([...r.items,...r.starts]);
-  const links=[...side.querySelectorAll("[data-ref]")];
-  if(links.length!==keys.size||links.some(b=>!keys.delete(b.dataset.ref)))throw Error("result links "+r.id);
-  if(r.starts.some(k=>cards[k].state!=="Ready"))throw Error("blocked prerequisite "+r.id);
+  if(side.querySelectorAll("[data-ref]").length!==r.items.length)throw Error("result links "+r.id);
  }
  if(svg.querySelectorAll(".edge").length!==Object.values(cards).reduce((n,c)=>n+c.deps.length,0))throw Error("missing edges");
  for(const node of svg.querySelectorAll(".node,.rnode")){
   node.dispatchEvent(new MouseEvent("click"));
   if(sel!==node.dataset.id||!side.querySelector("h2"))throw Error(sel);
-  if(cards[sel]?.support){
-    const links=side.querySelectorAll("a");
-    if(cards[sel].state==="Verified"||links.length!==cards[sel].support.length)throw Error("support "+sel);
-  }
   for(const b of side.querySelectorAll("[data-ref]")){
     b.click();if(sel!==b.dataset.ref)throw Error(b.dataset.ref);
   }

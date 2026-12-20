@@ -1,6 +1,6 @@
 # Lean verification report
 
-**94 public theorems audited** across 10 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**85 public theorems audited** across 9 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
 **13 of 30 work items verified** · 7 ready · 10 waiting · [Checklist](../ROADMAP.md)
 
@@ -12,7 +12,6 @@ A paper result requires every work item listed for it. Several theorems can supp
 
 | Module | Audited theorems |
 | --- | ---: |
-| [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
 | [Nodes.lean](../Farey/Nodes.lean) | 11 |
@@ -27,15 +26,6 @@ A paper result requires every work item listed for it. Several theorems can supp
 
 | Declaration | Kernel dependencies |
 |---|---|
-| [Farey.reflect_zero_left](../Farey/Criterion.lean#L23) | Classical.choice, Quot.sound, propext |
-| [Farey.rh_iff_zero_upper_bound](../Farey/Criterion.lean#L48) | Classical.choice, Quot.sound, propext |
-| [Farey.sampleScale_eq](../Farey/Criterion.lean#L65) | Classical.choice, Quot.sound, propext |
-| [Farey.one_lt_sampleScale](../Farey/Criterion.lean#L69) | Classical.choice, Quot.sound, propext |
-| [Farey.tendsto_sampleScale](../Farey/Criterion.lean#L74) | Classical.choice, Quot.sound, propext |
-| [Farey.rh_iff_subpower_of_exact_exponent](../Farey/Criterion.lean#L85) | Classical.choice, Quot.sound, propext |
-| [Farey.zeroRealParts_lub](../Farey/Criterion.lean#L103) | Classical.choice, Quot.sound, propext |
-| [Farey.rh_iff_sparse_of_exact_exponent](../Farey/Criterion.lean#L113) | Classical.choice, Quot.sound, propext |
-| [Farey.frequent_violations_of_not_rh](../Farey/Criterion.lean#L133) | Classical.choice, Quot.sound, propext |
 | [Farey.energy_nonneg](../Farey/Discrepancy.lean#L10) | Classical.choice, Quot.sound, propext |
 | [Farey.rank_error](../Farey/Discrepancy.lean#L14) | Classical.choice, Quot.sound, propext |
 | [Farey.cell_error](../Farey/Discrepancy.lean#L26) | Classical.choice, Quot.sound, propext |
@@ -106,12 +96,12 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.abs_integral_deriv_mul_kernel_le](../Farey/Sobolev.lean#L319) | Classical.choice, Quot.sound, propext |
 | [Farey.sobolev_worst_case](../Farey/Sobolev.lean#L395) | Classical.choice, Quot.sound, propext |
 | [Farey.sobolev_eq_transport](../Farey/Sobolev.lean#L446) | Classical.choice, Quot.sound, propext |
-| [Farey.negativePartExponent_nonneg](../Farey/Subpower.lean#L24) | Classical.choice, Quot.sound, propext |
-| [Farey.subpower_lower_bounds_of_tendsto](../Farey/Subpower.lean#L32) | Classical.choice, Quot.sound, propext |
-| [Farey.tendsto_negativePartExponent_of_subpower](../Farey/Subpower.lean#L53) | Classical.choice, Quot.sound, propext |
-| [Farey.tendsto_negativePartExponent_iff_subpower](../Farey/Subpower.lean#L93) | Classical.choice, Quot.sound, propext |
-| [Farey.limsup_negativePartExponent_iff_subpower](../Farey/Subpower.lean#L104) | Classical.choice, Quot.sound, propext |
-| [Farey.bounded_limsup_negativePartExponent_iff_subpower](../Farey/Subpower.lean#L123) | Classical.choice, Quot.sound, propext |
+| [Farey.negativePartExponent_nonneg](../Farey/Subpower.lean#L23) | Classical.choice, Quot.sound, propext |
+| [Farey.subpower_lower_bounds_of_tendsto](../Farey/Subpower.lean#L53) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_negativePartExponent_of_subpower](../Farey/Subpower.lean#L74) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_negativePartExponent_iff_subpower](../Farey/Subpower.lean#L114) | Classical.choice, Quot.sound, propext |
+| [Farey.limsup_negativePartExponent_iff_subpower](../Farey/Subpower.lean#L125) | Classical.choice, Quot.sound, propext |
+| [Farey.bounded_limsup_negativePartExponent_iff_subpower](../Farey/Subpower.lean#L144) | Classical.choice, Quot.sound, propext |
 | [Farey.integrate_cell](../Farey/Transport.lean#L11) | Classical.choice, Quot.sound, propext |
 | [Farey.farey_cell_cost](../Farey/Transport.lean#L23) | Classical.choice, Quot.sound, propext |
 | [Farey.price_step](../Farey/Transport.lean#L46) | Classical.choice, Quot.sound, propext |

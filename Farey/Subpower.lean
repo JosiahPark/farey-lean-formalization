@@ -1,4 +1,3 @@
-import Farey.Sampling
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Order.LiminfLimsup
 import Mathlib.Tactic
@@ -6,7 +5,7 @@ import Mathlib.Tactic
 /-!
 # The subpower lower-bound criterion
 
-This module proves the analytic D5 equivalence, without depending on
+This standalone module proves the analytic D5 equivalence, without depending on
 the construction of the sampled values. The primary statement uses convergence
 to zero. A real-valued `Filter.limsup` version is supplied with the necessary
 eventual upper-boundedness hypothesis: in a conditionally complete order, an
@@ -26,6 +25,28 @@ theorem negativePartExponent_nonneg (J X : ℕ → ℝ)
   exact div_nonneg (Real.log_nonneg (by linarith [le_max_left 0 (-J n)]))
     (Real.log_pos (hX n)).le
 
+/-- A standalone finite-prefix absorption lemma; no information about the
+specific sampling scheme is needed. -/
+private theorem subpower_absorb_prefix (J W : ℕ → ℝ) (hw : ∀ n, 0 < W n)
+    (N : ℕ) (C : ℝ) (tail : ∀ n ≥ N, -(C * W n) ≤ J n) :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ n ≥ 1, -(D * W n) ≤ J n := by
+  induction N generalizing C with
+  | zero =>
+    refine ⟨max C 0, le_max_right _ _, ?_⟩
+    intro n _
+    exact le_trans (neg_le_neg (mul_le_mul_of_nonneg_right
+      (le_max_left C 0) (hw n).le)) (tail n (Nat.zero_le n))
+  | succ N ih =>
+    let D := max C (-J N / W N)
+    apply ih D
+    intro n hn
+    by_cases he : n = N
+    · subst n
+      have h : -J N ≤ D * W N := (div_le_iff₀ (hw N)).mp (le_max_right _ _)
+      linarith
+    · exact le_trans (neg_le_neg (mul_le_mul_of_nonneg_right
+        (le_max_left C _) (hw n).le)) (tail n (by omega))
+
 /-- Vanishing logarithmic growth implies every subpower lower bound, including
 all indices `n ≥ 1` after absorption of the finite prefix. This direction does
 not require `X` to tend to infinity. -/
@@ -36,7 +57,7 @@ theorem subpower_lower_bounds_of_tendsto (J X : ℕ → ℝ)
       ∀ n ≥ 1, -(C * (X n) ^ ε) ≤ J n := by
   intro ε hε
   obtain ⟨N, hN⟩ := eventually_atTop.mp ((tendsto_order.mp h).2 ε hε)
-  apply absorb_prefix J (fun n => (X n) ^ ε)
+  apply subpower_absorb_prefix J (fun n => (X n) ^ ε)
     (fun n => Real.rpow_pos_of_pos (by linarith [hX n]) ε) N 1
   intro n hn
   have hlog : Real.log (1 + max 0 (-J n)) ≤ ε * Real.log (X n) :=

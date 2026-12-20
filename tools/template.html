@@ -205,9 +205,9 @@ function show(k,open=true){
  panel.replaceChildren()
  make(panel,'h3',a.label);status(panel,a)
  make(panel,'p','Statement','meta');make(panel,'p',a.statement)
- make(panel,'p',a.support?'Supporting lemmas only':a.names.length?'Lean source':'Planned module','meta')
+ make(panel,'p',a.names.length?'Lean source':'Planned module','meta')
  make(panel,'code',a.path)
- for(const n of a.support||a.names){
+ for(const n of a.names){
   make(panel,'a','Farey.'+n+' ↗').href='https://github.com/JosiahPark/farey-lean-formalization/blob/main/'+audit[n].source
   make(panel,'small','Axioms · '+audit[n].axioms.join(', '))
  }
@@ -237,10 +237,6 @@ if(location.search==='?test'){
  for(const k of keys){
   $('#'+k).click()
   if(picker.value!==k||!panel.innerText.includes(data[k].statement)||drawer.open!==mobile.matches)throw Error(k)
-  if(data[k].support){
-   for(const n of data[k].support)if(!panel.innerText.includes("Farey."+n))throw Error("support "+k)
-   if(data[k].state==="Verified")throw Error("premature completion "+k)
-  }
   if(document.documentElement.scrollWidth>innerWidth||details.scrollWidth>details.clientWidth+1)throw Error('overflow '+k)
   for(const button of panel.querySelectorAll('.junction button')){
    button.click()
