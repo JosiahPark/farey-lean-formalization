@@ -123,7 +123,7 @@
       [
         "Positivity",
         "Lemma 2.2. Prove singularity at the finite real abscissa of convergence for the nonnegative transforms used here.",
-        "",
+        "B10 B11 B12",
         "Positivity"
       ],
       [
@@ -165,6 +165,26 @@
         "Equation (2.3). V(X) = ∑ f(j) b(j/X) = ∫₁² F(X/t) dt vanishes for X < 1 and satisfies |V(X)| ≤ X; for Re s > 1, ∫₀^∞ V(X) X^(−s−1) dX = W(s)ζ(s+1)/(sζ(s)).",
         "B7 B8",
         "Mellin"
+      ],
+      [
+        "Dirichlet series positivity",
+        "Lemma 2.2 for ordinary Dirichlet series. For a(n) ≥ 0 with real abscissa of absolute convergence c, no function holomorphic on a disk around c agrees with ∑ a(n) n^(−s) on its part right of c; if the series continues holomorphically to an open set containing every real y > θ, then c ≤ θ.",
+        "",
+        "Positivity",
+        "lseries_singular_at_abscissa",
+        "lseries_abscissa_le_of_regular"
+      ],
+      [
+        "Generalized Dirichlet positivity",
+        "Lemma 2.2 for generalized Dirichlet series ∑ wₙ e^(−s uₙ) with wₙ ≥ 0 and uₙ ≥ 0: a singularity at the real abscissa of absolute convergence c, and c ≤ θ when the series continues holomorphically to an open set containing every real y > θ. This is the form used for the sampled transform in the proof of Theorem 4.3.",
+        "",
+        "Positivity"
+      ],
+      [
+        "Mellin positivity",
+        "Lemma 2.2 for Mellin transforms ∫₁^∞ g(X) X^(−s−1) dX of nonnegative locally integrable g: a singularity at the real abscissa of convergence c, and c ≤ θ when the transform continues holomorphically to an open set containing every real y > θ. This is the form applied to C X^θ − V(X) after (2.3).",
+        "",
+        "Positivity"
       ]
     ]
   ],
