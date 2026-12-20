@@ -63,8 +63,8 @@
   - Needs B4 B5 C3 D3 E2 · Target `Farey/Exponent.lean`
 - [x] **D5 · Limsup criterion** — Show that vanishing of this nonnegative exponent is equivalent to the family of lower bounds for every ε > 0. Lean proves the convergence form and the real-limsup form with upper boundedness.
   - Needs D1 D2 · [tendsto_negativePartExponent_iff_subpower](Farey/Subpower.lean#L93), [limsup_negativePartExponent_iff_subpower](Farey/Subpower.lean#L104), [bounded_limsup_negativePartExponent_iff_subpower](Farey/Subpower.lean#L123)
-- [ ] **D6 · Corollary 4.4** — For Xₙ = exp(a n^(2/3)), a > 0, RH is equivalent to J(n) ≥ −C Xₙ^ε for all n ≥ 1 with some C for each ε > 0, assuming the exponent is eventually bounded above with limsup Θ − 1/2 and Θ is the supremum of the real parts of nontrivial zeros. Supply these hypotheses for J(n) = J_K(Xₙ) using Theorem 4.3.
-  - Needs D4 D5 · Supporting lemmas only · [reflect_zero_left](Farey/Criterion.lean#L23), [rh_iff_zero_upper_bound](Farey/Criterion.lean#L48), [sampleScale_eq](Farey/Criterion.lean#L65), [one_lt_sampleScale](Farey/Criterion.lean#L69), [tendsto_sampleScale](Farey/Criterion.lean#L74), [rh_iff_subpower_of_exact_exponent](Farey/Criterion.lean#L85)
+- [ ] **D6 · Corollary 4.4** — For Xₙ = exp(a n^(2/3)), a > 0, Lean derives RH iff each ε > 0 admits C ≥ 0 with J(n) ≥ −C Xₙ^ε for all n ≥ 1. If RH fails, a fixed ε gives arbitrarily late violations for every C. Both deductions require eventual upper boundedness of the exponent and its limsup formula Θ − 1/2. Prove these for J(n) = J_K(Xₙ) in Theorem 4.3.
+  - Needs D4 D5 · Supporting lemmas only · [reflect_zero_left](Farey/Criterion.lean#L23), [rh_iff_zero_upper_bound](Farey/Criterion.lean#L48), [sampleScale_eq](Farey/Criterion.lean#L65), [one_lt_sampleScale](Farey/Criterion.lean#L69), [tendsto_sampleScale](Farey/Criterion.lean#L74), [rh_iff_subpower_of_exact_exponent](Farey/Criterion.lean#L85), [zeroRealParts_lub](Farey/Criterion.lean#L103), [rh_iff_sparse_of_exact_exponent](Farey/Criterion.lean#L113), [frequent_violations_of_not_rh](Farey/Criterion.lean#L133)
 
 ## E · Conditional estimates (§§5–6)
 

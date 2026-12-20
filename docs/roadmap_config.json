@@ -207,7 +207,7 @@
       ],
       [
         "Corollary 4.4",
-        "For Xₙ = exp(a n^(2/3)), a > 0, RH is equivalent to J(n) ≥ −C Xₙ^ε for all n ≥ 1 with some C for each ε > 0, assuming the exponent is eventually bounded above with limsup Θ − 1/2 and Θ is the supremum of the real parts of nontrivial zeros. Supply these hypotheses for J(n) = J_K(Xₙ) using Theorem 4.3.",
+        "For Xₙ = exp(a n^(2/3)), a > 0, Lean derives RH iff each ε > 0 admits C ≥ 0 with J(n) ≥ −C Xₙ^ε for all n ≥ 1. If RH fails, a fixed ε gives arbitrarily late violations for every C. Both deductions require eventual upper boundedness of the exponent and its limsup formula Θ − 1/2. Prove these for J(n) = J_K(Xₙ) in Theorem 4.3.",
         "D4 D5",
         "Criterion",
         {
@@ -217,7 +217,10 @@
             "sampleScale_eq",
             "one_lt_sampleScale",
             "tendsto_sampleScale",
-            "rh_iff_subpower_of_exact_exponent"
+            "rh_iff_subpower_of_exact_exponent",
+            "zeroRealParts_lub",
+            "rh_iff_sparse_of_exact_exponent",
+            "frequent_violations_of_not_rh"
           ]
         }
       ]
