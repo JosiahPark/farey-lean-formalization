@@ -1,4 +1,76 @@
 {
+  "reflect_zero_left": {
+    "source": "Farey/Criterion.lean#L23",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rh_iff_zero_upper_bound": {
+    "source": "Farey/Criterion.lean#L48",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sampleScale_eq": {
+    "source": "Farey/Criterion.lean#L65",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "one_lt_sampleScale": {
+    "source": "Farey/Criterion.lean#L69",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendsto_sampleScale": {
+    "source": "Farey/Criterion.lean#L74",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rh_iff_subpower_of_exact_exponent": {
+    "source": "Farey/Criterion.lean#L85",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "zeroRealParts_lub": {
+    "source": "Farey/Criterion.lean#L103",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rh_iff_sparse_of_exact_exponent": {
+    "source": "Farey/Criterion.lean#L113",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "frequent_violations_of_not_rh": {
+    "source": "Farey/Criterion.lean#L133",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "energy_nonneg": {
     "source": "Farey/Discrepancy.lean#L10",
     "axioms": [
@@ -560,7 +632,7 @@
     ]
   },
   "negativePartExponent_nonneg": {
-    "source": "Farey/Subpower.lean#L23",
+    "source": "Farey/Subpower.lean#L24",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -568,7 +640,7 @@
     ]
   },
   "subpower_lower_bounds_of_tendsto": {
-    "source": "Farey/Subpower.lean#L53",
+    "source": "Farey/Subpower.lean#L32",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -576,7 +648,7 @@
     ]
   },
   "tendsto_negativePartExponent_of_subpower": {
-    "source": "Farey/Subpower.lean#L74",
+    "source": "Farey/Subpower.lean#L53",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -584,7 +656,7 @@
     ]
   },
   "tendsto_negativePartExponent_iff_subpower": {
-    "source": "Farey/Subpower.lean#L114",
+    "source": "Farey/Subpower.lean#L93",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -592,7 +664,7 @@
     ]
   },
   "limsup_negativePartExponent_iff_subpower": {
-    "source": "Farey/Subpower.lean#L125",
+    "source": "Farey/Subpower.lean#L104",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -600,7 +672,7 @@
     ]
   },
   "bounded_limsup_negativePartExponent_iff_subpower": {
-    "source": "Farey/Subpower.lean#L144",
+    "source": "Farey/Subpower.lean#L123",
     "axioms": [
       "Classical.choice",
       "Quot.sound",

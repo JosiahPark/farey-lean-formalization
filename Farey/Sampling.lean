@@ -13,7 +13,7 @@ theorem one_sided_iff (J B : ℕ → ℝ) (hB : ∀ n, 0 ≤ B n) :
     have ht : -J n ≤ B n := le_trans (le_max_right _ _) (h n hn)
     linarith
 
-/-- Absorb an arbitrary finite prefix into the constant of Corollary 4.3.
+/-- Absorb an arbitrary finite prefix into the constant of Corollary 4.4.
 Apply separately to each fixed ε with W n = X_n ^ ε. -/
 theorem absorb_prefix (J W : ℕ → ℝ) (hw : ∀ n, 0 < W n)
     (N : ℕ) (C : ℝ) (tail : ∀ n ≥ N, -(C * W n) ≤ J n) :
