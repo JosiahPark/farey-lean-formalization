@@ -94,8 +94,9 @@ for row in results:
     todo=[i for i in items if i not in done]
     state='Verified' if not todo else ('Partial' if done else 'Open')
     result_states[state]+=1
-    row.append(state)
-    result_rows.append(f'| [{name}]({SITE}#{key}) · {sub} | {state} | {item_links(done)} | {item_links(todo)} | {item_links(ready_prerequisites(todo))} |')
+    starts=ready_prerequisites(todo)
+    row.extend([state, starts])
+    result_rows.append(f'| [{name}]({SITE}#{key}) · {sub} | {state} | {item_links(done)} | {item_links(todo)} | {item_links(starts)} |')
 
 total=len(cards)
 count=sum(a['state']=='Verified' for a in cards.values())
