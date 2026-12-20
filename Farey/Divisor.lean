@@ -197,9 +197,8 @@ private lemma moebius_div_sum {j : ℕ} (hj : j ≠ 0) :
   rw [Nat.div_div_self hd' hj, Nat.cast_div hd' (by exact_mod_cast hdpos.ne')]
   have : (d : ℝ) ≠ 0 := by exact_mod_cast hdpos.ne'
   have : (j : ℝ) ≠ 0 := by exact_mod_cast hj
-  first
-  | ring
-  | (field_simp; try ring)
+  rw [div_div_eq_mul_div]
+  ring
 
 /-- `F(N) = ∑_{j ≤ N} f(j)`, i.e. `f = μ * (1/j)`. -/
 theorem fareyF_eq_sum (N : ℕ) : fareyF N = ∑ j ∈ Icc 1 N, fareyf j := by
