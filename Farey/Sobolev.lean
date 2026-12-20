@@ -124,7 +124,7 @@ theorem abs_kernel_le (n : ℕ) (hn : 0 < n) {x : ℝ} (hx : x ∈ Set.Icc (0 : 
 
 theorem intervalIntegrable_kernel (n : ℕ) (hn : 0 < n) :
     IntervalIntegrable (kernel n) volume 0 1 :=
-  intervalIntegrable_of_bdd (measurable_kernel n) fun x hx => abs_kernel_le n hn hx
+  intervalIntegrable_of_bdd (measurable_kernel n) fun _ hx => abs_kernel_le n hn hx
 
 theorem intervalIntegrable_kernel_sq (n : ℕ) (hn : 0 < n) :
     IntervalIntegrable (fun x => kernel n x ^ 2) volume 0 1 := by
@@ -140,7 +140,7 @@ private lemma intervalIntegrable_discrepancy (n : ℕ) (hn : 0 < n) :
   have h : discrepancy n = fun x => (positiveNodes n).card * kernel n x + 1 / 2 := by
     funext x
     rw [discrepancy, kernel]
-    field_simp <;> ring
+    field_simp
   rw [h]
   exact ((intervalIntegrable_kernel n hn).const_mul _).add intervalIntegrable_const
 
@@ -153,7 +153,8 @@ private lemma intervalIntegrable_discrepancy_sq (n : ℕ) (hn : 0 < n) :
         (positiveNodes n).card * kernel n x + 1 / 4 := by
     funext x
     rw [discrepancy, kernel]
-    field_simp <;> ring
+    field_simp
+    ring
   rw [h]
   exact (((intervalIntegrable_kernel_sq n hn).const_mul _).add
     ((intervalIntegrable_kernel n hn).const_mul _)).add intervalIntegrable_const
@@ -169,7 +170,8 @@ theorem integral_kernel_sq (n : ℕ) (hn : 0 < n) :
       (discrepancy n x ^ 2 - discrepancy n x + 1 / 4) / ((positiveNodes n).card : ℝ) ^ 2 := by
     intro x
     rw [kernel, discrepancy]
-    field_simp <;> ring
+    field_simp
+    ring
   have hD2 : IntervalIntegrable (fun x => discrepancy n x ^ 2) volume 0 1 :=
     intervalIntegrable_discrepancy_sq n hn
   have hD : IntervalIntegrable (fun x => discrepancy n x) volume 0 1 :=
@@ -181,7 +183,8 @@ theorem integral_kernel_sq (n : ℕ) (hn : 0 < n) :
     intervalIntegral.integral_sub hD2 hD, integral_discrepancy_sq n hn, integral_discrepancy n hn,
     intervalIntegral.integral_const]
   simp only [sub_zero, smul_eq_mul, one_mul]
-  field_simp <;> ring
+  field_simp
+  ring
 
 /-! ### The quadrature error as an integral against `K` -/
 
@@ -293,7 +296,8 @@ theorem quadError_eq (n : ℕ) (hn : 0 < n) {f : ℝ → ℝ} (hf : AbsolutelyCo
     simp_rw [h]
     rw [intervalIntegral.integral_sub hintN' hintX, intervalIntegral.integral_div]
   rw [quadError, hibp, hK, hN]
-  field_simp <;> ring
+  field_simp
+  ring
 
 /-! ### Cauchy–Schwarz and the extremal function -/
 
@@ -343,7 +347,7 @@ theorem abs_integral_deriv_mul_kernel_le (n : ℕ) (hn : 0 < n) {f : ℝ → ℝ
     have h := (hN.div_const ((positiveNodes n).card : ℝ)).sub
       (hf'.mul_continuousOn continuousOn_id)
     refine h.congr fun x _ => ?_
-    simp only [Pi.sub_apply, kernel, id]
+    simp only [kernel, id]
     ring
   have hK2 := intervalIntegrable_kernel_sq n hn
   set A := ∫ x in (0 : ℝ)..1, deriv f x ^ 2 with hA
@@ -376,11 +380,12 @@ theorem abs_integral_deriv_mul_kernel_le (n : ℕ) (hn : 0 < n) {f : ℝ → ℝ
     have hBAC : B ^ 2 ≤ A * C := by
       have h' : 0 ≤ A - B ^ 2 / C := by
         have e1 : A - 2 * (B / C) * B + (B / C) ^ 2 * C = A - B ^ 2 / C := by
-          field_simp <;> ring
+          field_simp
+          ring
         linarith
       have h'' := mul_nonneg h' hCpos.le
       have e : (A - B ^ 2 / C) * C = A * C - B ^ 2 := by
-        field_simp <;> ring
+        field_simp
       linarith
     nlinarith [mul_nonneg (sub_nonneg.mpr hA1) hCpos.le]
   exact Real.abs_le_sqrt hB2
@@ -431,7 +436,7 @@ theorem sobolev_worst_case (n : ℕ) (hn : 0 < n) :
       rw [intervalIntegral.integral_congr_ae h3, intervalIntegral.integral_neg,
         intervalIntegral.integral_div, ← hC]
     rw [hval, neg_neg, abs_of_pos (div_pos hCpos hspos), ← hs2]
-    field_simp <;> ring
+    field_simp
   · rintro e ⟨f, hf, rfl⟩
     rw [quadError_eq n hn hf.1, abs_neg]
     exact abs_integral_deriv_mul_kernel_le n hn hf

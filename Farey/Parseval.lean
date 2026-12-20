@@ -56,7 +56,8 @@ theorem sum_saw_add_div (t : ℝ) {a : ℕ} (ha : 0 < a) :
       nsmul_eq_mul, sum_div]
     ring
   rw [hsplit, hfl, sum_range_cast, saw, ← Int.self_sub_floor]
-  field_simp <;> ring
+  field_simp
+  ring
 
 /-! ### Integrability -/
 
@@ -116,7 +117,8 @@ theorem sum_saw_coprime (s : ℝ) {a b : ℕ} (ha : 0 < a) (hab : Nat.Coprime a 
           exact_mod_cast (Nat.div_add_mod (b * k) a).symm
         have : ((b * k : ℕ) : ℝ) / a = ((b * k % a : ℕ) : ℝ) / a + ((b * k / a : ℕ) : ℝ) := by
           rw [hdiv]
-          field_simp <;> ring
+          field_simp
+          ring
         rw [this, ← add_assoc, saw_add_natCast]
 
 /-- The integrand `ψ(y) ψ(b y / a)` used in one Franel reduction step. -/
@@ -135,7 +137,7 @@ theorem franel_step {a b : ℕ} (ha : 0 < a) (hab : Nat.Coprime a b) :
     refine intervalIntegral.integral_congr fun x _ => ?_
     rw [franelH]
     congr 2
-    field_simp <;> ring
+    field_simp
   have hint : ∀ k ∈ range a,
       IntervalIntegrable (fun y => franelH a b (y + k)) volume 0 1 := fun k _ =>
     intervalIntegrable_saw_mul (φ := fun y => y + k) (ψ := fun y => b * (y + k) / a)
@@ -152,7 +154,7 @@ theorem franel_step {a b : ℕ} (ha : 0 < a) (hab : Nat.Coprime a b) :
     ring
   rw [sum_congr rfl hterm, ← mul_sum, sum_saw_coprime _ ha hab]
   congr 2
-  field_simp <;> ring
+  field_simp
 
 private lemma integral_saw_sq : ∫ y in (0 : ℝ)..1, saw y * saw ((1 : ℕ) * y) = 1 / 12 := by
   have hcongr : ∫ y in (0 : ℝ)..1, saw y * saw ((1 : ℕ) * y) =
@@ -186,7 +188,7 @@ theorem franel_coprime {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime 
     simp only [Nat.cast_one, one_mul]
     ring
   rw [h1, hswap, h2, integral_saw_sq]
-  field_simp <;> ring
+  field_simp
 
 /-- The integrand `ψ(a' y) ψ(b' y)` after removing the common factor `gcd(a,b)`. -/
 def franelG (a b : ℕ) (y : ℝ) : ℝ := saw (a * y) * saw (b * y)
@@ -228,7 +230,7 @@ theorem franel_integral {a b : ℕ} (ha : 0 < a) (hb : 0 < b) :
     rw [franelG, e1, e2, saw_add_natCast, saw_add_natCast]
   rw [h1, integral_comp_natCast_mul hg hHint, sum_congr rfl hper, sum_const, card_range,
     nsmul_eq_mul, franel_coprime ha1 hb1 hcop, hae', hbe']
-  field_simp <;> ring
+  field_simp
 
 /-! ### The discrepancy function -/
 
@@ -245,9 +247,7 @@ theorem farey_grid_decomposition_real (n : ℕ) (f : ℚ → ℝ) :
     ∑ q ∈ positiveNodes n, f q =
       ∑ d ∈ Icc 1 n, (mertens (n / d) : ℝ) * ∑ j ∈ Icc 1 d, f ((j : ℚ) / d) := by
   have h := farey_grid_decomposition n (fun q => (f q : ℂ))
-  first
-  | exact_mod_cast h
-  | (apply Complex.ofReal_injective; push_cast; exact h)
+  exact_mod_cast h
 
 private lemma countBelow_eq_sum (n : ℕ) (x : ℝ) :
     (countBelow n x : ℝ) = ∑ q ∈ positiveNodes n, if (q : ℝ) ≤ x then (1 : ℝ) else 0 := by
@@ -386,7 +386,7 @@ theorem node_card (n : ℕ) (hn : 0 < n) : node n (positiveNodes n).card = 1 := 
   simp only [node, hlt, dite_true, orderedNodes]
   rw [orderEmbOfFin_last rfl hm, hmax, Rat.cast_one]
 
-lemma breakpoint_lt (n : ℕ) (hn : 0 < n) {k : ℕ} (hk : k < (positiveNodes n).card) :
+lemma breakpoint_lt (n : ℕ) (_hn : 0 < n) {k : ℕ} (hk : k < (positiveNodes n).card) :
     breakpoint n k < breakpoint n (k + 1) := by
   have hk1 : k + 1 ∈ Icc 1 (positiveNodes n).card := mem_Icc.mpr ⟨by omega, by omega⟩
   rcases Nat.eq_zero_or_pos k with rfl | hpos
@@ -409,9 +409,9 @@ lemma count_on_piece (n : ℕ) {k : ℕ} (hk : k < (positiveNodes n).card) {x : 
     · rintro ⟨⟨hj1, hjm⟩, hjx⟩
       refine ⟨hj1, ?_⟩
       by_contra hjk
-      push_neg at hjk
+      have hkj : k + 1 ≤ j := by omega
       have hmono : node n (k + 1) ≤ node n j :=
-        (node_strictMono n).monotoneOn hk1 (mem_Icc.mpr ⟨hj1, hjm⟩) hjk
+        (node_strictMono n).monotoneOn hk1 (mem_Icc.mpr ⟨hj1, hjm⟩) hkj
       linarith
     · rintro ⟨hj1, hjk⟩
       refine ⟨⟨hj1, by omega⟩, ?_⟩
@@ -447,7 +447,8 @@ private lemma piece_integral (n : ℕ) (hn : 0 < n) {k : ℕ} (hk : k < (positiv
     intro x _
     convert ((((hasDerivAt_id' x).const_mul ((positiveNodes n).card : ℝ)).const_sub
       ((k : ℝ) + 1 / 2)).pow 3).neg.div_const (3 * ((positiveNodes n).card : ℝ)) using 1
-    field_simp <;> ring
+    field_simp
+    ring
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
     ((by fun_prop : Continuous fun x : ℝ =>
       ((k : ℝ) + 1 / 2 - (positiveNodes n).card * x) ^ 2).intervalIntegrable _ _)]
@@ -503,7 +504,7 @@ theorem integral_discrepancy_sq (n : ℕ) (hn : 0 < n) :
     refine sum_congr rfl fun k _ => ?_
     simp only [hu, breakpoint, Nat.add_one_ne_zero, ↓reduceIte]
     push_cast
-    field_simp <;> ring
+    field_simp
   have hsum : ∑ k ∈ range (positiveNodes n).card,
       (((k : ℝ) + 1 / 2 - (positiveNodes n).card * breakpoint n k) ^ 3 -
         ((k : ℝ) + 1 / 2 - (positiveNodes n).card * breakpoint n (k + 1)) ^ 3) =
@@ -523,7 +524,8 @@ theorem integral_discrepancy_sq (n : ℕ) (hn : 0 < n) :
           rw [sum_add_distrib, sum_const, card_range, nsmul_eq_mul, mul_sum]
           ring
   rw [hsum, hE]
-  field_simp <;> ring
+  field_simp
+  ring
 
 /-! ### Lemma 2.1 -/
 

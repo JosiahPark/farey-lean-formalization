@@ -68,7 +68,7 @@ theorem sum_moebius_mul_eq_prod (g : ArithmeticFunction ℝ) (hg : g.IsMultiplic
       have h0 : (((moebius : ArithmeticFunction ℤ) : ArithmeticFunction ℝ).pmul g) (p ^ 0)
           = 1 := by
         simp [hg.map_one]
-      rw [sum_congr rfl hz, h0, sum_ite_eq', if_pos (mem_range.mpr (Nat.succ_pos k))]
+      rw [sum_congr rfl hz, h0, sum_ite_eq', ite_eq_left (mem_range.mpr (Nat.succ_pos k))]
       ring
 
 /-! ### Jordan's totient `J₂(d) = d² w(d)` -/
@@ -111,7 +111,7 @@ theorem jordanTwo_apply {d : ℕ} (hd : d ≠ 0) : jordanTwo d = (d : ℝ) ^ 2 *
   have he' := Nat.dvd_of_mem_divisors he
   have hepos : 0 < e := Nat.pos_of_mem_divisors he
   rw [natCoe_apply, intCoe_apply, ArithmeticFunction.pow_apply,
-    if_neg (fun h : 2 = 0 ∧ d / e = 0 => absurd h.1 (by norm_num)), Nat.cast_pow,
+    ite_eq_right (fun h : 2 = 0 ∧ d / e = 0 => absurd h.1 (by norm_num)), Nat.cast_pow,
     Nat.cast_div he' (by exact_mod_cast hepos.ne')]
   ring
 
@@ -123,7 +123,7 @@ theorem sum_divisors_sq_weight {r : ℕ} (hr : r ≠ 0) :
 
 /-! ### The divisor-square identity -/
 
-private lemma gcd_sq_split {n a b : ℕ} (ha : a ∈ Icc 1 n) (hb : b ∈ Icc 1 n) :
+private lemma gcd_sq_split {n a b : ℕ} (ha : a ∈ Icc 1 n) (_hb : b ∈ Icc 1 n) :
     (Nat.gcd a b : ℝ) ^ 2 =
       ∑ d ∈ Icc 1 n, if d ∣ a ∧ d ∣ b then (d : ℝ) ^ 2 * weight d else 0 := by
   have ha1 : 0 < a := (mem_Icc.mp ha).1
@@ -158,8 +158,9 @@ theorem gcdForm_eq_weighted (n : ℕ) :
         rw [gcd_sq_split ha hb, sum_div, mul_sum]
         refine sum_congr rfl fun d _ => ?_
         by_cases hda : d ∣ a <;> by_cases hdb : d ∣ b <;>
-          simp only [hda, hdb, and_self, and_true, true_and, and_false, false_and,
-            ↓reduceIte, zero_div, mul_zero, zero_mul] <;> ring
+          simp only [hda, hdb, and_self, and_true, and_false, ↓reduceIte, zero_div, mul_zero,
+            zero_mul]
+        ring
     _ = ∑ d ∈ Icc 1 n, (d : ℝ) ^ 2 * weight d *
           ((∑ a ∈ Icc 1 n, if d ∣ a then mobiusVector n a / a else 0) *
             (∑ b ∈ Icc 1 n, if d ∣ b then mobiusVector n b / b else 0)) := by
@@ -174,7 +175,6 @@ theorem gcdForm_eq_weighted (n : ℕ) :
         rw [divisible_part hd0]
         have : (d : ℝ) ≠ 0 := by exact_mod_cast hd0.ne'
         field_simp
-        try ring
 
 /-! ### `F` as a summatory function and the bounds on `f` and `w` -/
 
