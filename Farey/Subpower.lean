@@ -1,3 +1,5 @@
+import Mathlib.NumberTheory.LSeries.Nonvanishing
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Order.LiminfLimsup
 import Mathlib.Tactic
@@ -260,5 +262,70 @@ theorem sparse_critical_line_iff
     refine ⟨C, hC, fun n hn => ?_⟩
     rw [sparseScale_eq a n hn]
     exact hbound n hn
+
+/-- Real parts of the nontrivial zeros, with exactly Mathlib's exclusions. -/
+def zetaZeroParts : Set ℝ :=
+  {x | ∃ s : ℂ, riemannZeta s = 0 ∧ (¬∃ n : ℕ, s = -2 * (n + 1)) ∧
+    s ≠ 1 ∧ s.re = x}
+
+theorem rh_iff_zeroParts :
+    RiemannHypothesis ↔ ∀ x ∈ zetaZeroParts, x = 1 / 2 := by
+  constructor
+  · rintro h _ ⟨s, hz, ht, ho, rfl⟩
+    exact h s hz ht ho
+  · intro h s hz ht ho
+    exact h s.re ⟨s, hz, ht, ho, rfl⟩
+
+/-- Cancelling the real gamma factor is legitimate precisely because zero
+and the trivial zeros are excluded. The functional equation then reflects
+the completed zero, and the reflected point has positive real part. -/
+theorem zetaZeroParts_reflect (x : ℝ) (hx : x ∈ zetaZeroParts) :
+    1 - x ∈ zetaZeroParts := by
+  obtain ⟨s, hz, ht, ho, rfl⟩ := hx
+  have hs : s ≠ 0 := by
+    intro h
+    rw [h, riemannZeta_zero] at hz
+    norm_num at hz
+  have hg : Complex.Gammaℝ s ≠ 0 := by
+    intro h
+    obtain ⟨n, hn⟩ := Complex.Gammaℝ_eq_zero_iff.mp h
+    cases n with
+    | zero => exact hs (by simpa using hn)
+    | succ k =>
+      apply ht
+      exact ⟨k, by simpa only [Nat.cast_succ, neg_mul] using hn⟩
+  have hlt : s.re < 1 := lt_of_not_ge (fun h => riemannZeta_ne_zero_of_one_le_re h hz)
+  have hc : completedRiemannZeta s = 0 := by
+    rw [riemannZeta_def_of_ne_zero hs] at hz
+    exact (div_eq_zero_iff.mp hz).resolve_right hg
+  refine ⟨1 - s, ?_, ?_, ?_, by simp⟩
+  · rw [riemannZeta_def_of_ne_zero (sub_ne_zero.mpr (Ne.symm ho)),
+      completedRiemannZeta_one_sub, hc, zero_div]
+  · rintro ⟨n, hn⟩
+    have hr := congrArg Complex.re hn
+    simp at hr
+    linarith [Nat.cast_nonneg (α := ℝ) n]
+  · intro he
+    exact hs (sub_eq_self.mp he)
+
+theorem zetaZeroParts_lub (hne : zetaZeroParts.Nonempty) :
+    IsLUB zetaZeroParts (sSup zetaZeroParts) := by
+  apply isLUB_csSup hne
+  refine ⟨1, ?_⟩
+  rintro _ ⟨s, hz, _, _, rfl⟩
+  exact le_of_not_gt (fun h => riemannZeta_ne_zero_of_one_le_re h.le hz)
+
+/-- Conditional Corollary 4.4 for Mathlib's RH. The nonempty zero set,
+eventual boundedness and exact exponent must still be supplied. -/
+theorem rh_iff_sparse_of_exact_exponent
+    (hne : zetaZeroParts.Nonempty) (J : ℕ → ℝ) (a : ℝ) (ha : 0 < a)
+    (hb : IsBoundedUnder (· ≤ ·) atTop (negativePartExponent J (sparseScale a)))
+    (hexp : limsup (negativePartExponent J (sparseScale a)) atTop =
+      sSup zetaZeroParts - 1 / 2) :
+    RiemannHypothesis ↔
+      ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 ≤ C ∧
+        ∀ n ≥ 1, -(C * Real.exp (a * (n : ℝ) ^ (2 / 3 : ℝ)) ^ ε) ≤ J n :=
+  rh_iff_zeroParts.trans (sparse_critical_line_iff zetaZeroParts _ hne
+    zetaZeroParts_reflect (zetaZeroParts_lub hne) J a ha hb hexp)
 
 end Farey
