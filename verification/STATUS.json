@@ -487,6 +487,22 @@
       "propext"
     ]
   },
+  "lseries_singular_at_abscissa": {
+    "source": "Farey/Positivity.lean#L80",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "lseries_abscissa_le_of_regular": {
+    "source": "Farey/Positivity.lean#L199",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "sum_multiples": {
     "source": "Farey/Quadratic.lean#L12",
     "axioms": [

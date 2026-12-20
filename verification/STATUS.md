@@ -1,10 +1,10 @@
 # Lean verification report
 
-**104 public theorems audited** across 11 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**106 public theorems audited** across 12 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**14 of 33 work items verified** · 7 ready · 12 waiting · [Checklist](../ROADMAP.md)
+**15 of 36 work items verified** · 8 ready · 13 waiting · [Checklist](../ROADMAP.md)
 
-**3 of 17 paper results verified** · 6 partial · 8 open · [Remaining steps](../ROADMAP.md#paper-results)
+**3 of 17 paper results verified** · 7 partial · 7 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -18,6 +18,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Mellin.lean](../Farey/Mellin.lean) | 10 |
 | [Nodes.lean](../Farey/Nodes.lean) | 11 |
 | [Parseval.lean](../Farey/Parseval.lean) | 18 |
+| [Positivity.lean](../Farey/Positivity.lean) | 2 |
 | [Quadratic.lean](../Farey/Quadratic.lean) | 11 |
 | [Sampling.lean](../Farey/Sampling.lean) | 2 |
 | [Sobolev.lean](../Farey/Sobolev.lean) | 15 |
@@ -89,6 +90,8 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.integral_discrepancy_sq](../Farey/Parseval.lean#L473) | Classical.choice, Quot.sound, propext |
 | [Farey.parseval_step](../Farey/Parseval.lean#L533) | Classical.choice, Quot.sound, propext |
 | [Farey.lemma_2_1](../Farey/Parseval.lean#L541) | Classical.choice, Quot.sound, propext |
+| [Farey.lseries_singular_at_abscissa](../Farey/Positivity.lean#L80) | Classical.choice, Quot.sound, propext |
+| [Farey.lseries_abscissa_le_of_regular](../Farey/Positivity.lean#L199) | Classical.choice, Quot.sound, propext |
 | [Farey.sum_multiples](../Farey/Quadratic.lean#L12) | Classical.choice, Quot.sound, propext |
 | [Farey.mobius_mass](../Farey/Quadratic.lean#L32) | Classical.choice, Quot.sound, propext |
 | [Farey.denominator_weight](../Farey/Quadratic.lean#L59) | Classical.choice, Quot.sound, propext |
