@@ -249,7 +249,7 @@ theorem sparse_critical_line_iff
     (hexp : limsup (negativePartExponent J (sparseScale a)) atTop = Θ - 1 / 2) :
     (∀ x ∈ S, x = 1 / 2) ↔
       ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 ≤ C ∧
-        ∀ n ≥ 1, -(C * Real.exp (a * (n : ℝ) ^ (2 / 3 : ℝ)) ^ ε) ≤ J n := by
+        ∀ n : ℕ, 1 ≤ n → -(C * Real.exp (a * (n : ℝ) ^ (2 / 3 : ℝ)) ^ ε) ≤ J n := by
   rw [critical_line_iff_subpower_of_exact_exponent S Θ hne hsym hlub J
     (sparseScale a) (sparseScale_gt_one a ha) (sparseScale_tendsto a ha) hb hexp]
   constructor
@@ -310,22 +310,31 @@ theorem zetaZeroParts_reflect (x : ℝ) (hx : x ∈ zetaZeroParts) :
 
 theorem zetaZeroParts_lub (hne : zetaZeroParts.Nonempty) :
     IsLUB zetaZeroParts (sSup zetaZeroParts) := by
-  apply isLUB_csSup hne
+  refine isLUB_csSup hne ?_
   refine ⟨1, ?_⟩
   rintro _ ⟨s, hz, _, _, rfl⟩
   exact le_of_not_gt (fun h => riemannZeta_ne_zero_of_one_le_re h.le hz)
 
-/-- Conditional Corollary 4.4 for Mathlib's RH. The nonempty zero set,
-eventual boundedness and exact exponent must still be supplied. -/
+/-- Conditional Corollary 4.4 for Mathlib's RH. Eventual boundedness
+and the exact exponent must still be supplied. For an empty zero set the
+real supremum defaults to zero, contradicting the nonnegative limsup. -/
 theorem rh_iff_sparse_of_exact_exponent
-    (hne : zetaZeroParts.Nonempty) (J : ℕ → ℝ) (a : ℝ) (ha : 0 < a)
+    (J : ℕ → ℝ) (a : ℝ) (ha : 0 < a)
     (hb : IsBoundedUnder (· ≤ ·) atTop (negativePartExponent J (sparseScale a)))
     (hexp : limsup (negativePartExponent J (sparseScale a)) atTop =
       sSup zetaZeroParts - 1 / 2) :
     RiemannHypothesis ↔
       ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 ≤ C ∧
-        ∀ n ≥ 1, -(C * Real.exp (a * (n : ℝ) ^ (2 / 3 : ℝ)) ^ ε) ≤ J n :=
-  rh_iff_zeroParts.trans (sparse_critical_line_iff zetaZeroParts _ hne
+        ∀ n : ℕ, 1 ≤ n → -(C * Real.exp (a * (n : ℝ) ^ (2 / 3 : ℝ)) ^ ε) ≤ J n := by
+  have hne : zetaZeroParts.Nonempty := by
+    by_contra hempty
+    have hn : ∀ᶠ n in atTop, 0 ≤ negativePartExponent J (sparseScale a) n :=
+      Eventually.of_forall (negativePartExponent_nonneg J _ (sparseScale_gt_one a ha))
+    have hl := (le_liminf_of_le hb.isCobounded_ge hn).trans
+      (liminf_le_limsup hb (isBoundedUnder_of_eventually_ge hn))
+    rw [hexp, Set.not_nonempty_iff_eq_empty.mp hempty, Real.sSup_empty] at hl
+    norm_num at hl
+  exact rh_iff_zeroParts.trans (sparse_critical_line_iff zetaZeroParts _ hne
     zetaZeroParts_reflect (zetaZeroParts_lub hne) J a ha hb hexp)
 
 end Farey
