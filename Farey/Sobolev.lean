@@ -222,8 +222,8 @@ theorem quadError_eq (n : ℕ) (hn : 0 < n) {f : ℝ → ℝ} (hf : AbsolutelyCo
   have hf' := hf.intervalIntegrable_deriv
   -- `∫₀¹ f = f 1 - ∫₀¹ f'(x) x dx`
   have hid : AbsolutelyContinuousOnInterval (fun x : ℝ => x) 0 1 := by
-    have h := (intervalIntegrable_const (μ := volume) (a := 0) (b := 1) (c := (1 : ℝ))).
-      absolutelyContinuousOnInterval_intervalIntegral (c := 0) (by simp)
+    have hc : IntervalIntegrable (fun _ : ℝ => (1 : ℝ)) volume 0 1 := intervalIntegrable_const
+    have h := hc.absolutelyContinuousOnInterval_intervalIntegral (c := 0) (by simp)
     refine h.congr fun x _ => ?_
     simp
   have hibp := hf.integral_mul_deriv_eq_deriv_mul hid
@@ -273,8 +273,6 @@ theorem quadError_eq (n : ℕ) (hn : 0 < n) {f : ℝ → ℝ} (hf : AbsolutelyCo
       abel_range (fun k => f (breakpoint n k)) (positiveNodes n).card, hbm,
       sum_Icc_one_eq_sum_range]
     congr 1
-    refine sum_congr rfl fun k _ => ?_
-    simp only [breakpoint, Nat.add_one_ne_zero, ↓reduceIte]
   have hintN : IntervalIntegrable (fun x => deriv f x * countBelow n x) volume 0 1 := by
     have h := IntervalIntegrable.trans_iterate hpiece_int
     rw [hb0, hbm] at h
