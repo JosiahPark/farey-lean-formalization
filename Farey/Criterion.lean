@@ -1,6 +1,6 @@
 import Farey.Subpower
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.NumberTheory.LSeries.RiemannZeta
+import Mathlib.NumberTheory.LSeries.Nonvanishing
 
 /-!
 # The deduction in Corollary 4.4, conditional on Theorem 4.3
@@ -99,6 +99,58 @@ theorem rh_iff_subpower_of_exact_exponent (J : ℕ → ℝ) {a θ : ℝ} (ha : 0
   · intro h x hx
     have hle : x ≤ θ := hθ.1 hx
     linarith
+
+theorem zeroRealParts_lub (hne : zeroRealParts.Nonempty) :
+    IsLUB zeroRealParts (sSup zeroRealParts) := by
+  refine isLUB_csSup hne ?_
+  refine ⟨1, ?_⟩
+  rintro _ ⟨s, hz, _, _, rfl⟩
+  exact le_of_not_gt (fun h => riemannZeta_ne_zero_of_one_le_re h.le hz)
+
+/-- Conditional Corollary 4.4 for Mathlib's RH. Eventual boundedness
+and the exact exponent must still be supplied. For an empty zero set the
+real supremum defaults to zero, contradicting the nonnegative limsup. -/
+theorem rh_iff_sparse_of_exact_exponent
+    (J : ℕ → ℝ) (a : ℝ) (ha : 0 < a)
+    (hb : IsBoundedUnder (· ≤ ·) atTop (negativePartExponent J (sampleScale a)))
+    (hexp : limsup (negativePartExponent J (sampleScale a)) atTop =
+      sSup zeroRealParts - 1 / 2) :
+    RiemannHypothesis ↔
+      ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 ≤ C ∧
+        ∀ n ≥ 1, -(C * (sampleScale a n) ^ ε) ≤ J n := by
+  have hne : zeroRealParts.Nonempty := by
+    by_contra hempty
+    have hn : ∀ᶠ n in atTop, 0 ≤ negativePartExponent J (sampleScale a) n :=
+      Eventually.of_forall (negativePartExponent_nonneg J _ (one_lt_sampleScale ha))
+    have hl := (le_liminf_of_le hb.isCobounded_ge hn).trans
+      (liminf_le_limsup hb (isBoundedUnder_of_eventually_ge hn))
+    rw [hexp, Set.not_nonempty_iff_eq_empty.mp hempty, Real.sSup_empty] at hl
+    norm_num at hl
+  exact rh_iff_subpower_of_exact_exponent J ha (zeroRealParts_lub hne) hb hexp
+
+/-- Conditional on the sampled exponent formula, failure of RH forces
+violations arbitrarily far out with one fixed positive exponent. -/
+theorem frequent_violations_of_not_rh
+    (J : ℕ → ℝ) (a : ℝ) (ha : 0 < a)
+    (hb : IsBoundedUnder (· ≤ ·) atTop (negativePartExponent J (sampleScale a)))
+    (hexp : limsup (negativePartExponent J (sampleScale a)) atTop =
+      sSup zeroRealParts - 1 / 2) (hoff : ¬ RiemannHypothesis) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ C : ℝ, ∀ N : ℕ, ∃ n ≥ N,
+      J n < -(C * (sampleScale a n) ^ ε) := by
+  by_contra h
+  apply hoff
+  apply (rh_iff_sparse_of_exact_exponent J a ha hb hexp).mpr
+  intro ε hε
+  by_contra hfail
+  apply h
+  refine ⟨ε, hε, ?_⟩
+  intro C N
+  by_contra htail
+  apply hfail
+  apply absorb_prefix J (fun n => (sampleScale a n) ^ ε)
+    (fun n => Real.rpow_pos_of_pos (lt_trans zero_lt_one (one_lt_sampleScale ha n)) ε) N C
+  intro n hn
+  exact le_of_not_gt (fun hlt => htail ⟨n, hn, hlt⟩)
 
 end
 end Farey
