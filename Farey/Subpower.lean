@@ -154,4 +154,61 @@ theorem bounded_limsup_negativePartExponent_iff_subpower (J X : ℕ → ℝ)
     have ht := tendsto_negativePartExponent_of_subpower J X hX hXtop h
     exact ⟨ht.isBoundedUnder_le, ht.limsup_eq⟩
 
+/-- For a nonempty reflection-invariant set of real parts with least upper
+bound Θ, the boundary is 1/2 precisely when every point is on the line. -/
+theorem reflected_boundary_iff (S : Set ℝ) (Θ : ℝ) (hne : S.Nonempty)
+    (hsym : ∀ x ∈ S, 1 - x ∈ S) (hlub : IsLUB S Θ) :
+    Θ - 1 / 2 = 0 ↔ ∀ x ∈ S, x = 1 / 2 := by
+  constructor
+  · intro h x hx
+    have h₁ : x ≤ Θ := hlub.1 hx
+    have h₂ : 1 - x ≤ Θ := hlub.1 (hsym x hx)
+    linarith
+  · intro h
+    obtain ⟨x, hx⟩ := hne
+    have hu : Θ ≤ 1 / 2 := hlub.2 (fun y hy => (h y hy).le)
+    have hl : x ≤ Θ := hlub.1 hx
+    linarith [h x hx]
+
+/-- Conditional deduction for Corollary 4.4. The analytic identification
+of the limsup (D4) and the zero-set facts are inputs. -/
+theorem critical_line_iff_subpower_of_exact_exponent
+    (S : Set ℝ) (Θ : ℝ) (hne : S.Nonempty)
+    (hsym : ∀ x ∈ S, 1 - x ∈ S) (hlub : IsLUB S Θ)
+    (J X : ℕ → ℝ) (hX : ∀ n, 1 < X n) (hXtop : Tendsto X atTop atTop)
+    (hb : IsBoundedUnder (· ≤ ·) atTop (negativePartExponent J X))
+    (hexp : limsup (negativePartExponent J X) atTop = Θ - 1 / 2) :
+    (∀ x ∈ S, x = 1 / 2) ↔
+      ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 ≤ C ∧
+        ∀ n ≥ 1, -(C * (X n) ^ ε) ≤ J n := by
+  rw [← limsup_negativePartExponent_iff_subpower J X hX hXtop hb, hexp]
+  exact (reflected_boundary_iff S Θ hne hsym hlub).symm
+
+/-- An off-line point forces violations arbitrarily far out, for a single
+positive exponent independent of the allowance and starting index. -/
+theorem frequent_violations_of_off_line
+    (S : Set ℝ) (Θ : ℝ) (hne : S.Nonempty)
+    (hsym : ∀ x ∈ S, 1 - x ∈ S) (hlub : IsLUB S Θ)
+    (J X : ℕ → ℝ) (hX : ∀ n, 1 < X n) (hXtop : Tendsto X atTop atTop)
+    (hb : IsBoundedUnder (· ≤ ·) atTop (negativePartExponent J X))
+    (hexp : limsup (negativePartExponent J X) atTop = Θ - 1 / 2)
+    (hoff : ∃ x ∈ S, x ≠ 1 / 2) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ C : ℝ, ∀ N : ℕ, ∃ n ≥ N, J n < -(C * (X n) ^ ε) := by
+  obtain ⟨x, hx, hneX⟩ := hoff
+  by_contra h
+  apply hneX
+  apply (critical_line_iff_subpower_of_exact_exponent S Θ hne hsym hlub
+    J X hX hXtop hb hexp).mpr _ x hx
+  intro ε hε
+  by_contra hfail
+  apply h
+  refine ⟨ε, hε, ?_⟩
+  intro C N
+  by_contra htail
+  apply hfail
+  apply subpower_absorb_prefix J (fun n => (X n) ^ ε)
+    (fun n => Real.rpow_pos_of_pos (lt_trans zero_lt_one (hX n)) ε) N C
+  intro n hn
+  exact le_of_not_gt (fun hlt => htail ⟨n, hn, hlt⟩)
+
 end Farey
