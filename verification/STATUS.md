@@ -1,10 +1,10 @@
 # Lean verification report
 
-**218 public theorems audited** across 17 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**233 public theorems audited** across 18 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**32 of 47 work items verified** · 6 ready · 9 waiting · [Checklist](../ROADMAP.md)
+**33 of 47 work items verified** · 5 ready · 9 waiting · [Checklist](../ROADMAP.md)
 
-**4 of 17 paper results verified** · 8 partial · 5 open · [Remaining steps](../ROADMAP.md#paper-results)
+**5 of 17 paper results verified** · 7 partial · 5 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -18,6 +18,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
 | [Gaussian.lean](../Farey/Gaussian.lean) | 40 |
 | [Landau.lean](../Farey/Landau.lean) | 6 |
+| [MeanSquare.lean](../Farey/MeanSquare.lean) | 15 |
 | [Mellin.lean](../Farey/Mellin.lean) | 27 |
 | [Nodes.lean](../Farey/Nodes.lean) | 11 |
 | [Parseval.lean](../Farey/Parseval.lean) | 18 |
@@ -131,6 +132,21 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.sampled_abscissa_le_of_regular](../Farey/Landau.lean#L171) | Classical.choice, Quot.sound, propext |
 | [Farey.mellin_singular_at_abscissa](../Farey/Landau.lean#L241) | Classical.choice, Quot.sound, propext |
 | [Farey.mellin_abscissa_le_of_regular](../Farey/Landau.lean#L253) | Classical.choice, Quot.sound, propext |
+| [Farey.mertens_inverse](../Farey/MeanSquare.lean#L27) | Classical.choice, Quot.sound, propext |
+| [Farey.dilation_moment](../Farey/MeanSquare.lean#L74) | Classical.choice, Quot.sound, propext |
+| [Farey.logMoment_transfer](../Farey/MeanSquare.lean#L123) | Classical.choice, Quot.sound, propext |
+| [Farey.logMoment_mertens_iff](../Farey/MeanSquare.lean#L165) | Classical.choice, Quot.sound, propext |
+| [Farey.divisor_average_upper](../Farey/MeanSquare.lean#L183) | Classical.choice, Quot.sound, propext |
+| [Farey.divisor_pointwise_lower](../Farey/MeanSquare.lean#L256) | Classical.choice, Quot.sound, propext |
+| [Farey.node_card_bounds](../Farey/MeanSquare.lean#L310) | Classical.choice, Quot.sound, propext |
+| [Farey.dyadic_of_logMoment](../Farey/MeanSquare.lean#L382) | Classical.choice, Quot.sound, propext |
+| [Farey.logMoment_of_dyadic](../Farey/MeanSquare.lean#L405) | Classical.choice, Quot.sound, propext |
+| [Farey.logMoment_farey_iff_dyadic](../Farey/MeanSquare.lean#L449) | Classical.choice, Quot.sound, propext |
+| [Farey.squareIntegral_bounds](../Farey/MeanSquare.lean#L506) | Classical.choice, Quot.sound, propext |
+| [Farey.weakMeanSquare_iff_logMoment](../Farey/MeanSquare.lean#L519) | Classical.choice, Quot.sound, propext |
+| [Farey.weak_mertens_iff_farey_integral](../Farey/MeanSquare.lean#L546) | Classical.choice, Quot.sound, propext |
+| [Farey.weak_farey_integral_iff_dyadic](../Farey/MeanSquare.lean#L552) | Classical.choice, Quot.sound, propext |
+| [Farey.weak_mertens_iff_dyadic](../Farey/MeanSquare.lean#L556) | Classical.choice, Quot.sound, propext |
 | [Farey.cutoffB_nonneg](../Farey/Mellin.lean#L56) | Classical.choice, Quot.sound, propext |
 | [Farey.cutoffB_eq_one](../Farey/Mellin.lean#L63) | Classical.choice, Quot.sound, propext |
 | [Farey.cutoffB_eq_zero](../Farey/Mellin.lean#L75) | Classical.choice, Quot.sound, propext |

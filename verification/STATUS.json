@@ -775,6 +775,126 @@
       "propext"
     ]
   },
+  "mertens_inverse": {
+    "source": "Farey/MeanSquare.lean#L27",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "dilation_moment": {
+    "source": "Farey/MeanSquare.lean#L74",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "logMoment_transfer": {
+    "source": "Farey/MeanSquare.lean#L123",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "logMoment_mertens_iff": {
+    "source": "Farey/MeanSquare.lean#L165",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "divisor_average_upper": {
+    "source": "Farey/MeanSquare.lean#L183",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "divisor_pointwise_lower": {
+    "source": "Farey/MeanSquare.lean#L256",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "node_card_bounds": {
+    "source": "Farey/MeanSquare.lean#L310",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "dyadic_of_logMoment": {
+    "source": "Farey/MeanSquare.lean#L382",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "logMoment_of_dyadic": {
+    "source": "Farey/MeanSquare.lean#L405",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "logMoment_farey_iff_dyadic": {
+    "source": "Farey/MeanSquare.lean#L449",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "squareIntegral_bounds": {
+    "source": "Farey/MeanSquare.lean#L506",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "weakMeanSquare_iff_logMoment": {
+    "source": "Farey/MeanSquare.lean#L519",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "weak_mertens_iff_farey_integral": {
+    "source": "Farey/MeanSquare.lean#L546",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "weak_farey_integral_iff_dyadic": {
+    "source": "Farey/MeanSquare.lean#L552",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "weak_mertens_iff_dyadic": {
+    "source": "Farey/MeanSquare.lean#L556",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "cutoffB_nonneg": {
     "source": "Farey/Mellin.lean#L56",
     "axioms": [

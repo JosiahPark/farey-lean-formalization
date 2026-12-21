@@ -2,15 +2,15 @@
 
 [Map](docs/roadmap.svg) · [Interactive dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph) · [Full SVG](docs/dependencies.svg) · [Paper · arXiv:2612.25953v1](https://arxiv.org/abs/2612.25953v1)
 
-**218 public theorems audited** across 17 modules · [Axiom report](verification/STATUS.md)
+**233 public theorems audited** across 18 modules · [Axiom report](verification/STATUS.md)
 
-**32 of 47 work items verified** · 6 ready · 9 waiting
+**33 of 47 work items verified** · 5 ready · 9 waiting
 
-**4 of 17 paper results verified** · 8 partial · 5 open · [Paper results](#paper-results)
+**5 of 17 paper results verified** · 7 partial · 5 open · [Paper results](#paper-results)
 
 **Next in checklist order** · [C7 · Contour shift](https://josiahpark.github.io/farey-lean-formalization/#C7)
 
-**Also ready** · [D3 · Quadrature](https://josiahpark.github.io/farey-lean-formalization/#D3), [E2 · Local reciprocal](https://josiahpark.github.io/farey-lean-formalization/#E2), [E5 · Inert primes](https://josiahpark.github.io/farey-lean-formalization/#E5), [F1 · Weak Mertens](https://josiahpark.github.io/farey-lean-formalization/#F1), [F2 · Spectral input](https://josiahpark.github.io/farey-lean-formalization/#F2)
+**Also ready** · [D3 · Quadrature](https://josiahpark.github.io/farey-lean-formalization/#D3), [E2 · Local reciprocal](https://josiahpark.github.io/farey-lean-formalization/#E2), [E5 · Inert primes](https://josiahpark.github.io/farey-lean-formalization/#E5), [F2 · Spectral input](https://josiahpark.github.io/farey-lean-formalization/#F2)
 
 ## A · Discrepancy and transport (§1)
 
@@ -115,8 +115,8 @@
 
 ## F · Mean squares and applications (§7)
 
-- [ ] **F1 · Weak Mertens** — Theorem 7.1. Prove the equivalence of (7.1), (7.2) and the logarithmic dyadic Farey sum (7.3) without assuming RH.
-  - Needs B3 · Target `Farey/MeanSquare.lean`
+- [x] **F1 · Weak Mertens** — Theorem 7.1. The weak Mertens bound I_M(X) ≪ log(2X), the corresponding bound for I_F(X) and ∑_{N<n≤2N} E(n) ≪ log(2N) are equivalent. No RH assumption is used.
+  - Needs B3 · [weak_mertens_iff_farey_integral](Farey/MeanSquare.lean#L546), [weak_farey_integral_iff_dyadic](Farey/MeanSquare.lean#L552), [weak_mertens_iff_dyadic](Farey/MeanSquare.lean#L556), [mertens_inverse](Farey/MeanSquare.lean#L27), [dilation_moment](Farey/MeanSquare.lean#L74), [logMoment_transfer](Farey/MeanSquare.lean#L123), [logMoment_mertens_iff](Farey/MeanSquare.lean#L165), [divisor_average_upper](Farey/MeanSquare.lean#L183), [divisor_pointwise_lower](Farey/MeanSquare.lean#L256), [node_card_bounds](Farey/MeanSquare.lean#L310), [dyadic_of_logMoment](Farey/MeanSquare.lean#L382), [logMoment_of_dyadic](Farey/MeanSquare.lean#L405), [logMoment_farey_iff_dyadic](Farey/MeanSquare.lean#L449), [squareIntegral_bounds](Farey/MeanSquare.lean#L506), [weakMeanSquare_iff_logMoment](Farey/MeanSquare.lean#L519)
 - [ ] **F2 · Spectral input** — Lemma 7.2. Under RH, simplicity and (7.6), establish the spectral approximation needed for the mean square.
   - Needs no earlier item · Target `Farey/Spectrum.lean`
 - [ ] **F3 · Density limit** — Theorem 7.3. Under the same hypotheses, obtain the natural-density asymptotic with the specified spectral constant.
@@ -143,10 +143,10 @@ Verified means all listed items have audited proofs in the stated formulation. P
 | [Theorem 5.2](https://josiahpark.github.io/farey-lean-formalization/#T52) · Smoothed bound under RH | Open | — | [C3](https://josiahpark.github.io/farey-lean-formalization/#C3), [E2](https://josiahpark.github.io/farey-lean-formalization/#E2), [E3](https://josiahpark.github.io/farey-lean-formalization/#E3) | [C7](https://josiahpark.github.io/farey-lean-formalization/#C7), [E2](https://josiahpark.github.io/farey-lean-formalization/#E2) |
 | [Corollary 5.3](https://josiahpark.github.io/farey-lean-formalization/#C53) · Explicit cutoff under RH | Partial | [C4](https://josiahpark.github.io/farey-lean-formalization/#C4), [C5](https://josiahpark.github.io/farey-lean-formalization/#C5), [C6](https://josiahpark.github.io/farey-lean-formalization/#C6), [C8](https://josiahpark.github.io/farey-lean-formalization/#C8), [C9](https://josiahpark.github.io/farey-lean-formalization/#C9), [C10](https://josiahpark.github.io/farey-lean-formalization/#C10), [C11](https://josiahpark.github.io/farey-lean-formalization/#C11), [C12](https://josiahpark.github.io/farey-lean-formalization/#C12), [C13](https://josiahpark.github.io/farey-lean-formalization/#C13), [C14](https://josiahpark.github.io/farey-lean-formalization/#C14) | [C2](https://josiahpark.github.io/farey-lean-formalization/#C2), [C7](https://josiahpark.github.io/farey-lean-formalization/#C7), [E3](https://josiahpark.github.io/farey-lean-formalization/#E3), [E4](https://josiahpark.github.io/farey-lean-formalization/#E4) | [C7](https://josiahpark.github.io/farey-lean-formalization/#C7), [E2](https://josiahpark.github.io/farey-lean-formalization/#E2) |
 | [Theorem 6.1](https://josiahpark.github.io/farey-lean-formalization/#T61) · Inert primes under Dirichlet GRH | Open | — | [E5](https://josiahpark.github.io/farey-lean-formalization/#E5) | [E5](https://josiahpark.github.io/farey-lean-formalization/#E5) |
-| [Theorem 7.1](https://josiahpark.github.io/farey-lean-formalization/#T71) · Weak Mertens equivalence | Partial | [B3](https://josiahpark.github.io/farey-lean-formalization/#B3) | [F1](https://josiahpark.github.io/farey-lean-formalization/#F1) | [F1](https://josiahpark.github.io/farey-lean-formalization/#F1) |
+| [Theorem 7.1](https://josiahpark.github.io/farey-lean-formalization/#T71) · Weak Mertens equivalence | Verified | [B3](https://josiahpark.github.io/farey-lean-formalization/#B3), [F1](https://josiahpark.github.io/farey-lean-formalization/#F1) | — | — |
 | [Lemma 7.2](https://josiahpark.github.io/farey-lean-formalization/#L72) · Spectral approximation | Open | — | [F2](https://josiahpark.github.io/farey-lean-formalization/#F2) | [F2](https://josiahpark.github.io/farey-lean-formalization/#F2) |
-| [Theorem 7.3](https://josiahpark.github.io/farey-lean-formalization/#T73) · Conditional density limit | Partial | [B3](https://josiahpark.github.io/farey-lean-formalization/#B3) | [F1](https://josiahpark.github.io/farey-lean-formalization/#F1), [F2](https://josiahpark.github.io/farey-lean-formalization/#F2), [F3](https://josiahpark.github.io/farey-lean-formalization/#F3) | [F1](https://josiahpark.github.io/farey-lean-formalization/#F1), [F2](https://josiahpark.github.io/farey-lean-formalization/#F2) |
-| [Corollary 7.4](https://josiahpark.github.io/farey-lean-formalization/#C74) · Bounds and applications | Partial | [B3](https://josiahpark.github.io/farey-lean-formalization/#B3) | [F3](https://josiahpark.github.io/farey-lean-formalization/#F3), [F4](https://josiahpark.github.io/farey-lean-formalization/#F4) | [F1](https://josiahpark.github.io/farey-lean-formalization/#F1), [F2](https://josiahpark.github.io/farey-lean-formalization/#F2) |
+| [Theorem 7.3](https://josiahpark.github.io/farey-lean-formalization/#T73) · Conditional density limit | Partial | [F1](https://josiahpark.github.io/farey-lean-formalization/#F1), [B3](https://josiahpark.github.io/farey-lean-formalization/#B3) | [F2](https://josiahpark.github.io/farey-lean-formalization/#F2), [F3](https://josiahpark.github.io/farey-lean-formalization/#F3) | [F2](https://josiahpark.github.io/farey-lean-formalization/#F2) |
+| [Corollary 7.4](https://josiahpark.github.io/farey-lean-formalization/#C74) · Bounds and applications | Partial | [B3](https://josiahpark.github.io/farey-lean-formalization/#B3) | [F3](https://josiahpark.github.io/farey-lean-formalization/#F3), [F4](https://josiahpark.github.io/farey-lean-formalization/#F4) | [F2](https://josiahpark.github.io/farey-lean-formalization/#F2) |
 
 ## Updating the roadmap
 
