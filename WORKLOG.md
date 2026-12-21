@@ -3,6 +3,25 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C5 · Omitted square and linear term
+
+- Item: C5 was next in checklist order (deps C4, C8, C9, C10 verified). It is the composite of
+  C8–C10, so this run added a short combining section to `Farey/Gaussian.lean` (about 65 lines,
+  of which about 30 are the docstring), no split, no new imports.
+- Done: theorems `smoothV_add_quad_eq` (V*(X) + Q = 2∑_{a≤H} μ(a)B_X(a) + R_H(X) in ℂ for X > 0,
+  c > 1, every H, with Q = (2π)⁻¹∫ quadIntegrand on Re s = c and the linear term cast from ℝ),
+  `norm_smoothV_add_quad_le` (for X ≥ 1, c > 1, A > 1, H ≥ 1 and |M(n)| ≤ K for n ≤ H:
+  ‖V*(X) + Q‖ ≤ 2(log X + 2)K + ‖ζ(A)‖‖ζ(A+1)‖e^(A²/2)X^A H^(2(1−A))/(A−1)², from
+  `abs_linear_term_le` and `norm_omittedR_le`) and `norm_smoothV_add_quad_le_max` (K = the
+  `Finset.sup'` of |M(n)| over n ∈ range (H+1)). Nothing in the paper needed weakening; no bound
+  for M(t) (Vinogradov–Korobov) is formalized, so the max of |M| stays explicit.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50797956813
+  (first build, passed) and
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50798595825 (with the theorem
+  names in the config, passed).
+- Next: C12 (residue at one) is now first in checklist order; C13, C14 are also ready (see the
+  C11 entry for plans). C7 then needs C12–C14; C2 combines C5 and C7.
+
 ## 2026-12-21 · C10 · Omitted-square bound
 
 - Item: C10 was next in checklist order (dep C9 verified). Proved in `Farey/Gaussian.lean`

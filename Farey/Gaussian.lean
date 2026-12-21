@@ -1452,5 +1452,72 @@ theorem norm_omittedR_le {X A : ℝ} (hX : 0 < X) (hA : 1 < A) {H : ℕ} (hH : 1
         rw [div_pow, mul_comm (2 : ℝ) (1 - A), Real.rpow_mul (Nat.cast_nonneg H), Real.rpow_two]
         ring
 
+
+/-!
+## C5 · Omitted square and linear term
+
+arXiv:2612.25953v1, Section 3, proof of Theorem 3.1: the paragraphs "The omitted square" and
+"The linear term". This section combines the three-term splitting of C9 (`smoothV_three_term`),
+the Abel bound of C8 (`abs_linear_term_le`, which rests on `linearB_nonneg`, `linearB_anti` and
+`linearB_le`) and the omitted-square bound (3.6) of C10 (`norm_omittedR_le`).
+
+Proved here, for c > 1 and the quadratic contour integral
+Q = (2π)⁻¹ ∫ e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s dt on s = c + it:
+
+* `smoothV_add_quad_eq`: for X > 0 and every H, V*(X) + Q = 2∑_{a≤H} μ(a) B_X(a) + R_H(X) in ℂ,
+  with the linear term written as a real number;
+* `norm_smoothV_add_quad_le`: for X ≥ 1, A > 1, integers H ≥ 1 and K with |M(n)| ≤ K for all
+  n ≤ H,
+    |V*(X) + Q| ≤ 2(log X + 2) K + ζ(A)ζ(A+1) e^(A²/2) X^A H^(2(1−A)) / (A−1)²;
+* `norm_smoothV_add_quad_le_max`: the same bound with K = max_{0≤n≤H} |M(n)|.
+
+As in C10, ζ(A) and ζ(A+1) appear as the norms ‖ζ(A)‖ and ‖ζ(A+1)‖, which
+`riemannZeta_ofReal_eq_norm` identifies with the positive real values. The maximum includes
+n = 0, where M(0) = 0, so it equals the paper's max_{t≤H} |M(t)|.
+
+Not proved here: any estimate for M(t) (the paper uses the Vinogradov–Korobov bound, which is
+not formalized), the choice A = 2d_K, H = H_K of Theorem 3.1 with the resulting normalized
+error, the contour shift of Q to Re s = 1/2 (C7, C12–C14) and Theorem 3.1 itself (C2, C3).
+-/
+
+/-- C5. V*(X) plus the quadratic contour term is the linear term plus the omitted square. -/
+theorem smoothV_add_quad_eq {X c : ℝ} (hX : 0 < X) (hc : 1 < c) (H : ℕ) :
+    (smoothV X : ℂ) + (2 * π : ℂ)⁻¹ * (∫ t : ℝ, quadIntegrand X H (contourPoint c t)) =
+      ((2 * ∑ a ∈ Finset.Icc 1 H, ((ArithmeticFunction.moebius a : ℤ) : ℝ) * linearB X a : ℝ) :
+          ℂ) + omittedR X H := by
+  have hlin : ((2 * ∑ a ∈ Finset.Icc 1 H,
+      ((ArithmeticFunction.moebius a : ℤ) : ℝ) * linearB X a : ℝ) : ℂ) =
+      2 * ∑ a ∈ Finset.Icc 1 H, (ArithmeticFunction.moebius a : ℂ) * (linearB X a : ℂ) := by
+    simp only [Complex.ofReal_mul, Complex.ofReal_sum, Complex.ofReal_ofNat,
+      Complex.ofReal_intCast]
+  rw [hlin, smoothV_three_term hX hc H]
+  ring
+
+/-- C5. The truncation error before the contour shift: for X ≥ 1, c > 1, A > 1, H ≥ 1 and
+|M(n)| ≤ K for n ≤ H, |V*(X) + Q| ≤ 2(log X + 2)K + ζ(A)ζ(A+1)e^(A²/2)X^A H^(2(1−A))/(A−1)². -/
+theorem norm_smoothV_add_quad_le {X c A K : ℝ} (hX : 1 ≤ X) (hc : 1 < c) (hA : 1 < A)
+    {H : ℕ} (hH : 1 ≤ H) (hM : ∀ n ≤ H, |(mertens n : ℝ)| ≤ K) :
+    ‖(smoothV X : ℂ) + (2 * π : ℂ)⁻¹ * (∫ t : ℝ, quadIntegrand X H (contourPoint c t))‖ ≤
+      2 * (Real.log X + 2) * K +
+        ‖riemannZeta A‖ * ‖riemannZeta ((A : ℂ) + 1)‖ * Real.exp (A ^ 2 / 2) *
+          X ^ A * (H : ℝ) ^ (2 * (1 - A)) / (A - 1) ^ 2 := by
+  have hX0 : 0 < X := lt_of_lt_of_le zero_lt_one hX
+  rw [smoothV_add_quad_eq hX0 hc H]
+  refine (norm_add_le _ _).trans (add_le_add ?_ (norm_omittedR_le hX0 hA hH))
+  rw [Complex.norm_real, Real.norm_eq_abs]
+  exact abs_linear_term_le hX hM
+
+/-- C5. The bound of `norm_smoothV_add_quad_le` with K = max_{0≤n≤H} |M(n)|. -/
+theorem norm_smoothV_add_quad_le_max {X c A : ℝ} (hX : 1 ≤ X) (hc : 1 < c) (hA : 1 < A)
+    {H : ℕ} (hH : 1 ≤ H) :
+    ‖(smoothV X : ℂ) + (2 * π : ℂ)⁻¹ * (∫ t : ℝ, quadIntegrand X H (contourPoint c t))‖ ≤
+      2 * (Real.log X + 2) *
+          (Finset.range (H + 1)).sup' Finset.nonempty_range_add_one
+            (fun n => |(mertens n : ℝ)|) +
+        ‖riemannZeta A‖ * ‖riemannZeta ((A : ℂ) + 1)‖ * Real.exp (A ^ 2 / 2) *
+          X ^ A * (H : ℝ) ^ (2 * (1 - A)) / (A - 1) ^ 2 :=
+  norm_smoothV_add_quad_le hX hc hA hH fun n hn =>
+    Finset.le_sup' (fun n => |(mertens n : ℝ)|) (Finset.mem_range.mpr (by omega))
+
 end
 end Farey

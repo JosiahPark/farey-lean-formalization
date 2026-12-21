@@ -268,7 +268,10 @@
         "Omitted square and linear term",
         "Split V*(X) by the three-term identity into 2∑_{a≤H} μ(a) B_X(a) with B_X(a) = ∑_j b*(aj/X)/j, minus the quadratic contour integral on Re s = c > 1, plus the omitted square R_H(X). Prove (3.6): |R_H(X)| ≤ ζ(A)ζ(A+1) e^(A²/2) X^A H^(2(1−A))/(A−1)² for A > 1. Show B_X is nonnegative, decreasing and at most L + 2 for X ≥ 1, so Abel summation bounds the linear term by 2(L+2) max_{t≤H} |M(t)|.",
         "C4 C8 C9 C10",
-        "Gaussian"
+        "Gaussian",
+        "smoothV_add_quad_eq",
+        "norm_smoothV_add_quad_le",
+        "norm_smoothV_add_quad_le_max"
       ],
       [
         "Zeta in the strip",
