@@ -492,9 +492,24 @@
     [
       [
         "Weak Mertens",
-        "Theorem 7.1. Prove the equivalence of (7.1), (7.2) and the logarithmic dyadic Farey sum (7.3) without assuming RH.",
+        "Theorem 7.1. The weak Mertens bound I_M(X) ≪ log(2X), the corresponding bound for I_F(X) and ∑_{N<n≤2N} E(n) ≪ log(2N) are equivalent. No RH assumption is used.",
         "B3",
-        "MeanSquare"
+        "MeanSquare",
+        "weak_mertens_iff_farey_integral",
+        "weak_farey_integral_iff_dyadic",
+        "weak_mertens_iff_dyadic",
+        "mertens_inverse",
+        "dilation_moment",
+        "logMoment_transfer",
+        "logMoment_mertens_iff",
+        "divisor_average_upper",
+        "divisor_pointwise_lower",
+        "node_card_bounds",
+        "dyadic_of_logMoment",
+        "logMoment_of_dyadic",
+        "logMoment_farey_iff_dyadic",
+        "squareIntegral_bounds",
+        "weakMeanSquare_iff_logMoment"
       ],
       [
         "Spectral input",

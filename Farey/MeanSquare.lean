@@ -509,7 +509,7 @@ theorem squareIntegral_bounds (g : ℕ → ℝ) (Y : ℕ) :
   have he := intervalIntegral.sum_integral_adjacent_intervals_Ico
     (a := fun j : ℕ => (j : ℝ)) (show 1 ≤ Y+1 by omega)
     (fun j hj => cell_int g hj.1)
-  have hset : Ico 1 (Y+1) = Icc 1 Y := by ext; simp; omega
+  have hset : Ico 1 (Y+1) = Icc 1 Y := by ext; simp
   rw [hset, Nat.cast_one, Nat.cast_add, Nat.cast_one] at he
   rw [squareIntegral, ← he, discreteMoment, sum_div]
   exact ⟨sum_le_sum fun j hj => (cell_estimate g (mem_Icc.mp hj).1).1,

@@ -7,7 +7,7 @@ Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the
 [![Verify Farey on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 **[Interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/)** · [Paper results](ROADMAP.md#paper-results) · [Axiom audit](verification/STATUS.md)
 
-As of 21 December 2026, the [Lean audit](verification/STATUS.md) covers **210 public theorems** across seventeen modules. They use only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **31 of 47 work items verified** (A1–A6, B1–B12, C1, C4–C6, C8–C13, D1, D2 and D5). The truncation step C2 is split into C4 (smoothed Perron formula, verified), C5 (omitted square and linear term, verified), C6 (ζ in the strip, verified) and C7 (contour shift). C5 combines C8 (linear term, verified), C9 (three-term splitting of V∗, verified) and C10 (omitted-square bound (3.6), verified). C7 is split into C11 (pairing and tail on the critical line, verified), C12 (residue at one and decay in the strip, verified), C13 (contour shift for holomorphic functions, verified) and C14 (line integrals of the Gaussian pole e^((s−1)²/2)/(s−1)). Of 17 paper results, four have all their mapped items verified, eight have partial support and five remain open.
+As of 21 December 2026, the [Lean audit](verification/STATUS.md) covers **225 public theorems** across eighteen modules. They use only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **32 of 47 work items verified** (A1–A6, B1–B12, C1, C4–C6, C8–C13, D1, D2, D5 and F1). The truncation step C2 is split into C4 (smoothed Perron formula, verified), C5 (omitted square and linear term, verified), C6 (ζ in the strip, verified) and C7 (contour shift). C5 combines C8 (linear term, verified), C9 (three-term splitting of V∗, verified) and C10 (omitted-square bound (3.6), verified). C7 is split into C11 (pairing and tail on the critical line, verified), C12 (residue at one and decay in the strip, verified), C13 (contour shift for holomorphic functions, verified) and C14 (line integrals of the Gaussian pole e^((s−1)²/2)/(s−1)). Of 17 paper results, five have all their mapped items verified, seven have partial support and five remain open.
 
 | Result | What Lean establishes | What remains |
 | --- | --- | --- |
@@ -19,7 +19,8 @@ As of 21 December 2026, the [Lean audit](verification/STATUS.md) covers **210 pu
 | [Theorem 4.3](https://josiahpark.github.io/farey-lean-formalization/#T43) | B7–B9 establish the cutoff, Dirichlet series and integral formula (2.3) for Re s > 1. [B4](Farey/Poles.lean) continues the transform to Re s > 0 and identifies all poles with multiplicity. B5 supplies the positivity principle for the sampled series. | Complete Gaussian reconstruction C2–C3, quadrature D3 and the reciprocal estimate E2. Combine them in D4. |
 | [Corollary 4.4](https://josiahpark.github.io/farey-lean-formalization/#C44) | D1, D2 and D5 give the abstract criterion. [Criterion.lean](Farey/Criterion.lean) proves zero reflection and the conditional deduction for the paper’s scale. | Prove [Theorem 4.3](https://josiahpark.github.io/farey-lean-formalization/#T43) (D4), then instantiate the deduction for the actual sampled values (D6). |
 | [Corollary 5.3](https://josiahpark.github.io/farey-lean-formalization/#C53) | C4, the smoothed Perron formula used to return the linear term and omitted square to sums over b∗, C6, the bounds for ζ on the shifted line, C8, the Abel bound for the linear term, C9, the three-term splitting of V∗, C10, the omitted-square bound (3.6), C5, the combined bound for V∗(X) plus the quadratic contour integral, C11, the critical-line pairing with the explicit tail bound 20 H e^(−T²/2)/T, and C12, the residue C_* X D_H(1)² at s = 1 with Gaussian decay of the integrand in the strip, and C13, the strip shift for holomorphic functions. | The truncation steps C14, C7 and C2, then E3 and E4 under RH. |
-| Theorems [5.1](https://josiahpark.github.io/farey-lean-formalization/#T51), [7.1](https://josiahpark.github.io/farey-lean-formalization/#T71), [7.3](https://josiahpark.github.io/farey-lean-formalization/#T73) and Corollary [7.4](https://josiahpark.github.io/farey-lean-formalization/#C74) | B3 supplies the divisor-square form of Lemma 2.1 used in each. | C3 and E1 for Theorem 5.1; [F1 · Weak Mertens](https://josiahpark.github.io/farey-lean-formalization/#F1) (ready) for Theorem 7.1; F2–F4 for Sections 7.2–7.4. |
+| [Theorem 7.1](https://josiahpark.github.io/farey-lean-formalization/#T71) | [MeanSquare.lean](Farey/MeanSquare.lean) proves both directions of (7.1) ⇔ (7.2) ⇔ (7.3) without assuming RH. | All listed steps are complete. The weak Mertens conjecture itself remains open. |
+| Theorems [5.1](https://josiahpark.github.io/farey-lean-formalization/#T51), [7.3](https://josiahpark.github.io/farey-lean-formalization/#T73) and Corollary [7.4](https://josiahpark.github.io/farey-lean-formalization/#C74) | B3 supplies the divisor-square form of Lemma 2.1 used in each. | C3 and E1 for Theorem 5.1 and F2–F4 for Sections 7.2–7.4. |
 
 **Theorem 4.3 remains open.** The pole calculation identifies where the signed transform is singular. To apply it to the sampled values, the proof still needs to relate their growth to a holomorphic extension. The conditional deduction in D6 requires eventual upper boundedness and the exact limsup identity. It does not prove RH.
 
@@ -30,7 +31,7 @@ The [checklist by result](ROADMAP.md#paper-results) traces each unfinished resul
 | Goal | Ready now | Next steps |
 | --- | --- | --- |
 | Sampled exponent and RH criterion | [C14](https://josiahpark.github.io/farey-lean-formalization/#C14) Gaussian pole, D3 holomorphic quadrature, E2 reciprocal zeta | C4–C6 and C8–C13 are done. Prove C14 to complete the contour shift C7, combine them in C2 and derive reconstruction C3. Combine these with B5, D3 and E2 in D4. Apply the conditional deduction in D6. |
-| Mean squares and applications | F1 weak Mertens equivalence, F2 spectral approximation | Prove F1 independently of RH. Keep RH, simplicity and (7.6) explicit in F2, then combine these results for F3 and F4. |
+| Mean squares and applications | [F2 spectral approximation](https://josiahpark.github.io/farey-lean-formalization/#F2) | Keep RH, simplicity and (7.6) explicit in F2. Combine F2 with B3 and F1 for F3, then derive F4. |
 | Conditional bounds and inert primes | E2 reciprocal zeta, E5 inert primes | C3 also feeds E1 and E3. E4 needs E3 and C2. E5 can proceed independently under Dirichlet GRH. |
 
 [![Verification progress by paper section. Select the image for the ordered checklist.](docs/roadmap.svg)](ROADMAP.md)
@@ -99,6 +100,20 @@ D5 in [Subpower.lean](Farey/Subpower.lean) assumes X(n) > 1 and X(n) → ∞. Th
 D6 in [Criterion.lean](Farey/Criterion.lean) uses the functional equation for completed ζ to prove `rh_iff_zero_upper_bound` for Mathlib’s `RiemannHypothesis`. For a > 0, `sampleScale` agrees with exp(a n^(2/3)) at every n ≥ 1 and repeats the first scale at index 0. The theorem `rh_iff_subpower_of_exact_exponent` takes an arbitrary sequence J. It requires Θ to be the least upper bound of the real parts of nontrivial zeros, eventual upper boundedness of the exponent, and its limsup identity Θ − 1/2.
 
 `rh_iff_sparse_of_exact_exponent` sets Θ to the supremum of those real parts and discharges the least-upper-bound hypothesis. Nonvanishing on Re s ≥ 1 bounds the set above. If the set were empty, its real supremum would be zero, contradicting the nonnegative limsup under the exponent identity. With the same two analytic inputs, `frequent_violations_of_not_rh` shows that failure of RH gives a single ε > 0 for which every constant C fails at arbitrarily large indices. Eventual upper boundedness and the exponent formula still need proofs for J(n) = J_K(Xₙ) in the range of Theorem 4.3.
+
+### Theorem 7.1 and the weak Mertens conjecture
+
+[F1](https://josiahpark.github.io/farey-lean-formalization/#F1) proves that the following three estimates are equivalent. Each estimate permits its own constant, uniform over the indicated range.
+
+- **(7.1)** The integral of (M(⌊t⌋)/t)² from 1 to X is O(log(2X)) for every real X ≥ 1.
+- **(7.2)** The same bound holds with F in place of M.
+- **(7.3)** The sum of E(n) over N < n ≤ 2N is O(log(2N)) for every positive integer N.
+
+In [MeanSquare.lean](Farey/MeanSquare.lean), the proof compares the integral at Y + 1 with the discrete sum D(g,Y) = ∑_{1 ≤ j ≤ Y} (g(j)/j)². Integrating on each unit interval puts the integral between D/4 and D. Monotonicity handles nonintegral cutoffs. Möbius inversion and weighted Cauchy–Schwarz transfer the logarithmic bound between M and F in both directions.
+
+The dyadic step groups terms in Lemma 2.1 by the quotient ⌊n/d⌋. Counting denominator multiplicities on the grids through n and ⌊n/4⌋ gives n²/12 ≤ mₙ ≤ n². For the reverse bound, taking N = 4Y² ensures that every quotient j ≤ Y occurs often enough throughout the block. The proof establishes the equivalence unconditionally. Establishing any of the three estimates remains a separate problem.
+
+### Arithmetic checks
 
 The [exact arithmetic tests](verification/check.py) compare all three expressions in (2.1) and the squared transport formula for orders 1–100. They use positive Farey nodes, including 1 and omitting 0. The tests also compare adjusted costs at both ends of each cell against all targets through order 15, then against neighboring and extreme targets through order 100. Finite tests cannot establish a general theorem.
 
