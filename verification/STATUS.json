@@ -1135,6 +1135,94 @@
       "propext"
     ]
   },
+  "integrableOn_fractIntegrand": {
+    "source": "Farey/Strip.lean#L59",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiableAt_fractIntegral": {
+    "source": "Farey/Strip.lean#L155",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "zeta_eq_fractIntegral": {
+    "source": "Farey/Strip.lean#L164",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_fractIntegral_le": {
+    "source": "Farey/Strip.lean#L208",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_zeta_div_le": {
+    "source": "Farey/Strip.lean#L220",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_zeta_div_le_of_re_eq_half": {
+    "source": "Farey/Strip.lean#L232",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_zeta_div_le_four": {
+    "source": "Farey/Strip.lean#L241",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_zeta_le_of_one_lt_re": {
+    "source": "Farey/Strip.lean#L256",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_zeta_add_one_le_three": {
+    "source": "Farey/Strip.lean#L306",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_zeta_le_mul": {
+    "source": "Farey/Strip.lean#L317",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_zeta_le_three_mul": {
+    "source": "Farey/Strip.lean#L328",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "negativePartExponent_nonneg": {
     "source": "Farey/Subpower.lean#L24",
     "axioms": [

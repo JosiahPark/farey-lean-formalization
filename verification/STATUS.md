@@ -1,8 +1,8 @@
 # Lean verification report
 
-**157 public theorems audited** across 15 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**168 public theorems audited** across 16 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**24 of 43 work items verified** · 7 ready · 12 waiting · [Checklist](../ROADMAP.md)
+**25 of 43 work items verified** · 7 ready · 11 waiting · [Checklist](../ROADMAP.md)
 
 **4 of 17 paper results verified** · 8 partial · 5 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -25,6 +25,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Quadratic.lean](../Farey/Quadratic.lean) | 11 |
 | [Sampling.lean](../Farey/Sampling.lean) | 2 |
 | [Sobolev.lean](../Farey/Sobolev.lean) | 15 |
+| [Strip.lean](../Farey/Strip.lean) | 11 |
 | [Subpower.lean](../Farey/Subpower.lean) | 6 |
 | [Transport.lean](../Farey/Transport.lean) | 9 |
 
@@ -174,6 +175,17 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.abs_integral_deriv_mul_kernel_le](../Farey/Sobolev.lean#L319) | Classical.choice, Quot.sound, propext |
 | [Farey.sobolev_worst_case](../Farey/Sobolev.lean#L395) | Classical.choice, Quot.sound, propext |
 | [Farey.sobolev_eq_transport](../Farey/Sobolev.lean#L446) | Classical.choice, Quot.sound, propext |
+| [Farey.integrableOn_fractIntegrand](../Farey/Strip.lean#L59) | Classical.choice, Quot.sound, propext |
+| [Farey.differentiableAt_fractIntegral](../Farey/Strip.lean#L155) | Classical.choice, Quot.sound, propext |
+| [Farey.zeta_eq_fractIntegral](../Farey/Strip.lean#L164) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_fractIntegral_le](../Farey/Strip.lean#L208) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_zeta_div_le](../Farey/Strip.lean#L220) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_zeta_div_le_of_re_eq_half](../Farey/Strip.lean#L232) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_zeta_div_le_four](../Farey/Strip.lean#L241) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_zeta_le_of_one_lt_re](../Farey/Strip.lean#L256) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_zeta_add_one_le_three](../Farey/Strip.lean#L306) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_zeta_le_mul](../Farey/Strip.lean#L317) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_zeta_le_three_mul](../Farey/Strip.lean#L328) | Classical.choice, Quot.sound, propext |
 | [Farey.negativePartExponent_nonneg](../Farey/Subpower.lean#L24) | Classical.choice, Quot.sound, propext |
 | [Farey.subpower_lower_bounds_of_tendsto](../Farey/Subpower.lean#L32) | Classical.choice, Quot.sound, propext |
 | [Farey.tendsto_negativePartExponent_of_subpower](../Farey/Subpower.lean#L53) | Classical.choice, Quot.sound, propext |
