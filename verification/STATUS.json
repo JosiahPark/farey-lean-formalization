@@ -535,6 +535,30 @@
       "propext"
     ]
   },
+  "smoothV_add_quad_eq": {
+    "source": "Farey/Gaussian.lean#L1484",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_smoothV_add_quad_le": {
+    "source": "Farey/Gaussian.lean#L1498",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_smoothV_add_quad_le_max": {
+    "source": "Farey/Gaussian.lean#L1511",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "laplace_singular_at_abscissa": {
     "source": "Farey/Landau.lean#L52",
     "axioms": [
