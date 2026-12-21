@@ -231,6 +231,38 @@
       "propext"
     ]
   },
+  "norm_perronWeight_le": {
+    "source": "Farey/Gaussian.lean#L295",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "smoothB_eq_contour": {
+    "source": "Farey/Gaussian.lean#L427",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrable_perronIntegrand": {
+    "source": "Farey/Gaussian.lean#L445",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "smoothB_series_eq_contour": {
+    "source": "Farey/Gaussian.lean#L473",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "laplace_singular_at_abscissa": {
     "source": "Farey/Landau.lean#L52",
     "axioms": [

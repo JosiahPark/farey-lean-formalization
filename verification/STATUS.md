@@ -1,10 +1,10 @@
 # Lean verification report
 
-**145 public theorems audited** across 15 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**149 public theorems audited** across 15 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**22 of 36 work items verified** · 6 ready · 8 waiting · [Checklist](../ROADMAP.md)
+**23 of 40 work items verified** · 7 ready · 10 waiting · [Checklist](../ROADMAP.md)
 
-**4 of 17 paper results verified** · 7 partial · 6 open · [Remaining steps](../ROADMAP.md#paper-results)
+**4 of 17 paper results verified** · 8 partial · 5 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -15,7 +15,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
-| [Gaussian.lean](../Farey/Gaussian.lean) | 7 |
+| [Gaussian.lean](../Farey/Gaussian.lean) | 11 |
 | [Landau.lean](../Farey/Landau.lean) | 6 |
 | [Mellin.lean](../Farey/Mellin.lean) | 27 |
 | [Nodes.lean](../Farey/Nodes.lean) | 11 |
@@ -61,6 +61,10 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.smoothB_majorant](../Farey/Gaussian.lean#L223) | Classical.choice, Quot.sound, propext |
 | [Farey.zeta_reciprocal_split](../Farey/Gaussian.lean#L245) | Classical.choice, Quot.sound, propext |
 | [Farey.omitted_square_exponent](../Farey/Gaussian.lean#L254) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_perronWeight_le](../Farey/Gaussian.lean#L295) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothB_eq_contour](../Farey/Gaussian.lean#L427) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_perronIntegrand](../Farey/Gaussian.lean#L445) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothB_series_eq_contour](../Farey/Gaussian.lean#L473) | Classical.choice, Quot.sound, propext |
 | [Farey.laplace_singular_at_abscissa](../Farey/Landau.lean#L52) | Classical.choice, Quot.sound, propext |
 | [Farey.laplace_abscissa_le_of_regular](../Farey/Landau.lean#L121) | Classical.choice, Quot.sound, propext |
 | [Farey.sampled_singular_at_abscissa](../Farey/Landau.lean#L161) | Classical.choice, Quot.sound, propext |
