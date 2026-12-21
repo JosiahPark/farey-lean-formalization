@@ -450,6 +450,119 @@ theorem mertensLog_eq_contour {x c : ℝ} (hx : 0 < x) (hc : 1 < c) :
   rw [hsumeq]
   exact hfin.unique hS'
 
+/-! ### Truncating the Perron integral (C23) -/
+
+/-- The reciprocal Dirichlet series is majorized by ζ on the real axis. -/
+theorem norm_inv_zeta_le_of_one_lt_re {s : ℂ} (hs : 1 < s.re) :
+    ‖(riemannZeta s)⁻¹‖ ≤ ‖riemannZeta s.re‖ := by
+  have hμ : LSeriesSummable (fun n : ℕ => (moebius n : ℂ)) s :=
+    ArithmeticFunction.LSeriesSummable_moebius_iff.mpr hs
+  have h1 : LSeriesSummable (1 : ℕ → ℂ) (s.re : ℂ) :=
+    LSeriesSummable_one_iff.mpr (by rwa [Complex.ofReal_re])
+  rw [← lseries_moebius_eq_inv hs, LSeries, ← tsum_norm_term_one hs]
+  refine (norm_tsum_le_tsum_norm (summable_norm_iff.mpr hμ)).trans
+    (Summable.tsum_le_tsum (fun n => ?_) (summable_norm_iff.mpr hμ)
+      (summable_norm_iff.mpr h1))
+  rw [LSeries.norm_term_eq, LSeries.norm_term_eq, Complex.ofReal_re]
+  by_cases hn : n = 0
+  · simp [hn]
+  simp only [if_neg hn, Pi.one_apply, norm_one]
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  rw [Complex.norm_intCast]
+  exact_mod_cast ArithmeticFunction.abs_moebius_le_one
+
+/-- The value at the pole of ζ is filled in by zero, using (s−1)ζ(s). -/
+def perronKernel (x : ℝ) (s : ℂ) : ℂ :=
+  (x : ℂ) ^ s / s ^ 2 * ((s - 1) / regularZeta s)
+
+theorem perronKernel_eq {s : ℂ} (hs : s ≠ 1) (x : ℝ) :
+    perronKernel x s = (x : ℂ) ^ s / (s ^ 2 * riemannZeta s) := by
+  rw [perronKernel, regularZeta, Function.update_of_ne hs]
+  have he : (s - 1) / ((s - 1) * riemannZeta s) = 1 / riemannZeta s := by
+    simpa only [mul_one] using mul_div_mul_left (1 : ℂ) (riemannZeta s) (sub_ne_zero.mpr hs)
+  rw [he]
+  ring
+
+theorem differentiableAt_perronKernel {x : ℝ} (hx : 0 < x) {s : ℂ} (hs : 0 < s.re)
+    (hz : s ≠ 1 → riemannZeta s ≠ 0) : DifferentiableAt ℂ (perronKernel x) s := by
+  have h0 : s ≠ 0 := by intro h; simp [h] at hs
+  have hr : regularZeta s ≠ 0 := by
+    by_cases h : s = 1
+    · simp [h, regularZeta]
+    rw [regularZeta, Function.update_of_ne h]
+    exact mul_ne_zero (sub_ne_zero.mpr h) (hz h)
+  have hp : DifferentiableAt ℂ (fun z : ℂ => (x : ℂ) ^ z) s :=
+    differentiableAt_id.const_cpow (Or.inl (Complex.ofReal_ne_zero.mpr hx.ne'))
+  exact (hp.div (differentiableAt_id.pow 2) (pow_ne_zero 2 h0)).mul
+    ((differentiableAt_id.sub_const 1).div (analyticAt_regularZeta s).differentiableAt hr)
+
+private lemma norm_perronKernel_le {x σ t B : ℝ} (hx : 0 < x) (hB : 0 ≤ B)
+    (hz : contourPoint σ t ≠ 1 → ‖(riemannZeta (contourPoint σ t))⁻¹‖ ≤ B) :
+    ‖perronKernel x (contourPoint σ t)‖ ≤ x ^ σ * B * (σ ^ 2 + t ^ 2)⁻¹ := by
+  by_cases h : contourPoint σ t = 1
+  · rw [h, perronKernel, sub_self, zero_div, mul_zero, norm_zero]
+    positivity
+  rw [perronKernel_eq h, div_eq_mul_inv, mul_inv, norm_mul, norm_mul, norm_inv,
+    Complex.norm_cpow_eq_rpow_re_of_pos hx, contourPoint_re, norm_pow, Complex.sq_norm]
+  have hsq : Complex.normSq (contourPoint σ t) = σ ^ 2 + t ^ 2 := by
+    rw [contourPoint, Complex.normSq_add_mul_I]
+  rw [hsq, mul_comm ((σ ^ 2 + t ^ 2)⁻¹), ← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hz h) (by positivity))
+    (by positivity)
+
+private lemma perron_tail {f : ℝ → ℂ} {T K : ℝ} (hT : 0 < T)
+    (hf : ∀ t > T, ‖f t‖ ≤ K * (t ^ 2)⁻¹) :
+    ‖∫ t in Set.Ioi T, f t‖ ≤ K / T := by
+  have hn : (-2 : ℝ) < -1 := by norm_num
+  calc
+    _ ≤ ∫ t in Set.Ioi T, K * t ^ (-2 : ℝ) := by
+      refine norm_integral_le_of_norm_le ((integrableOn_Ioi_rpow_of_lt hn hT).const_mul K)
+        ((ae_restrict_mem measurableSet_Ioi).mono fun t ht => ?_)
+      rw [Real.rpow_neg (hT.trans ht).le, Real.rpow_two]
+      exact hf t ht
+    _ = _ := by
+      rw [integral_const_mul, integral_Ioi_rpow_of_lt hn hT,
+        show (-2 : ℝ) + 1 = -1 by norm_num, Real.rpow_neg hT.le, Real.rpow_one]
+      ring
+
+/-- Both discarded tails together, before multiplying by 1/(2π). -/
+theorem norm_perron_truncation_le {x c T : ℝ} (hx : 0 < x) (hc : 1 < c) (hT : 0 < T) :
+    ‖(∫ t : ℝ, perronKernel x (contourPoint c t)) -
+      ∫ t in -T..T, perronKernel x (contourPoint c t)‖ ≤
+        2 * (x ^ c * ‖riemannZeta c‖) / T := by
+  let f : ℝ → ℂ := fun t => perronKernel x (contourPoint c t)
+  let K := x ^ c * ‖riemannZeta c‖
+  have hc0 : 0 < c := by linarith
+  have hr (t : ℝ) : 1 < (contourPoint c t).re := by rwa [contourPoint_re]
+  have hb (t : ℝ) : ‖f t‖ ≤ K * (c ^ 2 + t ^ 2)⁻¹ := by
+    apply norm_perronKernel_le hx (norm_nonneg _)
+    intro _
+    simpa only [contourPoint_re] using norm_inv_zeta_le_of_one_lt_re (hr t)
+  have hcont : Continuous f := by
+    refine continuous_iff_continuousAt.mpr fun t => ?_
+    have hd := differentiableAt_perronKernel hx (lt_trans zero_lt_one (hr t))
+      (fun _ => riemannZeta_ne_zero_of_one_lt_re (hr t))
+    exact hd.continuousAt.comp (f := contourPoint c) (by unfold contourPoint; fun_prop)
+  have hi : Integrable f := ((integrable_inv_sq_add_sq hc0).const_mul K).mono'
+    hcont.aestronglyMeasurable (ae_of_all _ hb)
+  have hbound (t : ℝ) (ht : t ≠ 0) : ‖f t‖ ≤ K * (t ^ 2)⁻¹ :=
+    (hb t).trans (mul_le_mul_of_nonneg_left
+      (inv_anti₀ (sq_pos_of_ne_zero ht) (le_add_of_nonneg_left (sq_nonneg c))) (by unfold K; positivity))
+  have hp : ‖∫ t in Set.Ioi T, f t‖ ≤ K / T :=
+    perron_tail hT fun t ht => hbound t (hT.trans ht).ne'
+  have hm : ‖∫ t in Set.Iic (-T), f t‖ ≤ K / T := by
+    rw [← integral_comp_neg_Ioi]
+    refine perron_tail hT fun t ht => ?_
+    simpa only [neg_sq] using hbound (-t) (neg_ne_zero.mpr (hT.trans ht).ne')
+  have he : (∫ t, f t) - (∫ t in -T..T, f t) =
+      (∫ t in Set.Iic (-T), f t) + ∫ t in Set.Ioi T, f t := by
+    rw [← intervalIntegral.integral_Iic_sub_Iic (a := -T) (b := T) hi.integrableOn hi.integrableOn,
+      ← intervalIntegral.integral_Iic_add_Ioi (b := T) hi.integrableOn hi.integrableOn]
+    abel
+  change ‖(∫ t, f t) - (∫ t in -T..T, f t)‖ ≤ 2 * K / T
+  rw [he]
+  exact (norm_add_le _ _).trans ((add_le_add hm hp).trans_eq (by ring))
+
 end Perron
 
 end
