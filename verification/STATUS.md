@@ -1,8 +1,8 @@
 # Lean verification report
 
-**210 public theorems audited** across 17 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**218 public theorems audited** across 17 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**31 of 47 work items verified** · 6 ready · 10 waiting · [Checklist](../ROADMAP.md)
+**32 of 47 work items verified** · 6 ready · 9 waiting · [Checklist](../ROADMAP.md)
 
 **4 of 17 paper results verified** · 8 partial · 5 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -12,7 +12,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 
 | Module | Audited theorems |
 | --- | ---: |
-| [Contour.lean](../Farey/Contour.lean) | 21 |
+| [Contour.lean](../Farey/Contour.lean) | 29 |
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
@@ -34,27 +34,35 @@ A paper result requires every work item listed for it. Several theorems can supp
 
 | Declaration | Kernel dependencies |
 |---|---|
-| [Farey.norm_mobiusPoly_le](../Farey/Contour.lean#L114) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_quadWeight_half_le](../Farey/Contour.lean#L137) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_criticalIntegrand_le](../Farey/Contour.lean#L157) | Classical.choice, Quot.sound, propext |
-| [Farey.quadIntegrand_halfPoint](../Farey/Contour.lean#L166) | Classical.choice, Quot.sound, propext |
-| [Farey.criticalIntegrand_neg](../Farey/Contour.lean#L206) | Classical.choice, Quot.sound, propext |
-| [Farey.integrable_criticalIntegrand](../Farey/Contour.lean#L253) | Classical.choice, Quot.sound, propext |
-| [Farey.critical_line_pairing](../Farey/Contour.lean#L272) | Classical.choice, Quot.sound, propext |
-| [Farey.abs_criticalTail_le](../Farey/Contour.lean#L285) | Classical.choice, Quot.sound, propext |
-| [Farey.differentiableAt_quadIntegrand](../Farey/Contour.lean#L417) | Classical.choice, Quot.sound, propext |
-| [Farey.residueConst_eq](../Farey/Contour.lean#L428) | Classical.choice, Quot.sound, propext |
-| [Farey.residueConst_pos](../Farey/Contour.lean#L435) | Classical.choice, Quot.sound, propext |
-| [Farey.quadNumerator_one](../Farey/Contour.lean#L459) | Classical.choice, Quot.sound, propext |
-| [Farey.differentiableOn_quadRegular](../Farey/Contour.lean#L467) | Classical.choice, Quot.sound, propext |
-| [Farey.quadIntegrand_eq_poleTerm_add](../Farey/Contour.lean#L479) | Classical.choice, Quot.sound, propext |
-| [Farey.quadIntegrand_residue](../Farey/Contour.lean#L494) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_quadIntegrand_le](../Farey/Contour.lean#L507) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_poleTerm_le](../Farey/Contour.lean#L550) | Classical.choice, Quot.sound, propext |
-| [Farey.integral_vertical_eq_of_strip](../Farey/Contour.lean#L636) | Classical.choice, Quot.sound, propext |
-| [Farey.integral_vertical_eq_of_differentiableOn](../Farey/Contour.lean#L673) | Classical.choice, Quot.sound, propext |
-| [Farey.strip_decay_of_le](../Farey/Contour.lean#L684) | Classical.choice, Quot.sound, propext |
-| [Farey.strip_decay_of_gaussian](../Farey/Contour.lean#L694) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_mobiusPoly_le](../Farey/Contour.lean#L120) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_quadWeight_half_le](../Farey/Contour.lean#L143) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_criticalIntegrand_le](../Farey/Contour.lean#L163) | Classical.choice, Quot.sound, propext |
+| [Farey.quadIntegrand_halfPoint](../Farey/Contour.lean#L172) | Classical.choice, Quot.sound, propext |
+| [Farey.criticalIntegrand_neg](../Farey/Contour.lean#L212) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_criticalIntegrand](../Farey/Contour.lean#L259) | Classical.choice, Quot.sound, propext |
+| [Farey.critical_line_pairing](../Farey/Contour.lean#L278) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_criticalTail_le](../Farey/Contour.lean#L291) | Classical.choice, Quot.sound, propext |
+| [Farey.differentiableAt_quadIntegrand](../Farey/Contour.lean#L423) | Classical.choice, Quot.sound, propext |
+| [Farey.residueConst_eq](../Farey/Contour.lean#L434) | Classical.choice, Quot.sound, propext |
+| [Farey.residueConst_pos](../Farey/Contour.lean#L441) | Classical.choice, Quot.sound, propext |
+| [Farey.quadNumerator_one](../Farey/Contour.lean#L465) | Classical.choice, Quot.sound, propext |
+| [Farey.differentiableOn_quadRegular](../Farey/Contour.lean#L473) | Classical.choice, Quot.sound, propext |
+| [Farey.quadIntegrand_eq_poleTerm_add](../Farey/Contour.lean#L485) | Classical.choice, Quot.sound, propext |
+| [Farey.quadIntegrand_residue](../Farey/Contour.lean#L500) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_quadIntegrand_le](../Farey/Contour.lean#L513) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_poleTerm_le](../Farey/Contour.lean#L556) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_vertical_eq_of_strip](../Farey/Contour.lean#L642) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_vertical_eq_of_differentiableOn](../Farey/Contour.lean#L679) | Classical.choice, Quot.sound, propext |
+| [Farey.strip_decay_of_le](../Farey/Contour.lean#L690) | Classical.choice, Quot.sound, propext |
+| [Farey.strip_decay_of_gaussian](../Farey/Contour.lean#L700) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_gaussPole](../Farey/Contour.lean#L786) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_gaussPole_of_pos](../Farey/Contour.lean#L851) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_gaussPole_of_neg](../Farey/Contour.lean#L882) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_gaussPole](../Farey/Contour.lean#L889) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_gaussPole_sub](../Farey/Contour.lean#L898) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_gaussPole_shift](../Farey/Contour.lean#L910) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_poleTerm](../Farey/Contour.lean#L924) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_poleTerm_sub](../Farey/Contour.lean#L931) | Classical.choice, Quot.sound, propext |
 | [Farey.reflect_zero_left](../Farey/Criterion.lean#L23) | Classical.choice, Quot.sound, propext |
 | [Farey.rh_iff_zero_upper_bound](../Farey/Criterion.lean#L48) | Classical.choice, Quot.sound, propext |
 | [Farey.sampleScale_eq](../Farey/Criterion.lean#L65) | Classical.choice, Quot.sound, propext |

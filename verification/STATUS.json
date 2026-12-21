@@ -1,6 +1,6 @@
 {
   "norm_mobiusPoly_le": {
-    "source": "Farey/Contour.lean#L114",
+    "source": "Farey/Contour.lean#L120",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8,7 +8,7 @@
     ]
   },
   "norm_quadWeight_half_le": {
-    "source": "Farey/Contour.lean#L137",
+    "source": "Farey/Contour.lean#L143",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16,7 +16,7 @@
     ]
   },
   "norm_criticalIntegrand_le": {
-    "source": "Farey/Contour.lean#L157",
+    "source": "Farey/Contour.lean#L163",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24,7 +24,7 @@
     ]
   },
   "quadIntegrand_halfPoint": {
-    "source": "Farey/Contour.lean#L166",
+    "source": "Farey/Contour.lean#L172",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32,7 +32,7 @@
     ]
   },
   "criticalIntegrand_neg": {
-    "source": "Farey/Contour.lean#L206",
+    "source": "Farey/Contour.lean#L212",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -40,7 +40,7 @@
     ]
   },
   "integrable_criticalIntegrand": {
-    "source": "Farey/Contour.lean#L253",
+    "source": "Farey/Contour.lean#L259",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -48,7 +48,7 @@
     ]
   },
   "critical_line_pairing": {
-    "source": "Farey/Contour.lean#L272",
+    "source": "Farey/Contour.lean#L278",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56,7 +56,7 @@
     ]
   },
   "abs_criticalTail_le": {
-    "source": "Farey/Contour.lean#L285",
+    "source": "Farey/Contour.lean#L291",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64,7 +64,7 @@
     ]
   },
   "differentiableAt_quadIntegrand": {
-    "source": "Farey/Contour.lean#L417",
+    "source": "Farey/Contour.lean#L423",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -72,7 +72,7 @@
     ]
   },
   "residueConst_eq": {
-    "source": "Farey/Contour.lean#L428",
+    "source": "Farey/Contour.lean#L434",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -80,7 +80,7 @@
     ]
   },
   "residueConst_pos": {
-    "source": "Farey/Contour.lean#L435",
+    "source": "Farey/Contour.lean#L441",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88,7 +88,7 @@
     ]
   },
   "quadNumerator_one": {
-    "source": "Farey/Contour.lean#L459",
+    "source": "Farey/Contour.lean#L465",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -96,7 +96,7 @@
     ]
   },
   "differentiableOn_quadRegular": {
-    "source": "Farey/Contour.lean#L467",
+    "source": "Farey/Contour.lean#L473",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104,7 +104,7 @@
     ]
   },
   "quadIntegrand_eq_poleTerm_add": {
-    "source": "Farey/Contour.lean#L479",
+    "source": "Farey/Contour.lean#L485",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -112,7 +112,7 @@
     ]
   },
   "quadIntegrand_residue": {
-    "source": "Farey/Contour.lean#L494",
+    "source": "Farey/Contour.lean#L500",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -120,7 +120,7 @@
     ]
   },
   "norm_quadIntegrand_le": {
-    "source": "Farey/Contour.lean#L507",
+    "source": "Farey/Contour.lean#L513",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128,7 +128,7 @@
     ]
   },
   "norm_poleTerm_le": {
-    "source": "Farey/Contour.lean#L550",
+    "source": "Farey/Contour.lean#L556",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136,7 +136,7 @@
     ]
   },
   "integral_vertical_eq_of_strip": {
-    "source": "Farey/Contour.lean#L636",
+    "source": "Farey/Contour.lean#L642",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144,7 +144,7 @@
     ]
   },
   "integral_vertical_eq_of_differentiableOn": {
-    "source": "Farey/Contour.lean#L673",
+    "source": "Farey/Contour.lean#L679",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -152,7 +152,7 @@
     ]
   },
   "strip_decay_of_le": {
-    "source": "Farey/Contour.lean#L684",
+    "source": "Farey/Contour.lean#L690",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160,7 +160,71 @@
     ]
   },
   "strip_decay_of_gaussian": {
-    "source": "Farey/Contour.lean#L694",
+    "source": "Farey/Contour.lean#L700",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrable_gaussPole": {
+    "source": "Farey/Contour.lean#L786",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_gaussPole_of_pos": {
+    "source": "Farey/Contour.lean#L851",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_gaussPole_of_neg": {
+    "source": "Farey/Contour.lean#L882",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_gaussPole": {
+    "source": "Farey/Contour.lean#L889",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_gaussPole_sub": {
+    "source": "Farey/Contour.lean#L898",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_gaussPole_shift": {
+    "source": "Farey/Contour.lean#L910",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrable_poleTerm": {
+    "source": "Farey/Contour.lean#L924",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_poleTerm_sub": {
+    "source": "Farey/Contour.lean#L931",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
