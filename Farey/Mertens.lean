@@ -3,10 +3,11 @@ import Farey.Gaussian
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Analysis.MellinInversion
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.NumberTheory.LSeries.Dirichlet
 
 /-!
-# The smoothed Mertens function M₁: logarithmic smoothing (C19) and Perron formula (C20)
+# The smoothed Mertens function M₁: smoothing, Perron inversion and finite bounds
 
 Reference: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of the
 zeta-zero boundary*, arXiv:2612.25953v1 [math.NT]. The proof of Theorem 3.1 cites the
@@ -15,7 +16,8 @@ function M(t) = ∑_{n ≤ t} μ(n). In this repository that bound is item C18, 
 
 * C19 (this file): logarithmic smoothing, an elementary inequality;
 * C20 (this file): the absolutely convergent Perron formula for the smoothed function M₁;
-* C21: the contour shift into a zero-free region, taken as an explicit hypothesis;
+* C21 takes the C22 region as input and must choose the height and handle small orders.
+* C23–C25 (this file) give truncation, the finite rectangle and a decay estimate.
 * C22: the Vinogradov–Korobov zero-free region with the bound for 1/ζ there.
 
 ## Proved here (C19)
@@ -53,11 +55,15 @@ Write s = c + it (`contourPoint c t`) and let `logCut u = max(0, −log u)`, so 
   is dominated by x^c |μ(n)| n^(−c)/(c² + t²), so sum and integral may be exchanged, and
   ∑ μ(n) n^(−s) = 1/ζ(s) for Re s > 1 (Mathlib's `LSeries_one_mul_Lseries_moebius`).
 
-## Not proved here
+## Finite bounds (C23–C25)
 
-The contour shift and the deduction of `VinogradovKorobovMertens` from a zero-free region
-(C21), the zero-free region itself (C22) and the Vinogradov–Korobov bound for M (C18) remain
-open. No bound for the integral in `mertensLog_eq_contour` is proved here.
+The two tails cost at most 2 x^c |ζ(c)|/T before normalization. On a zero-free rectangle
+with reciprocal bounded by B away from 1, the regularized kernel is holomorphic even
+at 1. The left and horizontal edges cost at most π x^a B/a and 2(c−a)x^c B/T².
+For T = exp u, the conditions in `abs_mertensLog_le_of_perron_height` give exponential
+saving. At log x + 2 ≤ exp (u/2), C19 then gives |M(x)| ≤ (7 + 12e/π) x exp (−u/4).
+The choice of u from the Vinogradov–Korobov region and the finite initial range
+(C21), the region itself (C22) and the unconditional Mertens estimate (C18) remain open.
 -/
 
 namespace Farey
@@ -449,6 +455,345 @@ theorem mertensLog_eq_contour {x c : ℝ} (hx : 0 < x) (hc : 1 < c) :
       Complex.ofReal_mul, Complex.ofReal_intCast]
   rw [hsumeq]
   exact hfin.unique hS'
+
+/-! ### Truncating the Perron integral (C23) -/
+
+set_option maxHeartbeats 800000 in
+/-- The reciprocal Dirichlet series is majorized by ζ on the real axis. -/
+theorem norm_inv_zeta_le_of_one_lt_re {s : ℂ} (hs : 1 < s.re) :
+    ‖(riemannZeta s)⁻¹‖ ≤ ‖riemannZeta s.re‖ := by
+  have hμ : LSeriesSummable (fun n : ℕ => (moebius n : ℂ)) s :=
+    ArithmeticFunction.LSeriesSummable_moebius_iff.mpr hs
+  have h1 : LSeriesSummable (1 : ℕ → ℂ) (s.re : ℂ) :=
+    LSeriesSummable_one_iff.mpr (by rwa [Complex.ofReal_re])
+  have hμ' : Summable fun n => ‖LSeries.term (fun j : ℕ => (moebius j : ℂ)) s n‖ :=
+    summable_norm_iff.mpr hμ
+  have h1' : Summable fun n => ‖LSeries.term 1 (s.re : ℂ) n‖ := summable_norm_iff.mpr h1
+  rw [← lseries_moebius_eq_inv hs, LSeries, ← tsum_norm_term_one hs]
+  refine (norm_tsum_le_tsum_norm hμ').trans (Summable.tsum_le_tsum (fun n => ?_) hμ' h1')
+  rw [LSeries.norm_term_eq, LSeries.norm_term_eq, Complex.ofReal_re]
+  by_cases hn : n = 0
+  · simp [hn]
+  simp only [ite_eq_right hn, Pi.one_apply, norm_one]
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  rw [Complex.norm_intCast]
+  exact_mod_cast ArithmeticFunction.abs_moebius_le_one
+
+/-- The value at the pole of ζ is filled in by zero, using (s−1)ζ(s). -/
+def perronKernel (x : ℝ) (s : ℂ) : ℂ :=
+  (x : ℂ) ^ s / s ^ 2 * ((s - 1) / regularZeta s)
+
+theorem perronKernel_eq {s : ℂ} (hs : s ≠ 1) (x : ℝ) :
+    perronKernel x s = (x : ℂ) ^ s / (s ^ 2 * riemannZeta s) := by
+  rw [perronKernel, regularZeta, Function.update_of_ne hs]
+  have he : (s - 1) / ((s - 1) * riemannZeta s) = 1 / riemannZeta s := by
+    simpa only [mul_one] using mul_div_mul_left (1 : ℂ) (riemannZeta s) (sub_ne_zero.mpr hs)
+  rw [he]
+  ring
+
+theorem differentiableAt_perronKernel {x : ℝ} (hx : 0 < x) {s : ℂ} (hs : 0 < s.re)
+    (hz : s ≠ 1 → riemannZeta s ≠ 0) : DifferentiableAt ℂ (perronKernel x) s := by
+  have h0 : s ≠ 0 := by intro h; simp [h] at hs
+  have hr : regularZeta s ≠ 0 := by
+    by_cases h : s = 1
+    · simp [h, regularZeta]
+    rw [regularZeta, Function.update_of_ne h]
+    exact mul_ne_zero (sub_ne_zero.mpr h) (hz h)
+  have hp : DifferentiableAt ℂ (fun z : ℂ => (x : ℂ) ^ z) s :=
+    differentiableAt_id.const_cpow (Or.inl (Complex.ofReal_ne_zero.mpr hx.ne'))
+  exact (hp.div (differentiableAt_id.pow 2) (pow_ne_zero 2 h0)).mul
+    ((differentiableAt_id.sub_const 1).div (analyticAt_regularZeta s).differentiableAt hr)
+
+private lemma norm_perronKernel_le {x σ t B : ℝ} (hx : 0 < x) (hB : 0 ≤ B)
+    (hz : contourPoint σ t ≠ 1 → ‖(riemannZeta (contourPoint σ t))⁻¹‖ ≤ B) :
+    ‖perronKernel x (contourPoint σ t)‖ ≤ x ^ σ * B * (σ ^ 2 + t ^ 2)⁻¹ := by
+  by_cases h : contourPoint σ t = 1
+  · rw [h, perronKernel, sub_self, zero_div, mul_zero, norm_zero]
+    positivity
+  rw [perronKernel_eq h, div_eq_mul_inv, mul_inv, norm_mul, norm_mul, norm_inv,
+    Complex.norm_cpow_eq_rpow_re_of_pos hx, contourPoint_re, norm_pow, Complex.sq_norm]
+  have hsq : Complex.normSq (contourPoint σ t) = σ ^ 2 + t ^ 2 := by
+    rw [contourPoint, Complex.normSq_add_mul_I]
+  rw [hsq, mul_comm ((σ ^ 2 + t ^ 2)⁻¹), ← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hz h) (by positivity))
+    (by positivity)
+
+private lemma perron_tail {f : ℝ → ℂ} {T K : ℝ} (hT : 0 < T)
+    (hf : ∀ t > T, ‖f t‖ ≤ K * (t ^ 2)⁻¹) :
+    ‖∫ t in Set.Ioi T, f t‖ ≤ K / T := by
+  have hn : (-2 : ℝ) < -1 := by norm_num
+  calc
+    _ ≤ ∫ t in Set.Ioi T, K * t ^ (-2 : ℝ) := by
+      refine norm_integral_le_of_norm_le ((integrableOn_Ioi_rpow_of_lt hn hT).const_mul K)
+        ((ae_restrict_mem measurableSet_Ioi).mono fun t ht => ?_)
+      rw [Real.rpow_neg (hT.trans ht).le, Real.rpow_two]
+      exact hf t ht
+    _ = _ := by
+      rw [integral_const_mul, integral_Ioi_rpow_of_lt hn hT,
+        show (-2 : ℝ) + 1 = -1 by norm_num, Real.rpow_neg hT.le, Real.rpow_one]
+      ring
+
+/-- Both discarded tails together, before multiplying by 1/(2π). -/
+theorem norm_perron_truncation_le {x c T : ℝ} (hx : 0 < x) (hc : 1 < c) (hT : 0 < T) :
+    ‖(∫ t : ℝ, perronKernel x (contourPoint c t)) -
+      ∫ t in -T..T, perronKernel x (contourPoint c t)‖ ≤
+        2 * (x ^ c * ‖riemannZeta c‖) / T := by
+  let f : ℝ → ℂ := fun t => perronKernel x (contourPoint c t)
+  let K := x ^ c * ‖riemannZeta c‖
+  have hc0 : 0 < c := by linarith
+  have hr (t : ℝ) : 1 < (contourPoint c t).re := by rwa [contourPoint_re]
+  have hb (t : ℝ) : ‖f t‖ ≤ K * (c ^ 2 + t ^ 2)⁻¹ := by
+    apply norm_perronKernel_le hx (norm_nonneg _)
+    intro _
+    simpa only [contourPoint_re] using norm_inv_zeta_le_of_one_lt_re (hr t)
+  have hcont : Continuous f := by
+    refine continuous_iff_continuousAt.mpr fun t => ?_
+    have hd := differentiableAt_perronKernel hx (lt_trans zero_lt_one (hr t))
+      (fun _ => riemannZeta_ne_zero_of_one_lt_re (hr t))
+    exact hd.continuousAt.comp (f := contourPoint c) (by unfold contourPoint; fun_prop)
+  have hi : Integrable f := ((integrable_inv_sq_add_sq hc0).const_mul K).mono'
+    hcont.aestronglyMeasurable (ae_of_all _ hb)
+  have hbound (t : ℝ) (ht : t ≠ 0) : ‖f t‖ ≤ K * (t ^ 2)⁻¹ :=
+    (hb t).trans (mul_le_mul_of_nonneg_left
+      (inv_anti₀ (sq_pos_of_ne_zero ht) (le_add_of_nonneg_left (sq_nonneg c))) (by unfold K; positivity))
+  have hp : ‖∫ t in Set.Ioi T, f t‖ ≤ K / T :=
+    perron_tail hT fun t ht => hbound t (hT.trans ht).ne'
+  have hm : ‖∫ t in Set.Iic (-T), f t‖ ≤ K / T := by
+    rw [← integral_comp_neg_Ioi]
+    refine perron_tail hT fun t ht => ?_
+    simpa only [neg_sq] using hbound (-t) (neg_ne_zero.mpr (hT.trans ht).ne')
+  have he : (∫ t, f t) - (∫ t in -T..T, f t) =
+      (∫ t in Set.Iic (-T), f t) + ∫ t in Set.Ioi T, f t := by
+    rw [← intervalIntegral.integral_Iic_sub_Iic (a := -T) (b := T) hi.integrableOn hi.integrableOn,
+      ← intervalIntegral.integral_Iic_add_Ioi (b := T) hi.integrableOn hi.integrableOn]
+    abel
+  change ‖(∫ t, f t) - (∫ t in -T..T, f t)‖ ≤ 2 * K / T
+  rw [he]
+  exact (norm_add_le _ _).trans ((add_le_add hm hp).trans_eq (by ring))
+
+/-! ### The finite rectangle (C24) -/
+
+/-- Input on the closed rectangle. At s = 1 the kernel already vanishes. -/
+def PerronRectangle (a c T B : ℝ) : Prop :=
+  ∀ σ ∈ Set.Icc a c, ∀ t ∈ Set.Icc (-T) T, contourPoint σ t ≠ 1 →
+    riemannZeta (contourPoint σ t) ≠ 0 ∧ ‖(riemannZeta (contourPoint σ t))⁻¹‖ ≤ B
+
+/-- Shift the truncated integral across the rectangle and bound the two horizontal sides. -/
+theorem norm_perron_shift_le {x a c T B : ℝ} (hx : 1 ≤ x) (ha : 0 < a) (hac : a ≤ c)
+    (hT : 0 < T) (hB : 0 ≤ B) (hz : PerronRectangle a c T B) :
+    ‖(∫ t in -T..T, perronKernel x (contourPoint c t)) -
+      ∫ t in -T..T, perronKernel x (contourPoint a t)‖ ≤
+        2 * (c - a) * x ^ c * B / T ^ 2 := by
+  have hx0 := zero_lt_one.trans_le hx
+  have ht : -T ≤ T := by linarith
+  let H (t : ℝ) := ∫ σ in a..c, perronKernel x (contourPoint σ t)
+  let V (σ : ℝ) := ∫ t in -T..T, perronKernel x (contourPoint σ t)
+  have he : H (-T) - H T + Complex.I • V c - Complex.I • V a = 0 := by
+    refine Complex.integral_boundary_rect_eq_zero_of_differentiableOn
+      (perronKernel x) ⟨a, -T⟩ ⟨c, T⟩ ?_
+    intro s hs
+    have hσ : s.re ∈ Set.uIcc a c := (Complex.mem_reProdIm.mp hs).1
+    have hy : s.im ∈ Set.uIcc (-T) T := (Complex.mem_reProdIm.mp hs).2
+    rw [Set.uIcc_of_le hac] at hσ
+    rw [Set.uIcc_of_le ht] at hy
+    apply DifferentiableAt.differentiableWithinAt
+    apply differentiableAt_perronKernel hx0 (ha.trans_le hσ.1)
+    have h := hz s.re hσ s.im hy
+    rw [show contourPoint s.re s.im = s by exact Complex.re_add_im s] at h
+    exact fun hn => (h hn).1
+  have hH (t : ℝ) (hy : t ∈ Set.Icc (-T) T) (hsq : t ^ 2 = T ^ 2) :
+      ‖H t‖ ≤ x ^ c * B * (T ^ 2)⁻¹ * (c - a) := by
+    rw [← abs_of_nonneg (sub_nonneg.mpr hac)]
+    apply intervalIntegral.norm_integral_le_of_norm_le_const
+    intro σ hσ
+    rw [Set.uIoc_of_le hac] at hσ
+    refine (norm_perronKernel_le hx0 hB (fun hn =>
+      (hz σ ⟨hσ.1.le, hσ.2⟩ t hy hn).2)).trans ?_
+    rw [hsq]
+    exact mul_le_mul (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le hx hσ.2) hB)
+      (inv_anti₀ (sq_pos_of_pos hT) (le_add_of_nonneg_left (sq_nonneg σ)))
+      (by positivity) (by positivity)
+  have hdiff : Complex.I • (V c - V a) = H T - H (-T) := by
+    rw [smul_sub]
+    apply sub_eq_zero.mp
+    calc
+      _ = H (-T) - H T + Complex.I • V c - Complex.I • V a := by abel
+      _ = 0 := he
+  change ‖V c - V a‖ ≤ _
+  calc
+    _ = ‖Complex.I • (V c - V a)‖ := by rw [norm_smul, Complex.norm_I, one_mul]
+    _ = ‖H T - H (-T)‖ := by rw [hdiff]
+    _ ≤ _ := (norm_sub_le _ _).trans ((add_le_add (hH T ⟨ht, le_rfl⟩ rfl)
+      (hH (-T) ⟨le_rfl, ht⟩ (neg_sq T))).trans_eq (by ring))
+
+/-- On the left edge integrate 1/(a²+t²) exactly before bounding by π/a. -/
+theorem norm_perron_left_le {x a c T B : ℝ} (hx : 0 < x) (ha : 0 < a) (hac : a ≤ c)
+    (hT : 0 < T) (hB : 0 ≤ B) (hz : PerronRectangle a c T B) :
+    ‖∫ t in -T..T, perronKernel x (contourPoint a t)‖ ≤ x ^ a * B * (Real.pi / a) := by
+  have ht : -T ≤ T := by linarith
+  calc
+    _ ≤ ∫ t in -T..T, x ^ a * B * (a ^ 2 + t ^ 2)⁻¹ := by
+      refine intervalIntegral.norm_integral_le_of_norm_le ht (ae_of_all _ fun t hy => ?_)
+        (((integrable_inv_sq_add_sq ha).const_mul _).intervalIntegrable)
+      exact norm_perronKernel_le hx hB (fun hn =>
+        (hz a ⟨le_rfl, hac⟩ t ⟨hy.1.le, hy.2⟩ hn).2)
+    _ ≤ _ := by
+      rw [intervalIntegral.integral_const_mul, integral_inv_sq_add_sq ha.ne', neg_div,
+        Real.arctan_neg, div_eq_inv_mul Real.pi]
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      linarith [Real.arctan_lt_pi_div_two (T / a)]
+
+/-- A finite-height estimate for M₁ with separate left, horizontal and tail contributions.
+The only zeta input on the shifted rectangle is the explicit hypothesis hz. -/
+theorem abs_mertensLog_le_rectangle {x a c T B : ℝ} (hx : 1 ≤ x) (ha : 0 < a)
+    (hac : a ≤ c) (hc : 1 < c) (hT : 0 < T) (hB : 0 ≤ B) (hz : PerronRectangle a c T B) :
+    |mertensLog x| ≤ (2 * Real.pi)⁻¹ *
+      (x ^ a * B * (Real.pi / a) + 2 * (c - a) * x ^ c * B / T ^ 2 +
+        2 * (x ^ c * ‖riemannZeta c‖) / T) := by
+  have hx0 := zero_lt_one.trans_le hx
+  have hk (t : ℝ) : perronKernel x (contourPoint c t) =
+      (x : ℂ) ^ contourPoint c t / (contourPoint c t ^ 2 * riemannZeta (contourPoint c t)) := by
+    apply perronKernel_eq
+    intro h
+    have hr := congrArg Complex.re h
+    rw [contourPoint_re, Complex.one_re] at hr
+    exact hc.ne hr.symm
+  rw [← Real.norm_eq_abs, ← Complex.norm_real, mertensLog_eq_contour hx0 hc]
+  simp_rw [← hk]
+  rw [norm_mul, norm_inv, norm_mul, Complex.norm_ofNat, Complex.norm_real,
+    Real.norm_of_nonneg Real.pi_pos.le]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  let V (σ : ℝ) := ∫ t in -T..T, perronKernel x (contourPoint σ t)
+  let W := ∫ t : ℝ, perronKernel x (contourPoint c t)
+  have htri (u v : ℂ) : ‖u‖ ≤ ‖v‖ + ‖u - v‖ := by
+    simpa only [show v + (u - v) = u by abel] using norm_add_le v (u - v)
+  exact (htri W (V c)).trans (add_le_add ((htri (V c) (V a)).trans
+    (add_le_add (norm_perron_left_le hx0 ha hac hT hB hz)
+      (norm_perron_shift_le hx ha hac hT hB hz))) (norm_perron_truncation_le hx0 hc hT))
+
+/-! ### Choosing the Perron line and height (C25) -/
+
+/-- Put c = 1 + 1/log x and T = exp u. If the width of the rectangle saves exp u
+and the two zeta majorants cost at most exp (u/2), the net saving is exp (u/2). -/
+theorem abs_mertensLog_le_of_perron_height {x a u : ℝ} (hx1 : 1 ≤ x)
+    (hx : 1 ≤ Real.log x)
+    (ha : 1 / 2 ≤ a) (hu : 0 ≤ u) (hw : u ≤ (1 - a) * Real.log x)
+    (hlog : Real.log x + 1 ≤ Real.exp (u / 2))
+    (hz : PerronRectangle a (1 + 1 / Real.log x) (Real.exp u) (Real.exp (u / 2))) :
+    |mertensLog x| ≤ (2 * Real.pi)⁻¹ * (2 * Real.pi + 6 * Real.exp 1) *
+      x * Real.exp (-(u / 2)) := by
+  let c := 1 + 1 / Real.log x
+  have hl : 0 < Real.log x := by linarith
+  have hx0 := zero_lt_one.trans_le hx1
+  have ha0 : 0 < a := by linarith
+  have ha1 : a ≤ 1 := by
+    by_contra! hn
+    exact (not_lt_of_ge (hu.trans hw)) (mul_neg_of_neg_of_pos (by linarith) hl)
+  have hc : 1 < c := lt_add_of_pos_right _ (by positivity)
+  have hc2 : c ≤ 2 := by
+    have h := (div_le_one hl).mpr hx
+    unfold c
+    linarith
+  have hζ : ‖riemannZeta c‖ ≤ Real.exp (u / 2) := by
+    have h := norm_zeta_le_of_one_lt_re (s := (c : ℂ)) (by rwa [Complex.ofReal_re])
+    rw [Complex.ofReal_re] at h
+    refine h.trans (le_trans (le_of_eq ?_) hlog)
+    unfold c
+    rw [add_sub_cancel_left]
+    field_simp
+  have hxc : x ^ c = x * Real.exp 1 := by
+    rw [Real.rpow_def_of_pos hx0, show Real.log x * c = Real.log x + 1 by
+      unfold c; rw [mul_add, mul_one, mul_one_div, div_self hl.ne'], Real.exp_add, Real.exp_log hx0]
+  have hxa : x ^ a ≤ x / Real.exp u := by
+    rw [Real.rpow_def_of_pos hx0, show x / Real.exp u = Real.exp (Real.log x - u) by
+      rw [Real.exp_sub, Real.exp_log hx0]]
+    exact Real.exp_le_exp.mpr (by linarith)
+  have hπ : Real.pi / a ≤ 2 * Real.pi := by
+    rw [div_le_iff₀ ha0]
+    nlinarith [Real.pi_pos]
+  have ht : Real.exp u ≤ Real.exp u ^ 2 := by
+    simpa only [sq] using le_mul_of_one_le_right (Real.exp_pos u).le (Real.one_le_exp hu)
+  have h := abs_mertensLog_le_rectangle hx1 ha0 (ha1.trans hc.le) hc (Real.exp_pos u)
+    (Real.exp_pos _).le hz
+  rw [hxc] at h
+  refine h.trans ?_
+  have hm : 2 * (c - a) * (x * Real.exp 1) * Real.exp (u / 2) / Real.exp u ^ 2 ≤
+      2 * 2 * (x * Real.exp 1) * Real.exp (u / 2) / Real.exp u := by
+    apply div_le_div₀ (by positivity) _ (Real.exp_pos u) ht
+    have : c - a ≤ 2 := by linarith
+    gcongr
+  have hratio : Real.exp (-(u / 2)) = Real.exp (u / 2) / Real.exp u := by
+    rw [← Real.exp_sub, show u / 2 - u = -(u / 2) by ring]
+  calc
+    _ ≤ (2 * Real.pi)⁻¹ *
+        (x / Real.exp u * Real.exp (u / 2) * (2 * Real.pi) +
+         2 * 2 * (x * Real.exp 1) * Real.exp (u / 2) / Real.exp u +
+         2 * (x * Real.exp 1 * Real.exp (u / 2)) / Real.exp u) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      refine add_le_add (add_le_add ?_ hm) ?_
+      · gcongr
+      · gcongr
+    _ = _ := by rw [hratio]; ring
+
+/-- The same rectangle works at x and x exp(h), since the latter right edge
+moves left. One extra unit in the logarithmic budget covers the second point. -/
+theorem abs_mertens_le_of_perron_height {x a u : ℝ} (hx1 : 1 ≤ x)
+    (hx : 1 ≤ Real.log x) (ha : 1 / 2 ≤ a) (hu : 0 ≤ u)
+    (hw : u ≤ (1 - a) * Real.log x) (hlog : Real.log x + 2 ≤ Real.exp (u / 2))
+    (hz : PerronRectangle a (1 + 1 / Real.log x) (Real.exp u) (Real.exp (u / 2))) :
+    |(mertens ⌊x⌋₊ : ℝ)| ≤
+      (4 * ((2 * Real.pi)⁻¹ * (2 * Real.pi + 6 * Real.exp 1)) + 3) *
+        x * Real.exp (-(u / 4)) := by
+  let h := Real.exp (-(u / 4))
+  let y := x * Real.exp h
+  let K := (2 * Real.pi)⁻¹ * (2 * Real.pi + 6 * Real.exp 1)
+  have hK : 0 ≤ K := by unfold K; positivity
+  have hx0 := zero_lt_one.trans_le hx1
+  have hh : 0 < h := Real.exp_pos _
+  have hh1 : h ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+  have hinc : Real.exp h - 1 ≤ 2 * h := by
+    have he := Real.abs_exp_sub_one_le (x := h) (by rwa [abs_of_pos hh])
+    rw [abs_of_pos hh] at he
+    exact (le_abs_self _).trans he
+  have hy : x ≤ y := le_mul_of_one_le_right hx0.le (Real.one_le_exp hh.le)
+  have hy3 : y ≤ x * 3 := mul_le_mul_of_nonneg_left (show Real.exp h ≤ 3 by linarith) hx0.le
+  have hly : Real.log y = Real.log x + h := by
+    rw [show y = x * Real.exp h by rfl, Real.log_mul hx0.ne' (Real.exp_pos _).ne', Real.log_exp]
+  have hxy : Real.log x ≤ Real.log y := by linarith
+  have hl : 0 < Real.log x := by linarith
+  have ha1 : a ≤ 1 := by
+    by_contra! hn
+    exact (not_lt_of_ge (hu.trans hw)) (mul_neg_of_neg_of_pos (by linarith) hl)
+  have hzy : PerronRectangle a (1 + 1 / Real.log y) (Real.exp u) (Real.exp (u / 2)) := by
+    intro σ hσ
+    exact hz σ ⟨hσ.1, hσ.2.trans (add_le_add le_rfl (one_div_le_one_div_of_le hl hxy))⟩
+  have hw' := hw.trans (mul_le_mul_of_nonneg_left hxy (sub_nonneg.mpr ha1))
+  have hsq : Real.exp (-(u / 2)) = h ^ 2 := by
+    unfold h
+    rw [sq, ← Real.exp_add]
+    congr 1
+    ring
+  have hmx : |mertensLog x| ≤ K * x * h ^ 2 := by
+    rw [← hsq]
+    exact abs_mertensLog_le_of_perron_height hx1 hx ha hu hw (by linarith) hz
+  have hmy : |mertensLog y| ≤ K * (x * 3) * h ^ 2 := by
+    rw [← hsq]
+    refine (abs_mertensLog_le_of_perron_height (hx1.trans hy) (hx.trans hxy) ha hu hw'
+      (by linarith) hzy).trans ?_
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hy3 hK) (Real.exp_pos _).le
+  have hmain : (|mertensLog y| + |mertensLog x|) / h ≤ 4 * K * x * h := by
+    rw [div_le_iff₀ hh]
+    exact (add_le_add hmy hmx).trans_eq (by ring)
+  have hone : 1 ≤ x * h := by
+    have hu' : u ≤ Real.log x := hw.trans (mul_le_of_le_one_left hl.le (by linarith))
+    calc
+      1 ≤ Real.exp (Real.log x + -(u / 4)) := Real.one_le_exp (by linarith)
+      _ = x * h := by rw [Real.exp_add, Real.exp_log hx0]
+  refine (abs_mertens_le_mertensLog hx0 hh).trans ?_
+  change (|mertensLog y| + |mertensLog x|) / h + x * (Real.exp h - 1) + 1 ≤ (4 * K + 3) * x * h
+  exact (add_le_add (add_le_add hmain (mul_le_mul_of_nonneg_left hinc hx0.le)) hone).trans_eq
+    (by ring)
 
 end Perron
 

@@ -1361,7 +1361,7 @@ private lemma term_one_ofReal (B : ℝ) (n : ℕ) :
       Real.norm_of_nonneg (show (0 : ℝ) ≤ 1 / (n : ℝ) ^ B by positivity)]
 
 /-- `∑_{n ≥ 1} n^(−B) = ‖ζ(B)‖` for real `B > 1`. -/
-private lemma tsum_norm_term_one {B : ℝ} (hB : 1 < B) :
+theorem tsum_norm_term_one {B : ℝ} (hB : 1 < B) :
     ∑' n, ‖LSeries.term 1 (B : ℂ) n‖ = ‖riemannZeta B‖ := by
   have hB' : 1 < (B : ℂ).re := by rwa [Complex.ofReal_re]
   rw [← LSeries_one_eq_riemannZeta hB', LSeries, tsum_congr (term_one_ofReal B),
