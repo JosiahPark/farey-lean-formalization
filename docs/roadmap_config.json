@@ -227,15 +227,26 @@
     [
       [
         "Gaussian integral",
-        "Justify Mellin inversion and Gaussian smoothing for V, including the integrable majorants.",
+        "For X > 0, prove the absolutely convergent smoothed cutoff series and Mellin contour formula on every line Re s = c > 1. For A ≥ 1, bound |V*(X)| by X^A exp(A²/2).",
         "B4",
-        "Gaussian"
+        "Gaussian",
+        "smoothV_majorant",
+        "smoothV_hasSum",
+        "integrable_smoothIntegrand",
+        "smoothV_eq_contour"
       ],
       [
         "Truncation error",
-        "Bound the errors from replacing the reciprocal zeta factor by the finite Möbius polynomial and truncating the contour.",
+        "Lean proves the Gaussian cutoff bound, the three-term decomposition of ζ(s+1)/ζ(s) and the exponent identity for the omitted square. Bound the omitted sum and linear term, shift the quadratic contour with its residue and estimate its vertical tail.",
         "C1",
-        "Gaussian"
+        "Gaussian",
+        {
+          "support": [
+            "smoothB_majorant",
+            "zeta_reciprocal_split",
+            "omitted_square_exponent"
+          ]
+        }
       ],
       [
         "Theorem 3.1",
