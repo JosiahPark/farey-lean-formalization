@@ -174,7 +174,8 @@ theorem mem_closedNodes_iff_reduced (n : ℕ) (q : ℚ) :
     have he : (q.num.natAbs : ℚ) / q.den = q := by
       rw [show (q.num.natAbs : ℚ) = (q.num : ℚ) by
         have h : (q.num.natAbs : ℤ) = q.num := by omega
-        exact_mod_cast h, Rat.num_div_den]
+        simpa only [Int.cast_natCast] using congrArg (fun z : ℤ => (z : ℚ)) h,
+        Rat.num_div_den]
     have hden : (0 : ℚ) < q.den := by exact_mod_cast q.den_pos
     refine ⟨q.num.natAbs,q.den,q.den_pos,hd,?_,q.reduced,he.symm⟩
     have hb := (div_le_one hden).mp (he.le.trans h1)
