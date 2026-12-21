@@ -15,3 +15,4 @@ import Farey.Landau
 import Farey.Gaussian
 import Farey.Strip
 import Farey.Contour
+import Farey.MeanSquare
