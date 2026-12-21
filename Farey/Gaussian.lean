@@ -38,7 +38,6 @@ theorem smoothV_majorant {X A : ℝ} (hX : 0 < X) (hA : 1 ≤ A) :
   change X ^ A * mgf id (gaussianReal 0 1) A ≤ _
   simp [mgf_id_gaussianReal]
 
-
 /-- Gaussian smoothing of the cutoff in the sum over j. -/
 def smoothB (v : ℝ) : ℝ := ∫ z, cutoffB (v * Real.exp (-z)) ∂gaussianReal 0 1
 
@@ -145,6 +144,7 @@ private lemma log_mellin {s : ℂ} (hs : 1 < s.re) :
       (fun v _ => (Real.hasDerivAt_exp v).hasDerivWithinAt) Real.exp_injective.injOn,
     setIntegral_univ]
   refine integral_congr_ae (ae_of_all _ fun v => ?_)
+  dsimp only
   rw [abs_of_pos (Real.exp_pos v), Complex.real_smul, Complex.cpow_def_of_ne_zero
     (Complex.ofReal_ne_zero.mpr (Real.exp_pos v).ne'), ← Complex.ofReal_log (Real.exp_pos v).le,
     Real.log_exp, Complex.ofReal_exp]
@@ -218,6 +218,44 @@ theorem smoothV_eq_contour {X c : ℝ} (hX : 0 < X) (hc : 1 < c) :
   rw [← integral_add_right_eq_self (fun v => gaussianPDFReal 0 1 (v - Real.log X) •
     (signedV (Real.exp v) : ℂ)) (Real.log X)]
   simp_rw [add_sub_cancel_right, Real.exp_add, Real.exp_log hX, mul_comm _ X]
+
+/-- C2. Gaussian cutoff bound for the omitted square in Section 3. -/
+theorem smoothB_majorant {v A : ℝ} (hv : 0 < v) (hA : 0 ≤ A) :
+    |smoothB v| ≤ v ^ (-A) * Real.exp (A ^ 2 / 2) := by
+  have hi : Integrable (fun z => v ^ (-A) * Real.exp (A * z)) (gaussianReal 0 1) :=
+    (integrable_exp_mul_gaussianReal A).const_mul _
+  have h (z : ℝ) : ‖cutoffB (v * Real.exp (-z))‖ ≤ v ^ (-A) * Real.exp (A * z) := by
+    rw [Real.norm_eq_abs, abs_of_nonneg (cutoffB_nonneg _)]
+    by_cases hz : 1 ≤ v * Real.exp (-z)
+    · rw [cutoffB_eq_zero hz]
+      positivity
+    have hlt := lt_of_not_ge hz
+    rw [Real.exp_neg, ← div_eq_mul_inv, div_lt_one (Real.exp_pos z)] at hlt
+    have hl := Real.log_lt_log hv hlt
+    rw [Real.log_exp] at hl
+    rw [Real.rpow_def_of_pos hv, ← Real.exp_add]
+    exact (cutoffB_le_one _).trans (Real.one_le_exp_iff.mpr (by nlinarith))
+  rw [smoothB, ← Real.norm_eq_abs]
+  refine (norm_integral_le_of_norm_le hi (ae_of_all _ h)).trans ?_
+  rw [integral_const_mul]
+  change v ^ (-A) * mgf id (gaussianReal 0 1) A ≤ _
+  simp [mgf_id_gaussianReal]
+
+/-- C2. The linear, quadratic and omitted-square terms for any polynomial value D. -/
+theorem zeta_reciprocal_split {s : ℂ} (hs : 1 < s.re) (D : ℂ) :
+    riemannZeta (s + 1) / riemannZeta s =
+      2 * riemannZeta (s + 1) * D - riemannZeta (s + 1) * riemannZeta s * D ^ 2 +
+      riemannZeta (s + 1) * riemannZeta s * ((riemannZeta s)⁻¹ - D) ^ 2 := by
+  have h := riemannZeta_ne_zero_of_one_lt_re hs
+  field_simp
+  ring
+
+/-- C2. Completing the square at the canonical cutoff d = (r + 1)/2 + h. -/
+theorem omitted_square_exponent (r h : ℝ) :
+    let d := (r + 1) / 2 + h
+    r ^ 2 + 2 * d - 2 * d ^ 2 = r ^ 2 / 2 + 1 / 2 - 2 * r * h - 2 * h ^ 2 := by
+  dsimp
+  ring
 
 end
 end Farey
