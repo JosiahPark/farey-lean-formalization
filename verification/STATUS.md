@@ -1,8 +1,8 @@
 # Lean verification report
 
-**149 public theorems audited** across 15 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**157 public theorems audited** across 15 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**23 of 40 work items verified** · 7 ready · 10 waiting · [Checklist](../ROADMAP.md)
+**24 of 43 work items verified** · 7 ready · 12 waiting · [Checklist](../ROADMAP.md)
 
 **4 of 17 paper results verified** · 8 partial · 5 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -15,7 +15,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
-| [Gaussian.lean](../Farey/Gaussian.lean) | 11 |
+| [Gaussian.lean](../Farey/Gaussian.lean) | 19 |
 | [Landau.lean](../Farey/Landau.lean) | 6 |
 | [Mellin.lean](../Farey/Mellin.lean) | 27 |
 | [Nodes.lean](../Farey/Nodes.lean) | 11 |
@@ -54,17 +54,25 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.abs_fareyf_le](../Farey/Divisor.lean#L228) | Classical.choice, Quot.sound, propext |
 | [Farey.weight_le_one](../Farey/Divisor.lean#L245) | Classical.choice, Quot.sound, propext |
 | [Farey.inv_zeta_two_le_weight](../Farey/Divisor.lean#L263) | Classical.choice, Quot.sound, propext |
-| [Farey.smoothV_majorant](../Farey/Gaussian.lean#L21) | Classical.choice, Quot.sound, propext |
-| [Farey.smoothV_hasSum](../Farey/Gaussian.lean#L70) | Classical.choice, Quot.sound, propext |
-| [Farey.integrable_smoothIntegrand](../Farey/Gaussian.lean#L203) | Classical.choice, Quot.sound, propext |
-| [Farey.smoothV_eq_contour](../Farey/Gaussian.lean#L209) | Classical.choice, Quot.sound, propext |
-| [Farey.smoothB_majorant](../Farey/Gaussian.lean#L223) | Classical.choice, Quot.sound, propext |
-| [Farey.zeta_reciprocal_split](../Farey/Gaussian.lean#L245) | Classical.choice, Quot.sound, propext |
-| [Farey.omitted_square_exponent](../Farey/Gaussian.lean#L254) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_perronWeight_le](../Farey/Gaussian.lean#L295) | Classical.choice, Quot.sound, propext |
-| [Farey.smoothB_eq_contour](../Farey/Gaussian.lean#L427) | Classical.choice, Quot.sound, propext |
-| [Farey.integrable_perronIntegrand](../Farey/Gaussian.lean#L445) | Classical.choice, Quot.sound, propext |
-| [Farey.smoothB_series_eq_contour](../Farey/Gaussian.lean#L473) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothV_majorant](../Farey/Gaussian.lean#L22) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothV_hasSum](../Farey/Gaussian.lean#L71) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_smoothIntegrand](../Farey/Gaussian.lean#L204) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothV_eq_contour](../Farey/Gaussian.lean#L210) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothB_majorant](../Farey/Gaussian.lean#L224) | Classical.choice, Quot.sound, propext |
+| [Farey.zeta_reciprocal_split](../Farey/Gaussian.lean#L246) | Classical.choice, Quot.sound, propext |
+| [Farey.omitted_square_exponent](../Farey/Gaussian.lean#L255) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_perronWeight_le](../Farey/Gaussian.lean#L296) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothB_eq_contour](../Farey/Gaussian.lean#L428) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_perronIntegrand](../Farey/Gaussian.lean#L446) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothB_series_eq_contour](../Farey/Gaussian.lean#L474) | Classical.choice, Quot.sound, propext |
+| [Farey.cutoffB_anti](../Farey/Gaussian.lean#L558) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothB_nonneg](../Farey/Gaussian.lean#L570) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothB_anti](../Farey/Gaussian.lean#L584) | Classical.choice, Quot.sound, propext |
+| [Farey.summable_linearB](../Farey/Gaussian.lean#L592) | Classical.choice, Quot.sound, propext |
+| [Farey.linearB_nonneg](../Farey/Gaussian.lean#L616) | Classical.choice, Quot.sound, propext |
+| [Farey.linearB_anti](../Farey/Gaussian.lean#L620) | Classical.choice, Quot.sound, propext |
+| [Farey.linearB_le](../Farey/Gaussian.lean#L733) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_linear_term_le](../Farey/Gaussian.lean#L788) | Classical.choice, Quot.sound, propext |
 | [Farey.laplace_singular_at_abscissa](../Farey/Landau.lean#L52) | Classical.choice, Quot.sound, propext |
 | [Farey.laplace_abscissa_le_of_regular](../Farey/Landau.lean#L121) | Classical.choice, Quot.sound, propext |
 | [Farey.sampled_singular_at_abscissa](../Farey/Landau.lean#L161) | Classical.choice, Quot.sound, propext |
