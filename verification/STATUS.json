@@ -1312,7 +1312,7 @@
     ]
   },
   "mertensLog_sub_eq": {
-    "source": "Farey/Mertens.lean#L55",
+    "source": "Farey/Mertens.lean#L78",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1320,7 +1320,7 @@
     ]
   },
   "abs_mertensLog_window_le": {
-    "source": "Farey/Mertens.lean#L77",
+    "source": "Farey/Mertens.lean#L100",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1328,7 +1328,55 @@
     ]
   },
   "abs_mertens_le_mertensLog": {
-    "source": "Farey/Mertens.lean#L114",
+    "source": "Farey/Mertens.lean#L137",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "logCut_div": {
+    "source": "Farey/Mertens.lean#L183",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mellin_logCut": {
+    "source": "Farey/Mertens.lean#L211",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrable_cpow_div_sq": {
+    "source": "Farey/Mertens.lean#L271",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "logCut_eq_contour": {
+    "source": "Farey/Mertens.lean#L305",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "max_log_eq_contour": {
+    "source": "Farey/Mertens.lean#L338",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mertensLog_eq_contour": {
+    "source": "Farey/Mertens.lean#L372",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
