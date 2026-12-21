@@ -465,7 +465,7 @@
       ],
       [
         "Mertens bound from a zero-free region",
-        "Assume C22. Choose u proportional to (log x)^(3/5)(log log x)^(−1/5) so the zero-free region supplies the rectangle in C25. Check the width and growth conditions for all sufficiently large x. Apply the resulting estimate for M₁ at x and x exp(h), then use C19 with exponentially small h to deduce VinogradovKorobovMertens.",
+        "Assume C22. For all sufficiently large x, choose u proportional to (log x)^(3/5)(log log x)^(−1/5) and a ≥ 1/2 so the region gives the C25 rectangle with u ≤ (1−a)log x and log x + 2 ≤ exp(u/2). Apply the bound for M from C25 and absorb the finite initial range into the constant in VinogradovKorobovMertens.",
         "C17 C19 C25",
         "Mertens"
       ],
@@ -495,11 +495,12 @@
         "abs_mertensLog_le_rectangle"
       ],
       [
-        "Exponential saving for M₁",
-        "Set c = 1 + 1/log x, T = exp u and B = exp(u/2) in C24. If x ≥ e, a ≥ 1/2, 0 ≤ u ≤ (1−a)log x and 1 + log x ≤ B, the rectangle hypothesis gives |M₁(x)| ≤ (1 + 3e/π) x exp(−u/2). C21 still has to choose u from the zero-free region and remove the smoothing.",
-        "C6 C24",
+        "Exponential saving for M₁ and M",
+        "Set c = 1 + 1/log x, T = exp u and B = exp(u/2) in C24. If x ≥ e, a ≥ 1/2, 0 ≤ u ≤ (1−a)log x and 1 + log x ≤ B, the rectangle hypothesis gives |M₁(x)| ≤ (1 + 3e/π) x exp(−u/2). With 2 + log x ≤ B the same rectangle works at x exp(h), h = exp(−u/4), giving |M(x)| ≤ (7 + 12e/π) x exp(−u/4) by C19.",
+        "C6 C19 C24",
         "Mertens",
-        "abs_mertensLog_le_of_perron_height"
+        "abs_mertensLog_le_of_perron_height",
+        "abs_mertens_le_of_perron_height"
       ]
     ]
   ],

@@ -16,7 +16,7 @@ function M(t) = ∑_{n ≤ t} μ(n). In this repository that bound is item C18, 
 
 * C19 (this file): logarithmic smoothing, an elementary inequality;
 * C20 (this file): the absolutely convergent Perron formula for the smoothed function M₁;
-* C21 takes the C22 region as input and must choose the height and remove the smoothing.
+* C21 takes the C22 region as input and must choose the height and handle small orders.
 * C23–C25 (this file) give truncation, the finite rectangle and a decay estimate.
 * C22: the Vinogradov–Korobov zero-free region with the bound for 1/ζ there.
 
@@ -61,7 +61,8 @@ The two tails cost at most 2 x^c |ζ(c)|/T before normalization. On a zero-free 
 with reciprocal bounded by B away from 1, the regularized kernel is holomorphic even
 at 1. The left and horizontal edges cost at most π x^a B/a and 2(c−a)x^c B/T².
 For T = exp u, the conditions in `abs_mertensLog_le_of_perron_height` give exponential
-saving. The choice of u from the Vinogradov–Korobov region and the deduction for M
+saving. At log x + 2 ≤ exp (u/2), C19 then gives |M(x)| ≤ (7 + 12e/π) x exp (−u/4).
+The choice of u from the Vinogradov–Korobov region and the finite initial range
 (C21), the region itself (C22) and the unconditional Mertens estimate (C18) remain open.
 -/
 
@@ -473,7 +474,7 @@ theorem norm_inv_zeta_le_of_one_lt_re {s : ℂ} (hs : 1 < s.re) :
   rw [LSeries.norm_term_eq, LSeries.norm_term_eq, Complex.ofReal_re]
   by_cases hn : n = 0
   · simp [hn]
-  simp only [if_neg hn, Pi.one_apply, norm_one]
+  simp only [ite_eq_right hn, Pi.one_apply, norm_one]
   apply div_le_div_of_nonneg_right _ (by positivity)
   rw [Complex.norm_intCast]
   exact_mod_cast ArithmeticFunction.abs_moebius_le_one
@@ -734,6 +735,65 @@ theorem abs_mertensLog_le_of_perron_height {x a u : ℝ} (hx1 : 1 ≤ x)
       · gcongr
       · gcongr
     _ = _ := by rw [hratio]; ring
+
+/-- The same rectangle works at x and x exp(h), since the latter right edge
+moves left. One extra unit in the logarithmic budget covers the second point. -/
+theorem abs_mertens_le_of_perron_height {x a u : ℝ} (hx1 : 1 ≤ x)
+    (hx : 1 ≤ Real.log x) (ha : 1 / 2 ≤ a) (hu : 0 ≤ u)
+    (hw : u ≤ (1 - a) * Real.log x) (hlog : Real.log x + 2 ≤ Real.exp (u / 2))
+    (hz : PerronRectangle a (1 + 1 / Real.log x) (Real.exp u) (Real.exp (u / 2))) :
+    |(mertens ⌊x⌋₊ : ℝ)| ≤
+      (4 * ((2 * Real.pi)⁻¹ * (2 * Real.pi + 6 * Real.exp 1)) + 3) *
+        x * Real.exp (-(u / 4)) := by
+  let h := Real.exp (-(u / 4))
+  let y := x * Real.exp h
+  let K := (2 * Real.pi)⁻¹ * (2 * Real.pi + 6 * Real.exp 1)
+  have hK : 0 ≤ K := by unfold K; positivity
+  have hx0 := zero_lt_one.trans_le hx1
+  have hh : 0 < h := Real.exp_pos _
+  have hh1 : h ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+  have hinc : Real.exp h - 1 ≤ 2 * h := by
+    have he := Real.abs_exp_sub_one_le (x := h) (by rwa [abs_of_pos hh])
+    rw [abs_of_pos hh] at he
+    exact (le_abs_self _).trans he
+  have hy : x ≤ y := le_mul_of_one_le_right hx0.le (Real.one_le_exp hh.le)
+  have hy3 : y ≤ x * 3 := mul_le_mul_of_nonneg_left (show Real.exp h ≤ 3 by linarith) hx0.le
+  have hly : Real.log y = Real.log x + h := by
+    rw [show y = x * Real.exp h by rfl, Real.log_mul hx0.ne' (Real.exp_pos _).ne', Real.log_exp]
+  have hxy : Real.log x ≤ Real.log y := by linarith
+  have hl : 0 < Real.log x := by linarith
+  have ha1 : a ≤ 1 := by
+    by_contra! hn
+    exact (not_lt_of_ge (hu.trans hw)) (mul_neg_of_neg_of_pos (by linarith) hl)
+  have hzy : PerronRectangle a (1 + 1 / Real.log y) (Real.exp u) (Real.exp (u / 2)) := by
+    intro σ hσ
+    exact hz σ ⟨hσ.1, hσ.2.trans (add_le_add le_rfl (one_div_le_one_div_of_le hl hxy))⟩
+  have hw' := hw.trans (mul_le_mul_of_nonneg_left hxy (sub_nonneg.mpr ha1))
+  have hsq : Real.exp (-(u / 2)) = h ^ 2 := by
+    unfold h
+    rw [sq, ← Real.exp_add]
+    congr 1
+    ring
+  have hmx : |mertensLog x| ≤ K * x * h ^ 2 := by
+    rw [← hsq]
+    exact abs_mertensLog_le_of_perron_height hx1 hx ha hu hw (by linarith) hz
+  have hmy : |mertensLog y| ≤ K * (x * 3) * h ^ 2 := by
+    rw [← hsq]
+    refine (abs_mertensLog_le_of_perron_height (hx1.trans hy) (hx.trans hxy) ha hu hw'
+      (by linarith) hzy).trans ?_
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hy3 hK) (Real.exp_pos _).le
+  have hmain : (|mertensLog y| + |mertensLog x|) / h ≤ 4 * K * x * h := by
+    rw [div_le_iff₀ hh]
+    exact (add_le_add hmy hmx).trans_eq (by ring)
+  have hone : 1 ≤ x * h := by
+    have hu' : u ≤ Real.log x := hw.trans (mul_le_of_le_one_left hl.le (by linarith))
+    calc
+      1 ≤ Real.exp (Real.log x + -(u / 4)) := Real.one_le_exp (by linarith)
+      _ = x * h := by rw [Real.exp_add, Real.exp_log hx0]
+  refine (abs_mertens_le_mertensLog hx0 hh).trans ?_
+  change (|mertensLog y| + |mertensLog x|) / h + x * (Real.exp h - 1) + 1 ≤ (4 * K + 3) * x * h
+  exact (add_le_add (add_le_add hmain (mul_le_mul_of_nonneg_left hinc hx0.le)) hone).trans_eq
+    (by ring)
 
 end Perron
 
