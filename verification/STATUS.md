@@ -1,6 +1,6 @@
 # Lean verification report
 
-**258 public theorems audited** across 19 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**263 public theorems audited** across 19 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
 **39 of 55 work items verified** · 6 ready · 10 waiting · [Checklist](../ROADMAP.md)
 
@@ -16,12 +16,12 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
-| [Gaussian.lean](../Farey/Gaussian.lean) | 62 |
+| [Gaussian.lean](../Farey/Gaussian.lean) | 65 |
 | [Landau.lean](../Farey/Landau.lean) | 6 |
 | [MeanSquare.lean](../Farey/MeanSquare.lean) | 15 |
 | [Mellin.lean](../Farey/Mellin.lean) | 27 |
 | [Mertens.lean](../Farey/Mertens.lean) | 3 |
-| [Nodes.lean](../Farey/Nodes.lean) | 11 |
+| [Nodes.lean](../Farey/Nodes.lean) | 13 |
 | [Parseval.lean](../Farey/Parseval.lean) | 18 |
 | [Poles.lean](../Farey/Poles.lean) | 9 |
 | [Positivity.lean](../Farey/Positivity.lean) | 2 |
@@ -149,6 +149,9 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.reconstruction_of_mertensDecay](../Farey/Gaussian.lean#L2376) | Classical.choice, Quot.sound, propext |
 | [Farey.mertensDecay_of_vinogradovKorobov](../Farey/Gaussian.lean#L2507) | Classical.choice, Quot.sound, propext |
 | [Farey.reconstruction_of_vinogradovKorobov](../Farey/Gaussian.lean#L2563) | Classical.choice, Quot.sound, propext |
+| [Farey.criticalI_le_quadJ](../Farey/Gaussian.lean#L2573) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_quadJ_add_smoothV_div_le_max](../Farey/Gaussian.lean#L2580) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_reconstruction_le_max](../Farey/Gaussian.lean#L2592) | Classical.choice, Quot.sound, propext |
 | [Farey.laplace_singular_at_abscissa](../Farey/Landau.lean#L52) | Classical.choice, Quot.sound, propext |
 | [Farey.laplace_abscissa_le_of_regular](../Farey/Landau.lean#L121) | Classical.choice, Quot.sound, propext |
 | [Farey.sampled_singular_at_abscissa](../Farey/Landau.lean#L161) | Classical.choice, Quot.sound, propext |
@@ -211,6 +214,8 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.grid_sum](../Farey/Nodes.lean#L137) | Classical.choice, Quot.sound, propext |
 | [Farey.positiveNodes_card_pos](../Farey/Nodes.lean#L152) | Classical.choice, Quot.sound, propext |
 | [Farey.farey_reflection_sum](../Farey/Nodes.lean#L160) | Classical.choice, Quot.sound, propext |
+| [Farey.mem_closedNodes_iff_reduced](../Farey/Nodes.lean#L167) | Classical.choice, Quot.sound, propext |
+| [Farey.closedNodes_card_eq](../Farey/Nodes.lean#L193) | Classical.choice, Quot.sound, propext |
 | [Farey.saw_add_natCast](../Farey/Parseval.lean#L31) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_saw_le](../Farey/Parseval.lean#L34) | Classical.choice, Quot.sound, propext |
 | [Farey.measurable_saw](../Farey/Parseval.lean#L40) | Classical.choice, Quot.sound, propext |

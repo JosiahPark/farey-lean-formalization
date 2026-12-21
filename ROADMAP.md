@@ -1,8 +1,12 @@
-# Farey verification roadmap
+# Farey sequences · Lean formalization roadmap
 
 [Map](docs/roadmap.svg) · [Interactive dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph) · [Full SVG](docs/dependencies.svg) · [Paper · arXiv:2612.25953v1](https://arxiv.org/abs/2612.25953v1)
 
-**258 public theorems audited** across 19 modules · [Axiom report](verification/STATUS.md)
+The Farey sequence of order n lists the reduced fractions in [0, 1] with denominator at most n. The discrepancy uses the positive nodes, including 1 and omitting 0.
+
+Follow [the ordered nodes](https://josiahpark.github.io/farey-lean-formalization/#A5) to [the quadratic identity](https://josiahpark.github.io/farey-lean-formalization/#L21), then explore [Gaussian reconstruction](https://josiahpark.github.io/farey-lean-formalization/#T31), [sparse sampling](https://josiahpark.github.io/farey-lean-formalization/#T43) or [the weak Mertens equivalence](https://josiahpark.github.io/farey-lean-formalization/#T71).
+
+**263 public theorems audited** across 19 modules · [Axiom report](verification/STATUS.md)
 
 **39 of 55 work items verified** · 6 ready · 10 waiting
 
@@ -22,8 +26,8 @@
   - Needs no earlier item · [cell_error](Farey/Discrepancy.lean#L26)
 - [x] **A4 · Cancellation** — Assuming both node sums equal (m+1)/2, the sum of aₖ − k/m vanishes.
   - Needs no earlier item · [reflection_sum](Farey/Discrepancy.lean#L33)
-- [x] **A5 · Farey reflection** — Construct the ordered reduced nodes of order n, omit zero and retain one. Prove the two sum hypotheses of A4 from reflection and the arithmetic series.
-  - Needs no earlier item · [positiveNodes_sum](Farey/Nodes.lean#L76), [node_sum](Farey/Nodes.lean#L114), [grid_sum](Farey/Nodes.lean#L137), [farey_reflection_sum](Farey/Nodes.lean#L160)
+- [x] **A5 · Farey reflection** — The order-n Farey sequence lists reduced fractions a/d in [0,1] with 1 ≤ d ≤ n. Removing 0/1 leaves m positive nodes. Reflection and the arithmetic series give the two sums needed for cancellation.
+  - Needs no earlier item · [mem_closedNodes_iff_reduced](Farey/Nodes.lean#L167), [closedNodes_card_eq](Farey/Nodes.lean#L193), [mem_positiveNodes](Farey/Nodes.lean#L43), [positiveNodes_sum](Farey/Nodes.lean#L76), [node_sum](Farey/Nodes.lean#L114), [grid_sum](Farey/Nodes.lean#L137), [farey_reflection_sum](Farey/Nodes.lean#L160)
 - [x] **A6 · Transport formula** — Equation (1.1). The monotone plan attains the least squared cost E(n)/m + 1/(3m²) over split Borel couplings with the prescribed marginals.
   - Needs A3 A4 A5 · [integrate_cell](Farey/Transport.lean#L11), [farey_cell_cost](Farey/Transport.lean#L23), [price_step](Farey/Transport.lean#L46), [cell_minimum](Farey/Transport.lean#L53), [node_strict](Farey/Transport.lean#L90), [diagonal_eval](Farey/Transport.lean#L120), [diagonal_admissible](Farey/Transport.lean#L131), [monotone_optimal](Farey/Transport.lean#L141), [transport_formula](Farey/Transport.lean#L163)
 
@@ -59,7 +63,7 @@
 - [x] **C1 · Gaussian integral** — For X > 0, prove the absolutely convergent smoothed cutoff series and Mellin contour formula on every line Re s = c > 1. For A ≥ 1, bound |V*(X)| by X^A exp(A²/2).
   - Needs B4 · [smoothV_majorant](Farey/Gaussian.lean#L24), [smoothV_hasSum](Farey/Gaussian.lean#L73), [integrable_smoothIntegrand](Farey/Gaussian.lean#L206), [smoothV_eq_contour](Farey/Gaussian.lean#L212)
 - [x] **C2 · Truncation error** — Combine the omitted square, the linear term and the shifted quadratic contour: for X ≥ 1, A > 1, integers H ≥ 1, T > 0 and |M(n)| ≤ K for n ≤ H, |J_{H,T}(X) + V*(X)/√X| ≤ (2(log X + 2)K + ζ(A)ζ(A+1)e^(A²/2)X^A H^(2(1−A))/(A−1)²)/√X + 20 H e^(−T²/2)/T. Lean also proves the Gaussian cutoff bound, the three-term decomposition of ζ(s+1)/ζ(s) and the exponent identity for the omitted square.
-  - Needs C1 C4 C5 C6 C7 · [smoothB_majorant](Farey/Gaussian.lean#L226), [zeta_reciprocal_split](Farey/Gaussian.lean#L248), [omitted_square_exponent](Farey/Gaussian.lean#L257), [smoothV_add_quadJ_eq](Farey/Gaussian.lean#L1775), [norm_smoothV_add_quadJ_le](Farey/Gaussian.lean#L1788), [abs_quadJ_add_smoothV_div_le](Farey/Gaussian.lean#L1816)
+  - Needs C1 C4 C5 C6 C7 · [smoothB_majorant](Farey/Gaussian.lean#L226), [zeta_reciprocal_split](Farey/Gaussian.lean#L248), [omitted_square_exponent](Farey/Gaussian.lean#L257), [smoothV_add_quadJ_eq](Farey/Gaussian.lean#L1775), [norm_smoothV_add_quadJ_le](Farey/Gaussian.lean#L1788), [abs_quadJ_add_smoothV_div_le](Farey/Gaussian.lean#L1816), [abs_quadJ_add_smoothV_div_le_max](Farey/Gaussian.lean#L2580)
 - [ ] **C3 · Theorem 3.1** — For each fixed K ≥ 1, prove J_K(X) + V*(X)/√X = O_K((log X)^(−K−1/2)).
   - Needs C2 C15 C16 C17 C18 · Target `Farey/Gaussian.lean`
 - [x] **C4 · Smoothed Perron formula** — For v > 0 and c > 0, b*(v) = (2π)⁻¹ ∫ e^(s²/2) W(s)/s · v^(−s) dt on s = c + it. For X > 0 and coefficients a with ∑ |a(n)| n^(−c) < ∞, the series ∑ a(n) b*(n/X) converges to (2π)⁻¹ ∫ e^(s²/2) W(s)/s · ∑ a(n) n^(−s) · X^s dt.
@@ -69,7 +73,7 @@
 - [x] **C6 · Zeta in the strip** — For Re s > 0 and s ≠ 1, ζ(s) = s/(s−1) − s ∫₁^∞ {x} x^(−s−1) dx. Hence |ζ(s)/s| ≤ |s−1|⁻¹ + 2 ≤ 4 and |ζ(s+1)| ≤ 3 on Re s = 1/2, and |ζ(s)| grows at most linearly in |s| on 1/2 ≤ Re s ≤ 2 away from s = 1.
   - Needs no earlier item · [integrableOn_fractIntegrand](Farey/Strip.lean#L59), [differentiableAt_fractIntegral](Farey/Strip.lean#L155), [zeta_eq_fractIntegral](Farey/Strip.lean#L164), [norm_fractIntegral_le](Farey/Strip.lean#L208), [norm_zeta_div_le](Farey/Strip.lean#L220), [norm_zeta_div_le_of_re_eq_half](Farey/Strip.lean#L232), [norm_zeta_div_le_four](Farey/Strip.lean#L241), [norm_zeta_le_of_one_lt_re](Farey/Strip.lean#L256), [norm_zeta_add_one_le_three](Farey/Strip.lean#L306), [norm_zeta_le_mul](Farey/Strip.lean#L317), [norm_zeta_le_three_mul](Farey/Strip.lean#L328)
 - [x] **C7 · Contour shift** — For integers H ≥ 1 and T ≥ 1, shift the quadratic contour integral of e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s from Re s = c > 1 to Re s = 1/2. The only crossed pole is s = 1, with residue C_* X D_H(1)². The horizontal sides vanish by Gaussian decay. Pairing conjugate halves of the new line gives √X I_{X;H,T}, with a vertical tail of at most 20 H e^(−T²/2)/T after division by √X.
-  - Needs C1 C6 C11 C12 C13 C14 · [norm_quadIntegrand_le_of_pos](Farey/Gaussian.lean#L1566), [norm_quadRegular_le](Farey/Gaussian.lean#L1589), [mobiusPoly_one](Farey/Gaussian.lean#L1625), [integral_quadIntegrand_shift](Farey/Gaussian.lean#L1637), [quad_contour_shift](Farey/Gaussian.lean#L1703), [norm_quad_contour_sub_le](Farey/Gaussian.lean#L1721), [abs_quad_contour_sub_le](Farey/Gaussian.lean#L1733)
+  - Needs C1 C6 C11 C12 C13 C14 · [norm_quadIntegrand_le_of_pos](Farey/Gaussian.lean#L1566), [norm_quadRegular_le](Farey/Gaussian.lean#L1589), [mobiusPoly_one](Farey/Gaussian.lean#L1625), [integral_quadIntegrand_shift](Farey/Gaussian.lean#L1637), [quad_contour_shift](Farey/Gaussian.lean#L1703), [norm_quad_contour_sub_le](Farey/Gaussian.lean#L1721), [abs_quad_contour_sub_le](Farey/Gaussian.lean#L1733), [criticalI_le_quadJ](Farey/Gaussian.lean#L2573)
 - [x] **C8 · Linear term** — Let B_X(a) = ∑_{j≥1} b*(aj/X)/j. For X > 0 and a ≥ 1 the series converges, B_X is nonnegative and decreasing in a, and B_X(a) ≤ L + 2 for X ≥ 1 with L = log X, by averaging ∑_{j≤Y} 1/j ≤ 1 + log Y over Y = Xe^Z. Abel summation bounds the linear term: |2∑_{a≤H} μ(a) B_X(a)| ≤ 2(L+2) max_{n≤H} |M(n)|.
   - Needs C1 · [cutoffB_anti](Farey/Gaussian.lean#L560), [smoothB_nonneg](Farey/Gaussian.lean#L572), [smoothB_anti](Farey/Gaussian.lean#L586), [summable_linearB](Farey/Gaussian.lean#L594), [linearB_nonneg](Farey/Gaussian.lean#L618), [linearB_anti](Farey/Gaussian.lean#L622), [linearB_le](Farey/Gaussian.lean#L735), [abs_linear_term_le](Farey/Gaussian.lean#L790)
 - [x] **C9 · Three-term splitting** — For X > 0, integer H ≥ 1 and c > 1, V*(X) = 2∑_{a≤H} μ(a) B_X(a) − (2π)⁻¹ ∫ e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s dt + R_H(X) on s = c + it, with R_H(X) = ∑ r_H(n) b*(n/X), where r_H is the Dirichlet convolution of 1/j, 1 and two copies of μ·1_{a>H}. Apply the three-term identity for ζ(s+1)/ζ(s) inside (3.1) and the smoothed Perron formula C4 to the linear and omitted terms.
@@ -87,7 +91,7 @@
 - [x] **C15 · Cutoff estimates** — With L = log X ≥ 1, K ≥ 0, r = √L and the cutoffs (3.4) d_K = (r+1)/2 + K log L/r, H_K = ⌈√X e^(d_K)⌉, T_K = √(L + 2d_K + 2K log L) and A = 2d_K, bound the normalized omitted square ζ(A)ζ(A+1)e^(A²/2)X^A H_K^(2(1−A))/((A−1)²√X) by 4e^(1/2)L^(−2K−1) and the normalized vertical tail 20 H_K e^(−T_K²/2)/T_K by 40 L^(−K−1/2).
   - Needs C6 · [two_le_cutoffA](Farey/Gaussian.lean#L1888), [one_le_cutoffH](Farey/Gaussian.lean#L1895), [sqrt_log_le_cutoffT](Farey/Gaussian.lean#L1899), [omitted_at_cutoff](Farey/Gaussian.lean#L1910), [tail_at_cutoff](Farey/Gaussian.lean#L2012)
 - [x] **C16 · Reconstruction at the cutoffs** — For L = log X ≥ 1, K ≥ 0 and any B with |M(n)| ≤ B for n ≤ H_K, combine C2 and C15: |J_K(X) + V*(X)/√X| ≤ 2(L+2)B/√X + 4e^(1/2)L^(−2K−1) + 40 L^(−K−1/2). With the trivial bound |M(n)| ≤ n this gives |J_K(X) + V*(X)/√X| ≤ 2(L+2)(e^(d_K) + 1) + 4e^(1/2)L^(−2K−1) + 40 L^(−K−1/2) = O_η(X^η) without any hypothesis.
-  - Needs C2 C15 · [abs_reconstruction_le](Farey/Gaussian.lean#L2087), [abs_mertens_le](Farey/Gaussian.lean#L2108), [abs_reconstruction_le_trivial](Farey/Gaussian.lean#L2118)
+  - Needs C2 C15 · [abs_reconstruction_le](Farey/Gaussian.lean#L2087), [abs_mertens_le](Farey/Gaussian.lean#L2108), [abs_reconstruction_le_trivial](Farey/Gaussian.lean#L2118), [abs_reconstruction_le_max](Farey/Gaussian.lean#L2592)
 - [x] **C17 · Linear term at the cutoffs** — Taking the Vinogradov–Korobov bound M(t) ≪ t exp(−c(log t)^(3/5)(log log t)^(−1/5)) as an explicit hypothesis, show 2(L+2) max_{n≤H_K}|M(n)|/√X = O_K(L^(−K−1/2)). With C16 this gives Theorem 3.1 under that hypothesis.
   - Needs C16 · [linear_at_cutoff_of_mertensDecay](Farey/Gaussian.lean#L2235), [reconstruction_of_mertensDecay](Farey/Gaussian.lean#L2376), [mertensDecay_of_vinogradovKorobov](Farey/Gaussian.lean#L2507), [reconstruction_of_vinogradovKorobov](Farey/Gaussian.lean#L2563)
 - [ ] **C18 · Vinogradov–Korobov bound** — Prove the unconditional estimate M(t) ≪ t exp(−c(log t)^(3/5)(log log t)^(−1/5)) cited in the proof of Theorem 3.1. It needs the Vinogradov–Korobov zero-free region for ζ and a Perron-formula argument; neither is in Mathlib.

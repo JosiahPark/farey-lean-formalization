@@ -903,6 +903,30 @@
       "propext"
     ]
   },
+  "criticalI_le_quadJ": {
+    "source": "Farey/Gaussian.lean#L2573",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_quadJ_add_smoothV_div_le_max": {
+    "source": "Farey/Gaussian.lean#L2580",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_reconstruction_le_max": {
+    "source": "Farey/Gaussian.lean#L2592",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "laplace_singular_at_abscissa": {
     "source": "Farey/Landau.lean#L52",
     "axioms": [
@@ -1393,6 +1417,22 @@
   },
   "farey_reflection_sum": {
     "source": "Farey/Nodes.lean#L160",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mem_closedNodes_iff_reduced": {
+    "source": "Farey/Nodes.lean#L167",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "closedNodes_card_eq": {
+    "source": "Farey/Nodes.lean#L193",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
