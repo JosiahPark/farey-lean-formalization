@@ -1,8 +1,8 @@
 # Lean verification report
 
-**113 public theorems audited** across 12 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**123 public theorems audited** across 12 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**16 of 36 work items verified** · 8 ready · 12 waiting · [Checklist](../ROADMAP.md)
+**17 of 36 work items verified** · 8 ready · 11 waiting · [Checklist](../ROADMAP.md)
 
 **3 of 17 paper results verified** · 7 partial · 7 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -15,7 +15,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
-| [Mellin.lean](../Farey/Mellin.lean) | 17 |
+| [Mellin.lean](../Farey/Mellin.lean) | 27 |
 | [Nodes.lean](../Farey/Nodes.lean) | 11 |
 | [Parseval.lean](../Farey/Parseval.lean) | 18 |
 | [Positivity.lean](../Farey/Positivity.lean) | 2 |
@@ -51,23 +51,33 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.abs_fareyf_le](../Farey/Divisor.lean#L228) | Classical.choice, Quot.sound, propext |
 | [Farey.weight_le_one](../Farey/Divisor.lean#L245) | Classical.choice, Quot.sound, propext |
 | [Farey.inv_zeta_two_le_weight](../Farey/Divisor.lean#L263) | Classical.choice, Quot.sound, propext |
-| [Farey.cutoffB_nonneg](../Farey/Mellin.lean#L52) | Classical.choice, Quot.sound, propext |
-| [Farey.cutoffB_eq_one](../Farey/Mellin.lean#L59) | Classical.choice, Quot.sound, propext |
-| [Farey.cutoffB_eq_zero](../Farey/Mellin.lean#L71) | Classical.choice, Quot.sound, propext |
-| [Farey.cutoffB_eq_of_mem](../Farey/Mellin.lean#L84) | Classical.choice, Quot.sound, propext |
-| [Farey.cutoffB_le_one](../Farey/Mellin.lean#L103) | Classical.choice, Quot.sound, propext |
-| [Farey.mellin_cutoffB](../Farey/Mellin.lean#L192) | Classical.choice, Quot.sound, propext |
-| [Farey.multiplierW_eq](../Farey/Mellin.lean#L210) | Classical.choice, Quot.sound, propext |
-| [Farey.multiplierW_one](../Farey/Mellin.lean#L218) | Classical.choice, Quot.sound, propext |
-| [Farey.re_eq_one_of_multiplierW_eq_zero](../Farey/Mellin.lean#L224) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_multiplierW_le](../Farey/Mellin.lean#L241) | Classical.choice, Quot.sound, propext |
-| [Farey.fareyf_eq_convolution](../Farey/Mellin.lean#L300) | Classical.choice, Quot.sound, propext |
-| [Farey.abscissaOfAbsConv_fareyf_le](../Farey/Mellin.lean#L313) | Classical.choice, Quot.sound, propext |
-| [Farey.lseriesSummable_fareyf](../Farey/Mellin.lean#L318) | Classical.choice, Quot.sound, propext |
-| [Farey.lseries_fareyf](../Farey/Mellin.lean#L359) | Classical.choice, Quot.sound, propext |
-| [Farey.lseriesHasSum_fareyf](../Farey/Mellin.lean#L371) | Classical.choice, Quot.sound, propext |
-| [Farey.hasSum_fareyf_div_cpow](../Farey/Mellin.lean#L382) | Classical.choice, Quot.sound, propext |
-| [Farey.summable_norm_fareyf_div_cpow](../Farey/Mellin.lean#L393) | Classical.choice, Quot.sound, propext |
+| [Farey.cutoffB_nonneg](../Farey/Mellin.lean#L56) | Classical.choice, Quot.sound, propext |
+| [Farey.cutoffB_eq_one](../Farey/Mellin.lean#L63) | Classical.choice, Quot.sound, propext |
+| [Farey.cutoffB_eq_zero](../Farey/Mellin.lean#L75) | Classical.choice, Quot.sound, propext |
+| [Farey.cutoffB_eq_of_mem](../Farey/Mellin.lean#L88) | Classical.choice, Quot.sound, propext |
+| [Farey.cutoffB_le_one](../Farey/Mellin.lean#L107) | Classical.choice, Quot.sound, propext |
+| [Farey.mellin_cutoffB](../Farey/Mellin.lean#L196) | Classical.choice, Quot.sound, propext |
+| [Farey.multiplierW_eq](../Farey/Mellin.lean#L214) | Classical.choice, Quot.sound, propext |
+| [Farey.multiplierW_one](../Farey/Mellin.lean#L222) | Classical.choice, Quot.sound, propext |
+| [Farey.re_eq_one_of_multiplierW_eq_zero](../Farey/Mellin.lean#L228) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_multiplierW_le](../Farey/Mellin.lean#L245) | Classical.choice, Quot.sound, propext |
+| [Farey.fareyf_eq_convolution](../Farey/Mellin.lean#L304) | Classical.choice, Quot.sound, propext |
+| [Farey.abscissaOfAbsConv_fareyf_le](../Farey/Mellin.lean#L317) | Classical.choice, Quot.sound, propext |
+| [Farey.lseriesSummable_fareyf](../Farey/Mellin.lean#L322) | Classical.choice, Quot.sound, propext |
+| [Farey.lseries_fareyf](../Farey/Mellin.lean#L363) | Classical.choice, Quot.sound, propext |
+| [Farey.lseriesHasSum_fareyf](../Farey/Mellin.lean#L375) | Classical.choice, Quot.sound, propext |
+| [Farey.hasSum_fareyf_div_cpow](../Farey/Mellin.lean#L386) | Classical.choice, Quot.sound, propext |
+| [Farey.summable_norm_fareyf_div_cpow](../Farey/Mellin.lean#L397) | Classical.choice, Quot.sound, propext |
+| [Farey.hasSum_signedV](../Farey/Mellin.lean#L442) | Classical.choice, Quot.sound, propext |
+| [Farey.signedV_eq_zero](../Farey/Mellin.lean#L454) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_signedV_le](../Farey/Mellin.lean#L459) | Classical.choice, Quot.sound, propext |
+| [Farey.signedV_eq_integral](../Farey/Mellin.lean#L509) | Classical.choice, Quot.sound, propext |
+| [Farey.measurable_cutoffB](../Farey/Mellin.lean#L547) | Classical.choice, Quot.sound, propext |
+| [Farey.mellinConvergent_cutoffB](../Farey/Mellin.lean#L556) | Classical.choice, Quot.sound, propext |
+| [Farey.measurable_signedV](../Farey/Mellin.lean#L583) | Classical.choice, Quot.sound, propext |
+| [Farey.mellinConvergent_signedV](../Farey/Mellin.lean#L601) | Classical.choice, Quot.sound, propext |
+| [Farey.mellin_signedV](../Farey/Mellin.lean#L742) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_signedV_mul_cpow](../Farey/Mellin.lean#L762) | Classical.choice, Quot.sound, propext |
 | [Farey.mem_closedNodes](../Farey/Nodes.lean#L18) | Classical.choice, Quot.sound, propext |
 | [Farey.mem_positiveNodes](../Farey/Nodes.lean#L43) | Classical.choice, Quot.sound, propext |
 | [Farey.closedNodes_reflection](../Farey/Nodes.lean#L52) | Classical.choice, Quot.sound, propext |

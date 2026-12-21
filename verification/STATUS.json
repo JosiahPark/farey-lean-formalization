@@ -176,7 +176,7 @@
     ]
   },
   "cutoffB_nonneg": {
-    "source": "Farey/Mellin.lean#L52",
+    "source": "Farey/Mellin.lean#L56",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -184,7 +184,7 @@
     ]
   },
   "cutoffB_eq_one": {
-    "source": "Farey/Mellin.lean#L59",
+    "source": "Farey/Mellin.lean#L63",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -192,7 +192,7 @@
     ]
   },
   "cutoffB_eq_zero": {
-    "source": "Farey/Mellin.lean#L71",
+    "source": "Farey/Mellin.lean#L75",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -200,7 +200,7 @@
     ]
   },
   "cutoffB_eq_of_mem": {
-    "source": "Farey/Mellin.lean#L84",
+    "source": "Farey/Mellin.lean#L88",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -208,7 +208,7 @@
     ]
   },
   "cutoffB_le_one": {
-    "source": "Farey/Mellin.lean#L103",
+    "source": "Farey/Mellin.lean#L107",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -216,7 +216,7 @@
     ]
   },
   "mellin_cutoffB": {
-    "source": "Farey/Mellin.lean#L192",
+    "source": "Farey/Mellin.lean#L196",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -224,7 +224,7 @@
     ]
   },
   "multiplierW_eq": {
-    "source": "Farey/Mellin.lean#L210",
+    "source": "Farey/Mellin.lean#L214",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -232,7 +232,7 @@
     ]
   },
   "multiplierW_one": {
-    "source": "Farey/Mellin.lean#L218",
+    "source": "Farey/Mellin.lean#L222",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -240,7 +240,7 @@
     ]
   },
   "re_eq_one_of_multiplierW_eq_zero": {
-    "source": "Farey/Mellin.lean#L224",
+    "source": "Farey/Mellin.lean#L228",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -248,7 +248,7 @@
     ]
   },
   "norm_multiplierW_le": {
-    "source": "Farey/Mellin.lean#L241",
+    "source": "Farey/Mellin.lean#L245",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -256,7 +256,7 @@
     ]
   },
   "fareyf_eq_convolution": {
-    "source": "Farey/Mellin.lean#L300",
+    "source": "Farey/Mellin.lean#L304",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -264,7 +264,7 @@
     ]
   },
   "abscissaOfAbsConv_fareyf_le": {
-    "source": "Farey/Mellin.lean#L313",
+    "source": "Farey/Mellin.lean#L317",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -272,7 +272,7 @@
     ]
   },
   "lseriesSummable_fareyf": {
-    "source": "Farey/Mellin.lean#L318",
+    "source": "Farey/Mellin.lean#L322",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -280,7 +280,7 @@
     ]
   },
   "lseries_fareyf": {
-    "source": "Farey/Mellin.lean#L359",
+    "source": "Farey/Mellin.lean#L363",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -288,7 +288,7 @@
     ]
   },
   "lseriesHasSum_fareyf": {
-    "source": "Farey/Mellin.lean#L371",
+    "source": "Farey/Mellin.lean#L375",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -296,7 +296,7 @@
     ]
   },
   "hasSum_fareyf_div_cpow": {
-    "source": "Farey/Mellin.lean#L382",
+    "source": "Farey/Mellin.lean#L386",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -304,7 +304,87 @@
     ]
   },
   "summable_norm_fareyf_div_cpow": {
-    "source": "Farey/Mellin.lean#L393",
+    "source": "Farey/Mellin.lean#L397",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "hasSum_signedV": {
+    "source": "Farey/Mellin.lean#L442",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "signedV_eq_zero": {
+    "source": "Farey/Mellin.lean#L454",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_signedV_le": {
+    "source": "Farey/Mellin.lean#L459",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "signedV_eq_integral": {
+    "source": "Farey/Mellin.lean#L509",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "measurable_cutoffB": {
+    "source": "Farey/Mellin.lean#L547",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mellinConvergent_cutoffB": {
+    "source": "Farey/Mellin.lean#L556",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "measurable_signedV": {
+    "source": "Farey/Mellin.lean#L583",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mellinConvergent_signedV": {
+    "source": "Farey/Mellin.lean#L601",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mellin_signedV": {
+    "source": "Farey/Mellin.lean#L742",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_signedV_mul_cpow": {
+    "source": "Farey/Mellin.lean#L762",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
