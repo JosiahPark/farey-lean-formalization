@@ -175,6 +175,54 @@
       "propext"
     ]
   },
+  "laplace_singular_at_abscissa": {
+    "source": "Farey/Landau.lean#L52",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "laplace_abscissa_le_of_regular": {
+    "source": "Farey/Landau.lean#L121",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sampled_singular_at_abscissa": {
+    "source": "Farey/Landau.lean#L161",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sampled_abscissa_le_of_regular": {
+    "source": "Farey/Landau.lean#L171",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mellin_singular_at_abscissa": {
+    "source": "Farey/Landau.lean#L241",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mellin_abscissa_le_of_regular": {
+    "source": "Farey/Landau.lean#L253",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "cutoffB_nonneg": {
     "source": "Farey/Mellin.lean#L56",
     "axioms": [
@@ -696,7 +744,7 @@
     ]
   },
   "lseries_singular_at_abscissa": {
-    "source": "Farey/Positivity.lean#L80",
+    "source": "Farey/Positivity.lean#L77",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -704,7 +752,7 @@
     ]
   },
   "lseries_abscissa_le_of_regular": {
-    "source": "Farey/Positivity.lean#L199",
+    "source": "Farey/Positivity.lean#L196",
     "axioms": [
       "Classical.choice",
       "Quot.sound",

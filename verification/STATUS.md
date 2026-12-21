@@ -1,10 +1,10 @@
 # Lean verification report
 
-**132 public theorems audited** across 13 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**138 public theorems audited** across 14 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**18 of 36 work items verified** · 8 ready · 10 waiting · [Checklist](../ROADMAP.md)
+**21 of 36 work items verified** · 6 ready · 9 waiting · [Checklist](../ROADMAP.md)
 
-**3 of 17 paper results verified** · 7 partial · 7 open · [Remaining steps](../ROADMAP.md#paper-results)
+**4 of 17 paper results verified** · 6 partial · 7 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -15,6 +15,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
+| [Landau.lean](../Farey/Landau.lean) | 6 |
 | [Mellin.lean](../Farey/Mellin.lean) | 27 |
 | [Nodes.lean](../Farey/Nodes.lean) | 11 |
 | [Parseval.lean](../Farey/Parseval.lean) | 18 |
@@ -52,6 +53,12 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.abs_fareyf_le](../Farey/Divisor.lean#L228) | Classical.choice, Quot.sound, propext |
 | [Farey.weight_le_one](../Farey/Divisor.lean#L245) | Classical.choice, Quot.sound, propext |
 | [Farey.inv_zeta_two_le_weight](../Farey/Divisor.lean#L263) | Classical.choice, Quot.sound, propext |
+| [Farey.laplace_singular_at_abscissa](../Farey/Landau.lean#L52) | Classical.choice, Quot.sound, propext |
+| [Farey.laplace_abscissa_le_of_regular](../Farey/Landau.lean#L121) | Classical.choice, Quot.sound, propext |
+| [Farey.sampled_singular_at_abscissa](../Farey/Landau.lean#L161) | Classical.choice, Quot.sound, propext |
+| [Farey.sampled_abscissa_le_of_regular](../Farey/Landau.lean#L171) | Classical.choice, Quot.sound, propext |
+| [Farey.mellin_singular_at_abscissa](../Farey/Landau.lean#L241) | Classical.choice, Quot.sound, propext |
+| [Farey.mellin_abscissa_le_of_regular](../Farey/Landau.lean#L253) | Classical.choice, Quot.sound, propext |
 | [Farey.cutoffB_nonneg](../Farey/Mellin.lean#L56) | Classical.choice, Quot.sound, propext |
 | [Farey.cutoffB_eq_one](../Farey/Mellin.lean#L63) | Classical.choice, Quot.sound, propext |
 | [Farey.cutoffB_eq_zero](../Farey/Mellin.lean#L75) | Classical.choice, Quot.sound, propext |
@@ -117,8 +124,8 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.signedTransform_pole_iff](../Farey/Poles.lean#L110) | Classical.choice, Quot.sound, propext |
 | [Farey.zeta_ne_zero_of_signedTransform_extension](../Farey/Poles.lean#L134) | Classical.choice, Quot.sound, propext |
 | [Farey.signedTransform_eq_mellin](../Farey/Poles.lean#L142) | Classical.choice, Quot.sound, propext |
-| [Farey.lseries_singular_at_abscissa](../Farey/Positivity.lean#L80) | Classical.choice, Quot.sound, propext |
-| [Farey.lseries_abscissa_le_of_regular](../Farey/Positivity.lean#L199) | Classical.choice, Quot.sound, propext |
+| [Farey.lseries_singular_at_abscissa](../Farey/Positivity.lean#L77) | Classical.choice, Quot.sound, propext |
+| [Farey.lseries_abscissa_le_of_regular](../Farey/Positivity.lean#L196) | Classical.choice, Quot.sound, propext |
 | [Farey.sum_multiples](../Farey/Quadratic.lean#L12) | Classical.choice, Quot.sound, propext |
 | [Farey.mobius_mass](../Farey/Quadratic.lean#L32) | Classical.choice, Quot.sound, propext |
 | [Farey.denominator_weight](../Farey/Quadratic.lean#L59) | Classical.choice, Quot.sound, propext |
