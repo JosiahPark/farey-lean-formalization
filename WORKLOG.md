@@ -3,6 +3,42 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C21 · Mertens bound from a zero-free region
+
+- Item: at the start of this scheduled run (22:09 UTC), C21 was being split and proved on
+  `codex/farey-perron-bounds` (commits up to 22:08 UTC, not yet in main), so this run waited.
+  Josiah landed that work on main at 22:11 UTC (C23–C25 verified; C21 restated as the
+  deduction from C25 with deps C17 C19 C25), and C21 was then first in checklist order with
+  no other work pending outside main. About 330 added lines in `Farey/Mertens.lean`, of which
+  about 60 are docstrings; it now also imports `Mathlib.Analysis.Complex.ExponentialBounds`
+  (for e < 3). No split.
+- Done: definitions `VinogradovKorobovRegionWith c₀ A₀` and `VinogradovKorobovRegion` (the
+  statement of C22 as a hypothesis: with λ(t) = log(|t| + 3), ζ(σ+it) ≠ 0 and
+  |1/ζ| ≤ A₀ λ^(2/3)(log λ)^(1/3) for σ+it ≠ 1, σ ≥ 1 − c₀ λ^(−2/3)(log λ)^(−1/3)); theorems
+  `perronRectangle_of_region` (the region gives `PerronRectangle (1 − u/ℓ) c (e^u) (e^(u/2))`
+  once u Λ^(2/3)(log Λ)^(1/3) ≤ c₀ℓ and A Λ² ≤ e^(u/2), Λ = u + 2, using λ(t) ≤ u + 2 on
+  |t| ≤ e^u), `abs_mertens_le_of_region` (for 0 < c₀ ≤ 1, A ≥ 1, κ = c₀/2 and
+  log x ≥ max(e, 11520/κ⁵, (192A)⁵/κ⁵): |M(x)| ≤ (7 + 12e/π) x exp(−(κ/4) ℓ^(3/5)(log ℓ)^(−1/5))
+  with u = κ ℓ^(3/5)(log ℓ)^(−1/5), so u⁵ = κ⁵ℓ³/log ℓ), `vinogradovKorobovMertens_of_region`
+  (`VinogradovKorobovRegion` → `VinogradovKorobovMertens`, c = min(c₀,1)/8; small orders via
+  |M(n)| ≤ n and a finite sum in the constant), `mertensDecay_of_region` and
+  `reconstruction_of_region` (with C17, (3.5) under the region hypothesis).
+- The statement matches the item; nothing in the paper was contradicted or weakened. C18 and
+  Theorem 3.1 stay conditional on the region (C22) in Lean.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50914393403
+  (failed: `Real.pow_div_factorial_le_exp` takes x explicitly),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50915125133 (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50915911598 (passed with
+  the theorem names in the config; 284 theorems audited, 44 of 58 items).
+- Next: C22 (the Vinogradov–Korobov zero-free region) is first in checklist order. It needs the
+  Vinogradov–Korobov exponential-sum estimates and is far beyond 250 lines, so the next run should
+  split it by rule (b), for example: (i) a zero-free region from a growth bound
+  |ζ(σ+it)| ≤ exp(B(t)) near σ = 1 via the 3–4–1 inequality and Borel–Carathéodory (the classical
+  Landau argument, with B(t) as a hypothesis); (ii) the bound for 1/ζ in the region from the same
+  growth hypothesis; (iii) the Vinogradov–Korobov growth bound |ζ(σ+it)| ≪ log^(2/3)|t| near σ = 1
+  (Richert's form, via Vinogradov's mean value theorem), which may stay open. The other ready
+  items (D3, E2, E5, F2) do not depend on C22.
+
 ## 2026-12-21 · C20 · Perron formula for M₁
 
 - Item: C20 was next in checklist order (dep C19 verified). Scheduled run (21:09 UTC). Proved in

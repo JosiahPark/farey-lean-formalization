@@ -467,7 +467,12 @@
         "Mertens bound from a zero-free region",
         "Assume C22. For all sufficiently large x, choose u proportional to (log x)^(3/5)(log log x)^(−1/5) and a ≥ 1/2 so the region gives the C25 rectangle with u ≤ (1−a)log x and log x + 2 ≤ exp(u/2). Apply the bound for M from C25 and absorb the finite initial range into the constant in VinogradovKorobovMertens.",
         "C17 C19 C25",
-        "Mertens"
+        "Mertens",
+        "perronRectangle_of_region",
+        "abs_mertens_le_of_region",
+        "vinogradovKorobovMertens_of_region",
+        "mertensDecay_of_region",
+        "reconstruction_of_region"
       ],
       [
         "Vinogradov–Korobov zero-free region",

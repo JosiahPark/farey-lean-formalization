@@ -5,6 +5,7 @@ import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Analysis.MellinInversion
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.NumberTheory.LSeries.Dirichlet
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # The smoothed Mertens function M₁: smoothing, Perron inversion and finite bounds
@@ -16,7 +17,8 @@ function M(t) = ∑_{n ≤ t} μ(n). In this repository that bound is item C18, 
 
 * C19 (this file): logarithmic smoothing, an elementary inequality;
 * C20 (this file): the absolutely convergent Perron formula for the smoothed function M₁;
-* C21 takes the C22 region as input and must choose the height and handle small orders.
+* C21 (this file) takes the C22 region as a hypothesis, chooses the height and handles small
+  orders, giving the Vinogradov–Korobov estimate for M under that hypothesis.
 * C23–C25 (this file) give truncation, the finite rectangle and a decay estimate.
 * C22: the Vinogradov–Korobov zero-free region with the bound for 1/ζ there.
 
@@ -62,8 +64,14 @@ with reciprocal bounded by B away from 1, the regularized kernel is holomorphic 
 at 1. The left and horizontal edges cost at most π x^a B/a and 2(c−a)x^c B/T².
 For T = exp u, the conditions in `abs_mertensLog_le_of_perron_height` give exponential
 saving. At log x + 2 ≤ exp (u/2), C19 then gives |M(x)| ≤ (7 + 12e/π) x exp (−u/4).
-The choice of u from the Vinogradov–Korobov region and the finite initial range
-(C21), the region itself (C22) and the unconditional Mertens estimate (C18) remain open.
+
+## Proved here (C21)
+
+Under `VinogradovKorobovRegion` (the statement of C22, an explicit hypothesis),
+`vinogradovKorobovMertens_of_region` gives `VinogradovKorobovMertens`; the height is
+u = (c₀/2) ℓ^(3/5) (log ℓ)^(−1/5) with ℓ = log x, and orders below an explicit threshold go into
+the constant. See the section docstring below. The region itself (C22) and hence the
+unconditional Mertens estimate (C18) remain open.
 -/
 
 namespace Farey
@@ -796,6 +804,333 @@ theorem abs_mertens_le_of_perron_height {x a u : ℝ} (hx1 : 1 ≤ x)
     (by ring)
 
 end Perron
+
+/-! ## C21 · The Mertens bound from a Vinogradov–Korobov region
+
+`VinogradovKorobovRegion` is the statement of C22, used here only as a hypothesis: with
+λ(t) = log(|t| + 3) there are c₀ > 0 and A₀ such that ζ(σ + it) ≠ 0 and
+|1/ζ(σ + it)| ≤ A₀ λ(t)^(2/3) (log λ(t))^(1/3) whenever σ + it ≠ 1 and
+σ ≥ 1 − c₀ λ(t)^(−2/3) (log λ(t))^(−1/3). `VinogradovKorobovRegionWith c₀ A₀` is the same
+statement with the constants named.
+
+* `perronRectangle_of_region`: if the region holds with constants c₀ ≥ 0 and A ≥ 0, and
+  u ≥ 0, ℓ > 0 satisfy u Λ^(2/3) (log Λ)^(1/3) ≤ c₀ ℓ and A Λ² ≤ e^(u/2) with Λ = u + 2, then
+  `PerronRectangle (1 − u/ℓ) c (e^u) (e^(u/2))` holds for every c. On |t| ≤ e^u one has
+  λ(t) ≤ u + 2, so the region contains the rectangle and its reciprocal bound is at most
+  A Λ².
+* `abs_mertens_le_of_region`: let 0 < c₀ ≤ 1, A ≥ 1, κ = c₀/2 and
+  ℓ₀ = max(e, 11520/κ⁵, (192A)⁵/κ⁵). Under the region with these constants, every x ≥ 1 with
+  ℓ = log x ≥ ℓ₀ satisfies
+  |M(x)| ≤ (7 + 12e/π) x exp(−(κ/4) ℓ^(3/5) (log ℓ)^(−1/5)).
+  The height is u = κ ℓ^(3/5) (log ℓ)^(−1/5), so u⁵ = κ⁵ ℓ³/log ℓ; this gives the width
+  condition (after cubing), 2u ≤ ℓ, log x + 2 ≤ e^(u/2) and A(u + 2)² ≤ e^(u/2), and C25
+  (`abs_mertens_le_of_perron_height` with a = 1 − u/ℓ) does the rest.
+* `vinogradovKorobovMertens_of_region`: `VinogradovKorobovRegion` implies
+  `VinogradovKorobovMertens`, with exponent constant c = min(c₀, 1)/8. Orders n < e^ℓ₀ are
+  absorbed into the constant through |M(n)| ≤ n.
+* `mertensDecay_of_region` and `reconstruction_of_region`: with C17, the region gives
+  `MertensDecay` and (3.5), |J_K(X) + V*(X)/√X| ≤ C L^(−K−1/2) for L = log X ≥ 1.
+
+Not proved here: the region itself (C22). Hence the unconditional Vinogradov–Korobov
+estimate (C18) and Theorem 3.1 (C3) remain conditional on `VinogradovKorobovRegion` in Lean.
+-/
+
+section Region
+
+/-- The C22 inequalities with named constants c₀ and A₀, where λ(t) = log(|t| + 3). -/
+def VinogradovKorobovRegionWith (c₀ A₀ : ℝ) : Prop :=
+  ∀ σ t : ℝ, contourPoint σ t ≠ 1 →
+    1 - c₀ * Real.log (|t| + 3) ^ (-(2 / 3 : ℝ)) *
+        Real.log (Real.log (|t| + 3)) ^ (-(1 / 3 : ℝ)) ≤ σ →
+      riemannZeta (contourPoint σ t) ≠ 0 ∧
+        ‖(riemannZeta (contourPoint σ t))⁻¹‖ ≤
+          A₀ * Real.log (|t| + 3) ^ (2 / 3 : ℝ) * Real.log (Real.log (|t| + 3)) ^ (1 / 3 : ℝ)
+
+/-- C22, taken as a hypothesis by C21: the Vinogradov–Korobov zero-free region with the bound
+for 1/ζ there, for some c₀ > 0 and some A₀. -/
+def VinogradovKorobovRegion : Prop :=
+  ∃ c₀ : ℝ, 0 < c₀ ∧ ∃ A₀ : ℝ, VinogradovKorobovRegionWith c₀ A₀
+
+private lemma vk_one_lt_log (t : ℝ) : 1 < Real.log (|t| + 3) := by
+  rw [Real.lt_log_iff_exp_lt (show (0 : ℝ) < |t| + 3 by positivity)]
+  linarith [Real.exp_one_lt_three, abs_nonneg t]
+
+private lemma vk_log_le {t u : ℝ} (hu : 0 ≤ u) (ht : |t| ≤ Real.exp u) :
+    Real.log (|t| + 3) ≤ u + 2 := by
+  have h1 : 1 ≤ Real.exp u := Real.one_le_exp hu
+  have h2 : 4 ≤ Real.exp 2 := by
+    have h := Real.add_one_le_exp (1 : ℝ)
+    rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
+    nlinarith
+  rw [Real.log_le_iff_le_exp (show (0 : ℝ) < |t| + 3 by positivity), Real.exp_add]
+  linarith [mul_le_mul_of_nonneg_left h2 (Real.exp_pos u).le]
+
+private lemma vk_regionWith_mono {c₀ c₁ A₀ A : ℝ} (hc : c₀ ≤ c₁) (hA : A₀ ≤ A)
+    (h : VinogradovKorobovRegionWith c₁ A₀) : VinogradovKorobovRegionWith c₀ A := by
+  intro σ t hne hσ
+  have hl1 := vk_one_lt_log t
+  have hl0 : 0 < Real.log (Real.log (|t| + 3)) := Real.log_pos hl1
+  have hX : 0 ≤ Real.log (|t| + 3) ^ (-(2 / 3 : ℝ)) := Real.rpow_nonneg (by linarith) _
+  have hY : 0 ≤ Real.log (Real.log (|t| + 3)) ^ (-(1 / 3 : ℝ)) := Real.rpow_nonneg hl0.le _
+  have hle := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hc hX) hY
+  obtain ⟨h0, hb⟩ := h σ t hne (by linarith)
+  have hX' : 0 ≤ Real.log (|t| + 3) ^ (2 / 3 : ℝ) := Real.rpow_nonneg (by linarith) _
+  have hY' : 0 ≤ Real.log (Real.log (|t| + 3)) ^ (1 / 3 : ℝ) := Real.rpow_nonneg hl0.le _
+  exact ⟨h0, hb.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hA hX') hY')⟩
+
+/-- C21. The region gives the C24 rectangle [1 − u/ℓ, c] × [−e^u, e^u] with B = e^(u/2), for
+any right edge c, once u Λ^(2/3) (log Λ)^(1/3) ≤ c₀ ℓ and A Λ² ≤ e^(u/2), where Λ = u + 2. -/
+theorem perronRectangle_of_region {c₀ A u ℓ c : ℝ} (hc₀ : 0 ≤ c₀) (hA : 0 ≤ A) (hu : 0 ≤ u)
+    (hℓ : 0 < ℓ) (hreg : VinogradovKorobovRegionWith c₀ A)
+    (hw : u * (u + 2) ^ (2 / 3 : ℝ) * Real.log (u + 2) ^ (1 / 3 : ℝ) ≤ c₀ * ℓ)
+    (hz : A * (u + 2) ^ 2 ≤ Real.exp (u / 2)) :
+    PerronRectangle (1 - u / ℓ) c (Real.exp u) (Real.exp (u / 2)) := by
+  intro σ hσ t ht hne
+  have hΛ0 : (0 : ℝ) ≤ u + 2 := by linarith
+  have hΛ1 : 1 < u + 2 := by linarith
+  have hlΛ : 0 < Real.log (u + 2) := Real.log_pos hΛ1
+  have hlt1 := vk_one_lt_log t
+  have hltΛ : Real.log (|t| + 3) ≤ u + 2 :=
+    vk_log_le hu (abs_le.mpr ⟨ht.1, ht.2⟩)
+  have hllt : 0 < Real.log (Real.log (|t| + 3)) := Real.log_pos hlt1
+  have hllΛ : Real.log (Real.log (|t| + 3)) ≤ Real.log (u + 2) :=
+    Real.log_le_log (by linarith) hltΛ
+  have hP : 0 < (u + 2) ^ (2 / 3 : ℝ) * Real.log (u + 2) ^ (1 / 3 : ℝ) :=
+    mul_pos (Real.rpow_pos_of_pos (by linarith) _) (Real.rpow_pos_of_pos hlΛ _)
+  have hfrac : u / ℓ ≤ c₀ * (u + 2) ^ (-(2 / 3 : ℝ)) * Real.log (u + 2) ^ (-(1 / 3 : ℝ)) := by
+    rw [Real.rpow_neg hΛ0, Real.rpow_neg hlΛ.le, mul_assoc, ← mul_inv, ← div_eq_mul_inv,
+      div_le_div_iff₀ hℓ hP, ← mul_assoc]
+    exact hw
+  have hmono : c₀ * (u + 2) ^ (-(2 / 3 : ℝ)) * Real.log (u + 2) ^ (-(1 / 3 : ℝ)) ≤
+      c₀ * Real.log (|t| + 3) ^ (-(2 / 3 : ℝ)) *
+        Real.log (Real.log (|t| + 3)) ^ (-(1 / 3 : ℝ)) :=
+    mul_le_mul (mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow_of_nonpos (by linarith) hltΛ (by norm_num)) hc₀)
+      (Real.rpow_le_rpow_of_nonpos hllt hllΛ (by norm_num))
+      (Real.rpow_nonneg hlΛ.le _) (mul_nonneg hc₀ (Real.rpow_nonneg (by linarith) _))
+  obtain ⟨h0, hb⟩ := hreg σ t hne (by linarith [hσ.1])
+  refine ⟨h0, hb.trans ?_⟩
+  have hb1 : Real.log (|t| + 3) ^ (2 / 3 : ℝ) ≤ u + 2 :=
+    calc Real.log (|t| + 3) ^ (2 / 3 : ℝ) ≤ (u + 2) ^ (2 / 3 : ℝ) :=
+          Real.rpow_le_rpow (by linarith) hltΛ (by norm_num)
+      _ ≤ (u + 2) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hΛ1.le (by norm_num)
+      _ = u + 2 := Real.rpow_one _
+  have hb2 : Real.log (Real.log (|t| + 3)) ^ (1 / 3 : ℝ) ≤ u + 2 :=
+    calc Real.log (Real.log (|t| + 3)) ^ (1 / 3 : ℝ) ≤ (u + 2) ^ (1 / 3 : ℝ) :=
+          Real.rpow_le_rpow hllt.le (hllΛ.trans (Real.log_le_self hΛ0)) (by norm_num)
+      _ ≤ (u + 2) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hΛ1.le (by norm_num)
+      _ = u + 2 := Real.rpow_one _
+  calc A * Real.log (|t| + 3) ^ (2 / 3 : ℝ) * Real.log (Real.log (|t| + 3)) ^ (1 / 3 : ℝ)
+        ≤ A * (u + 2) * (u + 2) :=
+          mul_le_mul (mul_le_mul_of_nonneg_left hb1 hA) hb2 (Real.rpow_nonneg hllt.le _)
+            (mul_nonneg hA hΛ0)
+    _ = A * (u + 2) ^ 2 := by ring
+    _ ≤ Real.exp (u / 2) := hz
+
+/-- The height u = κ ℓ^(3/5) (log ℓ)^(−1/5), κ = c₀/2, meets every condition of C25 and of
+`perronRectangle_of_region` once ℓ ≥ max(e, 11520/κ⁵, (192A)⁵/κ⁵). -/
+private lemma vk_height {c₀ A ℓ u : ℝ} (hc₀ : 0 < c₀) (hc₀1 : c₀ ≤ 1) (hA : 1 ≤ A)
+    (hℓ : max (Real.exp 1) (max (11520 / (c₀ / 2) ^ 5) ((192 * A) ^ 5 / (c₀ / 2) ^ 5)) ≤ ℓ)
+    (hu : u = c₀ / 2 * ℓ ^ (3 / 5 : ℝ) * Real.log ℓ ^ (-(1 / 5 : ℝ))) :
+    0 ≤ u ∧ 2 * u ≤ ℓ ∧ ℓ + 2 ≤ Real.exp (u / 2) ∧ A * (u + 2) ^ 2 ≤ Real.exp (u / 2) ∧
+      u * (u + 2) ^ (2 / 3 : ℝ) * Real.log (u + 2) ^ (1 / 3 : ℝ) ≤ c₀ * ℓ := by
+  have hκ0 : 0 < c₀ / 2 := half_pos hc₀
+  have hκ5 : 0 < (c₀ / 2) ^ 5 := pow_pos hκ0 5
+  have he1 : Real.exp 1 ≤ ℓ := le_trans (le_max_left _ _) hℓ
+  have h1 : 11520 / (c₀ / 2) ^ 5 ≤ ℓ :=
+    le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hℓ
+  have h2 : (192 * A) ^ 5 / (c₀ / 2) ^ 5 ≤ ℓ :=
+    le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hℓ
+  have hℓ1 : 1 ≤ ℓ := le_trans (Real.one_le_exp zero_le_one) he1
+  have hℓ0 : 0 < ℓ := by linarith
+  have hm1 : 1 ≤ Real.log ℓ := (Real.le_log_iff_exp_le hℓ0).mpr he1
+  have hm0 : 0 < Real.log ℓ := by linarith
+  have hmℓ : Real.log ℓ ≤ ℓ := Real.log_le_self hℓ0.le
+  have hu0 : 0 ≤ u := by
+    rw [hu]
+    exact mul_nonneg (mul_nonneg hκ0.le (Real.rpow_nonneg hℓ0.le _)) (Real.rpow_nonneg hm0.le _)
+  have hu5 : u ^ 5 = (c₀ / 2) ^ 5 * ℓ ^ 3 * (Real.log ℓ)⁻¹ := by
+    have e1 : (ℓ ^ (3 / 5 : ℝ)) ^ 5 = ℓ ^ 3 := by
+      rw [← Real.rpow_natCast (ℓ ^ (3 / 5 : ℝ)) 5, ← Real.rpow_mul hℓ0.le,
+        ← Real.rpow_natCast ℓ 3]
+      congr 1
+      norm_num
+    have e2 : (Real.log ℓ ^ (-(1 / 5 : ℝ))) ^ 5 = (Real.log ℓ)⁻¹ := by
+      rw [← Real.rpow_natCast (Real.log ℓ ^ (-(1 / 5 : ℝ))) 5, ← Real.rpow_mul hm0.le,
+        ← Real.rpow_neg_one]
+      congr 1
+      norm_num
+    rw [hu, mul_pow, mul_pow, e1, e2]
+  have hκ32 : 32 * (c₀ / 2) ^ 5 ≤ 1 := by
+    have h := pow_le_pow_left₀ hκ0.le (show c₀ / 2 ≤ 1 / 2 by linarith) 5
+    linarith
+  have hB : 0 ≤ (c₀ / 2) ^ 5 * ℓ ^ 3 := mul_nonneg hκ5.le (pow_nonneg hℓ0.le 3)
+  have hup : u ^ 5 ≤ (c₀ / 2) ^ 5 * ℓ ^ 3 := by
+    rw [hu5]
+    exact mul_le_of_le_one_right hB (inv_le_one_of_one_le₀ hm1)
+  have hlow : (c₀ / 2) ^ 5 * ℓ ^ 2 ≤ u ^ 5 := by
+    rw [hu5]
+    calc (c₀ / 2) ^ 5 * ℓ ^ 2 = (c₀ / 2) ^ 5 * ℓ ^ 3 * ℓ⁻¹ := by
+          rw [show ℓ ^ 3 = ℓ ^ 2 * ℓ by ring, ← mul_assoc, mul_inv_cancel_right₀ hℓ0.ne']
+      _ ≤ (c₀ / 2) ^ 5 * ℓ ^ 3 * (Real.log ℓ)⁻¹ :=
+          mul_le_mul_of_nonneg_left (inv_anti₀ hm0 hmℓ) hB
+  have hH : 2 * u ≤ ℓ := by
+    apply le_of_pow_le_pow_left₀ (n := 5) (by norm_num) hℓ0.le
+    calc (2 * u) ^ 5 = 32 * u ^ 5 := by ring
+      _ ≤ 32 * ((c₀ / 2) ^ 5 * ℓ ^ 3) := by linarith
+      _ = 32 * (c₀ / 2) ^ 5 * ℓ ^ 3 := by ring
+      _ ≤ 1 * ℓ ^ 3 := mul_le_mul_of_nonneg_right hκ32 (pow_nonneg hℓ0.le 3)
+      _ = ℓ ^ 3 := one_mul _
+      _ ≤ ℓ ^ 5 := pow_le_pow_right₀ hℓ1 (by norm_num)
+  have hU : 192 * A ≤ u := by
+    apply le_of_pow_le_pow_left₀ (n := 5) (by norm_num) hu0
+    have h2' : (192 * A) ^ 5 ≤ ℓ * (c₀ / 2) ^ 5 := (div_le_iff₀ hκ5).mp h2
+    have hℓℓ : ℓ ≤ ℓ ^ 2 := by nlinarith
+    linarith [mul_le_mul_of_nonneg_left hℓℓ hκ5.le]
+  have he5 : u ^ 5 / 3840 ≤ Real.exp (u / 2) := by
+    have h := Real.pow_div_factorial_le_exp (u / 2) (by linarith) 5
+    have hf : ((Nat.factorial 5 : ℕ) : ℝ) = 120 := by
+      rw [show Nat.factorial 5 = 120 from rfl]; norm_num
+    rw [hf] at h
+    linarith [show (u / 2) ^ 5 / 120 = u ^ 5 / 3840 by ring]
+  have he3 : u ^ 3 / 48 ≤ Real.exp (u / 2) := by
+    have h := Real.pow_div_factorial_le_exp (u / 2) (by linarith) 3
+    have hf : ((Nat.factorial 3 : ℕ) : ℝ) = 6 := by
+      rw [show Nat.factorial 3 = 6 from rfl]; norm_num
+    rw [hf] at h
+    linarith [show (u / 2) ^ 3 / 6 = u ^ 3 / 48 by ring]
+  have hu2 : 2 ≤ u := by linarith
+  refine ⟨hu0, hH, ?_, ?_, ?_⟩
+  · have h1' : 11520 ≤ ℓ * (c₀ / 2) ^ 5 := (div_le_iff₀ hκ5).mp h1
+    linarith [mul_le_mul_of_nonneg_right h1' hℓ0.le]
+  · calc A * (u + 2) ^ 2 ≤ A * (2 * u) ^ 2 :=
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith) (by linarith) 2)
+            (by linarith)
+      _ = 4 * A * u ^ 2 := by ring
+      _ ≤ u / 48 * u ^ 2 := mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg u)
+      _ = u ^ 3 / 48 := by ring
+      _ ≤ Real.exp (u / 2) := he3
+  · have hl0 : 0 ≤ Real.log (u + 2) := Real.log_nonneg (by linarith)
+    have hlm : Real.log (u + 2) ≤ Real.log ℓ := Real.log_le_log (by linarith) (by linarith)
+    apply le_of_pow_le_pow_left₀ (n := 3) (by norm_num) (mul_pos hc₀ hℓ0).le
+    have e1 : ((u + 2) ^ (2 / 3 : ℝ)) ^ 3 = (u + 2) ^ 2 := by
+      rw [← Real.rpow_natCast ((u + 2) ^ (2 / 3 : ℝ)) 3,
+        ← Real.rpow_mul (show (0 : ℝ) ≤ u + 2 by linarith), ← Real.rpow_natCast (u + 2) 2]
+      congr 1
+      norm_num
+    have e2 : (Real.log (u + 2) ^ (1 / 3 : ℝ)) ^ 3 = Real.log (u + 2) := by
+      rw [← Real.rpow_natCast (Real.log (u + 2) ^ (1 / 3 : ℝ)) 3, ← Real.rpow_mul hl0]
+      norm_num
+    have hc3 : 4 * (c₀ / 2) ^ 5 ≤ c₀ ^ 3 := by
+      have h5 : c₀ ^ 5 ≤ c₀ ^ 3 := pow_le_pow_of_le_one hc₀.le hc₀1 (by norm_num)
+      have h50 : 0 ≤ c₀ ^ 5 := pow_nonneg hc₀.le 5
+      have h4 : 4 * (c₀ / 2) ^ 5 = c₀ ^ 5 / 8 := by ring
+      linarith
+    rw [mul_pow, mul_pow, mul_pow, e1, e2]
+    calc u ^ 3 * (u + 2) ^ 2 * Real.log (u + 2) ≤ u ^ 3 * (2 * u) ^ 2 * Real.log ℓ :=
+          mul_le_mul (mul_le_mul_of_nonneg_left
+            (pow_le_pow_left₀ (by linarith) (by linarith) 2) (pow_nonneg hu0 3)) hlm hl0
+            (mul_nonneg (pow_nonneg hu0 3) (sq_nonneg _))
+      _ = 4 * (u ^ 5 * Real.log ℓ) := by ring
+      _ = 4 * ((c₀ / 2) ^ 5 * ℓ ^ 3) := by
+          rw [hu5, mul_assoc ((c₀ / 2) ^ 5 * ℓ ^ 3), inv_mul_cancel₀ hm0.ne', mul_one]
+      _ = 4 * (c₀ / 2) ^ 5 * ℓ ^ 3 := by ring
+      _ ≤ c₀ ^ 3 * ℓ ^ 3 := mul_le_mul_of_nonneg_right hc3 (pow_nonneg hℓ0.le 3)
+
+/-- C21, explicit form. Let 0 < c₀ ≤ 1, A ≥ 1, κ = c₀/2 and ℓ₀ = max(e, 11520/κ⁵, (192A)⁵/κ⁵).
+Under the region with constants c₀ and A, every x ≥ 1 with ℓ = log x ≥ ℓ₀ satisfies
+|M(x)| ≤ (7 + 12e/π) x exp(−(κ/4) ℓ^(3/5) (log ℓ)^(−1/5)). -/
+theorem abs_mertens_le_of_region {c₀ A x : ℝ} (hc₀ : 0 < c₀) (hc₀1 : c₀ ≤ 1) (hA : 1 ≤ A)
+    (hreg : VinogradovKorobovRegionWith c₀ A) (hx : 1 ≤ x)
+    (hℓ : max (Real.exp 1) (max (11520 / (c₀ / 2) ^ 5) ((192 * A) ^ 5 / (c₀ / 2) ^ 5)) ≤
+      Real.log x) :
+    |(mertens ⌊x⌋₊ : ℝ)| ≤ (4 * ((2 * Real.pi)⁻¹ * (2 * Real.pi + 6 * Real.exp 1)) + 3) * x *
+      Real.exp (-(c₀ / 2 / 4 * Real.log x ^ (3 / 5 : ℝ) *
+        Real.log (Real.log x) ^ (-(1 / 5 : ℝ)))) := by
+  obtain ⟨u, hu⟩ : ∃ u : ℝ,
+      u = c₀ / 2 * Real.log x ^ (3 / 5 : ℝ) * Real.log (Real.log x) ^ (-(1 / 5 : ℝ)) :=
+    ⟨_, rfl⟩
+  obtain ⟨hu0, hH, hL, hZ, hW⟩ := vk_height hc₀ hc₀1 hA hℓ hu
+  have hℓ1 : 1 ≤ Real.log x :=
+    le_trans (Real.one_le_exp zero_le_one) (le_trans (le_max_left _ _) hℓ)
+  have hℓ0 : 0 < Real.log x := by linarith
+  have hrect := perronRectangle_of_region (c := 1 + 1 / Real.log x) hc₀.le (by linarith) hu0
+    hℓ0 hreg hW hZ
+  have hfr : u / Real.log x ≤ 1 / 2 := by
+    rw [div_le_iff₀ hℓ0]
+    linarith
+  have ha : 1 / 2 ≤ 1 - u / Real.log x := by linarith
+  have hw : u ≤ (1 - (1 - u / Real.log x)) * Real.log x :=
+    le_of_eq (by rw [sub_sub_cancel, div_mul_cancel₀ _ hℓ0.ne'])
+  have h := abs_mertens_le_of_perron_height hx hℓ1 ha hu0 hw hL hrect
+  have hu4 : u / 4 = c₀ / 2 / 4 * Real.log x ^ (3 / 5 : ℝ) *
+      Real.log (Real.log x) ^ (-(1 / 5 : ℝ)) := by
+    rw [hu]
+    ring
+  rw [← hu4]
+  exact h
+
+private lemma vk_le_mul_exp_neg {y C E : ℝ} (hy : 0 ≤ y) (hC : Real.exp E ≤ C) :
+    y ≤ C * y * Real.exp (-E) := by
+  have h1 : Real.exp E * Real.exp (-E) = 1 := by
+    rw [Real.exp_neg, mul_inv_cancel₀ (Real.exp_pos E).ne']
+  calc y = Real.exp E * Real.exp (-E) * y := by rw [h1, one_mul]
+    _ ≤ C * Real.exp (-E) * y :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC (Real.exp_pos _).le) hy
+    _ = C * y * Real.exp (-E) := by ring
+
+private lemma vk_le_max_mul {K S y e : ℝ} (hy : 0 ≤ y) (he : 0 ≤ e) :
+    K * y * e ≤ max K S * y * e :=
+  mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left K S) hy) he
+
+/-- C21. The Vinogradov–Korobov region (C22, here a hypothesis) implies the
+Vinogradov–Korobov estimate for M used in the proof of Theorem 3.1. -/
+theorem vinogradovKorobovMertens_of_region (h : VinogradovKorobovRegion) :
+    VinogradovKorobovMertens := by
+  obtain ⟨c₁, hc₁, A₀, hreg₀⟩ := h
+  unfold VinogradovKorobovMertens
+  have hc₀ : 0 < min c₁ 1 := lt_min hc₁ one_pos
+  have hreg := vk_regionWith_mono (min_le_left c₁ 1) (le_max_left A₀ 1) hreg₀
+  obtain ⟨ℓ₀, hℓ₀⟩ : ∃ ℓ₀ : ℝ, ℓ₀ = max (Real.exp 1)
+      (max (11520 / (min c₁ 1 / 2) ^ 5) ((192 * max A₀ 1) ^ 5 / (min c₁ 1 / 2) ^ 5)) :=
+    ⟨_, rfl⟩
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, N = ⌈Real.exp ℓ₀⌉₊ := ⟨_, rfl⟩
+  refine ⟨min c₁ 1 / 2 / 4, div_pos (half_pos hc₀) (by norm_num),
+    max (4 * ((2 * Real.pi)⁻¹ * (2 * Real.pi + 6 * Real.exp 1)) + 3)
+      (∑ k ∈ Finset.range N, Real.exp (min c₁ 1 / 2 / 4 * Real.log k ^ (3 / 5 : ℝ) *
+        Real.log (Real.log k) ^ (-(1 / 5 : ℝ)))), fun n _ => ?_⟩
+  by_cases hnN : N ≤ n
+  · have hx : Real.exp ℓ₀ ≤ (n : ℝ) :=
+      calc Real.exp ℓ₀ ≤ (N : ℝ) := by rw [hN]; exact Nat.le_ceil _
+        _ ≤ n := by exact_mod_cast hnN
+    have hℓ0 : 0 < ℓ₀ := by
+      rw [hℓ₀]
+      exact lt_of_lt_of_le (Real.exp_pos 1) (le_max_left _ _)
+    have hx1 : 1 ≤ (n : ℝ) := le_trans (Real.one_le_exp hℓ0.le) hx
+    have hlog : ℓ₀ ≤ Real.log n := (Real.le_log_iff_exp_le (by linarith)).mpr hx
+    have key := abs_mertens_le_of_region hc₀ (min_le_right c₁ 1) (le_max_right A₀ 1) hreg hx1
+      (by rw [← hℓ₀]; exact hlog)
+    rw [Nat.floor_natCast] at key
+    exact key.trans (vk_le_max_mul n.cast_nonneg (Real.exp_pos _).le)
+  · have hmem : n ∈ Finset.range N := Finset.mem_range.mpr (not_le.mp hnN)
+    have hs := Finset.single_le_sum (f := fun k : ℕ => Real.exp (min c₁ 1 / 2 / 4 *
+      Real.log k ^ (3 / 5 : ℝ) * Real.log (Real.log k) ^ (-(1 / 5 : ℝ))))
+      (fun k _ => (Real.exp_pos _).le) hmem
+    exact (abs_mertens_le n).trans (vk_le_mul_exp_neg n.cast_nonneg (le_max_of_le_right hs))
+
+/-- C21 with C17: the region gives `MertensDecay`. -/
+theorem mertensDecay_of_region (h : VinogradovKorobovRegion) : MertensDecay :=
+  mertensDecay_of_vinogradovKorobov (vinogradovKorobovMertens_of_region h)
+
+/-- C21 with C17: under the region, (3.5) holds, |J_K(X) + V*(X)/√X| ≤ C L^(−K−1/2) for every
+X with L = log X ≥ 1. -/
+theorem reconstruction_of_region (h : VinogradovKorobovRegion) {K : ℝ} (hK : 0 ≤ K) :
+    ∃ C : ℝ, ∀ X : ℝ, 0 < X → 1 ≤ Real.log X →
+      |quadJ X (cutoffH K X) (cutoffT K X) + smoothV X / Real.sqrt X| ≤
+        C * Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) :=
+  reconstruction_of_vinogradovKorobov (vinogradovKorobovMertens_of_region h) hK
+
+end Region
 
 end
 end Farey
