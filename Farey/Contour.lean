@@ -5,6 +5,8 @@ import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # C11 · The quadratic integrand on the critical line
@@ -350,9 +352,9 @@ Proved here:
   |C_* X D_H(1)² e^((s−1)²/2)/(s−1)| ≤ C_* X |D_H(1)|² e^((Re s−1)²/2) e^(−(Im s)²/2), the
   Gaussian decay of the pole term needed with the previous bound for the horizontal sides.
 
-Nothing in the paper needed weakening; H may be any natural number. Not proved here: the Cauchy
-integral argument on the strip (C13), the line integrals of the Gaussian pole (C14) and their
-combination into the contour shift (C7).
+Nothing in the paper needed weakening; H may be any natural number. Not proved here: the line
+integrals of the Gaussian pole (C14) and the combination into the contour shift (C7). The Cauchy
+integral argument on the strip (C13) is the last section of this file.
 -/
 
 private lemma hasDerivAt_twoPow (s : ℂ) :
@@ -568,6 +570,140 @@ theorem norm_poleTerm_le {X : ℝ} (hX : 0 < X) (H : ℕ) {s : ℂ} (ht : 1 ≤ 
       (Real.exp_pos _).le) (Real.exp_pos _).le
   rw [poleTerm, norm_div, hA]
   exact div_le_self h0 hsub
+
+/-! ## C13 · Holomorphic strip shift
+
+Source: arXiv:2612.25953v1, Section 3, the paragraph "The quadratic term" in the proof of
+Theorem 3.1, where the quadratic contour integral is moved from Re s = c > 1 to Re s = 1/2 and the
+horizontal sides vanish by Gaussian decay. This section isolates the Cauchy-theorem step for a
+function without poles in the strip; the pole at s = 1 is split off by C12 and integrated by C14.
+
+Proved here, for real a ≤ b and f : ℂ → ℂ:
+
+* `integral_vertical_eq_of_strip`: if f is continuous on the closed strip a ≤ Re s ≤ b, complex
+  differentiable on the open strip a < Re s < b, integrable on the two lines t ↦ f(a + it) and
+  t ↦ f(b + it), and |f(σ + it)| → 0 as |t| → ∞ uniformly in σ ∈ [a, b], then
+  ∫ f(a + it) dt = ∫ f(b + it) dt (integrals over ℝ). The proof applies Mathlib's Cauchy–Goursat
+  rectangle result
+  (`Complex.integral_boundary_rect_eq_zero_of_continuousOn_of_differentiableOn`)
+  on [a, b] × [−U, U], bounds each horizontal side by (b − a) sup |f| and lets U → ∞ with
+  `MeasureTheory.intervalIntegral_tendsto_integral` on the vertical sides.
+* `integral_vertical_eq_of_differentiableOn`: the same conclusion when f is complex differentiable
+  on the closed strip, for instance holomorphic on an open set containing it (the form of the
+  roadmap item).
+* `strip_decay_of_le` and `strip_decay_of_gaussian`: the uniform decay hypothesis follows from a
+  bound |f(σ + it)| ≤ g(|t|) for σ ∈ [a, b] and |t| ≥ T₀ with g(u) → 0 as u → ∞, in particular
+  from a Gaussian bound |f(σ + it)| ≤ K e^(−t²/2), which is the shape of `norm_quadIntegrand_le`
+  and `norm_poleTerm_le` (C12).
+
+The uniform decay is written as: for every ε > 0 there is U₀ with |f(σ + it)| ≤ ε for all
+σ ∈ [a, b] and |t| ≥ U₀, which is equivalent to sup_{a≤σ≤b} |f(σ + it)| → 0 as |t| → ∞. Nothing
+is weaker than the roadmap statement: a ≤ b replaces a < b, and holomorphy on the open strip with
+continuity up to its boundary suffices. Not proved here: the line integrals of the Gaussian pole
+(C14) and the application to the quadratic integrand (C7).
+-/
+
+open Filter Topology
+
+/-- C13. A horizontal side ∫_a^b f(x + iu) dx tends to 0 when |u| → ∞. -/
+private lemma tendsto_horizontal_side {f : ℂ → ℂ} {a b : ℝ} (hab : a ≤ b)
+    (hdecay : ∀ ε > 0, ∃ U₀ : ℝ, ∀ σ ∈ Icc a b, ∀ t : ℝ, U₀ ≤ |t| →
+      ‖f (σ + t * Complex.I)‖ ≤ ε)
+    {u : ℝ → ℝ} (hu : Tendsto (fun U => |u U|) atTop atTop) :
+    Tendsto (fun U => ∫ x : ℝ in a..b, f ((x : ℂ) + (u U : ℂ) * Complex.I)) atTop (𝓝 0) := by
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  have hpos : 0 < b - a + 1 := by linarith
+  have hδ : 0 < ε / (b - a + 1) := div_pos hε hpos
+  obtain ⟨U₀, hU₀⟩ := hdecay _ hδ
+  filter_upwards [hu.eventually (eventually_ge_atTop U₀)] with U hU
+  rw [dist_zero_right]
+  have hbound : ∀ x ∈ Set.uIoc a b,
+      ‖f ((x : ℂ) + (u U : ℂ) * Complex.I)‖ ≤ ε / (b - a + 1) := by
+    intro x hx
+    rw [Set.uIoc_of_le hab] at hx
+    exact hU₀ x (Set.Ioc_subset_Icc_self hx) (u U) hU
+  have h1 := intervalIntegral.norm_integral_le_of_norm_le_const hbound
+  rw [abs_of_nonneg (sub_nonneg.mpr hab)] at h1
+  have h2 : ε / (b - a + 1) * (b - a + 1) = ε := div_mul_cancel₀ ε hpos.ne'
+  have h3 : ε / (b - a + 1) * (b - a) < ε / (b - a + 1) * (b - a + 1) :=
+    mul_lt_mul_of_pos_left (by linarith) hδ
+  exact h1.trans_lt (h3.trans_eq h2)
+
+/-- C13. Holomorphic strip shift: ∫ f(a + it) dt = ∫ f(b + it) dt over ℝ when f is continuous on
+the closed strip a ≤ Re s ≤ b, holomorphic on its interior, integrable on both lines and uniformly
+small high up in the strip. -/
+theorem integral_vertical_eq_of_strip {f : ℂ → ℂ} {a b : ℝ} (hab : a ≤ b)
+    (hc : ContinuousOn f {s : ℂ | a ≤ s.re ∧ s.re ≤ b})
+    (hd : DifferentiableOn ℂ f {s : ℂ | a < s.re ∧ s.re < b})
+    (ha : Integrable (fun t : ℝ => f (a + t * Complex.I)))
+    (hb : Integrable (fun t : ℝ => f (b + t * Complex.I)))
+    (hdecay : ∀ ε > 0, ∃ U₀ : ℝ, ∀ σ ∈ Icc a b, ∀ t : ℝ, U₀ ≤ |t| →
+      ‖f (σ + t * Complex.I)‖ ≤ ε) :
+    ∫ t : ℝ, f (a + t * Complex.I) = ∫ t : ℝ, f (b + t * Complex.I) := by
+  have hrect : ∀ U : ℝ,
+      (∫ x : ℝ in a..b, f ((x : ℂ) + ((-U : ℝ) : ℂ) * Complex.I)) -
+        (∫ x : ℝ in a..b, f ((x : ℂ) + (U : ℂ) * Complex.I)) +
+        Complex.I • (∫ y : ℝ in (-U)..U, f ((b : ℂ) + (y : ℂ) * Complex.I)) -
+        Complex.I • (∫ y : ℝ in (-U)..U, f ((a : ℂ) + (y : ℂ) * Complex.I)) = 0 := fun U =>
+    Complex.integral_boundary_rect_eq_zero_of_continuousOn_of_differentiableOn f ⟨a, -U⟩ ⟨b, U⟩
+      (hc.mono fun s hs => by
+        have h1 : s.re ∈ Set.uIcc a b := (Complex.mem_reProdIm.mp hs).1
+        rw [Set.uIcc_of_le hab] at h1
+        exact h1)
+      (hd.mono fun s hs => by
+        have h1 : s.re ∈ Set.Ioo (min a b) (max a b) := (Complex.mem_reProdIm.mp hs).1
+        rw [min_eq_left hab, max_eq_right hab] at h1
+        exact h1)
+  have hA := intervalIntegral_tendsto_integral (a := fun U : ℝ => -U) (b := fun U : ℝ => U) ha
+    tendsto_neg_atTop_atBot tendsto_id
+  have hB := intervalIntegral_tendsto_integral (a := fun U : ℝ => -U) (b := fun U : ℝ => U) hb
+    tendsto_neg_atTop_atBot tendsto_id
+  have hL := tendsto_horizontal_side hab hdecay (u := fun U => -U)
+    (by simpa only [abs_neg] using
+      (tendsto_abs_atTop_atTop : Tendsto (fun U : ℝ => |U|) atTop atTop))
+  have hT := tendsto_horizontal_side hab hdecay (u := fun U => U)
+    (tendsto_abs_atTop_atTop : Tendsto (fun U : ℝ => |U|) atTop atTop)
+  have hlim := ((hL.sub hT).add (hB.const_smul Complex.I)).sub (hA.const_smul Complex.I)
+  have h0 := tendsto_nhds_unique (hlim.congr hrect) tendsto_const_nhds
+  simp only [sub_zero, zero_add, smul_eq_mul] at h0
+  exact (mul_left_cancel₀ Complex.I_ne_zero (sub_eq_zero.mp h0)).symm
+
+/-- C13. The strip shift for f complex differentiable on the closed strip a ≤ Re s ≤ b. -/
+theorem integral_vertical_eq_of_differentiableOn {f : ℂ → ℂ} {a b : ℝ} (hab : a ≤ b)
+    (hf : DifferentiableOn ℂ f {s : ℂ | a ≤ s.re ∧ s.re ≤ b})
+    (ha : Integrable (fun t : ℝ => f (a + t * Complex.I)))
+    (hb : Integrable (fun t : ℝ => f (b + t * Complex.I)))
+    (hdecay : ∀ ε > 0, ∃ U₀ : ℝ, ∀ σ ∈ Icc a b, ∀ t : ℝ, U₀ ≤ |t| →
+      ‖f (σ + t * Complex.I)‖ ≤ ε) :
+    ∫ t : ℝ, f (a + t * Complex.I) = ∫ t : ℝ, f (b + t * Complex.I) :=
+  integral_vertical_eq_of_strip hab hf.continuousOn
+    (hf.mono fun _ hs => ⟨hs.1.le, hs.2.le⟩) ha hb hdecay
+
+/-- C13. Uniform decay in the strip from a bound |f(σ + it)| ≤ g(|t|) with g(u) → 0. -/
+theorem strip_decay_of_le {f : ℂ → ℂ} {a b T₀ : ℝ} {g : ℝ → ℝ} (hg : Tendsto g atTop (𝓝 0))
+    (h : ∀ σ ∈ Icc a b, ∀ t : ℝ, T₀ ≤ |t| → ‖f (σ + t * Complex.I)‖ ≤ g |t|) :
+    ∀ ε > 0, ∃ U₀ : ℝ, ∀ σ ∈ Icc a b, ∀ t : ℝ, U₀ ≤ |t| → ‖f (σ + t * Complex.I)‖ ≤ ε := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (hg.eventually (gt_mem_nhds hε))
+  refine ⟨max N T₀, fun σ hσ t ht => ?_⟩
+  exact (h σ hσ t ((le_max_right N T₀).trans ht)).trans
+    (hN |t| ((le_max_left N T₀).trans ht)).le
+
+/-- C13. Uniform decay in the strip from a Gaussian bound |f(σ + it)| ≤ K e^(−t²/2). -/
+theorem strip_decay_of_gaussian {f : ℂ → ℂ} {a b T₀ K : ℝ}
+    (h : ∀ σ ∈ Icc a b, ∀ t : ℝ, T₀ ≤ |t| →
+      ‖f (σ + t * Complex.I)‖ ≤ K * Real.exp (-(1 / 2) * t ^ 2)) :
+    ∀ ε > 0, ∃ U₀ : ℝ, ∀ σ ∈ Icc a b, ∀ t : ℝ, U₀ ≤ |t| → ‖f (σ + t * Complex.I)‖ ≤ ε := by
+  have h0 : Tendsto (fun u : ℝ => 1 / 2 * u ^ 2) atTop atTop :=
+    (tendsto_pow_atTop two_ne_zero).const_mul_atTop (by norm_num)
+  have h1 : Tendsto (fun u : ℝ => Real.exp (-(1 / 2 * u ^ 2))) atTop (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero.comp h0
+  have h2 := h1.const_mul K
+  rw [mul_zero] at h2
+  refine strip_decay_of_le (T₀ := T₀) h2 fun σ hσ t ht => ?_
+  rw [sq_abs, ← neg_mul]
+  exact h σ hσ t ht
 
 end
 

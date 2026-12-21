@@ -373,7 +373,11 @@
         "Holomorphic strip shift",
         "Let a < b and let f be holomorphic on an open set containing the closed strip a ≤ Re s ≤ b, integrable on the lines Re s = a and Re s = b, with sup_{a≤σ≤b} |f(σ + iU)| → 0 as |U| → ∞. Then ∫ f(a + it) dt = ∫ f(b + it) dt, by Cauchy's theorem on the rectangles [a, b] × [−U, U] and U → ∞.",
         "",
-        "Contour"
+        "Contour",
+        "integral_vertical_eq_of_strip",
+        "integral_vertical_eq_of_differentiableOn",
+        "strip_decay_of_le",
+        "strip_decay_of_gaussian"
       ],
       [
         "Gaussian pole",

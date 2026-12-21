@@ -3,6 +3,36 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C13 · Holomorphic strip shift
+
+- Item: C13 was next in checklist order (no deps). Proved in `Farey/Contour.lean` (about 140
+  added lines, of which about 30 are the docstring), no split. Contour.lean now also imports
+  `Mathlib.Analysis.Complex.CauchyIntegral` and `Mathlib.MeasureTheory.Integral.IntegralEqImproper`.
+- Done: theorems `integral_vertical_eq_of_strip` (for a ≤ b, f continuous on a ≤ Re s ≤ b,
+  complex differentiable on a < Re s < b, integrable on both lines t ↦ f(a + it), t ↦ f(b + it),
+  and uniform decay "∀ ε > 0, ∃ U₀, ∀ σ ∈ [a, b], ∀ t, U₀ ≤ |t| → ‖f(σ + it)‖ ≤ ε":
+  ∫ f(a + it) dt = ∫ f(b + it) dt), `integral_vertical_eq_of_differentiableOn` (same with f
+  differentiable on the closed strip), `strip_decay_of_le` (decay from ‖f(σ + it)‖ ≤ g(|t|) for
+  |t| ≥ T₀ with g → 0) and `strip_decay_of_gaussian` (decay from ‖f(σ + it)‖ ≤ K e^(−t²/2) for
+  |t| ≥ T₀). Proof: Mathlib's `Complex.integral_boundary_rect_eq_zero_of_continuousOn_of_differentiableOn`
+  on [a, b] × [−U, U], horizontal sides bounded by `intervalIntegral.norm_integral_le_of_norm_le_const`,
+  vertical sides by `MeasureTheory.intervalIntegral_tendsto_integral`, then `tendsto_nhds_unique`.
+  Nothing in the paper needed weakening (a ≤ b replaces a < b).
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50820181622
+  (failed: implicit `T₀` not inferred in `strip_decay_of_gaussian`; everything else compiled),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50820824961 (passed) and
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50821468973 (with the theorem
+  names in the config, passed).
+- Next: C14 (Gaussian pole) is now first in checklist order; then C7. For C7 (in
+  `Farey/Gaussian.lean`, where `contourPoint c t` is definitionally `(c : ℂ) + t * Complex.I`),
+  apply `integral_vertical_eq_of_differentiableOn` with a = 1/2, b = c to `quadRegular X H`
+  (holomorphic on Re s > 0 by `differentiableOn_quadRegular`); get the decay from
+  `strip_decay_of_gaussian` with T₀ = 1, using `quadIntegrand_eq_poleTerm_add`,
+  `norm_quadIntegrand_le` and `norm_poleTerm_le` (|Im s| ≥ 1 forces s ≠ 1, and
+  e^((Re s−1)²/2) ≤ e^(c²/2) on the strip); integrability of the remainder on each line is
+  q minus the pole term, with q integrable by `integrable_quadIntegrand` (Re s = c) and
+  `integrable_criticalIntegrand` (Re s = 1/2), and the pole term integrable from C14.
+
 ## 2026-12-21 · C12 · Residue at one
 
 - Item: C12 was next in checklist order (deps B4, B7, C6, C11 verified). Proved in
