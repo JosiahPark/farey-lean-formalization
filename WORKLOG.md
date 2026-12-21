@@ -3,6 +3,41 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C11 · Critical line (split from C7)
+
+- Item: C7 · Contour shift was next in checklist order. It bundles the residue at s = 1,
+  Cauchy's theorem on rectangles with the limit to vertical lines, the horizontal sides, the
+  conjugate pairing and the tail bound, well over 250 Lean lines, so it was split: C11 (critical
+  line: pairing and tail), C12 (residue at one and decay in the strip), C13 (contour shift for
+  holomorphic functions on a strip) and C14 (line integrals of the Gaussian pole
+  e^((s−1)²/2)/(s−1), ±π on either side of 1) were appended to group C, added to C7's deps and to
+  the Theorem 3.1 and Corollary 5.3 rows of tools/results.json. All four target the new module
+  `Farey/Contour.lean`, which imports Mellin and Strip but not Gaussian, so that C7 in
+  `Farey/Gaussian.lean` can later import it.
+- Done: C11 in `Farey/Contour.lean` (imported in `Farey.lean`). Definitions `mobiusPoly` (D_H),
+  `quadWeight`, `quadIntegrand`, `halfPoint` (s_t = 1/2 + it, definitionally
+  `contourPoint (1/2) t`), `criticalIntegrand`, `criticalI` (I_{X;H,T} of (3.2)) and
+  `criticalTail`; theorems `norm_mobiusPoly_le` (|D_H(s)| ≤ 2√H for Re s ≥ 1/2),
+  `norm_quadWeight_half_le` (≤ 48 e^(1/8) H e^(−t²/2) on the line), `norm_criticalIntegrand_le`,
+  `quadIntegrand_halfPoint` (q(s_t) = √X · integrand of (3.2)), `criticalIntegrand_neg`
+  (conjugate symmetry, via Mathlib's `riemannZeta_conj`), `integrable_criticalIntegrand`,
+  `critical_line_pairing` ((2π)⁻¹ ∫ q(s_t) dt = √X (I_{X;H,T} + E_T) for X > 0, any T) and
+  `abs_criticalTail_le` (|E_T| ≤ 20 H e^(−T²/2)/T for T > 0). Nothing in the paper needed
+  weakening; H may be 0 and T need only be positive.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50769346711
+  (first build, passed; one deprecation warning for `continuous_finset_sum`) and
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50769938815 (renamed to
+  `continuous_finsetSum`, with the theorem names in the config, passed).
+- Next: C9 is now first in checklist order (see the C8 entry for a plan). For C12, write
+  q(s) = g(s)/(s−1) with g(s) = e^(s²/2) W(s)/s · ζ(s+1) `regularZeta`(s) D_H(s)² X^s (Poles.lean),
+  so g(1) = e^(1/2) log 2 · ζ(2) D_H(1)² X; take the holomorphic remainder as
+  `dslope (fun s => g s − g 1 · e^((s−1)²/2)) 1`. W is entire: (s−1)W(s) = 1 − 2^(1−s), so use
+  a removable-singularity argument as in `analyticAt_regularZeta`. For C13, use
+  `Complex.integral_boundary_rect_eq_zero_of_differentiableOn` and
+  `intervalIntegral_tendsto_integral`. For C14, for a > 0 write 1/w = ∫₀^∞ e^(−wy) dy, swap by
+  Fubini and use `integral_cexp_quadratic` (as in `gauss_line` in Gaussian.lean); the case a < 0
+  follows from t ↦ −t (the integrand is odd in a).
+
 ## 2026-12-21 · C6 · Zeta in the strip
 
 - Item: C6 was next in checklist order. Proved in the new module `Farey/Strip.lean` (imported

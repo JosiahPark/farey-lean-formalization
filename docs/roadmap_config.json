@@ -290,7 +290,7 @@
       [
         "Contour shift",
         "For integers H ≥ 1 and T ≥ 1, shift the quadratic contour integral of e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s from Re s = c > 1 to Re s = 1/2. The only crossed pole is s = 1, with residue C_* X D_H(1)². The horizontal sides vanish by Gaussian decay. Pairing conjugate halves of the new line gives √X I_{X;H,T}, with a vertical tail of at most 20 H e^(−T²/2)/T after division by √X.",
-        "C1 C6",
+        "C1 C6 C11 C12 C13 C14",
         "Gaussian"
       ],
       [
@@ -318,6 +318,38 @@
         "Equation (3.6). For A > 1, |R_H(X)| ≤ ζ(A)ζ(A+1) e^(A²/2) X^A H^(2(1−A))/(A−1)², from b*(v) ≤ e^(A²/2) v^(−A), |r_H| ≤ the convolution of the absolute values and ∑_{a>H} a^(−A) ≤ H^(1−A)/(A−1).",
         "C9",
         "Gaussian"
+      ],
+      [
+        "Critical line",
+        "Let D_H(s) = ∑_{a≤H} μ(a) a^(−s). On s = 1/2 + it, |D_H(s)| ≤ 2√H and |e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)²| ≤ 48 e^(1/8) H e^(−t²/2), from |W(s)| ≤ 1, |ζ(s)/s| ≤ 4 and |ζ(s+1)| ≤ 3. The integrand is conjugate-symmetric in t, so for X > 0 the line integral (2π)⁻¹ ∫ e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s dt equals √X (I_{X;H,T} + E_T) with I_{X;H,T} as in (3.2), and |E_T| ≤ 20 H e^(−T²/2)/T for T > 0.",
+        "B7 C6",
+        "Contour",
+        "norm_mobiusPoly_le",
+        "norm_quadWeight_half_le",
+        "norm_criticalIntegrand_le",
+        "quadIntegrand_halfPoint",
+        "criticalIntegrand_neg",
+        "integrable_criticalIntegrand",
+        "critical_line_pairing",
+        "abs_criticalTail_le"
+      ],
+      [
+        "Residue at one",
+        "For X > 0 the quadratic integrand q(s) = e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s is holomorphic on Re s > 0 except at s = 1, and q(s) − C_* X D_H(1)² e^((s−1)²/2)/(s−1) extends holomorphically across s = 1, where C_* = e^(1/2) ζ(2) log 2. For X ≥ 1, c ≥ 1/2, 1/2 ≤ Re s ≤ c and |Im s| ≥ 1, |q(s)| ≤ 36 H X^c e^(c²/2) e^(−(Im s)²/2).",
+        "B4 B7 C6 C11",
+        "Contour"
+      ],
+      [
+        "Holomorphic strip shift",
+        "Let a < b and let f be holomorphic on an open set containing the closed strip a ≤ Re s ≤ b, integrable on the lines Re s = a and Re s = b, with sup_{a≤σ≤b} |f(σ + iU)| → 0 as |U| → ∞. Then ∫ f(a + it) dt = ∫ f(b + it) dt, by Cauchy's theorem on the rectangles [a, b] × [−U, U] and U → ∞.",
+        "",
+        "Contour"
+      ],
+      [
+        "Gaussian pole",
+        "For real a ≠ 0, ∫ e^((a+it)²/2)/(a+it) dt = π · sign(a), from 1/w = ∫₀^∞ e^(−wy) dy for Re w > 0, Fubini and the Gaussian integral in t, and oddness in a. Hence for c > 1 the line integrals of e^((s−1)²/2)/(s−1) on Re s = c and Re s = 1/2 differ by 2π, the contribution of the simple pole at s = 1.",
+        "",
+        "Contour"
       ]
     ]
   ],
