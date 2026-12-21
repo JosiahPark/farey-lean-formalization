@@ -7,6 +7,11 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Integral.ExpDecay
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+import Mathlib.Basic.Real.Sign
 
 /-!
 # C11 · The quadratic integrand on the critical line
@@ -44,9 +49,10 @@ Together these give the paper's statement for the new line: the normalized line 
 I_{X;H,T} up to an error of at most 20 H e^(−T²/2)/T. The paper takes integer H ≥ 1 and T ≥ 1;
 here H is any natural number (D_0 = 0) and T > 0 suffices.
 
-Not proved here: the contour shift from Re s = c > 1 to Re s = 1/2 itself and the vanishing of
-the horizontal sides (items C13, C14 and C7). The residue C_* X D_H(1)² at s = 1 and the decay of
-the integrand in the strip (item C12) are proved in the last section of this file.
+Not proved here: the contour shift from Re s = c > 1 to Re s = 1/2 itself (item C7). The residue
+C_* X D_H(1)² at s = 1 and the decay of the integrand in the strip (item C12), the strip shift for
+holomorphic functions (C13) and the line integrals of the Gaussian pole (C14) are proved in later
+sections of this file.
 -/
 
 namespace Farey
@@ -352,9 +358,9 @@ Proved here:
   |C_* X D_H(1)² e^((s−1)²/2)/(s−1)| ≤ C_* X |D_H(1)|² e^((Re s−1)²/2) e^(−(Im s)²/2), the
   Gaussian decay of the pole term needed with the previous bound for the horizontal sides.
 
-Nothing in the paper needed weakening; H may be any natural number. Not proved here: the line
-integrals of the Gaussian pole (C14) and the combination into the contour shift (C7). The Cauchy
-integral argument on the strip (C13) is the last section of this file.
+Nothing in the paper needed weakening; H may be any natural number. The Cauchy integral argument
+on the strip (C13) and the line integrals of the Gaussian pole (C14) are the next two sections of
+this file. Not proved here: the combination into the contour shift (C7).
 -/
 
 private lemma hasDerivAt_twoPow (s : ℂ) :
@@ -599,8 +605,8 @@ Proved here, for real a ≤ b and f : ℂ → ℂ:
 The uniform decay is written as: for every ε > 0 there is U₀ with |f(σ + it)| ≤ ε for all
 σ ∈ [a, b] and |t| ≥ U₀, which is equivalent to sup_{a≤σ≤b} |f(σ + it)| → 0 as |t| → ∞. Nothing
 is weaker than the roadmap statement: a ≤ b replaces a < b, and holomorphy on the open strip with
-continuity up to its boundary suffices. Not proved here: the line integrals of the Gaussian pole
-(C14) and the application to the quadratic integrand (C7).
+continuity up to its boundary suffices. The line integrals of the Gaussian pole (C14) are the
+next section. Not proved here: the application to the quadratic integrand (C7).
 -/
 
 open Filter Topology
@@ -704,6 +710,231 @@ theorem strip_decay_of_gaussian {f : ℂ → ℂ} {a b T₀ K : ℝ}
   refine strip_decay_of_le (T₀ := T₀) h2 fun σ hσ t ht => ?_
   rw [sq_abs, ← neg_mul]
   exact h σ hσ t ht
+
+
+/-! ## C14 · Gaussian pole
+
+Source: arXiv:2612.25953v1, Section 3, the paragraph "The quadratic term" in the proof of
+Theorem 3.1. When the quadratic contour integral is moved from Re s = c > 1 to Re s = 1/2, the
+only crossed pole is s = 1, where the integrand behaves like the Gaussian pole term
+C_* X D_H(1)² e^((s−1)²/2)/(s−1) split off in C12. This section integrates that term exactly on
+vertical lines, so that the remainder can be shifted by the holomorphic strip shift of C13.
+
+Notation: `gaussPole a t` is e^(w²/2)/w at w = a + it (a, t real).
+
+Proved here:
+
+* `integrable_gaussPole`: for a ≠ 0, t ↦ e^((a+it)²/2)/(a+it) is integrable on ℝ, from the
+  bound |e^(w²/2)/w| ≤ |a|⁻¹ e^(a²/2) e^(−t²/2).
+* `integral_gaussPole_of_pos`: for a > 0, ∫ e^((a+it)²/2)/(a+it) dt = π over ℝ. The proof is
+  the one in the roadmap: 1/w = ∫₀^∞ e^(−wy) dy for Re w = a > 0; Fubini on ℝ × (0, ∞), where
+  the integrand is bounded by e^(a²/2) e^(−t²/2) e^(−ay); the Gaussian integral in t,
+  ∫ e^((a+it)²/2 − (a+it)y) dt = √(2π) e^(−y²/2) (Mathlib's `integral_cexp_quadratic`); and
+  ∫₀^∞ √(2π) e^(−y²/2) dy = π (Mathlib's `integral_gaussian_complex_Ioi`).
+* `integral_gaussPole_of_neg`: for a < 0 the integral is −π. Oddness in a is used pointwise:
+  the integrand at a is minus the complex conjugate of the integrand at −a, so no change of
+  variables is needed.
+* `integral_gaussPole`: for a ≠ 0 the integral is π · sign(a), with Mathlib's `Real.sign`.
+* `integral_gaussPole_sub`: for a < 0 < b the integrals on the lines Re w = b and Re w = a
+  differ by 2π.
+* `integral_gaussPole_shift`: for σ₁ < 1 < σ₂, the integrals over t of e^((s−1)²/2)/(s−1) on
+  s = σ₂ + it and on s = σ₁ + it differ by 2π. With σ₂ = c > 1 and σ₁ = 1/2 this is the
+  statement of the roadmap item: the contribution 2π of the simple pole at s = 1 (its residue 1
+  times 2πi, measured in dt with ds = i dt).
+* `integrable_poleTerm` and `integral_poleTerm_sub`: the same for the pole term of C12
+  (`poleTerm X H s` = C_* X D_H(1)² e^((s−1)²/2)/(s−1)): it is integrable on every vertical
+  line Re s = σ ≠ 1, and its integrals over Re s = σ₂ > 1 and Re s = σ₁ < 1 differ by
+  2π C_* X D_H(1)².
+
+Nothing in the paper needed weakening; any σ₁ < 1 < σ₂ is allowed. Not proved here: the
+combination of these integrals with the strip shift (C13) and the residue decomposition (C12)
+into the contour shift of the quadratic term (C7).
+-/
+
+/-- C14. The Gaussian pole integrand e^(w²/2)/w at w = a + it. -/
+def gaussPole (a t : ℝ) : ℂ :=
+  Complex.exp (((a : ℂ) + t * Complex.I) ^ 2 / 2) / ((a : ℂ) + t * Complex.I)
+
+/-- C14. The integrand e^(w²/2) e^(−wy) of the Fubini step, at w = a + it. -/
+private def gaussKernel (a t y : ℝ) : ℂ :=
+  Complex.exp (((a : ℂ) + t * Complex.I) ^ 2 / 2) *
+    Complex.exp (-((a : ℂ) + t * Complex.I) * y)
+
+private lemma re_gaussLine (a t : ℝ) : ((a : ℂ) + t * Complex.I).re = a := by simp
+
+private lemma gaussLine_ne_zero {a : ℝ} (ha : a ≠ 0) (t : ℝ) : (a : ℂ) + t * Complex.I ≠ 0 :=
+  fun h => ha (by simpa using congrArg Complex.re h)
+
+private lemma norm_gaussExp (a t : ℝ) :
+    ‖Complex.exp (((a : ℂ) + t * Complex.I) ^ 2 / 2)‖ =
+      Real.exp (a ^ 2 / 2) * Real.exp (-(1 / 2) * t ^ 2) := by
+  rw [Complex.norm_exp, ← Real.exp_add]
+  congr 1
+  simp only [pow_two, Complex.div_ofNat_re, Complex.mul_re, Complex.add_re, Complex.add_im,
+    Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.mul_im]
+  ring
+
+private lemma norm_gaussPole_le {a : ℝ} (ha : a ≠ 0) (t : ℝ) :
+    ‖gaussPole a t‖ ≤ |a|⁻¹ * (Real.exp (a ^ 2 / 2) * Real.exp (-(1 / 2) * t ^ 2)) := by
+  have hw : |a| ≤ ‖(a : ℂ) + t * Complex.I‖ := by
+    have h := Complex.abs_re_le_norm ((a : ℂ) + t * Complex.I)
+    rwa [re_gaussLine] at h
+  rw [gaussPole, norm_div, norm_gaussExp, div_eq_inv_mul]
+  exact mul_le_mul_of_nonneg_right (inv_anti₀ (abs_pos.mpr ha) hw) (by positivity)
+
+/-- C14. The Gaussian pole integrand is integrable on every vertical line Re w = a ≠ 0. -/
+theorem integrable_gaussPole {a : ℝ} (ha : a ≠ 0) : Integrable (gaussPole a) := by
+  have hg : Integrable (fun t : ℝ =>
+      |a|⁻¹ * (Real.exp (a ^ 2 / 2) * Real.exp (-(1 / 2) * t ^ 2))) :=
+    ((integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2)).const_mul
+      (Real.exp (a ^ 2 / 2))).const_mul |a|⁻¹
+  have hc : Continuous (gaussPole a) := by
+    have e : gaussPole a = fun t : ℝ =>
+        Complex.exp (((a : ℂ) + t * Complex.I) ^ 2 / 2) / ((a : ℂ) + t * Complex.I) := rfl
+    rw [e]
+    exact Continuous.div₀ (by fun_prop) (by fun_prop) (gaussLine_ne_zero ha)
+  exact hg.mono' hc.aestronglyMeasurable (Filter.Eventually.of_forall (norm_gaussPole_le ha))
+
+/-- C14. 1/w = ∫₀^∞ e^(−wy) dy for Re w = a > 0, times e^(w²/2). -/
+private lemma gaussPole_eq_integral {a : ℝ} (ha : 0 < a) (t : ℝ) :
+    gaussPole a t = ∫ y in Ioi (0 : ℝ), gaussKernel a t y := by
+  have hre : (-((a : ℂ) + t * Complex.I)).re < 0 := by
+    rw [Complex.neg_re, re_gaussLine]
+    linarith
+  have h := integral_exp_mul_complex_Ioi hre 0
+  simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero] at h
+  unfold gaussKernel
+  rw [integral_const_mul, h, gaussPole, neg_div_neg_eq, mul_one_div]
+
+private lemma norm_gaussKernel (a t y : ℝ) :
+    ‖gaussKernel a t y‖ =
+      Real.exp (a ^ 2 / 2) * Real.exp (-(1 / 2) * t ^ 2) * Real.exp (-a * y) := by
+  have h : (-((a : ℂ) + t * Complex.I) * y).re = -a * y := by
+    rw [Complex.mul_re, Complex.neg_re, Complex.neg_im, re_gaussLine, Complex.ofReal_re,
+      Complex.ofReal_im]
+    ring
+  rw [gaussKernel, norm_mul, norm_gaussExp, Complex.norm_exp, h]
+
+private lemma integrable_gaussKernel {a : ℝ} (ha : 0 < a) :
+    Integrable (fun z : ℝ × ℝ => gaussKernel a z.1 z.2)
+      ((volume : Measure ℝ).prod ((volume : Measure ℝ).restrict (Ioi 0))) := by
+  have h1 : Integrable (fun t : ℝ => Real.exp (a ^ 2 / 2) * Real.exp (-(1 / 2) * t ^ 2)) :=
+    (integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2)).const_mul (Real.exp (a ^ 2 / 2))
+  have h2 : Integrable (fun y : ℝ => Real.exp (-a * y)) ((volume : Measure ℝ).restrict (Ioi 0)) :=
+    exp_neg_integrableOn_Ioi 0 ha
+  have hc : Continuous (fun z : ℝ × ℝ => gaussKernel a z.1 z.2) := by
+    unfold gaussKernel
+    fun_prop
+  refine (h1.mul_prod h2).mono' hc.aestronglyMeasurable (Filter.Eventually.of_forall fun z => ?_)
+  exact (norm_gaussKernel a z.1 z.2).le
+
+/-- C14. The Gaussian integral in t: ∫ e^(w²/2) e^(−wy) dt = √(2π) e^(−y²/2), w = a + it. -/
+private lemma integral_gaussKernel (a y : ℝ) :
+    ∫ t : ℝ, gaussKernel a t y =
+      ((π : ℂ) / (1 / 2)) ^ (1 / 2 : ℂ) * Complex.exp (-(1 / 2) * (y : ℂ) ^ 2) := by
+  have h : ∀ t : ℝ, gaussKernel a t y = Complex.exp (-(1 / 2) * (t : ℂ) ^ 2 +
+      Complex.I * ((a : ℂ) - y) * t + ((a : ℂ) ^ 2 / 2 - a * y)) := by
+    intro t
+    rw [gaussKernel, ← Complex.exp_add]
+    congr 1
+    linear_combination ((t : ℂ) ^ 2 / 2) * Complex.I_sq
+  have hb : (-(1 / 2 : ℂ)).re < 0 := by norm_num
+  have hI : (Complex.I * ((a : ℂ) - y)) ^ 2 = -((a : ℂ) - y) ^ 2 := by
+    rw [mul_pow, Complex.I_sq]
+    ring
+  simp_rw [h]
+  rw [integral_cexp_quadratic hb, neg_neg, hI]
+  congr 2
+  ring
+
+/-- C14. For a > 0, ∫ e^((a+it)²/2)/(a+it) dt = π. -/
+theorem integral_gaussPole_of_pos {a : ℝ} (ha : 0 < a) : ∫ t : ℝ, gaussPole a t = π := by
+  have hz : (π : ℂ) / (1 / 2) ≠ 0 :=
+    div_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero) (by norm_num)
+  have hsq : ((π : ℂ) / (1 / 2)) ^ (1 / 2 : ℂ) * ((π : ℂ) / (1 / 2)) ^ (1 / 2 : ℂ) =
+      (π : ℂ) / (1 / 2) := by
+    rw [← Complex.cpow_add _ _ hz, show (1 / 2 : ℂ) + 1 / 2 = 1 by norm_num, Complex.cpow_one]
+  have hb : (0 : ℝ) < (1 / 2 : ℂ).re := by norm_num
+  calc ∫ t : ℝ, gaussPole a t = ∫ t : ℝ, ∫ y in Ioi (0 : ℝ), gaussKernel a t y :=
+        integral_congr_ae (Filter.Eventually.of_forall fun t => gaussPole_eq_integral ha t)
+    _ = ∫ y in Ioi (0 : ℝ), ∫ t : ℝ, gaussKernel a t y :=
+        integral_integral_swap (f := gaussKernel a) (integrable_gaussKernel ha)
+    _ = ∫ y in Ioi (0 : ℝ),
+          ((π : ℂ) / (1 / 2)) ^ (1 / 2 : ℂ) * Complex.exp (-(1 / 2) * (y : ℂ) ^ 2) :=
+        integral_congr_ae (Filter.Eventually.of_forall fun y => integral_gaussKernel a y)
+    _ = ((π : ℂ) / (1 / 2)) ^ (1 / 2 : ℂ) * (((π : ℂ) / (1 / 2)) ^ (1 / 2 : ℂ) / 2) := by
+        rw [integral_const_mul, integral_gaussian_complex_Ioi hb]
+    _ = π := by
+        rw [← mul_div_assoc, hsq]
+        ring
+
+/-- C14. The integrand at a is minus the complex conjugate of the integrand at −a. -/
+private lemma gaussPole_neg (a t : ℝ) : gaussPole a t = -conj (gaussPole (-a) t) := by
+  have e : conj (((-a : ℝ) : ℂ) + (t : ℂ) * Complex.I) = -((a : ℂ) + t * Complex.I) := by
+    simp only [map_add, map_mul, Complex.conj_ofReal, Complex.conj_I]
+    push_cast
+    ring
+  unfold gaussPole
+  rw [map_div₀, ← Complex.exp_conj, map_div₀, map_pow, e, map_ofNat, neg_sq, div_neg,
+    neg_neg]
+
+/-- C14. For a < 0, ∫ e^((a+it)²/2)/(a+it) dt = −π. -/
+theorem integral_gaussPole_of_neg {a : ℝ} (ha : a < 0) : ∫ t : ℝ, gaussPole a t = -π := by
+  have h : ∫ t : ℝ, gaussPole a t = -conj (∫ t : ℝ, gaussPole (-a) t) := by
+    rw [← integral_conj, ← integral_neg]
+    exact integral_congr_ae (Filter.Eventually.of_forall fun t => gaussPole_neg a t)
+  rw [h, integral_gaussPole_of_pos (neg_pos.mpr ha), Complex.conj_ofReal]
+
+/-- C14. For real a ≠ 0, ∫ e^((a+it)²/2)/(a+it) dt = π · sign(a). -/
+theorem integral_gaussPole {a : ℝ} (ha : a ≠ 0) :
+    ∫ t : ℝ, gaussPole a t = (π : ℂ) * (Real.sign a : ℂ) := by
+  rcases ha.lt_or_gt with h | h
+  · rw [integral_gaussPole_of_neg h, Real.sign_of_neg h]
+    simp
+  · rw [integral_gaussPole_of_pos h, Real.sign_of_pos h]
+    simp
+
+/-- C14. For a < 0 < b the Gaussian pole integrals on Re w = b and Re w = a differ by 2π. -/
+theorem integral_gaussPole_sub {a b : ℝ} (ha : a < 0) (hb : 0 < b) :
+    (∫ t : ℝ, gaussPole b t) - ∫ t : ℝ, gaussPole a t = 2 * π := by
+  rw [integral_gaussPole_of_pos hb, integral_gaussPole_of_neg ha]
+  ring
+
+private lemma shift_gaussLine (σ t : ℝ) :
+    (σ : ℂ) + t * Complex.I - 1 = ((σ - 1 : ℝ) : ℂ) + t * Complex.I := by
+  push_cast
+  ring
+
+/-- C14. For σ₁ < 1 < σ₂ the line integrals of e^((s−1)²/2)/(s−1) on Re s = σ₂ and Re s = σ₁
+differ by 2π, the contribution of the simple pole at s = 1. -/
+theorem integral_gaussPole_shift {σ₁ σ₂ : ℝ} (h₁ : σ₁ < 1) (h₂ : 1 < σ₂) :
+    (∫ t : ℝ, Complex.exp (((σ₂ : ℂ) + t * Complex.I - 1) ^ 2 / 2) /
+        ((σ₂ : ℂ) + t * Complex.I - 1)) -
+      ∫ t : ℝ, Complex.exp (((σ₁ : ℂ) + t * Complex.I - 1) ^ 2 / 2) /
+        ((σ₁ : ℂ) + t * Complex.I - 1) = 2 * π := by
+  simp_rw [shift_gaussLine]
+  exact integral_gaussPole_sub (a := σ₁ - 1) (b := σ₂ - 1) (by linarith) (by linarith)
+
+private lemma poleTerm_line (X : ℝ) (H : ℕ) (σ t : ℝ) :
+    poleTerm X H ((σ : ℂ) + t * Complex.I) =
+      ((residueConst : ℂ) * X * mobiusPoly H 1 ^ 2) * gaussPole (σ - 1) t := by
+  rw [poleTerm, gaussPole, shift_gaussLine, mul_div_assoc]
+
+/-- C14. The pole term of C12 is integrable on every vertical line Re s = σ ≠ 1. -/
+theorem integrable_poleTerm (X : ℝ) (H : ℕ) {σ : ℝ} (hσ : σ ≠ 1) :
+    Integrable (fun t : ℝ => poleTerm X H ((σ : ℂ) + t * Complex.I)) := by
+  simp_rw [poleTerm_line]
+  exact (integrable_gaussPole (sub_ne_zero.mpr hσ)).const_mul _
+
+/-- C14. The pole term integrals over Re s = σ₂ > 1 and Re s = σ₁ < 1 differ by
+2π C_* X D_H(1)². -/
+theorem integral_poleTerm_sub (X : ℝ) (H : ℕ) {σ₁ σ₂ : ℝ} (h₁ : σ₁ < 1) (h₂ : 1 < σ₂) :
+    (∫ t : ℝ, poleTerm X H ((σ₂ : ℂ) + t * Complex.I)) -
+      ∫ t : ℝ, poleTerm X H ((σ₁ : ℂ) + t * Complex.I) =
+      2 * π * ((residueConst : ℂ) * X * mobiusPoly H 1 ^ 2) := by
+  simp_rw [poleTerm_line, integral_const_mul]
+  rw [← mul_sub, integral_gaussPole_sub (a := σ₁ - 1) (b := σ₂ - 1) (by linarith) (by linarith)]
+  ring
 
 end
 

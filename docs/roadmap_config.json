@@ -383,7 +383,15 @@
         "Gaussian pole",
         "For real a ≠ 0, ∫ e^((a+it)²/2)/(a+it) dt = π · sign(a), from 1/w = ∫₀^∞ e^(−wy) dy for Re w > 0, Fubini and the Gaussian integral in t, and oddness in a. Hence for c > 1 the line integrals of e^((s−1)²/2)/(s−1) on Re s = c and Re s = 1/2 differ by 2π, the contribution of the simple pole at s = 1.",
         "",
-        "Contour"
+        "Contour",
+        "integrable_gaussPole",
+        "integral_gaussPole_of_pos",
+        "integral_gaussPole_of_neg",
+        "integral_gaussPole",
+        "integral_gaussPole_sub",
+        "integral_gaussPole_shift",
+        "integrable_poleTerm",
+        "integral_poleTerm_sub"
       ]
     ]
   ],

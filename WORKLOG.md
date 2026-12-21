@@ -3,6 +3,40 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C14 · Gaussian pole
+
+- Item: C14 was next in checklist order (no deps). Proved in `Farey/Contour.lean` (about 230
+  added lines, of which about 40 are the docstring), no split. Contour.lean now also imports
+  `Mathlib.MeasureTheory.Integral.Prod`, `Mathlib.MeasureTheory.Integral.ExpDecay`,
+  `Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap`,
+  `Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform` and `Mathlib.Basic.Real.Sign`;
+  Gaussian.lean, which imports Contour, was unaffected. The "not proved here" sentences of the
+  C11–C13 docstrings were updated to point at the new section.
+- Done: definition `gaussPole a t` (e^(w²/2)/w at w = a + it); theorems `integrable_gaussPole`
+  (a ≠ 0), `integral_gaussPole_of_pos` (a > 0: ∫ = π, via 1/w = ∫₀^∞ e^(−wy) dy,
+  `integral_integral_swap`, `integral_cexp_quadratic` and `integral_gaussian_complex_Ioi`),
+  `integral_gaussPole_of_neg` (a < 0: ∫ = −π, since the integrand at a is −conj of the integrand
+  at −a), `integral_gaussPole` (π · `Real.sign a`), `integral_gaussPole_sub` (a < 0 < b: the two
+  line integrals differ by 2π), `integral_gaussPole_shift` (σ₁ < 1 < σ₂: the integrals of
+  e^((s−1)²/2)/(s−1) on Re s = σ₂ and Re s = σ₁ differ by 2π), `integrable_poleTerm` (the C12
+  pole term is integrable on Re s = σ ≠ 1) and `integral_poleTerm_sub` (its integrals on
+  Re s = σ₂ > 1 and Re s = σ₁ < 1 differ by 2π C_* X D_H(1)²). Nothing in the paper needed
+  weakening.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50833100126
+  (passed on the first attempt; fallback tactics reported unused) and
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50833990106 (fallbacks
+  removed, theorem names in the config, passed).
+- Next: C7 (contour shift) is now first in checklist order (deps C1, C6, C11–C14 verified). In
+  `Farey/Gaussian.lean`, apply `integral_vertical_eq_of_differentiableOn` with a = 1/2, b = c to
+  `quadRegular X H` (holomorphic on Re s > 0 by `differentiableOn_quadRegular`); decay from
+  `strip_decay_of_gaussian` with T₀ = 1 using `quadIntegrand_eq_poleTerm_add`,
+  `norm_quadIntegrand_le` and `norm_poleTerm_le`; integrability of the remainder on each line as
+  q minus the pole term, with `integrable_quadIntegrand` (Re s = c), `integrable_criticalIntegrand`
+  with `quadIntegrand_halfPoint` (Re s = 1/2) and `integrable_poleTerm`. Then
+  ∫ q(c + it) dt = ∫ q(1/2 + it) dt + 2π C_* X D_H(1)² from `integral_poleTerm_sub`
+  (σ₁ = 1/2, σ₂ = c), and `critical_line_pairing` with `abs_criticalTail_le` give the
+  normalized form.
+
 ## 2026-12-21 · C13 · Holomorphic strip shift
 
 - Item: C13 was next in checklist order (no deps). Proved in `Farey/Contour.lean` (about 140
