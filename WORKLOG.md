@@ -3,6 +3,40 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C20 · Perron formula for M₁
+
+- Item: C20 was next in checklist order (dep C19 verified). Scheduled run (21:09 UTC). Proved in
+  `Farey/Mertens.lean` (about 290 added lines, of which about 35 are docstrings), which now also
+  imports `Farey.Gaussian` (for `contourPoint`), `Mathlib.Analysis.MellinInversion` and
+  `Mathlib.NumberTheory.LSeries.Dirichlet`. No split.
+- Done: definition `logCut u = max(0, −log u)`; theorems `logCut_div` (logCut(y/x) =
+  max(0, log(x/y))), `mellin_logCut` (for Re s > 0, ∫₀¹ u^(s−1) log(1/u) du converges
+  absolutely and equals 1/s²; obtained by differentiating `hasMellin_one_Ioc` in s with
+  `mellin_hasDerivAt_of_isBigO_rpow`), `integrable_cpow_div_sq` (t ↦ v^(−s)/s² integrable for
+  v, c > 0), `logCut_eq_contour` (logCut(v) = (2π)⁻¹ ∫ v^(−s)/s² dt, by `mellinInv_mellin_eq`),
+  `max_log_eq_contour` (max(0, log y) = (2π)⁻¹ ∫ y^s/s² dt for y, c > 0) and
+  `mertensLog_eq_contour` (M₁(x) = (2π)⁻¹ ∫ x^s/(s² ζ(s)) dt for x > 0, c > 1, by
+  `hasSum_integral_of_summable_integral_norm` with the majorant x^c|μ(n)|n^(−c)/(c² + t²)).
+  The statement matches the item exactly; nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50903958607
+  (failed: `norm_indicator_le_norm_self` takes explicit arguments),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50904754481 (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50905503767 (passed with
+  the theorem names in the config; 269 theorems audited, 40 of 55 items).
+- Next: C21 (Mertens bound from a zero-free region) is first in checklist order. It clearly
+  needs more than 250 lines, so the next run should split it by rule (b), for example:
+  (i) the tails: for c > 1, |1/ζ(s)| ≤ ∑ |μ(n)| n^(−c) on Re s = c, so the part of the C20
+  integral with |t| > T is at most 2 x^c ζ(c)/T; (ii) the rectangle shift on
+  [σ₁, c] × [−T, T] with σ₁ < 1 inside the hypothesised region (Mathlib's
+  `Complex.integral_boundary_rect_eq_zero_of_differentiableOn`; `riemannZeta_ne_zero_of_one_le_re`
+  covers Re s ≥ 1). Caution: Lean's `riemannZeta 1` is a finite junk value, so x^s/(s² ζ(s)) as
+  written is discontinuous at s = 1; write 1/ζ(s) = (s − 1)/((s − 1)ζ(s)) with
+  `regularZeta` from Poles.lean (nonzero at 1) to get a function holomorphic across s = 1;
+  (iii) bounds on the left side and the horizontal sides under the hypothesis
+  |1/ζ| ≤ A₀ λ^(2/3)(log λ)^(1/3), and the choice of T; (iv) the deduction of
+  `VinogradovKorobovMertens` from the bound for M₁ through `abs_mertens_le_mertensLog`.
+  The other ready items (C22, D3, E2, E5, F2) do not depend on C21.
+
 ## 2026-12-21 · C18 split; C19 · Logarithmic smoothing
 
 - Item: C18 (Vinogradov–Korobov bound) was next in checklist order. It clearly needs far more than

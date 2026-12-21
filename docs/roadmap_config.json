@@ -454,7 +454,13 @@
         "Perron formula for M₁",
         "For x > 0 and c > 1, M₁(x) = (2π)⁻¹ ∫ x^(c+it) / ((c+it)² ζ(c+it)) dt. Use the Mellin pair ∫₀¹ log(1/u) u^(s−1) du = 1/s² with Mathlib's Mellin inversion, so that (2π)⁻¹ ∫ y^(c+it)/(c+it)² dt = max(0, log y) for y > 0, and integrate ∑ μ(n) n^(−s) = 1/ζ(s) termwise.",
         "C19",
-        "Mertens"
+        "Mertens",
+        "logCut_div",
+        "mellin_logCut",
+        "integrable_cpow_div_sq",
+        "logCut_eq_contour",
+        "max_log_eq_contour",
+        "mertensLog_eq_contour"
       ],
       [
         "Mertens bound from a zero-free region",

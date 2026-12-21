@@ -1,9 +1,12 @@
 import Farey.Quadratic
+import Farey.Gaussian
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Analysis.MellinInversion
+import Mathlib.NumberTheory.LSeries.Dirichlet
 
 /-!
-# Logarithmic smoothing of the Mertens function (item C19)
+# The smoothed Mertens function M₁: logarithmic smoothing (C19) and Perron formula (C20)
 
 Reference: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of the
 zeta-zero boundary*, arXiv:2612.25953v1 [math.NT]. The proof of Theorem 3.1 cites the
@@ -11,11 +14,11 @@ Vinogradov–Korobov bound M(t) ≪ t exp(−c (log t)^(3/5) (log log t)^(−1/5
 function M(t) = ∑_{n ≤ t} μ(n). In this repository that bound is item C18, split into
 
 * C19 (this file): logarithmic smoothing, an elementary inequality;
-* C20: the absolutely convergent Perron formula for the smoothed function M₁;
+* C20 (this file): the absolutely convergent Perron formula for the smoothed function M₁;
 * C21: the contour shift into a zero-free region, taken as an explicit hypothesis;
 * C22: the Vinogradov–Korobov zero-free region with the bound for 1/ζ there.
 
-## Proved here
+## Proved here (C19)
 
 For real x let M₁(x) = ∑_{1 ≤ n ≤ x} μ(n) log(x/n) (`mertensLog`), and write M(x) for
 `mertens ⌊x⌋₊`.
@@ -30,11 +33,31 @@ For real x let M₁(x) = ∑_{1 ≤ n ≤ x} μ(n) log(x/n) (`mertensLog`), and 
 The last inequality turns a bound for M₁ into a bound for M: with h small it costs only the
 factor 1/h on the M₁ side and the term x(e^h − 1) ≈ x h on the other.
 
+## Proved here (C20)
+
+Write s = c + it (`contourPoint c t`) and let `logCut u = max(0, −log u)`, so that
+`logCut (n/x) = log(x/n)` for n ≤ x and 0 for n ≥ x.
+
+* `logCut_div`: logCut(y/x) = max(0, log(x/y)) for all real x, y.
+* `mellin_logCut`: for Re s > 0 the Mellin integral ∫₀^∞ u^(s−1) logCut(u) du = ∫₀¹ u^(s−1)
+  log(1/u) du converges absolutely and equals 1/s². The proof differentiates Mathlib's
+  Mellin transform 1/s of the indicator of (0, 1] (`hasMellin_one_Ioc`) in s.
+* `integrable_cpow_div_sq`: for v > 0 and c > 0, t ↦ v^(−s)/s² is integrable on ℝ.
+* `logCut_eq_contour`: for v > 0 and c > 0, logCut(v) = (2π)⁻¹ ∫ v^(−s)/s² dt, by Mathlib's
+  Mellin inversion theorem `mellinInv_mellin_eq` (logCut is continuous on (0, ∞)).
+* `max_log_eq_contour`: the same with y = 1/v, max(0, log y) = (2π)⁻¹ ∫ y^s/s² dt for y > 0 and
+  c > 0.
+* `mertensLog_eq_contour`: for x > 0 and c > 1,
+  M₁(x) = (2π)⁻¹ ∫ x^s / (s² ζ(s)) dt.
+  The proof sums the previous formula at y = x/n against μ(n): the series ∑ μ(n) n^(−s) x^s/s²
+  is dominated by x^c |μ(n)| n^(−c)/(c² + t²), so sum and integral may be exchanged, and
+  ∑ μ(n) n^(−s) = 1/ζ(s) for Re s > 1 (Mathlib's `LSeries_one_mul_Lseries_moebius`).
+
 ## Not proved here
 
-Nothing about ζ is used in this file. The Perron formula for M₁ (C20), the contour shift and
-the deduction of `VinogradovKorobovMertens` from a zero-free region (C21), the zero-free region
-itself (C22) and the Vinogradov–Korobov bound for M (C18) remain open.
+The contour shift and the deduction of `VinogradovKorobovMertens` from a zero-free region
+(C21), the zero-free region itself (C22) and the Vinogradov–Korobov bound for M (C18) remain
+open. No bound for the integral in `mertensLog_eq_contour` is proved here.
 -/
 
 namespace Farey
@@ -145,6 +168,289 @@ theorem abs_mertens_le_mertensLog {x h : ℝ} (hx : 0 < x) (hh : 0 < h) :
     _ = (|mertensLog y| + |mertensLog x|) / h + x * (Real.exp h - 1) + 1 := by
         rw [add_div, mul_div_cancel_left₀ _ hh.ne', hy_def]
         ring
+
+/-! ## C20 · Perron formula for M₁ -/
+
+section Perron
+
+open MeasureTheory
+
+/-- C20. The kernel u ↦ max(0, −log u), equal to log(1/u) on (0, 1] and to 0 for u ≥ 1. Its
+Mellin transform is 1/s². -/
+def logCut (u : ℝ) : ℝ := max 0 (-Real.log u)
+
+/-- C20. logCut(y/x) = max(0, log(x/y)). -/
+theorem logCut_div (x y : ℝ) : logCut (y / x) = max 0 (Real.log (x / y)) := by
+  rw [logCut, ← Real.log_inv, inv_div]
+
+/-- The indicator of (0, 1] as a complex-valued function. -/
+private def unitBox : ℝ → ℂ := Set.indicator (Set.Ioc 0 1) (fun _ => 1)
+
+private lemma unitBox_eq_zero {t : ℝ} (ht : 1 < t) : unitBox t = 0 := by
+  rw [unitBox, Set.indicator_of_notMem (fun hm => (not_le.mpr ht) (Set.mem_Ioc.mp hm).2)]
+
+private lemma norm_unitBox_le (t : ℝ) : ‖unitBox t‖ ≤ 1 := by
+  unfold unitBox
+  exact (norm_indicator_le_norm_self _ _).trans (by simp)
+
+private lemma logCut_eq_smul {t : ℝ} (ht : 0 < t) :
+    ((logCut t : ℝ) : ℂ) = (-1 : ℂ) • (Real.log t • unitBox t) := by
+  show ((logCut t : ℝ) : ℂ) = (-1 : ℂ) * ((Real.log t : ℂ) * unitBox t)
+  rcases le_or_gt t 1 with h | h
+  · have hb : unitBox t = 1 := by
+      rw [unitBox, Set.indicator_of_mem (Set.mem_Ioc.mpr ⟨ht, h⟩)]
+    rw [hb, logCut, max_eq_right (neg_nonneg.mpr (Real.log_nonpos ht.le h)),
+      Complex.ofReal_neg]
+    ring
+  · rw [unitBox_eq_zero h, logCut, max_eq_left (neg_nonpos.mpr (Real.log_nonneg h.le)),
+      Complex.ofReal_zero]
+    ring
+
+/-- C20. The Mellin pair ∫₀¹ u^(s−1) log(1/u) du = 1/s² for Re s > 0, with absolute
+convergence. -/
+theorem mellin_logCut {s : ℂ} (hs : 0 < s.re) :
+    MellinConvergent (fun u : ℝ => ((logCut u : ℝ) : ℂ)) s ∧
+      mellin (fun u : ℝ => ((logCut u : ℝ) : ℂ)) s = 1 / s ^ 2 := by
+  have hint : Integrable unitBox := by
+    unfold unitBox
+    exact (integrable_indicator_iff measurableSet_Ioc).mpr continuous_const.integrableOn_Ioc
+  have htop : Asymptotics.IsBigO Filter.atTop unitBox (fun t : ℝ => t ^ (-(s.re + 1))) := by
+    refine Asymptotics.IsBigO.of_bound 1 ?_
+    filter_upwards [Filter.eventually_gt_atTop (1 : ℝ)] with t ht
+    rw [unitBox_eq_zero ht, norm_zero]
+    positivity
+  have hbot : Asymptotics.IsBigO (nhdsWithin 0 (Set.Ioi 0)) unitBox
+      (fun t : ℝ => t ^ (-(0 : ℝ))) := by
+    refine Asymptotics.IsBigO.of_bound 1 (Filter.Eventually.of_forall fun t => ?_)
+    simp only [neg_zero, Real.rpow_zero, norm_one, mul_one]
+    exact norm_unitBox_le t
+  obtain ⟨hconv, hderiv⟩ := mellin_hasDerivAt_of_isBigO_rpow
+    (hint.locallyIntegrable.locallyIntegrableOn _) htop (by linarith) hbot hs
+  have hs0 : s ≠ 0 := by
+    rintro rfl
+    rw [Complex.zero_re] at hs
+    exact lt_irrefl 0 hs
+  have heq : Filter.EventuallyEq (nhds s) (fun z : ℂ => z⁻¹) (mellin unitBox) := by
+    filter_upwards [(Complex.isOpen_re_gt 0).mem_nhds hs] with z hz
+    exact ((hasMellin_one_Ioc hz).2.trans (one_div z)).symm
+  have hval : mellin (fun t : ℝ => Real.log t • unitBox t) s = -(s ^ 2)⁻¹ :=
+    (hderiv.congr_of_eventuallyEq heq).unique (hasDerivAt_inv hs0)
+  have hconv' : MellinConvergent (fun t : ℝ => Real.log t • unitBox t) s := hconv
+  have hEq : Set.EqOn (fun t : ℝ => (t : ℂ) ^ (s - 1) • ((-1 : ℂ) • (Real.log t • unitBox t)))
+      (fun t : ℝ => (t : ℂ) ^ (s - 1) • ((logCut t : ℝ) : ℂ)) (Set.Ioi 0) := by
+    intro t ht
+    show (t : ℂ) ^ (s - 1) • ((-1 : ℂ) • (Real.log t • unitBox t)) =
+      (t : ℂ) ^ (s - 1) • ((logCut t : ℝ) : ℂ)
+    rw [logCut_eq_smul ht]
+  refine ⟨IntegrableOn.congr_fun (hconv'.const_smul (-1 : ℂ)) hEq measurableSet_Ioi, ?_⟩
+  calc mellin (fun u : ℝ => ((logCut u : ℝ) : ℂ)) s
+      = mellin (fun t : ℝ => (-1 : ℂ) • (Real.log t • unitBox t)) s :=
+        (setIntegral_congr_fun measurableSet_Ioi hEq).symm
+    _ = (-1 : ℂ) * mellin (fun t : ℝ => Real.log t • unitBox t) s := mellin_const_smul _ _ _
+    _ = 1 / s ^ 2 := by
+        rw [hval]
+        ring
+
+private lemma contourPoint_re (c t : ℝ) : (contourPoint c t).re = c := by
+  simp [contourPoint]
+
+private lemma contourPoint_ne_zero {c : ℝ} (hc : 0 < c) (t : ℝ) : contourPoint c t ≠ 0 := by
+  intro h
+  have h' := congrArg Complex.re h
+  rw [contourPoint_re, Complex.zero_re] at h'
+  exact hc.ne' h'
+
+private lemma integrable_inv_sq_add_sq {c : ℝ} (hc : 0 < c) :
+    Integrable (fun t : ℝ => (c ^ 2 + t ^ 2)⁻¹) := by
+  refine ((integrable_inv_one_add_sq.comp_div hc.ne').const_mul (c ^ 2)⁻¹).congr
+    (ae_of_all _ fun t => ?_)
+  show (c ^ 2)⁻¹ * (1 + (t / c) ^ 2)⁻¹ = (c ^ 2 + t ^ 2)⁻¹
+  rw [← mul_inv, div_pow, mul_add, mul_one, mul_div_cancel₀ _ (pow_ne_zero 2 hc.ne')]
+
+/-- C20. For v > 0 and c > 0, t ↦ v^(−s)/s² is integrable on the line s = c + it. -/
+theorem integrable_cpow_div_sq {v c : ℝ} (hv : 0 < v) (hc : 0 < c) :
+    Integrable (fun t : ℝ => (v : ℂ) ^ (-contourPoint c t) / contourPoint c t ^ 2) := by
+  have hp : Continuous (fun t : ℝ => contourPoint c t) := by
+    unfold contourPoint
+    fun_prop
+  have hcont : Continuous (fun t : ℝ => (v : ℂ) ^ (-contourPoint c t) / contourPoint c t ^ 2) :=
+    Continuous.div₀ (hp.neg.const_cpow (Or.inl (Complex.ofReal_ne_zero.mpr hv.ne')))
+      (hp.pow 2) (fun t => pow_ne_zero 2 (contourPoint_ne_zero hc t))
+  have hnorm (t : ℝ) : ‖(v : ℂ) ^ (-contourPoint c t) / contourPoint c t ^ 2‖ =
+      v ^ (-c) * (c ^ 2 + t ^ 2)⁻¹ := by
+    rw [norm_div, Complex.norm_cpow_eq_rpow_re_of_pos hv, Complex.neg_re, contourPoint_re,
+      norm_pow, Complex.sq_norm, contourPoint, Complex.normSq_add_mul_I, div_eq_mul_inv]
+  exact ((integrable_inv_sq_add_sq hc).const_mul (v ^ (-c))).mono' hcont.aestronglyMeasurable
+    (Filter.Eventually.of_forall fun t => (hnorm t).le)
+
+private lemma continuousAt_logCut {v : ℝ} (hv : 0 < v) :
+    ContinuousAt (fun u : ℝ => ((logCut u : ℝ) : ℂ)) v := by
+  have h : ContinuousAt (fun u : ℝ => max 0 (-Real.log u)) v :=
+    continuousAt_const.max (Real.continuousAt_log hv.ne').neg
+  exact Complex.continuous_ofReal.continuousAt.comp h
+
+private lemma verticalIntegrable_logCut {c : ℝ} (hc : 0 < c) :
+    Complex.VerticalIntegrable (mellin (fun u : ℝ => ((logCut u : ℝ) : ℂ))) c := by
+  have h : Integrable (fun t : ℝ =>
+      mellin (fun u : ℝ => ((logCut u : ℝ) : ℂ)) ((c : ℂ) + t * Complex.I)) := by
+    refine (integrable_cpow_div_sq one_pos hc).congr (ae_of_all _ fun t => ?_)
+    have hs : 0 < (contourPoint c t).re := by rw [contourPoint_re]; exact hc
+    show ((1 : ℝ) : ℂ) ^ (-contourPoint c t) / contourPoint c t ^ 2 =
+      mellin (fun u : ℝ => ((logCut u : ℝ) : ℂ)) (contourPoint c t)
+    rw [(mellin_logCut hs).2, Complex.ofReal_one, Complex.one_cpow]
+  exact h
+
+/-- C20. Mellin inversion of the kernel: for v > 0 and c > 0,
+logCut(v) = (2π)⁻¹ ∫ v^(−s)/s² dt on s = c + it. -/
+theorem logCut_eq_contour {v c : ℝ} (hv : 0 < v) (hc : 0 < c) :
+    ((logCut v : ℝ) : ℂ) =
+      (2 * Real.pi : ℂ)⁻¹ * ∫ t : ℝ, (v : ℂ) ^ (-contourPoint c t) / contourPoint c t ^ 2 := by
+  have hc' : 0 < ((c : ℂ)).re := by rw [Complex.ofReal_re]; exact hc
+  have h := mellinInv_mellin_eq c (fun u : ℝ => ((logCut u : ℝ) : ℂ)) hv
+    (mellin_logCut hc').1 (verticalIntegrable_logCut hc) (continuousAt_logCut hv)
+  have hI : (∫ t : ℝ, (v : ℂ) ^ (-contourPoint c t) / contourPoint c t ^ 2) =
+      ∫ t : ℝ, (v : ℂ) ^ (-((c : ℂ) + t * Complex.I)) *
+        mellin (fun u : ℝ => ((logCut u : ℝ) : ℂ)) ((c : ℂ) + t * Complex.I) := by
+    refine integral_congr_ae (ae_of_all _ fun t => ?_)
+    have hs : 0 < (contourPoint c t).re := by rw [contourPoint_re]; exact hc
+    show (v : ℂ) ^ (-contourPoint c t) / contourPoint c t ^ 2 =
+      (v : ℂ) ^ (-contourPoint c t) * mellin (fun u : ℝ => ((logCut u : ℝ) : ℂ)) (contourPoint c t)
+    rw [(mellin_logCut hs).2]
+    ring
+  have hk : ((1 / (2 * Real.pi) : ℝ) : ℂ) = (2 * Real.pi : ℂ)⁻¹ := by
+    rw [one_div, Complex.ofReal_inv, Complex.ofReal_mul, Complex.ofReal_ofNat]
+  rw [hI, ← hk]
+  exact h.symm
+
+private lemma cpow_ratio {y X : ℝ} (hy : 0 < y) (hX : 0 < X) (s : ℂ) :
+    (X : ℂ) ^ s / (y : ℂ) ^ s = ((y / X : ℝ) : ℂ) ^ (-s) := by
+  rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hX.ne'),
+    Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hy.ne'),
+    Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr (div_pos hy hX).ne'),
+    ← Complex.ofReal_log hX.le, ← Complex.ofReal_log hy.le,
+    ← Complex.ofReal_log (div_pos hy hX).le, Real.log_div hy.ne' hX.ne', ← Complex.exp_sub,
+    Complex.ofReal_sub]
+  congr 1
+  ring
+
+/-- C20. The one-term Perron formula: for y > 0 and c > 0,
+max(0, log y) = (2π)⁻¹ ∫ y^s/s² dt on s = c + it. -/
+theorem max_log_eq_contour {y c : ℝ} (hy : 0 < y) (hc : 0 < c) :
+    ((max 0 (Real.log y) : ℝ) : ℂ) =
+      (2 * Real.pi : ℂ)⁻¹ * ∫ t : ℝ, (y : ℂ) ^ contourPoint c t / contourPoint c t ^ 2 := by
+  have h := logCut_eq_contour (one_div_pos.mpr hy) hc
+  rw [logCut_div, div_one] at h
+  rw [h]
+  congr 1
+  refine integral_congr_ae (ae_of_all _ fun t => ?_)
+  show ((1 / y : ℝ) : ℂ) ^ (-contourPoint c t) / contourPoint c t ^ 2 =
+    (y : ℂ) ^ contourPoint c t / contourPoint c t ^ 2
+  rw [← cpow_ratio one_pos hy, Complex.ofReal_one, Complex.one_cpow, div_one]
+
+/-- `∑_{n ≥ 1} μ(n) n^(−s) = ζ(s)⁻¹` for `Re s > 1`. -/
+private lemma lseries_moebius_eq_inv {s : ℂ} (hs : 1 < s.re) :
+    LSeries (fun n : ℕ => (moebius n : ℂ)) s = (riemannZeta s)⁻¹ := by
+  have h := LSeries_one_mul_Lseries_moebius hs
+  rw [LSeries_one_eq_riemannZeta hs] at h
+  rw [inv_eq_one_div, eq_div_iff (riemannZeta_ne_zero_of_one_lt_re hs)]
+  exact (mul_comm _ _).trans h
+
+/-- The n-th term μ(n) n^(−s) x^s/s² of the Perron integrand of M₁. -/
+private def m1Term (x c : ℝ) (n : ℕ) (t : ℝ) : ℂ :=
+  LSeries.term (fun n : ℕ => (moebius n : ℂ)) (contourPoint c t) n *
+    ((x : ℂ) ^ contourPoint c t / contourPoint c t ^ 2)
+
+private lemma m1Term_eq {x c : ℝ} (hx : 0 < x) {n : ℕ} (hn : n ≠ 0) (t : ℝ) :
+    m1Term x c n t = (moebius n : ℂ) *
+      ((((n : ℝ) / x : ℝ) : ℂ) ^ (-contourPoint c t) / contourPoint c t ^ 2) := by
+  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
+  rw [← cpow_ratio hn' hx, Complex.ofReal_natCast, m1Term, LSeries.term_of_ne_zero hn]
+  ring
+
+/-- C20. Perron formula for the smoothed Mertens function: for x > 0 and c > 1,
+M₁(x) = ∑_{n ≤ x} μ(n) log(x/n) = (2π)⁻¹ ∫ x^s / (s² ζ(s)) dt on s = c + it. -/
+theorem mertensLog_eq_contour {x c : ℝ} (hx : 0 < x) (hc : 1 < c) :
+    (mertensLog x : ℂ) = (2 * Real.pi : ℂ)⁻¹ * ∫ t : ℝ,
+      (x : ℂ) ^ contourPoint c t / (contourPoint c t ^ 2 * riemannZeta (contourPoint c t)) := by
+  have hc0 : 0 < c := by linarith
+  have hμ : LSeriesSummable (fun n : ℕ => (moebius n : ℂ)) c :=
+    ArithmeticFunction.LSeriesSummable_moebius_iff.mpr (by rw [Complex.ofReal_re]; exact hc)
+  have hint (n : ℕ) : Integrable (m1Term x c n) := by
+    rcases eq_or_ne n 0 with rfl | hn
+    · have h0 : m1Term x c 0 = fun _ => (0 : ℂ) := funext fun t => by simp [m1Term]
+      rw [h0]
+      exact integrable_zero _ _ _
+    · have hv : (0 : ℝ) < (n : ℝ) / x := div_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) hx
+      exact ((integrable_cpow_div_sq hv hc0).const_mul (moebius n : ℂ)).congr
+        (ae_of_all _ fun t => (m1Term_eq hx hn t).symm)
+  have hbound (n : ℕ) (t : ℝ) : ‖m1Term x c n t‖ ≤
+      (x ^ c * ‖LSeries.term (fun n : ℕ => (moebius n : ℂ)) c n‖) * (c ^ 2 + t ^ 2)⁻¹ := by
+    have h1 : ‖LSeries.term (fun n : ℕ => (moebius n : ℂ)) (contourPoint c t) n‖ =
+        ‖LSeries.term (fun n : ℕ => (moebius n : ℂ)) c n‖ := by
+      rw [LSeries.norm_term_eq, LSeries.norm_term_eq, contourPoint_re, Complex.ofReal_re]
+    rw [m1Term, norm_mul, h1, norm_div, Complex.norm_cpow_eq_rpow_re_of_pos hx, contourPoint_re,
+      norm_pow, Complex.sq_norm, contourPoint, Complex.normSq_add_mul_I]
+    exact le_of_eq (by ring)
+  have hg := integrable_inv_sq_add_sq hc0
+  have hs : Summable (fun n => ‖LSeries.term (fun n : ℕ => (moebius n : ℂ)) c n‖) :=
+    summable_norm_iff.mpr hμ
+  have hsum : Summable (fun n => ∫ t, ‖m1Term x c n t‖) := by
+    refine Summable.of_nonneg_of_le (fun n => integral_nonneg fun t => norm_nonneg _)
+      (fun n => ?_) ((hs.mul_left (x ^ c)).mul_right (∫ t : ℝ, (c ^ 2 + t ^ 2)⁻¹))
+    calc (∫ t, ‖m1Term x c n t‖)
+        ≤ ∫ t, (x ^ c * ‖LSeries.term (fun n : ℕ => (moebius n : ℂ)) c n‖) *
+            (c ^ 2 + t ^ 2)⁻¹ :=
+          integral_mono (hint n).norm (hg.const_mul _) (hbound n)
+      _ = _ := integral_const_mul _ _
+  have hS := hasSum_integral_of_summable_integral_norm hint hsum
+  have htsum (t : ℝ) : ∑' n, m1Term x c n t = (x : ℂ) ^ contourPoint c t /
+      (contourPoint c t ^ 2 * riemannZeta (contourPoint c t)) := by
+    have hs1 : 1 < (contourPoint c t).re := by rw [contourPoint_re]; exact hc
+    simp only [m1Term]
+    rw [tsum_mul_right]
+    change LSeries (fun n : ℕ => (moebius n : ℂ)) (contourPoint c t) *
+      ((x : ℂ) ^ contourPoint c t / contourPoint c t ^ 2) = _
+    rw [lseries_moebius_eq_inv hs1]
+    ring
+  simp_rw [htsum] at hS
+  have hterm (n : ℕ) : (2 * Real.pi : ℂ)⁻¹ * ∫ t, m1Term x c n t =
+      (moebius n : ℂ) * ((logCut (n / x) : ℝ) : ℂ) := by
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp [m1Term]
+    · have hv : (0 : ℝ) < (n : ℝ) / x := div_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) hx
+      rw [logCut_eq_contour hv hc0]
+      simp only [m1Term_eq hx hn]
+      rw [integral_const_mul]
+      ring
+  have hS' := hS.mul_left (2 * Real.pi : ℂ)⁻¹
+  simp only [hterm] at hS'
+  have hzero : ∀ n ∉ Icc 1 ⌊x⌋₊, (moebius n : ℂ) * ((logCut (n / x) : ℝ) : ℂ) = 0 := by
+    intro n hn
+    rcases eq_or_ne n 0 with rfl | hn0
+    · simp
+    · have hxn : x < n := by
+        have hnot : ¬ n ≤ ⌊x⌋₊ := fun h =>
+          hn (Finset.mem_Icc.mpr ⟨Nat.one_le_iff_ne_zero.mpr hn0, h⟩)
+        exact Nat.lt_of_floor_lt (not_le.mp hnot)
+      have hn' : (0 : ℝ) < n := hx.trans hxn
+      rw [logCut_div, max_eq_left (Real.log_nonpos (div_nonneg hx.le hn'.le)
+        ((div_le_one hn').mpr hxn.le)), Complex.ofReal_zero, mul_zero]
+  have hfin : HasSum (fun n : ℕ => (moebius n : ℂ) * ((logCut (n / x) : ℝ) : ℂ))
+      (∑ n ∈ Icc 1 ⌊x⌋₊, (moebius n : ℂ) * ((logCut (n / x) : ℝ) : ℂ)) :=
+    hasSum_sum_of_ne_finset_zero hzero
+  have hsumeq : (mertensLog x : ℂ) =
+      ∑ n ∈ Icc 1 ⌊x⌋₊, (moebius n : ℂ) * ((logCut (n / x) : ℝ) : ℂ) := by
+    rw [mertensLog, Complex.ofReal_sum]
+    refine Finset.sum_congr rfl fun n hn => ?_
+    obtain ⟨h1, h2⟩ := Finset.mem_Icc.mp hn
+    have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
+    have hnx : (n : ℝ) ≤ x := (Nat.le_floor_iff hx.le).mp h2
+    rw [logCut_div, max_eq_right (Real.log_nonneg ((one_le_div hn').mpr hnx)),
+      Complex.ofReal_mul, Complex.ofReal_intCast]
+  rw [hsumeq]
+  exact hfin.unique hS'
+
+end Perron
 
 end
 end Farey
