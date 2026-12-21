@@ -1201,5 +1201,256 @@ theorem smoothV_three_term {X c : ℝ} (hX : 0 < X) (hc : 1 < c) (H : ℕ) :
     omittedR_eq_contour hX hc H]
   ring
 
+
+/-!
+## C10 · Omitted-square bound
+
+arXiv:2612.25953v1, Section 3, proof of Theorem 3.1, equation (3.6). For A > 1 and integers
+H ≥ 1 the omitted square R_H(X) = ∑ r_H(n) b*(n/X) of C9 satisfies
+
+  |R_H(X)| ≤ ζ(A)ζ(A+1) e^(A²/2) X^A H^(2(1−A)) / (A−1)².
+
+The proof is the paper's: b*(v) ≤ e^(A²/2) v^(−A) (`smoothB_majorant`), the coefficients
+r_H = (1/j) ⍟ 1 ⍟ E_H ⍟ E_H are bounded by the convolution of the absolute values, so
+∑ |r_H(n)| n^(−A) ≤ ζ(A+1) ζ(A) (∑_{a>H} a^(−A))², and ∑_{a>H} a^(−A) ≤ H^(1−A)/(A−1) by
+comparison with ∫_H^∞ x^(−A) dx.
+
+Proved here:
+
+* `tsum_norm_term_convolution_le`: for absolutely convergent L-series at any s,
+  ∑ |(f ⍟ g)(n) n^(−s)| ≤ (∑ |f(n) n^(−s)|)(∑ |g(n) n^(−s)|);
+* `tsum_norm_term_mobiusTail_le`: for A > 1 and H ≥ 1, ∑_n |E_H(n)| n^(−A) ≤ H^(1−A)/(A−1);
+* `riemannZeta_ofReal_eq_norm`: for real A > 1, ζ(A) = ‖ζ(A)‖, i.e. ζ(A) is the positive real
+  ∑ n^(−A), so the factors ‖ζ(A)‖ and ‖ζ(A+1)‖ below are the paper's ζ(A) and ζ(A+1);
+* `tsum_norm_term_omittedCoeff_le`: for A > 1 and H ≥ 1,
+  ∑_n |r_H(n)| n^(−A) ≤ ζ(A+1) ζ(A) (H^(1−A)/(A−1))²;
+* `norm_omittedR_le`: equation (3.6), for X > 0, A > 1 and H ≥ 1,
+  ‖R_H(X)‖ ≤ ζ(A) ζ(A+1) e^(A²/2) X^A H^(2(1−A)) / (A−1)².
+
+R_H(X) is the complex series `omittedR` of C9; the bound is for its complex absolute value.
+The hypothesis H ≥ 1 is needed (for H = 0 the right side vanishes).
+
+Not proved here: the choice of A, H in the proof of Theorem 3.1 and the resulting
+normalized error, the contour shift of the quadratic term (C7, C12–C14) and Theorem 3.1 itself
+(C2, C3).
+-/
+
+private lemma hasSum_conv_norms {a b : ℕ → ℝ} (ha0 : a 0 = 0) (hb0 : b 0 = 0)
+    (ha : Summable a) (hb : Summable b) :
+    HasSum (fun n : ℕ => ∑ p ∈ n.divisorsAntidiagonal, a p.1 * b p.2)
+      ((∑' n, a n) * ∑' n, b n) := by
+  have hterm (u : ℕ → ℝ) (hu : u 0 = 0) (n : ℕ) :
+      LSeries.term (fun n => (u n : ℂ)) 0 n = u n := by
+    rcases eq_or_ne n 0 with rfl | hn
+    · rw [LSeries.term_zero, hu, Complex.ofReal_zero]
+    · rw [LSeries.term_of_ne_zero hn, Complex.cpow_zero, div_one]
+  have hsum (u : ℕ → ℝ) (hu : u 0 = 0) (hs : Summable u) :
+      LSeriesHasSum (fun n => (u n : ℂ)) 0 ((∑' n, u n : ℝ) : ℂ) := by
+    unfold LSeriesHasSum
+    rw [show LSeries.term (fun n => (u n : ℂ)) 0 = fun n => (u n : ℂ) from funext (hterm u hu)]
+    exact Complex.hasSum_ofReal.mpr hs.hasSum
+  have h := (hsum a ha0 ha).convolution (hsum b hb0 hb)
+  unfold LSeriesHasSum at h
+  have h' : HasSum (fun n : ℕ => ((∑ p ∈ n.divisorsAntidiagonal, a p.1 * b p.2 : ℝ) : ℂ))
+      (((∑' n, a n : ℝ) : ℂ) * ((∑' n, b n : ℝ) : ℂ)) := by
+    convert h using 1
+    funext n
+    rw [LSeries.term_convolution, Complex.ofReal_sum]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    rw [hterm a ha0, hterm b hb0, Complex.ofReal_mul]
+  have h'' : HasSum (fun n : ℕ => ((∑ p ∈ n.divisorsAntidiagonal, a p.1 * b p.2 : ℝ) : ℂ))
+      (((∑' n, a n) * ∑' n, b n : ℝ) : ℂ) := by
+    rw [Complex.ofReal_mul]
+    exact h'
+  exact Complex.hasSum_ofReal.mp h''
+
+/-- C10. The weighted ℓ¹ norm of a Dirichlet convolution is at most the product of the norms:
+∑ ‖(f ⍟ g)(n) n^(−s)‖ ≤ (∑ ‖f(n) n^(−s)‖)(∑ ‖g(n) n^(−s)‖). -/
+theorem tsum_norm_term_convolution_le {f g : ℕ → ℂ} {s : ℂ} (hf : LSeriesSummable f s)
+    (hg : LSeriesSummable g s) :
+    ∑' n, ‖LSeries.term (f ⍟ g) s n‖ ≤
+      (∑' n, ‖LSeries.term f s n‖) * ∑' n, ‖LSeries.term g s n‖ := by
+  have hc := hasSum_conv_norms (a := fun n => ‖LSeries.term f s n‖)
+    (b := fun n => ‖LSeries.term g s n‖) (by simp) (by simp)
+    (summable_norm_iff.mpr hf) (summable_norm_iff.mpr hg)
+  refine (Summable.tsum_le_tsum (fun n => ?_) (summable_norm_iff.mpr (hf.convolution hg))
+    hc.summable).trans (le_of_eq hc.tsum_eq)
+  show ‖LSeries.term (f ⍟ g) s n‖ ≤
+    ∑ p ∈ n.divisorsAntidiagonal, ‖LSeries.term f s p.1‖ * ‖LSeries.term g s p.2‖
+  rw [LSeries.term_convolution]
+  exact norm_sum_le_of_le _ fun p _ => (norm_mul _ _).le
+
+/-- The majorant 1_{n>H} n^(−A) of the terms of E_H at a real point. -/
+private def tailTerm (H : ℕ) (A : ℝ) (n : ℕ) : ℝ := if H < n then ((n : ℝ) ^ A)⁻¹ else 0
+
+private lemma tailTerm_nonneg (H : ℕ) (A : ℝ) (n : ℕ) : 0 ≤ tailTerm H A n := by
+  unfold tailTerm
+  split_ifs
+  · positivity
+  · exact le_rfl
+
+private lemma norm_term_mobiusTail_le (H : ℕ) (A : ℝ) (n : ℕ) :
+    ‖LSeries.term (mobiusTail H) A n‖ ≤ tailTerm H A n := by
+  rw [LSeries.norm_term_eq, Complex.ofReal_re]
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp [tailTerm]
+  rw [ite_eq_right hn, tailTerm]
+  by_cases h : H < n
+  · rw [ite_eq_left h, inv_eq_one_div]
+    exact div_le_div_of_nonneg_right (norm_mobiusTail_le H n) (by positivity)
+  · rw [ite_eq_right h]
+    simp [mobiusTail, h]
+
+private lemma sum_tailTerm (H : ℕ) (A : ℝ) (K : ℕ) :
+    ∑ n ∈ Finset.range (H + 1 + K), tailTerm H A n =
+      ∑ j ∈ Finset.range K, ((H : ℝ) + ((j + 1 : ℕ) : ℝ)) ^ (-A) := by
+  have h0 : ∑ n ∈ Finset.range (H + 1), tailTerm H A n = 0 := by
+    refine Finset.sum_eq_zero fun n hn => ?_
+    have hn' : ¬ H < n := by
+      have := Finset.mem_range.mp hn
+      omega
+    rw [tailTerm, ite_eq_right hn']
+  rw [Finset.sum_range_add, h0, zero_add]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  have hlt : H < H + 1 + j := by omega
+  have hc : ((H + 1 + j : ℕ) : ℝ) = (H : ℝ) + ((j + 1 : ℕ) : ℝ) := by
+    push_cast
+    ring
+  rw [tailTerm, ite_eq_left hlt, hc,
+    Real.rpow_neg (x := (H : ℝ) + ((j + 1 : ℕ) : ℝ)) (by positivity)]
+
+private lemma sum_shift_le {A : ℝ} (hA : 1 < A) {H : ℕ} (hH : 1 ≤ H) (K : ℕ) :
+    ∑ j ∈ Finset.range K, ((H : ℝ) + ((j + 1 : ℕ) : ℝ)) ^ (-A) ≤
+      (H : ℝ) ^ (1 - A) / (A - 1) := by
+  have hH0 : (0 : ℝ) < H := by exact_mod_cast hH
+  have hanti : AntitoneOn (fun x : ℝ => x ^ (-A)) (Set.Icc (H : ℝ) (H + K)) :=
+    (Real.antitoneOn_rpow_Ioi_of_exponent_nonpos (by linarith)).mono
+      fun x hx => Set.mem_Ioi.mpr (lt_of_lt_of_le hH0 hx.1)
+  refine hanti.sum_le_integral.trans ?_
+  rw [integral_rpow (Or.inr ⟨(show -A < -1 by linarith).ne,
+    Set.notMem_uIcc_of_lt hH0 (show (0 : ℝ) < H + K by positivity)⟩),
+    show -A + 1 = 1 - A by ring]
+  have hp : 0 ≤ ((H : ℝ) + K) ^ (1 - A) := Real.rpow_nonneg (by positivity) _
+  calc (((H : ℝ) + K) ^ (1 - A) - (H : ℝ) ^ (1 - A)) / (1 - A)
+      = ((H : ℝ) ^ (1 - A) - ((H : ℝ) + K) ^ (1 - A)) / (A - 1) :=
+        (div_eq_div_iff (sub_neg.mpr hA).ne (sub_pos.mpr hA).ne').mpr (by ring)
+    _ ≤ (H : ℝ) ^ (1 - A) / (A - 1) :=
+        div_le_div_of_nonneg_right (by linarith) (sub_pos.mpr hA).le
+
+/-- C10. For A > 1 and H ≥ 1, ∑_{n ≥ 1} |E_H(n)| n^(−A) ≤ ∑_{n>H} n^(−A) ≤ H^(1−A)/(A−1). -/
+theorem tsum_norm_term_mobiusTail_le {A : ℝ} (hA : 1 < A) {H : ℕ} (hH : 1 ≤ H) :
+    ∑' n, ‖LSeries.term (mobiusTail H) A n‖ ≤ (H : ℝ) ^ (1 - A) / (A - 1) := by
+  refine Real.tsum_le_of_sum_range_le (fun n => norm_nonneg _) fun K => ?_
+  calc ∑ n ∈ Finset.range K, ‖LSeries.term (mobiusTail H) A n‖
+      ≤ ∑ n ∈ Finset.range K, tailTerm H A n :=
+        Finset.sum_le_sum fun n _ => norm_term_mobiusTail_le H A n
+    _ ≤ ∑ n ∈ Finset.range (H + 1 + K), tailTerm H A n :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr (by omega))
+          fun n _ _ => tailTerm_nonneg H A n
+    _ = ∑ j ∈ Finset.range K, ((H : ℝ) + ((j + 1 : ℕ) : ℝ)) ^ (-A) := sum_tailTerm H A K
+    _ ≤ (H : ℝ) ^ (1 - A) / (A - 1) := sum_shift_le hA hH K
+
+private lemma term_one_ofReal (B : ℝ) (n : ℕ) :
+    LSeries.term 1 (B : ℂ) n = ((‖LSeries.term 1 (B : ℂ) n‖ : ℝ) : ℂ) := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp
+  · have h : LSeries.term 1 (B : ℂ) n = ((1 / (n : ℝ) ^ B : ℝ) : ℂ) := by
+      rw [LSeries.term_of_ne_zero hn, Pi.one_apply, Complex.ofReal_div, Complex.ofReal_one,
+        Complex.ofReal_cpow (Nat.cast_nonneg n), Complex.ofReal_natCast]
+    rw [h, Complex.norm_real,
+      Real.norm_of_nonneg (show (0 : ℝ) ≤ 1 / (n : ℝ) ^ B by positivity)]
+
+/-- `∑_{n ≥ 1} n^(−B) = ‖ζ(B)‖` for real `B > 1`. -/
+private lemma tsum_norm_term_one {B : ℝ} (hB : 1 < B) :
+    ∑' n, ‖LSeries.term 1 (B : ℂ) n‖ = ‖riemannZeta B‖ := by
+  have hB' : 1 < (B : ℂ).re := by rwa [Complex.ofReal_re]
+  rw [← LSeries_one_eq_riemannZeta hB', LSeries, tsum_congr (term_one_ofReal B),
+    ← Complex.ofReal_tsum, Complex.norm_real,
+    Real.norm_of_nonneg (tsum_nonneg fun n => norm_nonneg (LSeries.term 1 (B : ℂ) n))]
+
+/-- C10. For real A > 1, ζ(A) is the positive real number ∑ n^(−A): ζ(A) = ‖ζ(A)‖. -/
+theorem riemannZeta_ofReal_eq_norm {A : ℝ} (hA : 1 < A) :
+    riemannZeta A = (‖riemannZeta A‖ : ℂ) := by
+  have hA' : 1 < (A : ℂ).re := by rwa [Complex.ofReal_re]
+  rw [← tsum_norm_term_one hA, ← LSeries_one_eq_riemannZeta hA', LSeries,
+    tsum_congr (term_one_ofReal A), Complex.ofReal_tsum]
+
+/-- C10. For A > 1 and H ≥ 1, ∑ |r_H(n)| n^(−A) ≤ ζ(A+1) ζ(A) (H^(1−A)/(A−1))². -/
+theorem tsum_norm_term_omittedCoeff_le {A : ℝ} (hA : 1 < A) {H : ℕ} (hH : 1 ≤ H) :
+    ∑' n, ‖LSeries.term (omittedCoeff H) A n‖ ≤
+      ‖riemannZeta ((A : ℂ) + 1)‖ * ‖riemannZeta A‖ * ((H : ℝ) ^ (1 - A) / (A - 1)) ^ 2 := by
+  have hA' : 1 < (A : ℂ).re := by rwa [Complex.ofReal_re]
+  have h0 : LSeriesSummable (fun j : ℕ => 1 / (j : ℂ)) A :=
+    lseriesSummable_invNat (by rw [Complex.ofReal_re]; linarith)
+  have h1 : LSeriesSummable (1 : ℕ → ℂ) A := LSeriesSummable_one_iff.mpr hA'
+  have hT := lseriesSummable_mobiusTail H hA'
+  have hnn (f : ℕ → ℂ) : 0 ≤ ∑' n, ‖LSeries.term f A n‖ := tsum_nonneg fun n => norm_nonneg _
+  have hE := tsum_norm_term_mobiusTail_le hA hH
+  have hN0 : ∑' n, ‖LSeries.term (fun j : ℕ => 1 / (j : ℂ)) A n‖ =
+      ‖riemannZeta ((A : ℂ) + 1)‖ := by
+    have h := tsum_norm_term_one (B := A + 1) (by linarith)
+    rw [Complex.ofReal_add, Complex.ofReal_one] at h
+    rw [← h]
+    exact tsum_congr fun n => by simp only [term_invNat]
+  unfold omittedCoeff
+  calc _ ≤ (∑' n, ‖LSeries.term (((fun j : ℕ => 1 / (j : ℂ)) ⍟ (1 : ℕ → ℂ)) ⍟ mobiusTail H)
+          A n‖) * ∑' n, ‖LSeries.term (mobiusTail H) A n‖ :=
+        tsum_norm_term_convolution_le ((h0.convolution h1).convolution hT) hT
+    _ ≤ ((∑' n, ‖LSeries.term ((fun j : ℕ => 1 / (j : ℂ)) ⍟ (1 : ℕ → ℂ)) A n‖) *
+          ∑' n, ‖LSeries.term (mobiusTail H) A n‖) * ∑' n, ‖LSeries.term (mobiusTail H) A n‖ :=
+        mul_le_mul_of_nonneg_right (tsum_norm_term_convolution_le (h0.convolution h1) hT)
+          (hnn (mobiusTail H))
+    _ ≤ (((∑' n, ‖LSeries.term (fun j : ℕ => 1 / (j : ℂ)) A n‖) *
+          ∑' n, ‖LSeries.term (1 : ℕ → ℂ) A n‖) * ∑' n, ‖LSeries.term (mobiusTail H) A n‖) *
+          ∑' n, ‖LSeries.term (mobiusTail H) A n‖ :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+          (tsum_norm_term_convolution_le h0 h1) (hnn (mobiusTail H))) (hnn (mobiusTail H))
+    _ = ‖riemannZeta ((A : ℂ) + 1)‖ * ‖riemannZeta A‖ *
+          (∑' n, ‖LSeries.term (mobiusTail H) A n‖) ^ 2 := by
+        rw [hN0, tsum_norm_term_one hA]
+        ring
+    _ ≤ ‖riemannZeta ((A : ℂ) + 1)‖ * ‖riemannZeta A‖ * ((H : ℝ) ^ (1 - A) / (A - 1)) ^ 2 :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (hnn (mobiusTail H)) hE 2) (by positivity)
+
+/-- C10. Equation (3.6): for X > 0, A > 1 and H ≥ 1,
+|R_H(X)| ≤ ζ(A)ζ(A+1) e^(A²/2) X^A H^(2(1−A))/(A−1)². -/
+theorem norm_omittedR_le {X A : ℝ} (hX : 0 < X) (hA : 1 < A) {H : ℕ} (hH : 1 ≤ H) :
+    ‖omittedR X H‖ ≤ ‖riemannZeta A‖ * ‖riemannZeta ((A : ℂ) + 1)‖ * Real.exp (A ^ 2 / 2) *
+      X ^ A * (H : ℝ) ^ (2 * (1 - A)) / (A - 1) ^ 2 := by
+  have hA' : 1 < (A : ℂ).re := by rwa [Complex.ofReal_re]
+  have hs : Summable (fun n => ‖LSeries.term (omittedCoeff H) A n‖) :=
+    summable_norm_iff.mpr (lseriesSummable_omittedCoeff H hA')
+  have hb (n : ℕ) : ‖omittedCoeff H n * (smoothB ((n : ℝ) / X) : ℂ)‖ ≤
+      ‖LSeries.term (omittedCoeff H) A n‖ * (X ^ A * Real.exp (A ^ 2 / 2)) := by
+    rcases eq_or_ne n 0 with rfl | hn
+    · have h0 : omittedCoeff H 0 = 0 := LSeries.convolution_map_zero _ _
+      simp [h0]
+    have hn' : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, LSeries.norm_term_eq, ite_eq_right hn,
+      Complex.ofReal_re]
+    have hm := smoothB_majorant (div_pos hn' hX) (show (0 : ℝ) ≤ A by linarith)
+    have he : ((n : ℝ) / X) ^ (-A) = X ^ A / (n : ℝ) ^ A := by
+      rw [Real.div_rpow hn'.le hX.le, Real.rpow_neg hn'.le, Real.rpow_neg hX.le, inv_div_inv]
+    rw [he] at hm
+    calc ‖omittedCoeff H n‖ * |smoothB ((n : ℝ) / X)|
+        ≤ ‖omittedCoeff H n‖ * (X ^ A / (n : ℝ) ^ A * Real.exp (A ^ 2 / 2)) :=
+          mul_le_mul_of_nonneg_left hm (norm_nonneg _)
+      _ = ‖omittedCoeff H n‖ / (n : ℝ) ^ A * (X ^ A * Real.exp (A ^ 2 / 2)) := by ring
+  have hsum : Summable (fun n => ‖omittedCoeff H n * (smoothB ((n : ℝ) / X) : ℂ)‖) :=
+    Summable.of_nonneg_of_le (fun n => norm_nonneg _) hb (hs.mul_right _)
+  unfold omittedR
+  calc _ ≤ ∑' n, ‖omittedCoeff H n * (smoothB ((n : ℝ) / X) : ℂ)‖ := norm_tsum_le_tsum_norm hsum
+    _ ≤ ∑' n, ‖LSeries.term (omittedCoeff H) A n‖ * (X ^ A * Real.exp (A ^ 2 / 2)) :=
+        Summable.tsum_le_tsum hb hsum (hs.mul_right _)
+    _ = (∑' n, ‖LSeries.term (omittedCoeff H) A n‖) * (X ^ A * Real.exp (A ^ 2 / 2)) :=
+        tsum_mul_right
+    _ ≤ (‖riemannZeta ((A : ℂ) + 1)‖ * ‖riemannZeta A‖ * ((H : ℝ) ^ (1 - A) / (A - 1)) ^ 2) *
+          (X ^ A * Real.exp (A ^ 2 / 2)) :=
+        mul_le_mul_of_nonneg_right (tsum_norm_term_omittedCoeff_le hA hH) (by positivity)
+    _ = ‖riemannZeta A‖ * ‖riemannZeta ((A : ℂ) + 1)‖ * Real.exp (A ^ 2 / 2) * X ^ A *
+          (H : ℝ) ^ (2 * (1 - A)) / (A - 1) ^ 2 := by
+        rw [div_pow, mul_comm (2 : ℝ) (1 - A), Real.rpow_mul (Nat.cast_nonneg H), Real.rpow_two]
+        ring
+
 end
 end Farey

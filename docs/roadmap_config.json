@@ -330,7 +330,12 @@
         "Omitted-square bound",
         "Equation (3.6). For A > 1, |R_H(X)| ≤ ζ(A)ζ(A+1) e^(A²/2) X^A H^(2(1−A))/(A−1)², from b*(v) ≤ e^(A²/2) v^(−A), |r_H| ≤ the convolution of the absolute values and ∑_{a>H} a^(−A) ≤ H^(1−A)/(A−1).",
         "C9",
-        "Gaussian"
+        "Gaussian",
+        "tsum_norm_term_convolution_le",
+        "tsum_norm_term_mobiusTail_le",
+        "riemannZeta_ofReal_eq_norm",
+        "tsum_norm_term_omittedCoeff_le",
+        "norm_omittedR_le"
       ],
       [
         "Critical line",

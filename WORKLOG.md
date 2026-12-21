@@ -3,6 +3,31 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C10 · Omitted-square bound
+
+- Item: C10 was next in checklist order (dep C9 verified). Proved in `Farey/Gaussian.lean`
+  (about 250 added lines, of which about 35 are the docstring), no split, no new imports.
+- Done: theorems `tsum_norm_term_convolution_le` (∑ ‖(f ⍟ g)(n) n^(−s)‖ ≤ product of the two
+  weighted ℓ¹ norms, for any s, via Mathlib's `LSeriesHasSum.convolution` at s = 0 applied to the
+  absolute values cast to ℂ), `tsum_norm_term_mobiusTail_le` (∑ |E_H(n)| n^(−A) ≤ H^(1−A)/(A−1)
+  for A > 1, H ≥ 1, via `AntitoneOn.sum_le_integral` and `integral_rpow`),
+  `riemannZeta_ofReal_eq_norm` (ζ(A) = ‖ζ(A)‖ for real A > 1), `tsum_norm_term_omittedCoeff_le`
+  (∑ |r_H(n)| n^(−A) ≤ ζ(A+1)ζ(A)(H^(1−A)/(A−1))²) and `norm_omittedR_le` (equation (3.6):
+  ‖R_H(X)‖ ≤ ζ(A)ζ(A+1) e^(A²/2) X^A H^(2(1−A))/(A−1)² for X > 0, A > 1, H ≥ 1; the ζ factors
+  are written as norms, which `riemannZeta_ofReal_eq_norm` identifies with the real values).
+  Nothing in the paper needed weakening; H ≥ 1 is necessary (at H = 0 the bound is false).
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50790318922
+  (failed: `fun n => ∑ p ∈ n.divisorsAntidiagonal, …` needs the binder type `n : ℕ`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50790904998 (passed) and
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50791579646 (with the theorem
+  names in the config, passed).
+- Next: C5 (omitted square and linear term) is now first in checklist order; all its deps
+  (C4, C8, C9, C10) are verified. It is a composite item: a short combining theorem in
+  `Farey/Gaussian.lean` would state, for X ≥ 1, c > 1, A > 1, H ≥ 1 and |M(n)| ≤ K for n ≤ H,
+  that V*(X) + (2π)⁻¹ ∫ quadIntegrand = 2∑ μ(a)B_X(a) + R_H(X) with |2∑ μ(a)B_X(a)| ≤ 2(log X + 2)K
+  and |R_H(X)| bounded by (3.6) (from `smoothV_three_term`, `abs_linear_term_le`,
+  `norm_omittedR_le`). Otherwise C12–C14 are ready.
+
 ## 2026-12-21 · C9 · Three-term splitting
 
 - Item: C9 was next in checklist order (deps C4, C8 verified). Proved in `Farey/Gaussian.lean`
