@@ -783,30 +783,6 @@
       "propext"
     ]
   },
-  "smoothV_add_quadJ_eq": {
-    "source": "Farey/Gaussian.lean#L1775",
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ]
-  },
-  "norm_smoothV_add_quadJ_le": {
-    "source": "Farey/Gaussian.lean#L1788",
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ]
-  },
-  "abs_quadJ_add_smoothV_div_le": {
-    "source": "Farey/Gaussian.lean#L1816",
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ]
-  },
   "laplace_singular_at_abscissa": {
     "source": "Farey/Landau.lean#L52",
     "axioms": [

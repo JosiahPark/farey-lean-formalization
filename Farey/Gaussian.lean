@@ -1830,5 +1830,322 @@ theorem abs_quadJ_add_smoothV_div_le {X A K T : ℝ} (hX : 1 ≤ X) (hA : 1 < A)
   rw [add_mul, div_mul_cancel₀ _ hs.ne']
   ring
 
+
+/-!
+## C15 · Cutoff estimates
+
+arXiv:2612.25953v1, Section 3, the cutoffs (3.4) and the paragraphs "The omitted square" and
+"The quadratic term" in the proof of Theorem 3.1. With L = log X, r = √L and K ≥ 0, (3.4) sets
+
+  d_K = (r + 1)/2 + K log L / r,  H_K = ⌈√X e^(d_K)⌉,  T_K = √(L + 2d_K + 2K log L),
+
+and the omitted square is estimated with A = 2d_K. Here these are `cutoffD K X`, `cutoffH K X`,
+`cutoffT K X` and `cutoffA K X` (for any real K; the paper fixes K ≥ 1).
+
+Proved here, for X > 0 with L = log X ≥ 1 and K ≥ 0:
+
+* `two_le_cutoffA`, `one_le_cutoffH`, `sqrt_log_le_cutoffT`: A ≥ 2, H_K ≥ 1 and T_K ≥ √L;
+* `omitted_at_cutoff`: the normalized omitted-square bound of C2 at these cutoffs,
+    ζ(A)ζ(A+1)e^(A²/2)X^A H_K^(2(1−A))/((A−1)²√X) ≤ 4 e^(1/2) e^(−2K log L)/L,
+  i.e. at most 4 e^(1/2) L^(−2K−1) (the paper's O_K(L^(−2K−1))). The proof is the paper's:
+  ζ(A), ζ(A+1) ≤ 2 by `norm_zeta_le_of_one_lt_re`, H_K ≥ √X e^(d_K) with a negative exponent,
+  the exponent identity `omitted_square_exponent` (here in the form
+  L + A − A²/2 − L/2 = 1/2 − 2rh − 2h² with h = K log L / r), and (A−1)² ≥ r² = L;
+* `tail_at_cutoff`: the normalized vertical tail of C2 at these cutoffs,
+    20 H_K e^(−T_K²/2)/T_K ≤ 40 e^(−K log L)/√L,
+  i.e. at most 40 L^(−K−1/2), from H_K ≤ √X e^(d_K) + 1 and T_K ≥ √L.
+
+Not proved here: the linear term at the cutoffs, which needs an estimate for M(t) (items C16–C18).
+-/
+
+/-- C15. d_K = (r + 1)/2 + K log L / r of (3.4), with L = log X and r = √L. -/
+def cutoffD (K X : ℝ) : ℝ :=
+  (Real.sqrt (Real.log X) + 1) / 2 + K * Real.log (Real.log X) / Real.sqrt (Real.log X)
+
+/-- C15. The exponent A = 2 d_K used for the omitted square. -/
+def cutoffA (K X : ℝ) : ℝ := 2 * cutoffD K X
+
+/-- C15. H_K = ⌈√X e^(d_K)⌉ of (3.4). -/
+def cutoffH (K X : ℝ) : ℕ := ⌈Real.sqrt X * Real.exp (cutoffD K X)⌉₊
+
+/-- C15. T_K = √(L + 2 d_K + 2K log L) of (3.4). -/
+def cutoffT (K X : ℝ) : ℝ :=
+  Real.sqrt (Real.log X + 2 * cutoffD K X + 2 * K * Real.log (Real.log X))
+
+private lemma one_le_sqrt_log {X : ℝ} (hL : 1 ≤ Real.log X) : 1 ≤ Real.sqrt (Real.log X) := by
+  have h := Real.sqrt_le_sqrt hL
+  rwa [Real.sqrt_one] at h
+
+private lemma cutoffD_ge {K X : ℝ} (hK : 0 ≤ K) (hL : 1 ≤ Real.log X) :
+    (Real.sqrt (Real.log X) + 1) / 2 ≤ cutoffD K X := by
+  have hr1 := one_le_sqrt_log hL
+  have h : 0 ≤ K * Real.log (Real.log X) / Real.sqrt (Real.log X) :=
+    div_nonneg (mul_nonneg hK (Real.log_nonneg hL)) (by linarith)
+  rw [cutoffD]
+  linarith
+
+/-- C15. A = 2 d_K ≥ 2 when L ≥ 1 and K ≥ 0. -/
+theorem two_le_cutoffA {K X : ℝ} (hK : 0 ≤ K) (hL : 1 ≤ Real.log X) : 2 ≤ cutoffA K X := by
+  have h1 := cutoffD_ge hK hL
+  have hr1 := one_le_sqrt_log hL
+  rw [cutoffA]
+  linarith
+
+/-- C15. H_K ≥ 1. -/
+theorem one_le_cutoffH {K X : ℝ} (hX : 0 < X) : 1 ≤ cutoffH K X :=
+  Nat.ceil_pos.mpr (mul_pos (Real.sqrt_pos.mpr hX) (Real.exp_pos _))
+
+/-- C15. T_K ≥ √L. -/
+theorem sqrt_log_le_cutoffT {K X : ℝ} (hK : 0 ≤ K) (hL : 1 ≤ Real.log X) :
+    Real.sqrt (Real.log X) ≤ cutoffT K X := by
+  have h1 := cutoffD_ge hK hL
+  have hr1 := one_le_sqrt_log hL
+  have h2 : 0 ≤ 2 * K * Real.log (Real.log X) :=
+    mul_nonneg (mul_nonneg zero_le_two hK) (Real.log_nonneg hL)
+  rw [cutoffT]
+  exact Real.sqrt_le_sqrt (by linarith)
+
+/-- C15. The normalized omitted square at the cutoffs (3.4):
+ζ(A)ζ(A+1)e^(A²/2)X^A H_K^(2(1−A))/((A−1)²√X) ≤ 4 e^(1/2) e^(−2K log L)/L with A = 2d_K. -/
+theorem omitted_at_cutoff {K X : ℝ} (hK : 0 ≤ K) (hX : 0 < X) (hL : 1 ≤ Real.log X) :
+    ‖riemannZeta (cutoffA K X)‖ * ‖riemannZeta ((cutoffA K X : ℂ) + 1)‖ *
+          Real.exp (cutoffA K X ^ 2 / 2) * X ^ cutoffA K X *
+          (cutoffH K X : ℝ) ^ (2 * (1 - cutoffA K X)) / (cutoffA K X - 1) ^ 2 / Real.sqrt X ≤
+      4 * Real.exp (1 / 2) * Real.exp (-(2 * K * Real.log (Real.log X))) / Real.log X := by
+  have hA2 := two_le_cutoffA hK hL
+  obtain ⟨lg, hLX⟩ : ∃ lg, lg = Real.log X := ⟨_, rfl⟩
+  obtain ⟨r, hr⟩ : ∃ r, r = Real.sqrt lg := ⟨_, rfl⟩
+  obtain ⟨h, hh⟩ : ∃ h, h = K * Real.log lg / r := ⟨_, rfl⟩
+  have hr1 : 1 ≤ r := by rw [hr, hLX]; exact one_le_sqrt_log hL
+  rw [← hLX] at hL
+  have hL0 : 0 < lg := by linarith
+  have hr2 : r ^ 2 = lg := by rw [hr]; exact Real.sq_sqrt hL0.le
+  have hlogL : 0 ≤ Real.log lg := Real.log_nonneg hL
+  have hh0 : 0 ≤ h := by rw [hh]; exact div_nonneg (mul_nonneg hK hlogL) (by linarith)
+  have hrh : r * h = K * Real.log lg := by
+    rw [hh, mul_comm, div_mul_cancel₀ _ (by linarith : (0 : ℝ) < r).ne']
+  have hd : cutoffD K X = (r + 1) / 2 + h := by rw [cutoffD, ← hLX, ← hr, ← hh]
+  have hA : cutoffA K X = r + 1 + 2 * h := by rw [cutoffA, hd]; ring
+  -- the two zeta factors
+  have hz1 : ‖riemannZeta (cutoffA K X)‖ ≤ 2 := by
+    have hre : ((cutoffA K X : ℂ)).re = cutoffA K X := Complex.ofReal_re _
+    have h1 := norm_zeta_le_of_one_lt_re (s := (cutoffA K X : ℂ)) (by rw [hre]; linarith)
+    rw [hre] at h1
+    refine h1.trans ?_
+    rw [div_le_iff₀ (by linarith)]
+    linarith
+  have hz2 : ‖riemannZeta ((cutoffA K X : ℂ) + 1)‖ ≤ 2 := by
+    have hre : ((cutoffA K X : ℂ) + 1).re = cutoffA K X + 1 := by simp
+    have h1 := norm_zeta_le_of_one_lt_re (s := (cutoffA K X : ℂ) + 1) (by rw [hre]; linarith)
+    rw [hre] at h1
+    refine h1.trans ?_
+    rw [div_le_iff₀ (by linarith)]
+    linarith
+  have hZ : ‖riemannZeta (cutoffA K X)‖ * ‖riemannZeta ((cutoffA K X : ℂ) + 1)‖ ≤ 4 := by
+    calc _ ≤ 2 * 2 := mul_le_mul hz1 hz2 (norm_nonneg _) zero_le_two
+      _ = 4 := by norm_num
+  -- the exponential factors
+  have hsX : Real.sqrt X = Real.exp (lg / 2) := by
+    rw [hLX, ← Real.log_sqrt hX.le, Real.exp_log (Real.sqrt_pos.mpr hX)]
+  have hXA : X ^ cutoffA K X = Real.exp (lg * cutoffA K X) := by
+    rw [Real.rpow_def_of_pos hX, hLX]
+  have hy0 : 0 < Real.sqrt X * Real.exp (cutoffD K X) :=
+    mul_pos (Real.sqrt_pos.mpr hX) (Real.exp_pos _)
+  have hHy : Real.sqrt X * Real.exp (cutoffD K X) ≤ (cutoffH K X : ℝ) := Nat.le_ceil _
+  have hHA : (cutoffH K X : ℝ) ^ (2 * (1 - cutoffA K X)) ≤
+      Real.exp ((lg / 2 + cutoffD K X) * (2 * (1 - cutoffA K X))) := by
+    refine (Real.rpow_le_rpow_of_nonpos hy0 hHy (by linarith)).trans (le_of_eq ?_)
+    rw [Real.rpow_def_of_pos hy0, Real.log_mul (Real.sqrt_pos.mpr hX).ne' (Real.exp_pos _).ne',
+      Real.log_exp, Real.log_sqrt hX.le, hLX]
+  have hexp : cutoffA K X ^ 2 / 2 + lg * cutoffA K X +
+      (lg / 2 + cutoffD K X) * (2 * (1 - cutoffA K X)) ≤ 1 / 2 + lg / 2 - 2 * (K * Real.log lg) := by
+    have key : cutoffA K X ^ 2 / 2 + lg * cutoffA K X +
+        (lg / 2 + cutoffD K X) * (2 * (1 - cutoffA K X)) =
+        lg - r ^ 2 / 2 - 2 * (r * h) - 2 * h ^ 2 + 1 / 2 := by
+      rw [hA, hd]
+      ring
+    rw [key, hr2, hrh]
+    nlinarith [sq_nonneg h]
+  have hP : Real.exp (cutoffA K X ^ 2 / 2) * X ^ cutoffA K X *
+      (cutoffH K X : ℝ) ^ (2 * (1 - cutoffA K X)) ≤
+      Real.exp (1 / 2 + lg / 2 - 2 * (K * Real.log lg)) := by
+    rw [hXA]
+    calc Real.exp (cutoffA K X ^ 2 / 2) * Real.exp (lg * cutoffA K X) *
+          (cutoffH K X : ℝ) ^ (2 * (1 - cutoffA K X))
+        ≤ Real.exp (cutoffA K X ^ 2 / 2) * Real.exp (lg * cutoffA K X) *
+          Real.exp ((lg / 2 + cutoffD K X) * (2 * (1 - cutoffA K X))) :=
+          mul_le_mul_of_nonneg_left hHA (by positivity)
+      _ = Real.exp (cutoffA K X ^ 2 / 2 + lg * cutoffA K X +
+          (lg / 2 + cutoffD K X) * (2 * (1 - cutoffA K X))) := by
+          rw [Real.exp_add, Real.exp_add]
+      _ ≤ _ := Real.exp_le_exp.mpr hexp
+  have hA1 : lg ≤ (cutoffA K X - 1) ^ 2 := by
+    rw [hA, ← hr2]
+    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ r) hh0, sq_nonneg h]
+  have hq : 0 < (cutoffA K X - 1) ^ 2 := lt_of_lt_of_le hL0 hA1
+  have hsplit : Real.exp (1 / 2 + lg / 2 - 2 * (K * Real.log lg)) =
+      Real.exp (1 / 2) * Real.exp (-(2 * K * Real.log lg)) * Real.exp (lg / 2) := by
+    rw [← Real.exp_add, ← Real.exp_add]
+    congr 1
+    ring
+  have hPn : 0 ≤ Real.exp (cutoffA K X ^ 2 / 2) * X ^ cutoffA K X *
+      (cutoffH K X : ℝ) ^ (2 * (1 - cutoffA K X)) :=
+    mul_nonneg (mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg hX.le _))
+      (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+  rw [← hLX, div_div, div_le_div_iff₀ (mul_pos hq (Real.sqrt_pos.mpr hX)) hL0]
+  calc ‖riemannZeta (cutoffA K X)‖ * ‖riemannZeta ((cutoffA K X : ℂ) + 1)‖ *
+          Real.exp (cutoffA K X ^ 2 / 2) * X ^ cutoffA K X *
+          (cutoffH K X : ℝ) ^ (2 * (1 - cutoffA K X)) * lg
+      = (‖riemannZeta (cutoffA K X)‖ * ‖riemannZeta ((cutoffA K X : ℂ) + 1)‖) *
+          (Real.exp (cutoffA K X ^ 2 / 2) * X ^ cutoffA K X *
+            (cutoffH K X : ℝ) ^ (2 * (1 - cutoffA K X))) * lg := by ring
+    _ ≤ 4 * Real.exp (1 / 2 + lg / 2 - 2 * (K * Real.log lg)) * (cutoffA K X - 1) ^ 2 :=
+        mul_le_mul (mul_le_mul hZ hP hPn (by norm_num)) hA1 hL0.le
+          (mul_nonneg (by norm_num) (Real.exp_pos _).le)
+    _ = 4 * Real.exp (1 / 2) * Real.exp (-(2 * K * Real.log lg)) *
+          ((cutoffA K X - 1) ^ 2 * Real.sqrt X) := by
+        rw [hsplit, hsX]
+        ring
+
+/-- C15. The normalized vertical tail at the cutoffs (3.4):
+20 H_K e^(−T_K²/2)/T_K ≤ 40 e^(−K log L)/√L. -/
+theorem tail_at_cutoff {K X : ℝ} (hK : 0 ≤ K) (hX : 0 < X) (hL : 1 ≤ Real.log X) :
+    20 * (cutoffH K X : ℝ) * Real.exp (-(1 / 2) * cutoffT K X ^ 2) / cutoffT K X ≤
+      40 * Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) := by
+  have hT := sqrt_log_le_cutoffT hK hL
+  have hr1 := one_le_sqrt_log hL
+  have hd0 := cutoffD_ge hK hL
+  obtain ⟨lg, hLX⟩ : ∃ lg, lg = Real.log X := ⟨_, rfl⟩
+  rw [← hLX] at hL hT hr1 hd0
+  have hL0 : 0 < lg := by linarith
+  have hlogL : 0 ≤ Real.log lg := Real.log_nonneg hL
+  have hs0 : 0 < Real.sqrt lg := by linarith
+  have hT0 : 0 < cutoffT K X := lt_of_lt_of_le hs0 hT
+  have hT2 : cutoffT K X ^ 2 = lg + 2 * cutoffD K X + 2 * K * Real.log lg := by
+    have h2 : 0 ≤ 2 * K * Real.log lg := mul_nonneg (mul_nonneg zero_le_two hK) hlogL
+    have h3 : 0 ≤ lg + 2 * cutoffD K X + 2 * K * Real.log lg := by linarith
+    rw [cutoffT, ← hLX, Real.sq_sqrt h3]
+  have hsX : Real.sqrt X = Real.exp (lg / 2) := by
+    rw [hLX, ← Real.log_sqrt hX.le, Real.exp_log (Real.sqrt_pos.mpr hX)]
+  have hH : (cutoffH K X : ℝ) ≤ Real.exp (lg / 2) * Real.exp (cutoffD K X) + 1 := by
+    rw [← hsX]
+    exact (Nat.ceil_lt_add_one (mul_pos (Real.sqrt_pos.mpr hX) (Real.exp_pos _)).le).le
+  have hexpT : Real.exp (-(1 / 2) * cutoffT K X ^ 2) =
+      Real.exp (-(lg / 2) - cutoffD K X - K * Real.log lg) := by
+    rw [hT2]
+    congr 1
+    ring
+  have hkey : (cutoffH K X : ℝ) * Real.exp (-(1 / 2) * cutoffT K X ^ 2) ≤
+      2 * Real.exp (-(K * Real.log lg)) := by
+    rw [hexpT]
+    have hle : Real.exp (-(lg / 2) - cutoffD K X - K * Real.log lg) ≤
+        Real.exp (-(K * Real.log lg)) := Real.exp_le_exp.mpr (by linarith)
+    calc (cutoffH K X : ℝ) * Real.exp (-(lg / 2) - cutoffD K X - K * Real.log lg)
+        ≤ (Real.exp (lg / 2) * Real.exp (cutoffD K X) + 1) *
+            Real.exp (-(lg / 2) - cutoffD K X - K * Real.log lg) :=
+          mul_le_mul_of_nonneg_right hH (Real.exp_pos _).le
+      _ = Real.exp (-(K * Real.log lg)) + Real.exp (-(lg / 2) - cutoffD K X - K * Real.log lg) := by
+          rw [add_mul, one_mul, ← Real.exp_add, ← Real.exp_add,
+            show lg / 2 + cutoffD K X + (-(lg / 2) - cutoffD K X - K * Real.log lg) =
+              -(K * Real.log lg) by ring]
+      _ ≤ 2 * Real.exp (-(K * Real.log lg)) := by linarith
+  rw [← hLX]
+  calc 20 * (cutoffH K X : ℝ) * Real.exp (-(1 / 2) * cutoffT K X ^ 2) / cutoffT K X
+      = 20 * ((cutoffH K X : ℝ) * Real.exp (-(1 / 2) * cutoffT K X ^ 2)) / cutoffT K X := by
+        ring
+    _ ≤ 20 * (2 * Real.exp (-(K * Real.log lg))) / cutoffT K X :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hkey (by norm_num)) hT0.le
+    _ ≤ 20 * (2 * Real.exp (-(K * Real.log lg))) / Real.sqrt lg :=
+        div_le_div_of_nonneg_left (by positivity) hs0 hT
+    _ = 40 * Real.exp (-(K * Real.log lg)) / Real.sqrt lg := by ring
+
+/-!
+## C16 · Reconstruction at the cutoffs
+
+arXiv:2612.25953v1, Section 3, Theorem 3.1 and its proof. With J_K = J_{H_K,T_K} at the cutoffs
+(3.4) of C15, the truncation error of C2 and the cutoff estimates of C15 give, for X > 0 with
+L = log X ≥ 1, K ≥ 0 and any B with |M(n)| ≤ B for every n ≤ H_K:
+
+* `abs_reconstruction_le`:
+    |J_K(X) + V*(X)/√X| ≤ 2(L + 2)B/√X + 4 e^(1/2) e^(−2K log L)/L + 40 e^(−K log L)/√L,
+
+that is, J_K(X) = −V*(X)/√X + O(L^(−K−1/2)) + 2(L + 2)B/√X;
+* `abs_mertens_le`: the trivial bound |M(n)| ≤ n;
+* `abs_reconstruction_le_trivial`: with B = H_K from the trivial bound, and no hypothesis on M,
+    |J_K(X) + V*(X)/√X| ≤ 2(L + 2)(e^(d_K) + 1) + 4 e^(1/2) e^(−2K log L)/L + 40 e^(−K log L)/√L.
+  Since d_K = O_K(√L), the right side is O_η(X^η) for every η > 0. This subpower form of the
+  reconstruction is what the variant at the end of Theorem 4.3 asks for.
+
+What is weaker than Theorem 3.1: the Mertens bound B on [1, H_K] is a hypothesis. The paper
+inserts the Vinogradov–Korobov estimate M(t) ≪ t exp(−c(log t)^(3/5)(log log t)^(−1/5)), which
+makes the first term O_K(L^(−K−1/2)); that estimate is not in Mathlib and is not formalized here
+(items C17, C18).
+-/
+
+/-- C16. Reconstruction at the cutoffs (3.4) from a Mertens bound B on [1, H_K]:
+|J_K(X) + V*(X)/√X| ≤ 2(L + 2)B/√X + 4 e^(1/2) e^(−2K log L)/L + 40 e^(−K log L)/√L. -/
+theorem abs_reconstruction_le {K X B : ℝ} (hK : 0 ≤ K) (hX : 0 < X) (hL : 1 ≤ Real.log X)
+    (hM : ∀ n ≤ cutoffH K X, |(mertens n : ℝ)| ≤ B) :
+    |quadJ X (cutoffH K X) (cutoffT K X) + smoothV X / Real.sqrt X| ≤
+      2 * (Real.log X + 2) * B / Real.sqrt X +
+        4 * Real.exp (1 / 2) * Real.exp (-(2 * K * Real.log (Real.log X))) / Real.log X +
+        40 * Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) := by
+  have hX1 : 1 ≤ X := by
+    by_contra hc
+    have := Real.log_neg hX (not_le.mp hc)
+    linarith
+  have hA : 1 < cutoffA K X := lt_of_lt_of_le one_lt_two (two_le_cutoffA hK hL)
+  have hT : 0 < cutoffT K X :=
+    lt_of_lt_of_le (Real.sqrt_pos.mpr (by linarith)) (sqrt_log_le_cutoffT hK hL)
+  have h1 := abs_quadJ_add_smoothV_div_le hX1 hA hT (one_le_cutoffH hX) hM
+  have h2 := omitted_at_cutoff hK hX hL
+  have h3 := tail_at_cutoff hK hX hL
+  rw [add_div] at h1
+  linarith
+
+
+/-- C16. The trivial bound |M(n)| ≤ n. -/
+theorem abs_mertens_le (n : ℕ) : |(mertens n : ℝ)| ≤ n := by
+  rw [mertens, Int.cast_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc ∑ j ∈ Finset.Icc 1 n, |((ArithmeticFunction.moebius j : ℤ) : ℝ)|
+      ≤ ∑ j ∈ Finset.Icc 1 n, (1 : ℝ) :=
+        Finset.sum_le_sum fun j _ => by exact_mod_cast ArithmeticFunction.abs_moebius_le_one
+    _ = n := by simp
+
+/-- C16. Reconstruction at the cutoffs with only the trivial bound |M(n)| ≤ n:
+|J_K(X) + V*(X)/√X| ≤ 2(L + 2)(e^(d_K) + 1) + 4 e^(1/2) e^(−2K log L)/L + 40 e^(−K log L)/√L. -/
+theorem abs_reconstruction_le_trivial {K X : ℝ} (hK : 0 ≤ K) (hX : 0 < X)
+    (hL : 1 ≤ Real.log X) :
+    |quadJ X (cutoffH K X) (cutoffT K X) + smoothV X / Real.sqrt X| ≤
+      2 * (Real.log X + 2) * (Real.exp (cutoffD K X) + 1) +
+        4 * Real.exp (1 / 2) * Real.exp (-(2 * K * Real.log (Real.log X))) / Real.log X +
+        40 * Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) := by
+  have hX1 : 1 ≤ X := by
+    by_contra hc
+    have := Real.log_neg hX (not_le.mp hc)
+    linarith
+  have hs : 0 < Real.sqrt X := Real.sqrt_pos.mpr hX
+  have hs1 : 1 ≤ Real.sqrt X := by
+    have h := Real.sqrt_le_sqrt hX1
+    rwa [Real.sqrt_one] at h
+  have hM : ∀ n ≤ cutoffH K X, |(mertens n : ℝ)| ≤ (cutoffH K X : ℝ) := fun n hn =>
+    (abs_mertens_le n).trans (by exact_mod_cast hn)
+  have h1 := abs_reconstruction_le hK hX hL hM
+  have hH : (cutoffH K X : ℝ) ≤ Real.sqrt X * Real.exp (cutoffD K X) + 1 :=
+    (Nat.ceil_lt_add_one (mul_pos hs (Real.exp_pos _)).le).le
+  have hlin : 2 * (Real.log X + 2) * (cutoffH K X : ℝ) / Real.sqrt X ≤
+      2 * (Real.log X + 2) * (Real.exp (cutoffD K X) + 1) := by
+    rw [div_le_iff₀ hs]
+    have hc : 0 ≤ 2 * (Real.log X + 2) := by linarith
+    have he : 0 ≤ Real.exp (cutoffD K X) := (Real.exp_pos _).le
+    calc 2 * (Real.log X + 2) * (cutoffH K X : ℝ)
+        ≤ 2 * (Real.log X + 2) * (Real.sqrt X * Real.exp (cutoffD K X) + 1) :=
+          mul_le_mul_of_nonneg_left hH hc
+      _ ≤ 2 * (Real.log X + 2) * (Real.sqrt X * Real.exp (cutoffD K X) + Real.sqrt X) :=
+          mul_le_mul_of_nonneg_left (by linarith) hc
+      _ = 2 * (Real.log X + 2) * (Real.exp (cutoffD K X) + 1) * Real.sqrt X := by ring
+  linarith
+
 end
 end Farey

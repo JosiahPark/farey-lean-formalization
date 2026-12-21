@@ -3,6 +3,34 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C3 split; C15 · Cutoff estimates; C16 · Reconstruction at the cutoffs
+
+- Item: C3 (Theorem 3.1) was next in checklist order. It needs the Vinogradov–Korobov bound for
+  M(t), which is not in Mathlib v4.35 (no prime number theorem with an error term), so C3 was
+  split into C15 (cutoff estimates), C16 (reconstruction at the cutoffs from a Mertens bound),
+  C17 (linear term at the cutoffs from a Vinogradov–Korobov hypothesis) and C18 (the
+  Vinogradov–Korobov bound itself). C3 now needs C2 C15 C16 C17 C18; the new ids were added to
+  the tools/results.json rows that contain C3 (T31, T43, T51, T52). C15 and C16 were proved in
+  this run (live session, same day) in `Farey/Gaussian.lean`, about 300 added lines.
+- Done (C15): definitions `cutoffD`, `cutoffA`, `cutoffH`, `cutoffT` (the cutoffs (3.4), any real
+  K); theorems `two_le_cutoffA`, `one_le_cutoffH`, `sqrt_log_le_cutoffT`, `omitted_at_cutoff`
+  (normalized omitted square ≤ 4e^(1/2)e^(−2K log L)/L) and `tail_at_cutoff` (normalized tail
+  ≤ 40e^(−K log L)/√L), for X > 0, L = log X ≥ 1, K ≥ 0.
+- Done (C16): `abs_reconstruction_le` (|J_K + V*/√X| ≤ 2(L+2)B/√X + 4e^(1/2)L^(−2K−1)
+  + 40L^(−K−1/2) when |M(n)| ≤ B on n ≤ H_K), `abs_mertens_le` (|M(n)| ≤ n) and
+  `abs_reconstruction_le_trivial` (B = H_K: error 2(L+2)(e^(d_K) + 1) + O(L^(−K−1/2)), which is
+  subpower with no hypothesis).
+- Observation: Theorem 4.3 (D4) only needs the subpower reconstruction (its final sentence), which
+  `abs_reconstruction_le_trivial` gives unconditionally once d_K = O(√L) is written out. D4's
+  listed dependency on C3 (hence on C18) is stronger than its proof needs; changing D4's deps is
+  left to Josiah.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50854493225
+  (failed: `L` is LSeries notation under `open scoped LSeries.notation`, renamed to `lg`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50855426045 (passed).
+- Next: C17. Take as hypothesis "for every B > 0, |M(n)| ≤ C_B n e^(−B√(log n))" (implied by
+  Vinogradov–Korobov, weaker than it), split max_{n≤H_K}|M(n)| at √H_K and show the normalized
+  linear term is O_K(L^(−K−1/2)), using x^m/m! ≤ e^x (`Real.pow_div_factorial_le_exp`).
+
 ## 2026-12-21 · C2 · Truncation error
 
 - Item: C2 was next in checklist order (deps C1, C4–C7 verified). Run started by Josiah live in

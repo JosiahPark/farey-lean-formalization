@@ -250,7 +250,7 @@
       [
         "Theorem 3.1",
         "For each fixed K ≥ 1, prove J_K(X) + V*(X)/√X = O_K((log X)^(−K−1/2)).",
-        "C2",
+        "C2 C15 C16 C17 C18",
         "Gaussian"
       ],
       [
@@ -398,6 +398,38 @@
         "integral_gaussPole_shift",
         "integrable_poleTerm",
         "integral_poleTerm_sub"
+      ],
+      [
+        "Cutoff estimates",
+        "With L = log X ≥ 1, K ≥ 0, r = √L and the cutoffs (3.4) d_K = (r+1)/2 + K log L/r, H_K = ⌈√X e^(d_K)⌉, T_K = √(L + 2d_K + 2K log L) and A = 2d_K, bound the normalized omitted square ζ(A)ζ(A+1)e^(A²/2)X^A H_K^(2(1−A))/((A−1)²√X) by 4e^(1/2)L^(−2K−1) and the normalized vertical tail 20 H_K e^(−T_K²/2)/T_K by 40 L^(−K−1/2).",
+        "C6",
+        "Gaussian",
+        "two_le_cutoffA",
+        "one_le_cutoffH",
+        "sqrt_log_le_cutoffT",
+        "omitted_at_cutoff",
+        "tail_at_cutoff"
+      ],
+      [
+        "Reconstruction at the cutoffs",
+        "For L = log X ≥ 1, K ≥ 0 and any B with |M(n)| ≤ B for n ≤ H_K, combine C2 and C15: |J_K(X) + V*(X)/√X| ≤ 2(L+2)B/√X + 4e^(1/2)L^(−2K−1) + 40 L^(−K−1/2). With the trivial bound |M(n)| ≤ n this gives |J_K(X) + V*(X)/√X| ≤ 2(L+2)(e^(d_K) + 1) + 4e^(1/2)L^(−2K−1) + 40 L^(−K−1/2) = O_η(X^η) without any hypothesis.",
+        "C2 C15",
+        "Gaussian",
+        "abs_reconstruction_le",
+        "abs_mertens_le",
+        "abs_reconstruction_le_trivial"
+      ],
+      [
+        "Linear term at the cutoffs",
+        "Taking the Vinogradov–Korobov bound M(t) ≪ t exp(−c(log t)^(3/5)(log log t)^(−1/5)) as an explicit hypothesis, show 2(L+2) max_{n≤H_K}|M(n)|/√X = O_K(L^(−K−1/2)). With C16 this gives Theorem 3.1 under that hypothesis.",
+        "C16",
+        "Gaussian"
+      ],
+      [
+        "Vinogradov–Korobov bound",
+        "Prove the unconditional estimate M(t) ≪ t exp(−c(log t)^(3/5)(log log t)^(−1/5)) cited in the proof of Theorem 3.1. It needs the Vinogradov–Korobov zero-free region for ζ and a Perron-formula argument; neither is in Mathlib.",
+        "",
+        "Mertens"
       ]
     ]
   ],
