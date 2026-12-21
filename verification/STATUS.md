@@ -1,8 +1,8 @@
 # Lean verification report
 
-**269 public theorems audited** across 19 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**279 public theorems audited** across 19 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**40 of 55 work items verified** · 6 ready · 9 waiting · [Checklist](../ROADMAP.md)
+**43 of 58 work items verified** · 6 ready · 9 waiting · [Checklist](../ROADMAP.md)
 
 **5 of 17 paper results verified** · 8 partial · 4 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -16,11 +16,11 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
-| [Gaussian.lean](../Farey/Gaussian.lean) | 65 |
+| [Gaussian.lean](../Farey/Gaussian.lean) | 66 |
 | [Landau.lean](../Farey/Landau.lean) | 6 |
 | [MeanSquare.lean](../Farey/MeanSquare.lean) | 15 |
 | [Mellin.lean](../Farey/Mellin.lean) | 27 |
-| [Mertens.lean](../Farey/Mertens.lean) | 9 |
+| [Mertens.lean](../Farey/Mertens.lean) | 18 |
 | [Nodes.lean](../Farey/Nodes.lean) | 13 |
 | [Parseval.lean](../Farey/Parseval.lean) | 18 |
 | [Poles.lean](../Farey/Poles.lean) | 9 |
@@ -121,6 +121,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.smoothV_three_term](../Farey/Gaussian.lean#L1181) | Classical.choice, Quot.sound, propext |
 | [Farey.tsum_norm_term_convolution_le](../Farey/Gaussian.lean#L1269) | Classical.choice, Quot.sound, propext |
 | [Farey.tsum_norm_term_mobiusTail_le](../Farey/Gaussian.lean#L1341) | Classical.choice, Quot.sound, propext |
+| [Farey.tsum_norm_term_one](../Farey/Gaussian.lean#L1364) | Classical.choice, Quot.sound, propext |
 | [Farey.riemannZeta_ofReal_eq_norm](../Farey/Gaussian.lean#L1372) | Classical.choice, Quot.sound, propext |
 | [Farey.tsum_norm_term_omittedCoeff_le](../Farey/Gaussian.lean#L1379) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_omittedR_le](../Farey/Gaussian.lean#L1417) | Classical.choice, Quot.sound, propext |
@@ -200,15 +201,24 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.mellinConvergent_signedV](../Farey/Mellin.lean#L601) | Classical.choice, Quot.sound, propext |
 | [Farey.mellin_signedV](../Farey/Mellin.lean#L742) | Classical.choice, Quot.sound, propext |
 | [Farey.integral_signedV_mul_cpow](../Farey/Mellin.lean#L762) | Classical.choice, Quot.sound, propext |
-| [Farey.mertensLog_sub_eq](../Farey/Mertens.lean#L78) | Classical.choice, Quot.sound, propext |
-| [Farey.abs_mertensLog_window_le](../Farey/Mertens.lean#L100) | Classical.choice, Quot.sound, propext |
-| [Farey.abs_mertens_le_mertensLog](../Farey/Mertens.lean#L137) | Classical.choice, Quot.sound, propext |
-| [Farey.logCut_div](../Farey/Mertens.lean#L183) | Classical.choice, Quot.sound, propext |
-| [Farey.mellin_logCut](../Farey/Mertens.lean#L211) | Classical.choice, Quot.sound, propext |
-| [Farey.integrable_cpow_div_sq](../Farey/Mertens.lean#L271) | Classical.choice, Quot.sound, propext |
-| [Farey.logCut_eq_contour](../Farey/Mertens.lean#L305) | Classical.choice, Quot.sound, propext |
-| [Farey.max_log_eq_contour](../Farey/Mertens.lean#L338) | Classical.choice, Quot.sound, propext |
-| [Farey.mertensLog_eq_contour](../Farey/Mertens.lean#L372) | Classical.choice, Quot.sound, propext |
+| [Farey.mertensLog_sub_eq](../Farey/Mertens.lean#L84) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_mertensLog_window_le](../Farey/Mertens.lean#L106) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_mertens_le_mertensLog](../Farey/Mertens.lean#L143) | Classical.choice, Quot.sound, propext |
+| [Farey.logCut_div](../Farey/Mertens.lean#L189) | Classical.choice, Quot.sound, propext |
+| [Farey.mellin_logCut](../Farey/Mertens.lean#L217) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_cpow_div_sq](../Farey/Mertens.lean#L277) | Classical.choice, Quot.sound, propext |
+| [Farey.logCut_eq_contour](../Farey/Mertens.lean#L311) | Classical.choice, Quot.sound, propext |
+| [Farey.max_log_eq_contour](../Farey/Mertens.lean#L344) | Classical.choice, Quot.sound, propext |
+| [Farey.mertensLog_eq_contour](../Farey/Mertens.lean#L378) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_inv_zeta_le_of_one_lt_re](../Farey/Mertens.lean#L463) | Classical.choice, Quot.sound, propext |
+| [Farey.perronKernel_eq](../Farey/Mertens.lean#L486) | Classical.choice, Quot.sound, propext |
+| [Farey.differentiableAt_perronKernel](../Farey/Mertens.lean#L494) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_perron_truncation_le](../Farey/Mertens.lean#L537) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_perron_shift_le](../Farey/Mertens.lean#L582) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_perron_left_le](../Farey/Mertens.lean#L630) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_mertensLog_le_rectangle](../Farey/Mertens.lean#L649) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_mertensLog_le_of_perron_height](../Farey/Mertens.lean#L679) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_mertens_le_of_perron_height](../Farey/Mertens.lean#L741) | Classical.choice, Quot.sound, propext |
 | [Farey.mem_closedNodes](../Farey/Nodes.lean#L18) | Classical.choice, Quot.sound, propext |
 | [Farey.mem_positiveNodes](../Farey/Nodes.lean#L43) | Classical.choice, Quot.sound, propext |
 | [Farey.closedNodes_reflection](../Farey/Nodes.lean#L52) | Classical.choice, Quot.sound, propext |
