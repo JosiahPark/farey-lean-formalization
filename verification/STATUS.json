@@ -1927,6 +1927,110 @@
       "propext"
     ]
   },
+  "disc_reciprocal_bound": {
+    "source": "Farey/Reciprocal.lean#L154",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "zetaReciprocal_one": {
+    "source": "Farey/Reciprocal.lean#L187",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "zetaReciprocal_eq": {
+    "source": "Farey/Reciprocal.lean#L190",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "analyticAt_zetaReciprocal_one": {
+    "source": "Farey/Reciprocal.lean#L196",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "regularZeta_center_lower": {
+    "source": "Farey/Reciprocal.lean#L209",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "regularZeta_disc_upper": {
+    "source": "Farey/Reciprocal.lean#L233",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "local_reciprocal_disc": {
+    "source": "Farey/Reciprocal.lean#L266",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "local_reciprocal": {
+    "source": "Farey/Reciprocal.lean#L327",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "local_reciprocal_of_upperBound": {
+    "source": "Farey/Reciprocal.lean#L335",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "local_reciprocal_of_rh": {
+    "source": "Farey/Reciprocal.lean#L350",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "local_reciprocal_boundary": {
+    "source": "Farey/Reciprocal.lean#L358",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "local_reciprocal_theta": {
+    "source": "Farey/Reciprocal.lean#L368",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "local_reciprocal_polynomial": {
+    "source": "Farey/Reciprocal.lean#L381",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "one_sided_iff": {
     "source": "Farey/Sampling.lean#L7",
     "axioms": [

@@ -1,10 +1,10 @@
 # Lean verification report
 
-**291 public theorems audited** across 20 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**304 public theorems audited** across 21 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**45 of 62 work items verified** · 6 ready · 11 waiting · [Checklist](../ROADMAP.md)
+**46 of 62 work items verified** · 5 ready · 11 waiting · [Checklist](../ROADMAP.md)
 
-**5 of 17 paper results verified** · 8 partial · 4 open · [Remaining steps](../ROADMAP.md#paper-results)
+**6 of 17 paper results verified** · 8 partial · 3 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -26,6 +26,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Poles.lean](../Farey/Poles.lean) | 9 |
 | [Positivity.lean](../Farey/Positivity.lean) | 2 |
 | [Quadratic.lean](../Farey/Quadratic.lean) | 11 |
+| [Reciprocal.lean](../Farey/Reciprocal.lean) | 13 |
 | [Sampling.lean](../Farey/Sampling.lean) | 2 |
 | [Sobolev.lean](../Farey/Sobolev.lean) | 15 |
 | [Strip.lean](../Farey/Strip.lean) | 11 |
@@ -278,6 +279,19 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.full_grid_sum](../Farey/Quadratic.lean#L157) | Classical.choice, Quot.sound, propext |
 | [Farey.ramanujan_sum](../Farey/Quadratic.lean#L182) | Classical.choice, Quot.sound, propext |
 | [Farey.node_ramanujan_sum](../Farey/Quadratic.lean#L204) | Classical.choice, Quot.sound, propext |
+| [Farey.disc_reciprocal_bound](../Farey/Reciprocal.lean#L154) | Classical.choice, Quot.sound, propext |
+| [Farey.zetaReciprocal_one](../Farey/Reciprocal.lean#L187) | Classical.choice, Quot.sound, propext |
+| [Farey.zetaReciprocal_eq](../Farey/Reciprocal.lean#L190) | Classical.choice, Quot.sound, propext |
+| [Farey.analyticAt_zetaReciprocal_one](../Farey/Reciprocal.lean#L196) | Classical.choice, Quot.sound, propext |
+| [Farey.regularZeta_center_lower](../Farey/Reciprocal.lean#L209) | Classical.choice, Quot.sound, propext |
+| [Farey.regularZeta_disc_upper](../Farey/Reciprocal.lean#L233) | Classical.choice, Quot.sound, propext |
+| [Farey.local_reciprocal_disc](../Farey/Reciprocal.lean#L266) | Classical.choice, Quot.sound, propext |
+| [Farey.local_reciprocal](../Farey/Reciprocal.lean#L327) | Classical.choice, Quot.sound, propext |
+| [Farey.local_reciprocal_of_upperBound](../Farey/Reciprocal.lean#L335) | Classical.choice, Quot.sound, propext |
+| [Farey.local_reciprocal_of_rh](../Farey/Reciprocal.lean#L350) | Classical.choice, Quot.sound, propext |
+| [Farey.local_reciprocal_boundary](../Farey/Reciprocal.lean#L358) | Classical.choice, Quot.sound, propext |
+| [Farey.local_reciprocal_theta](../Farey/Reciprocal.lean#L368) | Classical.choice, Quot.sound, propext |
+| [Farey.local_reciprocal_polynomial](../Farey/Reciprocal.lean#L381) | Classical.choice, Quot.sound, propext |
 | [Farey.one_sided_iff](../Farey/Sampling.lean#L7) | Classical.choice, Quot.sound, propext |
 | [Farey.absorb_prefix](../Farey/Sampling.lean#L18) | Classical.choice, Quot.sound, propext |
 | [Farey.intervalIntegrable_of_bdd](../Farey/Sobolev.lean#L30) | Classical.choice, Quot.sound, propext |
