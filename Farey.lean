@@ -12,3 +12,4 @@ import Farey.Mellin
 import Farey.Positivity
 import Farey.Poles
 import Farey.Landau
+import Farey.Gaussian

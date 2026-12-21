@@ -1,0 +1,164 @@
+import Farey.Mellin
+import Mathlib.Probability.Distributions.Gaussian.Real
+
+/-!
+# Gaussian smoothing of the signed Farey sum
+
+We parameterize the vertical line by s = c + it. On writing X = exp u
+and y = exp v, Fubini reduces the contour identity to a Gaussian integral
+in t and the already evaluated Mellin transform in y.
+-/
+
+namespace Farey
+noncomputable section
+open MeasureTheory ProbabilityTheory Set Real
+open scoped NNReal
+
+/-- The Gaussian average V*(X) in Section 3. -/
+def smoothV (X : ℝ) : ℝ := ∫ z, signedV (X * Real.exp z) ∂gaussianReal 0 1
+
+/-- A majorant valid for every A ≥ 1, including the small-X estimate. -/
+theorem smoothV_majorant {X A : ℝ} (hX : 0 < X) (hA : 1 ≤ A) :
+    Integrable (fun z => signedV (X * Real.exp z)) (gaussianReal 0 1) ∧
+    |smoothV X| ≤ X ^ A * Real.exp (A ^ 2 / 2) := by
+  have hm : Measurable (fun z => signedV (X * Real.exp z)) :=
+    measurable_signedV.comp (measurable_const.mul Real.measurable_exp)
+  have hi : Integrable (fun z => X ^ A * Real.exp (A * z)) (gaussianReal 0 1) :=
+    (integrable_exp_mul_gaussianReal A).const_mul _
+  have h (z : ℝ) : ‖signedV (X * Real.exp z)‖ ≤ X ^ A * Real.exp (A * z) := by
+    rw [Real.norm_eq_abs, mul_comm A z, Real.exp_mul, ← Real.mul_rpow hX.le (Real.exp_pos z).le]
+    rcases lt_or_ge (X * Real.exp z) 1 with hz | hz
+    · rw [signedV_eq_zero hz, abs_zero]
+      positivity
+    exact (abs_signedV_le (by positivity)).trans (Real.self_le_rpow_of_one_le hz hA)
+  refine ⟨hi.mono' hm.aestronglyMeasurable (ae_of_all _ h), ?_⟩
+  rw [smoothV, ← Real.norm_eq_abs]
+  refine (norm_integral_le_of_norm_le hi (ae_of_all _ h)).trans ?_
+  rw [integral_const_mul]
+  change X ^ A * mgf id (gaussianReal 0 1) A ≤ _
+  simp [mgf_id_gaussianReal]
+
+/-- Parameterization of the vertical line. -/
+def contourPoint (c t : ℝ) : ℂ := c + t * Complex.I
+
+/-- The integrand after ds = i dt. -/
+def smoothIntegrand (X c t : ℝ) : ℂ :=
+  let s := contourPoint c t
+  Complex.exp (s ^ 2 / 2) * (multiplierW s * riemannZeta (s + 1) / (s * riemannZeta s)) *
+    (X : ℂ) ^ s
+
+private def kernel (c u t v : ℝ) : ℂ :=
+  let s := contourPoint c t
+  Complex.exp (s ^ 2 / 2 + s * ((u : ℂ) - v)) * signedV (Real.exp v)
+
+private lemma kernel_integrable {c : ℝ} (hc : 1 < c) (u : ℝ) :
+    Integrable (Function.uncurry (kernel c u)) (volume.prod volume) := by
+  have hv : Integrable (indicator (Ici (0 : ℝ)) (fun v => Real.exp ((1 - c) * v))) := by
+    rw [integrable_indicator_iff measurableSet_Ici, integrableOn_Ici_iff_integrableOn_Ioi]
+    exact integrableOn_exp_mul_Ioi (by linarith) _
+  have ht := (integrable_exp_neg_mul_sq (b := 1 / 2) (by norm_num)).const_mul
+    (Real.exp (c ^ 2 / 2 + c * u))
+  refine (ht.mul_prod hv).mono' ?_ ?_
+  · apply Measurable.aestronglyMeasurable
+    unfold Function.uncurry kernel contourPoint
+    have hm := measurable_signedV
+    fun_prop
+  filter_upwards with p
+  rcases p with ⟨t,v⟩
+  simp only [Function.uncurry, kernel, norm_mul, Complex.norm_exp, Complex.norm_real,
+    Real.norm_eq_abs]
+  by_cases h : 0 ≤ v
+  · rw [indicator_of_mem (mem_Ici.mpr h)]
+    refine (mul_le_mul_of_nonneg_left (abs_signedV_le (Real.exp_pos v).le)
+      (Real.exp_pos _).le).trans ?_
+    simp only [← Real.exp_add, contourPoint, pow_two, Complex.add_re, Complex.div_ofNat_re,
+      Complex.mul_re, Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im,
+      Complex.ofReal_re, Complex.ofReal_im, Complex.sub_re, Complex.sub_im]
+    exact le_of_eq (congrArg Real.exp (by ring))
+  · rw [indicator_of_notMem (mt mem_Ici.mp h), signedV_eq_zero (Real.exp_lt_one_iff.mpr
+      (lt_of_not_ge h)), abs_zero, mul_zero, mul_zero]
+
+private lemma log_mellin {s : ℂ} (hs : 1 < s.re) :
+    (∫ v : ℝ, Complex.exp (-s * v) * signedV (Real.exp v)) =
+      multiplierW s * riemannZeta (s + 1) / (s * riemannZeta s) := by
+  rw [← integral_signedV_mul_cpow hs, ← Real.range_exp, ← image_univ,
+    integral_image_eq_integral_abs_deriv_smul measurableSet_univ
+      (fun v _ => (Real.hasDerivAt_exp v).hasDerivWithinAt) Real.exp_injective.injOn,
+    setIntegral_univ]
+  refine integral_congr_ae (ae_of_all _ fun v => ?_)
+  rw [abs_of_pos (Real.exp_pos v), Complex.real_smul, Complex.cpow_def_of_ne_zero
+    (Complex.ofReal_ne_zero.mpr (Real.exp_pos v).ne'), ← Complex.ofReal_log (Real.exp_pos v).le,
+    Real.log_exp, Complex.ofReal_exp]
+  conv_rhs => rw [← mul_assoc, mul_comm _ (signedV _ : ℂ), mul_assoc, ← Complex.exp_add, mul_comm]
+  congr 2
+  ring
+
+private lemma kernel_v {c X : ℝ} (hc : 1 < c) (hX : 0 < X) (t : ℝ) :
+    (∫ v : ℝ, kernel c (Real.log X) t v) = smoothIntegrand X c t := by
+  have hs : 1 < (contourPoint c t).re := by simpa [contourPoint] using hc
+  rw [smoothIntegrand, ← log_mellin hs, Complex.cpow_def_of_ne_zero
+    (Complex.ofReal_ne_zero.mpr hX.ne'), ← Complex.ofReal_log hX.le,
+    ← integral_const_mul, ← integral_mul_const]
+  refine integral_congr_ae (ae_of_all _ fun v => ?_)
+  dsimp only [kernel]
+  rw [← mul_assoc, mul_right_comm _ (signedV _ : ℂ), ← Complex.exp_add, ← Complex.exp_add]
+  congr 2
+  ring
+
+private lemma kernel_t (c u v : ℝ) :
+    (∫ t : ℝ, kernel c u t v) =
+      (2 * π : ℂ) * (gaussianPDFReal 0 1 (v - u) • (signedV (Real.exp v) : ℂ)) := by
+  let b : ℂ := - (1 / 2)
+  let a : ℂ := (c + (u : ℂ) - v) * Complex.I
+  let d : ℂ := (c : ℂ) ^ 2 / 2 + c * ((u : ℂ) - v)
+  have he (t : ℝ) : kernel c u t v =
+      Complex.exp (b * t ^ 2 + a * t + d) * signedV (Real.exp v) := by
+    unfold kernel contourPoint
+    dsimp only [b,a,d]
+    congr 2
+    ring_nf
+    simp only [Complex.I_sq]
+    ring
+  simp_rw [he]
+  rw [integral_mul_const, integral_cexp_quadratic (show b.re < 0 by norm_num [b])]
+  have hd : d - a ^ 2 / (4 * b) = -((v : ℂ) - u) ^ 2 / 2 := by
+    dsimp [a,b,d]
+    rw [mul_pow, Complex.I_sq]
+    ring
+  have hp : (π / -b : ℂ) ^ (1 / 2 : ℂ) = (Real.sqrt (2 * π) : ℂ) := by
+    rw [Real.sqrt_eq_rpow, Complex.ofReal_cpow (by positivity)]
+    push_cast
+    dsimp [b]
+    ring_nf
+  rw [hd, hp, Complex.real_smul, gaussianPDFReal]
+  simp only [NNReal.coe_one, mul_one, sub_zero]
+  push_cast
+  have hπ : (2 * π : ℂ) = (Real.sqrt (2 * π) : ℂ) ^ 2 := by
+    norm_cast
+    rw [Real.sq_sqrt (by positivity)]
+  have hne : (Real.sqrt (2 * π) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
+  rw [hπ]
+  field_simp
+
+/-- Absolute convergence of the vertical integral for c > 1. -/
+theorem integrable_smoothIntegrand {X c : ℝ} (hX : 0 < X) (hc : 1 < c) :
+    Integrable (smoothIntegrand X c) := by
+  exact (kernel_integrable hc (Real.log X)).integral_prod_left.congr
+    (ae_of_all _ (kernel_v hc hX))
+
+/-- Gaussian Mellin inversion on any line to the right of one. -/
+theorem smoothV_eq_contour {X c : ℝ} (hX : 0 < X) (hc : 1 < c) :
+    (smoothV X : ℂ) = (2 * π : ℂ)⁻¹ * ∫ t : ℝ, smoothIntegrand X c t := by
+  have h : smoothIntegrand X c = fun t => ∫ v : ℝ, kernel c (Real.log X) t v :=
+    funext fun t => (kernel_v hc hX t).symm
+  rw [h, integral_integral_swap (kernel_integrable hc (Real.log X))]
+  simp_rw [kernel_t, integral_const_mul]
+  rw [inv_mul_cancel_left₀ (by exact mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr
+    Real.pi_ne_zero)), smoothV, ← integral_complex_ofReal,
+    integral_gaussianReal_eq_integral_smul one_ne_zero]
+  rw [← integral_add_right_eq_self (fun v => gaussianPDFReal 0 1 (v - Real.log X) •
+    (signedV (Real.exp v) : ℂ)) (Real.log X)]
+  simp_rw [add_sub_cancel_right, Real.exp_add, Real.exp_log hX, mul_comm _ X]
+
+end
+end Farey
