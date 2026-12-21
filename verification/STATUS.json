@@ -240,7 +240,7 @@
     ]
   },
   "smoothV_majorant": {
-    "source": "Farey/Gaussian.lean#L22",
+    "source": "Farey/Gaussian.lean#L24",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -248,7 +248,7 @@
     ]
   },
   "smoothV_hasSum": {
-    "source": "Farey/Gaussian.lean#L71",
+    "source": "Farey/Gaussian.lean#L73",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -256,7 +256,7 @@
     ]
   },
   "integrable_smoothIntegrand": {
-    "source": "Farey/Gaussian.lean#L204",
+    "source": "Farey/Gaussian.lean#L206",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -264,7 +264,7 @@
     ]
   },
   "smoothV_eq_contour": {
-    "source": "Farey/Gaussian.lean#L210",
+    "source": "Farey/Gaussian.lean#L212",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -272,7 +272,7 @@
     ]
   },
   "smoothB_majorant": {
-    "source": "Farey/Gaussian.lean#L224",
+    "source": "Farey/Gaussian.lean#L226",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -280,7 +280,7 @@
     ]
   },
   "zeta_reciprocal_split": {
-    "source": "Farey/Gaussian.lean#L246",
+    "source": "Farey/Gaussian.lean#L248",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -288,7 +288,7 @@
     ]
   },
   "omitted_square_exponent": {
-    "source": "Farey/Gaussian.lean#L255",
+    "source": "Farey/Gaussian.lean#L257",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -296,7 +296,7 @@
     ]
   },
   "norm_perronWeight_le": {
-    "source": "Farey/Gaussian.lean#L296",
+    "source": "Farey/Gaussian.lean#L298",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -304,7 +304,7 @@
     ]
   },
   "smoothB_eq_contour": {
-    "source": "Farey/Gaussian.lean#L428",
+    "source": "Farey/Gaussian.lean#L430",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -312,7 +312,7 @@
     ]
   },
   "integrable_perronIntegrand": {
-    "source": "Farey/Gaussian.lean#L446",
+    "source": "Farey/Gaussian.lean#L448",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -320,7 +320,7 @@
     ]
   },
   "smoothB_series_eq_contour": {
-    "source": "Farey/Gaussian.lean#L474",
+    "source": "Farey/Gaussian.lean#L476",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -328,7 +328,7 @@
     ]
   },
   "cutoffB_anti": {
-    "source": "Farey/Gaussian.lean#L558",
+    "source": "Farey/Gaussian.lean#L560",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -336,7 +336,7 @@
     ]
   },
   "smoothB_nonneg": {
-    "source": "Farey/Gaussian.lean#L570",
+    "source": "Farey/Gaussian.lean#L572",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -344,7 +344,7 @@
     ]
   },
   "smoothB_anti": {
-    "source": "Farey/Gaussian.lean#L584",
+    "source": "Farey/Gaussian.lean#L586",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -352,7 +352,7 @@
     ]
   },
   "summable_linearB": {
-    "source": "Farey/Gaussian.lean#L592",
+    "source": "Farey/Gaussian.lean#L594",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -360,7 +360,7 @@
     ]
   },
   "linearB_nonneg": {
-    "source": "Farey/Gaussian.lean#L616",
+    "source": "Farey/Gaussian.lean#L618",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -368,7 +368,7 @@
     ]
   },
   "linearB_anti": {
-    "source": "Farey/Gaussian.lean#L620",
+    "source": "Farey/Gaussian.lean#L622",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -376,7 +376,7 @@
     ]
   },
   "linearB_le": {
-    "source": "Farey/Gaussian.lean#L733",
+    "source": "Farey/Gaussian.lean#L735",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -384,7 +384,111 @@
     ]
   },
   "abs_linear_term_le": {
-    "source": "Farey/Gaussian.lean#L788",
+    "source": "Farey/Gaussian.lean#L790",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrable_perronSeries": {
+    "source": "Farey/Gaussian.lean#L882",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "linearB_eq_contour": {
+    "source": "Farey/Gaussian.lean#L973",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrable_linearIntegrand": {
+    "source": "Farey/Gaussian.lean#L1015",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "linear_term_eq_contour": {
+    "source": "Farey/Gaussian.lean#L1022",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "lseriesSummable_mobiusTail": {
+    "source": "Farey/Gaussian.lean#L1057",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "lseries_mobiusTail": {
+    "source": "Farey/Gaussian.lean#L1085",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "lseriesSummable_omittedCoeff": {
+    "source": "Farey/Gaussian.lean#L1099",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "lseries_omittedCoeff": {
+    "source": "Farey/Gaussian.lean#L1105",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrable_omittedIntegrand": {
+    "source": "Farey/Gaussian.lean#L1118",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "hasSum_omittedR": {
+    "source": "Farey/Gaussian.lean#L1130",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "omittedR_eq_contour": {
+    "source": "Farey/Gaussian.lean#L1153",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrable_quadIntegrand": {
+    "source": "Farey/Gaussian.lean#L1168",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "smoothV_three_term": {
+    "source": "Farey/Gaussian.lean#L1181",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
