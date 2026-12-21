@@ -3,6 +3,36 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C6 · Zeta in the strip
+
+- Item: C6 was next in checklist order. Proved in the new module `Farey/Strip.lean` (imported
+  in `Farey.lean`), no split needed (about 350 lines).
+- Done: definition `fractIntegral s` = ∫₁^∞ {x} x^(−s−1) dx and theorems
+  `integrableOn_fractIntegrand`, `differentiableAt_fractIntegral` (Re s > 0, via
+  `mellin_differentiableAt_of_isBigO_rpow` for the bounded function 1_{x>1}{x} at −s),
+  `zeta_eq_fractIntegral` (ζ(s) = s/(s−1) − s·fractIntegral s for Re s > 0, s ≠ 1: Abel summation
+  `LSeries_eq_mul_integral` with coefficients 1 for Re s > 1, then the identity theorem on the
+  half-plane for `riemannZeta₁` = (s−1)ζ(s)), `norm_fractIntegral_le` (≤ 1/Re s),
+  `norm_zeta_div_le` (|ζ(s)/s| ≤ |s−1|⁻¹ + 1/Re s), `norm_zeta_div_le_of_re_eq_half` (|s−1|⁻¹ + 2
+  on Re s = 1/2), `norm_zeta_div_le_four`, `norm_zeta_le_of_one_lt_re` (|ζ(s)| ≤ σ/(σ−1) for
+  σ = Re s > 1, from the Dirichlet series and the formula at the real point σ),
+  `norm_zeta_add_one_le_three` (|ζ(s+1)| ≤ 3 for Re s ≥ 1/2), `norm_zeta_le_mul`
+  (|ζ(s)| ≤ |s|(|s−1|⁻¹ + 1/Re s)) and `norm_zeta_le_three_mul` (|ζ(s)| ≤ 3|s| for Re s ≥ 1/2 and
+  |Im s| ≥ 1). The growth bound holds on the whole half-plane Re s ≥ 1/2, which is stronger than
+  the strip 1/2 ≤ Re s ≤ 2 in the item. Nothing in the paper needed weakening.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50742869294
+  (failed: `DifferentiableAt.fun_comp'` takes the point explicitly),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50743350403 (passed) and
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50743927904 (with the
+  theorem names in the config).
+- Next: C7 (contour shift) is now first in checklist order, then C9. For C7, the integrand
+  e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s is holomorphic on 1/2 ≤ Re s ≤ c except at s = 1; use
+  `regularZeta` (Poles.lean) to write ζ(s) = regularZeta(s)/(s−1) near 1 for the residue, the
+  bounds `norm_zeta_add_one_le_three`, `norm_zeta_le_three_mul` and `norm_multiplierW_le` with
+  |e^(s²/2)| = e^((σ²−t²)/2) for the horizontal sides, and `norm_zeta_div_le_four` for the
+  vertical tail. If the rectangle-to-strip limit exceeds ~250 lines, split C7 at the end of
+  group C (e.g. residue at 1; horizontal sides; tail bound).
+
 ## 2026-12-21 · C8 · Linear term (split from C5)
 
 - Item: C5 · Omitted square and linear term was next in checklist order. It bundles the
