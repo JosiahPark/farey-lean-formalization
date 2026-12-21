@@ -175,6 +175,62 @@
       "propext"
     ]
   },
+  "smoothV_majorant": {
+    "source": "Farey/Gaussian.lean#L21",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "smoothV_hasSum": {
+    "source": "Farey/Gaussian.lean#L70",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrable_smoothIntegrand": {
+    "source": "Farey/Gaussian.lean#L203",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "smoothV_eq_contour": {
+    "source": "Farey/Gaussian.lean#L209",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "smoothB_majorant": {
+    "source": "Farey/Gaussian.lean#L223",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "zeta_reciprocal_split": {
+    "source": "Farey/Gaussian.lean#L245",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "omitted_square_exponent": {
+    "source": "Farey/Gaussian.lean#L254",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "laplace_singular_at_abscissa": {
     "source": "Farey/Landau.lean#L52",
     "axioms": [
