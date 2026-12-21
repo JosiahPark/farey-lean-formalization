@@ -3,6 +3,28 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C2 · Truncation error
+
+- Item: C2 was next in checklist order (deps C1, C4–C7 verified). Run started by Josiah live in
+  the session after the C7 run ("go ahead and update proving remaining"). Proved in
+  `Farey/Gaussian.lean` (about 110 added lines, of which about 35 are the docstring), no split.
+  The three existing support lemmas (`smoothB_majorant`, `zeta_reciprocal_split`,
+  `omitted_square_exponent`) are now listed as C2 theorems.
+- Done: `smoothV_add_quadJ_eq` (V*(X) + √X J_{H,T}(X) = 2∑_{a≤H} μ(a) B_X(a) − √X E_T + R_H(X)
+  in ℂ, from `smoothV_add_quad_eq` with c = 2 and `quad_contour_shift`),
+  `norm_smoothV_add_quadJ_le` (for X ≥ 1, A > 1, H ≥ 1, T > 0, |M(n)| ≤ K on n ≤ H:
+  |V* + √X J| ≤ 2(log X + 2)K + ζ(A)ζ(A+1)e^(A²/2)X^A H^(2(1−A))/(A−1)² + √X·20H e^(−T²/2)/T)
+  and `abs_quadJ_add_smoothV_div_le` (the same divided by √X). Nothing needed weakening; the
+  Mertens bound is a hypothesis K, as in C5.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50851389770
+  (failed: stuck typeclass instance in `add_le_add_right (norm_sub_le _ _) _`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50852257822 (passed).
+- Next: C3 (Theorem 3.1) needs the Vinogradov–Korobov bound for M(t), which is not in Mathlib
+  (no prime number theorem with error term in Mathlib v4.35). Split C3 into the elementary cutoff
+  estimates at (3.4), the reconstruction at the cutoffs from an explicit Mertens bound, the
+  linear-term deduction from a Vinogradov–Korobov hypothesis, and the Vinogradov–Korobov bound
+  itself.
+
 ## 2026-12-21 · C7 · Contour shift
 
 - Item: C7 was next in checklist order (deps C1, C6, C11–C14 verified). Proved in

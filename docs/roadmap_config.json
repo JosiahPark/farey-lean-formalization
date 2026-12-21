@@ -237,16 +237,15 @@
       ],
       [
         "Truncation error",
-        "Lean proves the Gaussian cutoff bound, the three-term decomposition of ζ(s+1)/ζ(s) and the exponent identity for the omitted square. Bound the omitted sum and linear term, shift the quadratic contour with its residue and estimate its vertical tail.",
+        "Combine the omitted square, the linear term and the shifted quadratic contour: for X ≥ 1, A > 1, integers H ≥ 1, T > 0 and |M(n)| ≤ K for n ≤ H, |J_{H,T}(X) + V*(X)/√X| ≤ (2(log X + 2)K + ζ(A)ζ(A+1)e^(A²/2)X^A H^(2(1−A))/(A−1)²)/√X + 20 H e^(−T²/2)/T. Lean also proves the Gaussian cutoff bound, the three-term decomposition of ζ(s+1)/ζ(s) and the exponent identity for the omitted square.",
         "C1 C4 C5 C6 C7",
         "Gaussian",
-        {
-          "support": [
-            "smoothB_majorant",
-            "zeta_reciprocal_split",
-            "omitted_square_exponent"
-          ]
-        }
+        "smoothB_majorant",
+        "zeta_reciprocal_split",
+        "omitted_square_exponent",
+        "smoothV_add_quadJ_eq",
+        "norm_smoothV_add_quadJ_le",
+        "abs_quadJ_add_smoothV_div_le"
       ],
       [
         "Theorem 3.1",

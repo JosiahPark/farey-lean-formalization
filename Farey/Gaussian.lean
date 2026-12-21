@@ -1737,5 +1737,98 @@ theorem abs_quad_contour_sub_le {X c T : ℝ} (hX : 0 < X) (hc : 1 < c) (hT : 0 
     mul_div_cancel_left₀ _ (Real.sqrt_pos.mpr hX).ne', add_sub_cancel_left]
   exact abs_criticalTail_le hX hT H
 
+
+/-!
+## C2 · Truncation error
+
+arXiv:2612.25953v1, Section 3, proof of Theorem 3.1: the three paragraphs "The omitted square",
+"The linear term" and "The quadratic term" combined. The supporting lemmas `smoothB_majorant`,
+`zeta_reciprocal_split` and `omitted_square_exponent` (stated near the start of this file) are
+the Gaussian cutoff bound, the three-term identity for ζ(s+1)/ζ(s) and the exponent identity at
+the canonical cutoff. This section joins C5 (V*(X) + Q = linear term + omitted square, with the
+bounds of C8 and C10) and C7 (Q = √X (J_{H,T}(X) + tail), with the tail bound of C11).
+
+Proved here, with J_{H,T}(X) = `quadJ X H T` as in (3.3) and the tail
+E_T = `criticalTail X H T` = π⁻¹ Re ∫_T^∞ (integrand of (3.2)) dt:
+
+* `smoothV_add_quadJ_eq`: for X > 0, every H and every real T,
+  V*(X) + √X J_{H,T}(X) = 2∑_{a≤H} μ(a) B_X(a) − √X E_T + R_H(X) (in ℂ; R_H(X) is the complex
+  series `omittedR` of C9);
+* `norm_smoothV_add_quadJ_le`: for X ≥ 1, A > 1, integers H ≥ 1, T > 0 and K with |M(n)| ≤ K
+  for every n ≤ H,
+    |V*(X) + √X J_{H,T}(X)| ≤ 2(log X + 2)K + ζ(A)ζ(A+1)e^(A²/2)X^A H^(2(1−A))/(A−1)²
+      + √X · 20 H e^(−T²/2)/T;
+* `abs_quadJ_add_smoothV_div_le`: the normalized form
+    |J_{H,T}(X) + V*(X)/√X| ≤ (2(log X + 2)K + ζ(A)ζ(A+1)e^(A²/2)X^A H^(2(1−A))/(A−1)²)/√X
+      + 20 H e^(−T²/2)/T.
+
+As in C5 and C10, ζ(A) and ζ(A+1) appear as ‖ζ(A)‖ and ‖ζ(A+1)‖, which
+`riemannZeta_ofReal_eq_norm` identifies with the positive real values. The Mertens bound K is a
+hypothesis: the paper inserts the Vinogradov–Korobov estimate for M(t), which is not formalized.
+
+Not proved here: the choice A = 2d_K, H = H_K, T = T_K of (3.4) and the resulting error
+O_K(L^(−K−1/2)) of Theorem 3.1 (item C3).
+-/
+
+/-- C2. The exact truncation identity:
+V*(X) + √X J_{H,T}(X) = 2∑_{a≤H} μ(a) B_X(a) − √X E_T + R_H(X). -/
+theorem smoothV_add_quadJ_eq {X : ℝ} (hX : 0 < X) (H : ℕ) (T : ℝ) :
+    ((smoothV X + Real.sqrt X * quadJ X H T : ℝ) : ℂ) =
+      ((2 * ∑ a ∈ Finset.Icc 1 H, ((ArithmeticFunction.moebius a : ℤ) : ℝ) * linearB X a : ℝ) :
+          ℂ) - ((Real.sqrt X * criticalTail X H T : ℝ) : ℂ) + omittedR X H := by
+  have h := smoothV_add_quad_eq hX (by norm_num : (1 : ℝ) < 2) H
+  rw [quad_contour_shift hX (by norm_num : (1 : ℝ) < 2) H T] at h
+  push_cast at h ⊢
+  linear_combination h
+
+/-- C2. The truncation error of Theorem 3.1 before the choice of cutoffs: for X ≥ 1, A > 1,
+H ≥ 1, T > 0 and |M(n)| ≤ K for n ≤ H,
+|V*(X) + √X J_{H,T}(X)| ≤ 2(log X + 2)K + ζ(A)ζ(A+1)e^(A²/2)X^A H^(2(1−A))/(A−1)²
++ √X · 20 H e^(−T²/2)/T. -/
+theorem norm_smoothV_add_quadJ_le {X A K T : ℝ} (hX : 1 ≤ X) (hA : 1 < A) (hT : 0 < T)
+    {H : ℕ} (hH : 1 ≤ H) (hM : ∀ n ≤ H, |(mertens n : ℝ)| ≤ K) :
+    |smoothV X + Real.sqrt X * quadJ X H T| ≤
+      2 * (Real.log X + 2) * K +
+        ‖riemannZeta A‖ * ‖riemannZeta ((A : ℂ) + 1)‖ * Real.exp (A ^ 2 / 2) *
+          X ^ A * (H : ℝ) ^ (2 * (1 - A)) / (A - 1) ^ 2 +
+        Real.sqrt X * (20 * H * Real.exp (-(1 / 2) * T ^ 2) / T) := by
+  have hX0 : 0 < X := lt_of_lt_of_le zero_lt_one hX
+  have hlin := abs_linear_term_le hX hM
+  have hR := norm_omittedR_le hX0 hA hH
+  have htail : |Real.sqrt X * criticalTail X H T| ≤
+      Real.sqrt X * (20 * H * Real.exp (-(1 / 2) * T ^ 2) / T) := by
+    rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg X)]
+    exact mul_le_mul_of_nonneg_left (abs_criticalTail_le hX0 hT H) (Real.sqrt_nonneg X)
+  have e : |smoothV X + Real.sqrt X * quadJ X H T| =
+      ‖((smoothV X + Real.sqrt X * quadJ X H T : ℝ) : ℂ)‖ := by
+    rw [Complex.norm_real, Real.norm_eq_abs]
+  have h2 := norm_sub_le
+    (((2 * ∑ a ∈ Finset.Icc 1 H, ((ArithmeticFunction.moebius a : ℤ) : ℝ) * linearB X a : ℝ) :
+      ℂ)) ((Real.sqrt X * criticalTail X H T : ℝ) : ℂ)
+  rw [Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs] at h2
+  rw [e, smoothV_add_quadJ_eq hX0 H T]
+  refine (norm_add_le _ _).trans ?_
+  linarith
+
+/-- C2. The normalized truncation error: for X ≥ 1, A > 1, H ≥ 1, T > 0 and |M(n)| ≤ K for
+n ≤ H, |J_{H,T}(X) + V*(X)/√X| ≤
+(2(log X + 2)K + ζ(A)ζ(A+1)e^(A²/2)X^A H^(2(1−A))/(A−1)²)/√X + 20 H e^(−T²/2)/T. -/
+theorem abs_quadJ_add_smoothV_div_le {X A K T : ℝ} (hX : 1 ≤ X) (hA : 1 < A) (hT : 0 < T)
+    {H : ℕ} (hH : 1 ≤ H) (hM : ∀ n ≤ H, |(mertens n : ℝ)| ≤ K) :
+    |quadJ X H T + smoothV X / Real.sqrt X| ≤
+      (2 * (Real.log X + 2) * K +
+        ‖riemannZeta A‖ * ‖riemannZeta ((A : ℂ) + 1)‖ * Real.exp (A ^ 2 / 2) *
+          X ^ A * (H : ℝ) ^ (2 * (1 - A)) / (A - 1) ^ 2) / Real.sqrt X +
+        20 * H * Real.exp (-(1 / 2) * T ^ 2) / T := by
+  have hs : 0 < Real.sqrt X := Real.sqrt_pos.mpr (lt_of_lt_of_le zero_lt_one hX)
+  have e : quadJ X H T + smoothV X / Real.sqrt X =
+      (smoothV X + Real.sqrt X * quadJ X H T) / Real.sqrt X := by
+    rw [add_div, mul_div_cancel_left₀ _ hs.ne']
+    ring
+  rw [e, abs_div, abs_of_pos hs, div_le_iff₀ hs]
+  refine (norm_smoothV_add_quadJ_le hX hA hT hH hM).trans (le_of_eq ?_)
+  rw [add_mul, div_mul_cancel₀ _ hs.ne']
+  ring
+
 end
 end Farey
