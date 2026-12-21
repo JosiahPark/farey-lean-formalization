@@ -1519,5 +1519,172 @@ theorem norm_smoothV_add_quad_le_max {X c A : ℝ} (hX : 1 ≤ X) (hc : 1 < c) (
   norm_smoothV_add_quad_le hX hc hA hH fun n hn =>
     Finset.le_sup' (fun n => |(mertens n : ℝ)|) (Finset.mem_range.mpr (by omega))
 
+/-!
+## C7 · Moving the quadratic contour
+
+Subtract the Gaussian pole, shift the holomorphic remainder, then add back the
+difference of the two pole integrals. The horizontal estimates are uniform on
+the closed strip, including the vertical line through the pole at large height.
+-/
+
+private lemma regular_on_line (X : ℝ) (H : ℕ) {σ : ℝ} (hσ : σ ≠ 1) (t : ℝ) :
+    quadRegular X H (contourPoint σ t) =
+      quadIntegrand X H (contourPoint σ t) - poleTerm X H (contourPoint σ t) := by
+  have h : contourPoint σ t ≠ 1 := by
+    intro h
+    exact hσ (by simpa [contourPoint] using congrArg Complex.re h)
+  rw [quadIntegrand_eq_poleTerm_add h]
+  ring
+
+/-- The regular part has uniform Gaussian decay across the full strip. -/
+theorem quadRegular_decay {X c : ℝ} (hX : 1 ≤ X) (hc : 1 < c) (H : ℕ) :
+    ∀ ε > 0, ∃ U : ℝ, ∀ σ ∈ Icc (1/2 : ℝ) c, ∀ t : ℝ, U ≤ |t| →
+      ‖quadRegular X H (contourPoint σ t)‖ ≤ ε := by
+  have hx : 0 < X := by linarith
+  apply strip_decay_of_gaussian (T₀ := 1)
+    (K := 36 * H * X ^ c * Real.exp (c ^ 2 / 2) +
+      residueConst * X * ‖mobiusPoly H 1‖ ^ 2 * Real.exp (c ^ 2 / 2))
+  intro σ hσ t ht
+  let s := contourPoint σ t
+  have hr : s.re = σ := by simp [s, contourPoint]
+  have hi : s.im = t := by simp [s, contourPoint]
+  have ht' : 1 ≤ |s.im| := hi.symm ▸ ht
+  have hs : s ≠ 1 := by
+    intro he
+    norm_num [he] at ht'
+  have he : quadRegular X H s = quadIntegrand X H s - poleTerm X H s := by
+    rw [quadIntegrand_eq_poleTerm_add hs]
+    ring
+  have hq := norm_quadIntegrand_le (c := c) hX H (s := s) (hr.symm ▸ hσ.1)
+    (hr.symm ▸ hσ.2) ht'
+  have hp := norm_poleTerm_le hx H ht'
+  rw [hi] at hq
+  rw [hi, hr] at hp
+  have hsq : (σ - 1)^2 / 2 ≤ c^2 / 2 := by
+    nlinarith [hσ.1, hσ.2, mul_nonneg (show 0 ≤ c - (σ - 1) by linarith [hσ.2])
+      (show 0 ≤ c + (σ - 1) by linarith [hσ.1])]
+  have hpos := residueConst_pos
+  change ‖quadRegular X H s‖ ≤ _
+  rw [he, add_mul]
+  refine (norm_sub_le _ _).trans (add_le_add hq (hp.trans ?_))
+  gcongr
+
+/-- The two vertical integrals of the remainder are equal. -/
+theorem quadRegular_shift {X c : ℝ} (hX : 1 ≤ X) (hc : 1 < c) (H : ℕ) :
+    (∫ t : ℝ, quadRegular X H (halfPoint t)) =
+      ∫ t : ℝ, quadRegular X H (contourPoint c t) := by
+  have hx : 0 < X := by linarith
+  refine integral_vertical_eq_of_differentiableOn (f := quadRegular X H)
+    (a := 1/2) (b := c) (by linarith) ((differentiableOn_quadRegular hx H).mono ?_)
+    ?_ ?_ (quadRegular_decay hX hc H)
+  · intro s hs
+    exact lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1/2) hs.1
+  · have hp := integrable_poleTerm X H (show (1/2 : ℝ) ≠ 1 by norm_num)
+    refine (((integrable_criticalIntegrand hx H).const_mul (Real.sqrt X : ℂ)).sub hp).congr ?_
+    filter_upwards with t
+    change (Real.sqrt X : ℂ) * criticalIntegrand X H t - poleTerm X H (halfPoint t) =
+      quadRegular X H (contourPoint (1/2) t)
+    rw [regular_on_line X H (by norm_num), ← quadIntegrand_halfPoint hx H t]
+  · refine ((integrable_quadIntegrand hx hc H).sub
+      (integrable_poleTerm X H hc.ne')).congr ?_
+    exact Filter.Eventually.of_forall fun t => (regular_on_line X H hc.ne' t).symm
+
+/-- The full shift, including the 2π factor from the pole at one. -/
+theorem quadratic_contour_shift {X c : ℝ} (hX : 1 ≤ X) (hc : 1 < c) (H : ℕ) :
+    (∫ t : ℝ, quadIntegrand X H (contourPoint c t)) =
+      (∫ t : ℝ, quadIntegrand X H (halfPoint t)) +
+        2 * π * ((residueConst : ℂ) * X * mobiusPoly H 1 ^ 2) := by
+  have hx : 0 < X := by linarith
+  have hi : Integrable (fun t => quadIntegrand X H (halfPoint t)) :=
+    ((integrable_criticalIntegrand hx H).const_mul (Real.sqrt X : ℂ)).congr
+      (Filter.Eventually.of_forall fun t => (quadIntegrand_halfPoint hx H t).symm)
+  have hhalf : (1/2 : ℝ) < 1 := by norm_num
+  have he := quadRegular_shift hX hc H
+  change (∫ t : ℝ, quadRegular X H (contourPoint (1/2) t)) = _ at he
+  simp_rw [regular_on_line X H hhalf.ne, regular_on_line X H hc.ne'] at he
+  rw [integral_sub hi (integrable_poleTerm X H hhalf.ne),
+      integral_sub (integrable_quadIntegrand hx hc H) (integrable_poleTerm X H hc.ne')] at he
+  rw [← integral_poleTerm_sub X H hhalf hc]
+  simp only [contourPoint, halfPoint] at he ⊢
+  linear_combination -he
+
+/-- The real value of the Dirichlet polynomial at one. -/
+def mobiusAtOne (H : ℕ) : ℝ :=
+  ∑ a ∈ Finset.Icc 1 H, (ArithmeticFunction.moebius a : ℝ) / a
+
+theorem mobiusPoly_one_eq (H : ℕ) : mobiusPoly H 1 = (mobiusAtOne H : ℂ) := by
+  simp [mobiusPoly, mobiusAtOne, Complex.cpow_neg, div_eq_mul_inv]
+
+/-- Equation (3.3), with the ordinary real square of D_H(1). -/
+def truncatedJ (X : ℝ) (H : ℕ) (T : ℝ) : ℝ :=
+  criticalI X H T + residueConst * Real.sqrt X * mobiusAtOne H ^ 2
+
+theorem criticalI_le_truncatedJ (X : ℝ) (H : ℕ) (T : ℝ) :
+    criticalI X H T ≤ truncatedJ X H T := by
+  have := residueConst_pos
+  exact le_add_of_nonneg_right (by positivity)
+
+/-- Pair the shifted contour and keep the signed tail as an exact error. -/
+theorem quadratic_contour_eq_J {X c : ℝ} (hX : 1 ≤ X) (hc : 1 < c) (H : ℕ) (T : ℝ) :
+    (2 * π : ℂ)⁻¹ * (∫ t : ℝ, quadIntegrand X H (contourPoint c t)) =
+      ((Real.sqrt X * (truncatedJ X H T + criticalTail X H T) : ℝ) : ℂ) := by
+  have hπ : (2 * π : ℂ) ≠ 0 := by positivity
+  rw [quadratic_contour_shift hX hc, mul_add, critical_line_pairing (by linarith : 0 < X) H T,
+    inv_mul_cancel_left₀ hπ, mobiusPoly_one_eq, truncatedJ]
+  have hs : (Real.sqrt X : ℂ)^2 = (X : ℂ) := by
+    exact_mod_cast Real.sq_sqrt (show 0 ≤ X by linarith)
+  push_cast
+  linear_combination -(residueConst : ℂ) * (mobiusAtOne H : ℂ)^2 * hs
+
+/-- Explicit normalized error from truncating the new line. -/
+theorem quadratic_contour_error {X c T : ℝ} (hX : 1 ≤ X) (hc : 1 < c) (hT : 0 < T)
+    (H : ℕ) :
+    ‖(2 * π : ℂ)⁻¹ * (∫ t : ℝ, quadIntegrand X H (contourPoint c t)) /
+      (Real.sqrt X : ℂ) - truncatedJ X H T‖ ≤ 20 * H * Real.exp (-(1 / 2) * T ^ 2) / T := by
+  have hx : 0 < X := by linarith
+  rw [quadratic_contour_eq_J hX hc H T, Complex.ofReal_mul,
+    mul_div_cancel_left₀ _ (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hx).ne'),
+    Complex.ofReal_add, add_sub_cancel_left, Complex.norm_real, Real.norm_eq_abs]
+  exact abs_criticalTail_le hx hT H
+
+/-! ## C2 · Finite reconstruction with explicit errors -/
+
+/-- The normalized omitted-square estimate (3.6). -/
+def squareError (X : ℝ) (H : ℕ) (A : ℝ) : ℝ :=
+  ‖riemannZeta A‖ * ‖riemannZeta ((A : ℂ) + 1)‖ * Real.exp (A ^ 2 / 2) *
+    X ^ A * (H : ℝ) ^ (2 * (1 - A)) / (A - 1) ^ 2 / Real.sqrt X
+
+/-- Bound the normalized error for arbitrary cutoffs, with an explicit Mertens input. -/
+theorem reconstruction_bound {X A T M : ℝ} (hX : 1 ≤ X) (hA : 1 < A)
+    (hT : 0 < T) {H : ℕ} (hH : 1 ≤ H) (hM : ∀ n ≤ H, |(mertens n : ℝ)| ≤ M) :
+    |truncatedJ X H T + smoothV X / Real.sqrt X| ≤
+      2 * (Real.log X + 2) * M / Real.sqrt X + squareError X H A +
+        20 * H * Real.exp (-(1 / 2) * T ^ 2) / T := by
+  have hx : 0 < X := by linarith
+  have hr := Real.sqrt_pos.mpr hx
+  have hc : (1 : ℝ) < 2 := by norm_num
+  have h := norm_smoothV_add_quad_le hX hc hA hH hM
+  rw [quadratic_contour_eq_J hX hc H T, ← Complex.ofReal_add, Complex.norm_real,
+    Real.norm_eq_abs] at h
+  have he : truncatedJ X H T + smoothV X / Real.sqrt X =
+      (smoothV X + Real.sqrt X * (truncatedJ X H T + criticalTail X H T)) / Real.sqrt X -
+        criticalTail X H T := by
+    rw [add_div, mul_div_cancel_left₀ _ hr.ne']
+    ring
+  rw [he]
+  refine (abs_sub _ _).trans (add_le_add ?_ (abs_criticalTail_le hx hT H))
+  rw [abs_div, abs_of_pos hr, squareError, ← add_div]
+  exact div_le_div_of_nonneg_right h hr.le
+
+/-- Unconditional, finite-cutoff version with the actual maximum of |M(n)|. -/
+theorem reconstruction_bound_max {X A T : ℝ} (hX : 1 ≤ X) (hA : 1 < A)
+    (hT : 0 < T) {H : ℕ} (hH : 1 ≤ H) :
+    |truncatedJ X H T + smoothV X / Real.sqrt X| ≤
+      2 * (Real.log X + 2) * (Finset.range (H + 1)).sup' Finset.nonempty_range_add_one
+        (fun n => |(mertens n : ℝ)|) / Real.sqrt X + squareError X H A +
+          20 * H * Real.exp (-(1 / 2) * T ^ 2) / T :=
+  reconstruction_bound hX hA hT hH fun n hn =>
+    Finset.le_sup' (fun n => |(mertens n : ℝ)|) (Finset.mem_range.mpr (by omega))
+
 end
 end Farey
