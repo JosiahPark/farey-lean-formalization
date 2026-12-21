@@ -3,6 +3,36 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C9 · Three-term splitting
+
+- Item: C9 was next in checklist order (deps C4, C8 verified). Proved in `Farey/Gaussian.lean`
+  (about 390 added lines, of which about 50 are the docstring), no split. Gaussian.lean now imports
+  `Farey.Contour` (for `mobiusPoly`, `quadIntegrand`) and `Mathlib.NumberTheory.LSeries.Linearity`
+  (for `LSeries_sub`); the existing proofs were unaffected.
+- Done: definitions `mobiusTail` (E_H = μ·1_{n>H}), `omittedCoeff` (r_H = (1/j) ⍟ 1 ⍟ E_H ⍟ E_H),
+  `omittedR` (R_H(X) = ∑ r_H(n) b*(n/X), complex-valued), `linearIntegrand`, `omittedIntegrand`;
+  theorems `integrable_perronSeries` (the C4 integrand is integrable whenever the L-series is
+  absolutely summable at c > 0; continuity of t ↦ L(a, c+it) via `continuous_tsum`),
+  `linearB_eq_contour` (B_X(a) = (2π)⁻¹ ∫ e^(s²/2) W(s)/s ζ(s+1) X^s a^(−s) dt, from C4 with X/a and
+  coefficients 1/j, c > 0), `integrable_linearIntegrand`, `linear_term_eq_contour`,
+  `lseriesSummable_mobiusTail`, `lseries_mobiusTail` (1/ζ(s) − D_H(s)), `lseriesSummable_omittedCoeff`,
+  `lseries_omittedCoeff` (ζ(s+1)ζ(s)(1/ζ(s) − D_H(s))²), `integrable_omittedIntegrand`,
+  `hasSum_omittedR`, `omittedR_eq_contour`, `integrable_quadIntegrand` (c > 1) and
+  `smoothV_three_term` (V*(X) = 2∑_{a≤H} μ(a)B_X(a) − (2π)⁻¹∫ quadIntegrand + R_H(X) in ℂ, for
+  X > 0, c > 1, every H : ℕ). Nothing in the paper needed weakening; H = 0 is allowed.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50779885423
+  (failed: `LSeries_sub` needs `Mathlib.NumberTheory.LSeries.Linearity`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50780410889 (passed) and
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50781013814 (with the theorem
+  names in the config, passed).
+- Next: C10 is now first in checklist order. For (3.6), bound ‖r_H(n)‖ by the convolution of the
+  absolute values (|1/j|, 1, |E_H| ≤ 1_{n>H}) and sum ‖r_H(n)‖ n^(−A) ≤ ζ(A+1)ζ(A)(∑_{a>H} a^(−A))²
+  (the same `LSeries_convolution'` argument with real nonnegative coefficients, or
+  `LSeriesSummable` norms via `term_convolution`), then use `smoothB_majorant` with
+  b*(n/X) ≤ e^(A²/2) X^A n^(−A) and ∑_{a>H} a^(−A) ≤ H^(1−A)/(A−1) (integral comparison, e.g.
+  `sum_Ioo_inv_sq_le`-style or `AntitoneOn.sum_le_integral`). ζ(A), ζ(A+1) for real A > 1 can be
+  taken as `riemannZeta` values or as real sums ∑ n^(−A).
+
 ## 2026-12-21 · C11 · Critical line (split from C7)
 
 - Item: C7 · Contour shift was next in checklist order. It bundles the residue at s = 1,

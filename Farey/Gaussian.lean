@@ -1,6 +1,8 @@
 import Farey.Mellin
+import Farey.Contour
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.NumberTheory.Harmonic.Bounds
+import Mathlib.NumberTheory.LSeries.Linearity
 
 /-!
 # Gaussian smoothing of the signed Farey sum
@@ -807,6 +809,397 @@ theorem abs_linear_term_le {X K : ℝ} (hX : 1 ≤ X) {H : ℕ}
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (linearB_le hX le_rfl) hK)
           (by norm_num)
     _ = 2 * (Real.log X + 2) * K := by ring
+
+/-!
+## C9 · Three-term splitting
+
+arXiv:2612.25953v1, Section 3, proof of Theorem 3.1. Inside the contour formula (3.1) for
+V*(X), the paper writes ζ(s+1)/ζ(s) = 2ζ(s+1)D − ζ(s+1)ζ(s)D² + ζ(s+1)ζ(s)(1/ζ(s) − D)² with
+D = D_H(s) = ∑_{a≤H} μ(a) a^(−s) (`zeta_reciprocal_split`, `mobiusPoly`), and returns the linear
+and omitted terms from the contour to sums over the smoothed cutoff b* (`smoothB`) by the
+smoothed Perron formula C4. This section proves that splitting.
+
+Notation: `mobiusTail H n` is μ(n)·1_{n>H}, the coefficients of 1/ζ(s) − D_H(s);
+`omittedCoeff H` is r_H = (1/j) ⍟ 1 ⍟ E_H ⍟ E_H (Mathlib's Dirichlet convolution `⍟`, with
+E_H = `mobiusTail H`), the coefficients of ζ(s+1)ζ(s)(1/ζ(s) − D_H(s))²; `omittedR X H` is
+R_H(X) = ∑_{n≥1} r_H(n) b*(n/X); `linearIntegrand X H c t` and `omittedIntegrand X H c t` are
+e^(s²/2) W(s)/s · ζ(s+1)D_H(s) X^s and e^(s²/2) W(s)/s · ζ(s+1)ζ(s)(1/ζ(s) − D_H(s))² X^s at
+s = c + it.
+
+Proved here:
+
+* `integrable_perronSeries`: for X > 0, c > 0 and an L-series absolutely convergent at c, the
+  integrand of the smoothed Perron formula `smoothB_series_eq_contour` is integrable;
+* `linearB_eq_contour`: for X > 0, c > 0 and a ≥ 1,
+  B_X(a) = (2π)⁻¹ ∫ e^(s²/2) W(s)/s · ζ(s+1) X^s a^(−s) dt (Perron with X/a and coefficients 1/j);
+* `integrable_linearIntegrand` and `linear_term_eq_contour`: for X > 0 and c > 0,
+  ∑_{a≤H} μ(a) B_X(a) = (2π)⁻¹ ∫ e^(s²/2) W(s)/s · ζ(s+1)D_H(s) X^s dt;
+* `lseriesSummable_mobiusTail`, `lseries_mobiusTail`: for Re s > 1, ∑ E_H(n) n^(−s) converges
+  absolutely to 1/ζ(s) − D_H(s);
+* `lseriesSummable_omittedCoeff`, `lseries_omittedCoeff`: for Re s > 1, ∑ r_H(n) n^(−s)
+  converges absolutely to ζ(s+1)ζ(s)(1/ζ(s) − D_H(s))²;
+* `hasSum_omittedR`, `omittedR_eq_contour`, `integrable_omittedIntegrand`: for X > 0 and c > 1
+  the series R_H(X) converges to (2π)⁻¹ ∫ e^(s²/2) W(s)/s · ζ(s+1)ζ(s)(1/ζ(s) − D_H(s))² X^s dt;
+* `integrable_quadIntegrand`: for X > 0 and c > 1 the quadratic integrand
+  e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s (`quadIntegrand`, Contour.lean) is integrable on the
+  line;
+* `smoothV_three_term`: for X > 0, c > 1 and every H,
+  V*(X) = 2∑_{a≤H} μ(a) B_X(a) − (2π)⁻¹ ∫ e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s dt + R_H(X)
+  on s = c + it.
+
+The identity is stated in ℂ (V*(X) and B_X(a) are real and cast to ℂ); R_H(X) is defined as a
+complex series. The paper takes integers H ≥ 1; here H is any natural number (D_0 = 0).
+
+Not proved here: the bound (3.6) for R_H(X) (item C10), the shift of the quadratic contour to
+Re s = 1/2 (C7, C12–C14) and Theorem 3.1 itself (C3).
+-/
+
+open scoped LSeries.notation
+
+/-- C9. The coefficients of 1/ζ(s) − D_H(s): μ(n) for n > H and 0 otherwise. -/
+def mobiusTail (H n : ℕ) : ℂ := if H < n then (ArithmeticFunction.moebius n : ℂ) else 0
+
+/-- C9. The coefficients r_H = (1/j) ⍟ 1 ⍟ E_H ⍟ E_H of ζ(s+1)ζ(s)(1/ζ(s) − D_H(s))². -/
+def omittedCoeff (H : ℕ) : ℕ → ℂ :=
+  (((fun j : ℕ => 1 / (j : ℂ)) ⍟ (1 : ℕ → ℂ)) ⍟ mobiusTail H) ⍟ mobiusTail H
+
+/-- C9. The omitted square R_H(X) = ∑_{n ≥ 1} r_H(n) b*(n/X); the term n = 0 vanishes. -/
+def omittedR (X : ℝ) (H : ℕ) : ℂ := ∑' n : ℕ, omittedCoeff H n * smoothB (n / X)
+
+/-- C9. The linear integrand e^(s²/2) W(s)/s · ζ(s+1) D_H(s) X^s at s = c + it. -/
+def linearIntegrand (X : ℝ) (H : ℕ) (c t : ℝ) : ℂ :=
+  perronWeight c t * riemannZeta (contourPoint c t + 1) * mobiusPoly H (contourPoint c t) *
+    (X : ℂ) ^ contourPoint c t
+
+/-- C9. The omitted-square integrand e^(s²/2) W(s)/s · ζ(s+1)ζ(s)(1/ζ(s) − D_H(s))² X^s at
+s = c + it. -/
+def omittedIntegrand (X : ℝ) (H : ℕ) (c t : ℝ) : ℂ :=
+  perronWeight c t * (riemannZeta (contourPoint c t + 1) * riemannZeta (contourPoint c t) *
+    ((riemannZeta (contourPoint c t))⁻¹ - mobiusPoly H (contourPoint c t)) ^ 2) *
+    (X : ℂ) ^ contourPoint c t
+
+/-- C9. The integrand of the smoothed Perron formula is integrable on every line Re s = c > 0. -/
+theorem integrable_perronSeries {a : ℕ → ℂ} {X c : ℝ} (hX : 0 < X) (hc : 0 < c)
+    (ha : LSeriesSummable a c) :
+    Integrable (fun t : ℝ => perronWeight c t * LSeries a (contourPoint c t) *
+      (X : ℂ) ^ contourPoint c t) := by
+  have hs : Summable (fun n => ‖LSeries.term a c n‖) := summable_norm_iff.mpr ha
+  have hp : Continuous (contourPoint c) := by unfold contourPoint; fun_prop
+  have hnorm (t : ℝ) (n : ℕ) : ‖LSeries.term a (contourPoint c t) n‖ = ‖LSeries.term a c n‖ := by
+    rw [LSeries.norm_term_eq, LSeries.norm_term_eq, re_contourPoint, Complex.ofReal_re]
+  have hw : AEStronglyMeasurable (perronWeight c) volume := by
+    refine (integrable_perronIntegrand one_pos hc).aestronglyMeasurable.congr
+      (ae_of_all _ fun t => ?_)
+    simp only [Complex.ofReal_one, Complex.one_cpow, mul_one]
+  have hL : Continuous fun t : ℝ => LSeries a (contourPoint c t) := by
+    show Continuous fun t : ℝ => ∑' n, LSeries.term a (contourPoint c t) n
+    refine continuous_tsum (fun n => ?_) hs (fun n t => (hnorm t n).le)
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp only [LSeries.term_zero, continuous_const]
+    · have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn
+      simp only [LSeries.term_of_ne_zero hn, div_eq_mul_inv, ← Complex.cpow_neg]
+      exact continuous_const.mul (hp.neg.const_cpow (Or.inl hn'))
+  have hx : Continuous fun t : ℝ => (X : ℂ) ^ contourPoint c t :=
+    hp.const_cpow (Or.inl (Complex.ofReal_ne_zero.mpr hX.ne'))
+  have hm : AEStronglyMeasurable (fun t : ℝ => perronWeight c t * LSeries a (contourPoint c t) *
+      (X : ℂ) ^ contourPoint c t) volume :=
+    (hw.mul hL.aestronglyMeasurable).mul hx.aestronglyMeasurable
+  refine ((integrable_exp_neg_mul_sq (b := 1 / 2) (by norm_num)).const_mul
+    (Real.exp (c ^ 2 / 2) / c * X ^ c * ∑' n, ‖LSeries.term a c n‖)).mono' hm
+    (ae_of_all _ fun t => ?_)
+  have hLn : ‖LSeries a (contourPoint c t)‖ ≤ ∑' n, ‖LSeries.term a c n‖ := by
+    show ‖∑' n, LSeries.term a (contourPoint c t) n‖ ≤ _
+    refine (norm_tsum_le_tsum_norm ?_).trans (le_of_eq (tsum_congr fun n => hnorm t n))
+    exact hs.congr fun n => (hnorm t n).symm
+  have hw0 : 0 ≤ Real.exp (c ^ 2 / 2) / c * Real.exp (-(1 / 2) * t ^ 2) :=
+    mul_nonneg (div_nonneg (Real.exp_pos _).le hc.le) (Real.exp_pos _).le
+  show ‖perronWeight c t * LSeries a (contourPoint c t) * (X : ℂ) ^ contourPoint c t‖ ≤
+    Real.exp (c ^ 2 / 2) / c * X ^ c * (∑' n, ‖LSeries.term a c n‖) * Real.exp (-(1 / 2) * t ^ 2)
+  rw [norm_mul, norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hX, re_contourPoint]
+  calc ‖perronWeight c t‖ * ‖LSeries a (contourPoint c t)‖ * X ^ c
+      ≤ (Real.exp (c ^ 2 / 2) / c * Real.exp (-(1 / 2) * t ^ 2)) *
+          (∑' n, ‖LSeries.term a c n‖) * X ^ c :=
+        mul_le_mul_of_nonneg_right (mul_le_mul (norm_perronWeight_le hc t) hLn (norm_nonneg _)
+          hw0) (Real.rpow_nonneg hX.le _)
+    _ = Real.exp (c ^ 2 / 2) / c * X ^ c * (∑' n, ‖LSeries.term a c n‖) *
+          Real.exp (-(1 / 2) * t ^ 2) := by ring
+
+private lemma term_invNat (s : ℂ) (n : ℕ) :
+    LSeries.term (fun j : ℕ => 1 / (j : ℂ)) s n = LSeries.term 1 (s + 1) n := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp only [LSeries.term_zero]
+  · have hn' : (n : ℂ) ≠ 0 := by exact_mod_cast hn
+    simp only [LSeries.term_of_ne_zero hn, Pi.one_apply]
+    rw [Complex.cpow_add _ _ hn', Complex.cpow_one]
+    ring
+
+private lemma lseriesSummable_invNat {s : ℂ} (hs : 0 < s.re) :
+    LSeriesSummable (fun j : ℕ => 1 / (j : ℂ)) s := by
+  have hs1 : 1 < (s + 1).re := by
+    rw [Complex.add_re, Complex.one_re]
+    linarith
+  have h : LSeriesSummable (1 : ℕ → ℂ) (s + 1) := LSeriesSummable_one_iff.mpr hs1
+  unfold LSeriesSummable at h ⊢
+  exact h.congr fun n => (term_invNat s n).symm
+
+/-- `∑_{j ≥ 1} j⁻¹ j^(−s) = ζ(s+1)` for `Re s > 0`. -/
+private lemma lseries_invNat {s : ℂ} (hs : 0 < s.re) :
+    LSeries (fun j : ℕ => 1 / (j : ℂ)) s = riemannZeta (s + 1) := by
+  have hs1 : 1 < (s + 1).re := by
+    rw [Complex.add_re, Complex.one_re]
+    linarith
+  rw [← LSeries_one_eq_riemannZeta hs1]
+  unfold LSeries
+  exact tsum_congr (term_invNat s)
+
+private lemma cpow_div_nat {X : ℝ} (hX : 0 < X) {a : ℕ} (ha : 1 ≤ a) (s : ℂ) :
+    ((X / a : ℝ) : ℂ) ^ s = (X : ℂ) ^ s * (a : ℂ) ^ (-s) := by
+  have ha' : (0 : ℝ) < a := by exact_mod_cast ha
+  have h := ratio_cpow hX ha' (-s)
+  rw [neg_neg] at h
+  rw [← h, Complex.cpow_neg (X : ℂ) s, div_inv_eq_mul, Complex.ofReal_natCast]
+  ring
+
+private lemma linearPiece_eq {X c : ℝ} (hX : 0 < X) (hc : 0 < c) {a : ℕ} (ha : 1 ≤ a) (t : ℝ) :
+    perronWeight c t * LSeries (fun j : ℕ => 1 / (j : ℂ)) (contourPoint c t) *
+        ((X / a : ℝ) : ℂ) ^ contourPoint c t =
+      perronWeight c t * riemannZeta (contourPoint c t + 1) * (X : ℂ) ^ contourPoint c t *
+        (a : ℂ) ^ (-contourPoint c t) := by
+  have hs : 0 < (contourPoint c t).re := by rw [re_contourPoint]; exact hc
+  rw [lseries_invNat hs, cpow_div_nat hX ha]
+  ring
+
+/-- C9. For X > 0, c > 0 and a ≥ 1, B_X(a) is a Gaussian contour integral against ζ(s+1). -/
+theorem linearB_eq_contour {X c : ℝ} (hX : 0 < X) (hc : 0 < c) {a : ℕ} (ha : 1 ≤ a) :
+    (linearB X a : ℂ) = (2 * π : ℂ)⁻¹ * ∫ t : ℝ, perronWeight c t *
+      riemannZeta (contourPoint c t + 1) * (X : ℂ) ^ contourPoint c t *
+        (a : ℂ) ^ (-contourPoint c t) := by
+  have ha' : (0 : ℝ) < a := by exact_mod_cast ha
+  have hc' : 0 < ((c : ℂ)).re := by rw [Complex.ofReal_re]; exact hc
+  have h := smoothB_series_eq_contour (div_pos hX ha') hc (lseriesSummable_invNat hc')
+  have hl : (linearB X a : ℂ) = ∑' n : ℕ, (if n = 0 then (0 : ℂ) else
+      1 / (n : ℂ) * smoothB (n / (X / a))) := by
+    rw [linearB, Complex.ofReal_tsum]
+    refine tsum_congr fun n => ?_
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp
+    · rw [ite_eq_right hn, div_div_eq_mul_div, mul_comm (n : ℝ) (a : ℝ)]
+      push_cast
+      ring
+  refine (hl.trans h.tsum_eq).trans ?_
+  congr 1
+  exact integral_congr_ae (ae_of_all _ fun t => linearPiece_eq hX hc ha t)
+
+private lemma integrable_linearPiece {X c : ℝ} (hX : 0 < X) (hc : 0 < c) {a : ℕ} (ha : 1 ≤ a) :
+    Integrable (fun t : ℝ => perronWeight c t * riemannZeta (contourPoint c t + 1) *
+      (X : ℂ) ^ contourPoint c t * (a : ℂ) ^ (-contourPoint c t)) := by
+  have ha' : (0 : ℝ) < a := by exact_mod_cast ha
+  have hc' : 0 < ((c : ℂ)).re := by rw [Complex.ofReal_re]; exact hc
+  exact (integrable_perronSeries (div_pos hX ha') hc (lseriesSummable_invNat hc')).congr
+    (ae_of_all _ fun t => linearPiece_eq hX hc ha t)
+
+private lemma linearIntegrand_eq_sum (X : ℝ) (H : ℕ) (c t : ℝ) :
+    linearIntegrand X H c t = ∑ a ∈ Finset.Icc 1 H, (ArithmeticFunction.moebius a : ℂ) *
+      (perronWeight c t * riemannZeta (contourPoint c t + 1) * (X : ℂ) ^ contourPoint c t *
+        (a : ℂ) ^ (-contourPoint c t)) := by
+  rw [linearIntegrand, mobiusPoly, Finset.mul_sum, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun a _ => by ring
+
+private lemma integrable_linearTerms {X c : ℝ} (hX : 0 < X) (hc : 0 < c) (H : ℕ) :
+    ∀ a ∈ Finset.Icc 1 H, Integrable (fun t : ℝ => (ArithmeticFunction.moebius a : ℂ) *
+      (perronWeight c t * riemannZeta (contourPoint c t + 1) * (X : ℂ) ^ contourPoint c t *
+        (a : ℂ) ^ (-contourPoint c t))) :=
+  fun _ ha => (integrable_linearPiece hX hc (Finset.mem_Icc.mp ha).1).const_mul _
+
+/-- C9. The linear integrand is integrable on every line Re s = c > 0. -/
+theorem integrable_linearIntegrand {X c : ℝ} (hX : 0 < X) (hc : 0 < c) (H : ℕ) :
+    Integrable (linearIntegrand X H c) :=
+  (integrable_finsetSum _ (integrable_linearTerms hX hc H)).congr
+    (ae_of_all _ fun t => (linearIntegrand_eq_sum X H c t).symm)
+
+/-- C9. The linear term as a contour integral:
+∑_{a≤H} μ(a) B_X(a) = (2π)⁻¹ ∫ e^(s²/2) W(s)/s · ζ(s+1) D_H(s) X^s dt on s = c + it, c > 0. -/
+theorem linear_term_eq_contour {X c : ℝ} (hX : 0 < X) (hc : 0 < c) (H : ℕ) :
+    ∑ a ∈ Finset.Icc 1 H, (ArithmeticFunction.moebius a : ℂ) * (linearB X a : ℂ) =
+      (2 * π : ℂ)⁻¹ * ∫ t : ℝ, linearIntegrand X H c t := by
+  have hi := integrable_linearTerms hX hc H
+  have he : (∫ t : ℝ, linearIntegrand X H c t) = ∑ a ∈ Finset.Icc 1 H, ∫ t : ℝ,
+      (ArithmeticFunction.moebius a : ℂ) * (perronWeight c t * riemannZeta (contourPoint c t + 1) *
+        (X : ℂ) ^ contourPoint c t * (a : ℂ) ^ (-contourPoint c t)) :=
+    (integral_congr_ae (ae_of_all _ (linearIntegrand_eq_sum X H c))).trans
+      (integral_finsetSum _ hi)
+  rw [he, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a ha => ?_
+  rw [linearB_eq_contour hX hc (Finset.mem_Icc.mp ha).1, integral_const_mul]
+  ring
+
+private def mobiusHead (H n : ℕ) : ℂ := if n ≤ H then (ArithmeticFunction.moebius n : ℂ) else 0
+
+private lemma norm_moebius_le (n : ℕ) : ‖(ArithmeticFunction.moebius n : ℂ)‖ ≤ 1 := by
+  rw [Complex.norm_intCast]
+  exact_mod_cast ArithmeticFunction.abs_moebius_le_one
+
+private lemma norm_mobiusTail_le (H n : ℕ) : ‖mobiusTail H n‖ ≤ 1 := by
+  unfold mobiusTail
+  split_ifs
+  · exact norm_moebius_le n
+  · rw [norm_zero]
+    exact zero_le_one
+
+private lemma norm_mobiusHead_le (H n : ℕ) : ‖mobiusHead H n‖ ≤ 1 := by
+  unfold mobiusHead
+  split_ifs
+  · exact norm_moebius_le n
+  · rw [norm_zero]
+    exact zero_le_one
+
+/-- C9. The L-series of E_H converges absolutely for Re s > 1. -/
+theorem lseriesSummable_mobiusTail (H : ℕ) {s : ℂ} (hs : 1 < s.re) :
+    LSeriesSummable (mobiusTail H) s :=
+  LSeriesSummable_of_bounded_of_one_lt_re (m := 1) (fun n _ => norm_mobiusTail_le H n) hs
+
+private lemma lseries_mobiusHead (H : ℕ) (s : ℂ) : LSeries (mobiusHead H) s = mobiusPoly H s := by
+  have hsupp : ∀ n ∉ Finset.Icc 1 H, LSeries.term (mobiusHead H) s n = 0 := by
+    intro n hn
+    rcases eq_or_ne n 0 with rfl | h0
+    · exact LSeries.term_zero _ _
+    · have hH : ¬ n ≤ H := fun h => hn (Finset.mem_Icc.mpr ⟨Nat.one_le_iff_ne_zero.mpr h0, h⟩)
+      rw [LSeries.term_of_ne_zero h0, mobiusHead, ite_eq_right hH, zero_div]
+  unfold LSeries
+  rw [tsum_eq_sum hsupp, mobiusPoly]
+  refine Finset.sum_congr rfl fun n hn => ?_
+  have hn' := Finset.mem_Icc.mp hn
+  have hn0 : n ≠ 0 := by omega
+  rw [LSeries.term_of_ne_zero hn0, mobiusHead, ite_eq_left hn'.2, div_eq_mul_inv,
+    Complex.cpow_neg]
+
+/-- `∑_{n ≥ 1} μ(n) n^(−s) = ζ(s)⁻¹` for `Re s > 1`. -/
+private lemma lseries_moebius_inv {s : ℂ} (hs : 1 < s.re) :
+    LSeries (fun n : ℕ => (ArithmeticFunction.moebius n : ℂ)) s = (riemannZeta s)⁻¹ := by
+  have h := LSeries_one_mul_Lseries_moebius hs
+  rw [LSeries_one_eq_riemannZeta hs] at h
+  rw [inv_eq_one_div, eq_div_iff (riemannZeta_ne_zero_of_one_lt_re hs)]
+  exact (mul_comm _ _).trans h
+
+/-- C9. For Re s > 1, ∑_{n>H} μ(n) n^(−s) = 1/ζ(s) − D_H(s). -/
+theorem lseries_mobiusTail (H : ℕ) {s : ℂ} (hs : 1 < s.re) :
+    LSeries (mobiusTail H) s = (riemannZeta s)⁻¹ - mobiusPoly H s := by
+  have he : mobiusTail H =
+      (fun n : ℕ => (ArithmeticFunction.moebius n : ℂ)) - mobiusHead H := by
+    funext n
+    simp only [Pi.sub_apply, mobiusTail, mobiusHead]
+    by_cases h : H < n
+    · rw [ite_eq_left h, ite_eq_right (by omega : ¬ n ≤ H), sub_zero]
+    · rw [ite_eq_right h, ite_eq_left (by omega : n ≤ H), sub_self]
+  rw [he, LSeries_sub (ArithmeticFunction.LSeriesSummable_moebius_iff.mpr hs)
+    (LSeriesSummable_of_bounded_of_one_lt_re (m := 1) (fun n _ => norm_mobiusHead_le H n) hs),
+    lseries_moebius_inv hs, lseries_mobiusHead]
+
+/-- C9. The L-series of r_H converges absolutely for Re s > 1. -/
+theorem lseriesSummable_omittedCoeff (H : ℕ) {s : ℂ} (hs : 1 < s.re) :
+    LSeriesSummable (omittedCoeff H) s :=
+  (((lseriesSummable_invNat (s := s) (by linarith)).convolution (LSeriesSummable_one_iff.mpr hs)).convolution
+    (lseriesSummable_mobiusTail H hs)).convolution (lseriesSummable_mobiusTail H hs)
+
+/-- C9. For Re s > 1, ∑ r_H(n) n^(−s) = ζ(s+1)ζ(s)(1/ζ(s) − D_H(s))². -/
+theorem lseries_omittedCoeff (H : ℕ) {s : ℂ} (hs : 1 < s.re) :
+    LSeries (omittedCoeff H) s =
+      riemannZeta (s + 1) * riemannZeta s * ((riemannZeta s)⁻¹ - mobiusPoly H s) ^ 2 := by
+  have hs0 : 0 < s.re := by linarith
+  have h0 : LSeriesSummable (fun j : ℕ => 1 / (j : ℂ)) s := lseriesSummable_invNat hs0
+  have h1 : LSeriesSummable (1 : ℕ → ℂ) s := LSeriesSummable_one_iff.mpr hs
+  have hT := lseriesSummable_mobiusTail H hs
+  rw [omittedCoeff, LSeries_convolution' ((h0.convolution h1).convolution hT) hT,
+    LSeries_convolution' (h0.convolution h1) hT, LSeries_convolution' h0 h1,
+    lseries_invNat hs0, LSeries_one_eq_riemannZeta hs, lseries_mobiusTail H hs]
+  ring
+
+/-- C9. The omitted-square integrand is integrable on every line Re s = c > 1. -/
+theorem integrable_omittedIntegrand {X c : ℝ} (hX : 0 < X) (hc : 1 < c) (H : ℕ) :
+    Integrable (omittedIntegrand X H c) := by
+  have hc0 : 0 < c := by linarith
+  have hc' : 1 < ((c : ℂ)).re := by rw [Complex.ofReal_re]; exact hc
+  refine (integrable_perronSeries hX hc0 (lseriesSummable_omittedCoeff H hc')).congr
+    (ae_of_all _ fun t => ?_)
+  have hs : 1 < (contourPoint c t).re := by rw [re_contourPoint]; exact hc
+  simp only [omittedIntegrand]
+  rw [lseries_omittedCoeff H hs]
+
+/-- C9. The omitted square as a contour integral: for X > 0 and c > 1 the series
+∑ r_H(n) b*(n/X) converges to (2π)⁻¹ ∫ e^(s²/2) W(s)/s · ζ(s+1)ζ(s)(1/ζ(s) − D_H(s))² X^s dt. -/
+theorem hasSum_omittedR {X c : ℝ} (hX : 0 < X) (hc : 1 < c) (H : ℕ) :
+    HasSum (fun n : ℕ => omittedCoeff H n * smoothB (n / X))
+      ((2 * π : ℂ)⁻¹ * ∫ t : ℝ, omittedIntegrand X H c t) := by
+  have hc0 : 0 < c := by linarith
+  have hc' : 1 < ((c : ℂ)).re := by rw [Complex.ofReal_re]; exact hc
+  have h := smoothB_series_eq_contour hX hc0 (lseriesSummable_omittedCoeff H hc')
+  have hI : (∫ t : ℝ, omittedIntegrand X H c t) = ∫ t : ℝ, perronWeight c t *
+      LSeries (omittedCoeff H) (contourPoint c t) * (X : ℂ) ^ contourPoint c t := by
+    refine integral_congr_ae (ae_of_all _ fun t => ?_)
+    have hs : 1 < (contourPoint c t).re := by rw [re_contourPoint]; exact hc
+    simp only [omittedIntegrand]
+    rw [lseries_omittedCoeff H hs]
+  have hf : (fun n : ℕ => omittedCoeff H n * (smoothB (n / X) : ℂ)) =
+      fun n : ℕ => if n = 0 then (0 : ℂ) else omittedCoeff H n * smoothB (n / X) := by
+    funext n
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp [omittedCoeff]
+    · rw [ite_eq_right hn]
+  rw [hf, hI]
+  exact h
+
+/-- C9. R_H(X) = (2π)⁻¹ ∫ e^(s²/2) W(s)/s · ζ(s+1)ζ(s)(1/ζ(s) − D_H(s))² X^s dt for X > 0,
+c > 1. -/
+theorem omittedR_eq_contour {X c : ℝ} (hX : 0 < X) (hc : 1 < c) (H : ℕ) :
+    omittedR X H = (2 * π : ℂ)⁻¹ * ∫ t : ℝ, omittedIntegrand X H c t :=
+  (hasSum_omittedR hX hc H).tsum_eq
+
+private lemma smoothIntegrand_split {X c : ℝ} (hc : 1 < c) (H : ℕ) (t : ℝ) :
+    smoothIntegrand X c t = 2 * linearIntegrand X H c t - quadIntegrand X H (contourPoint c t) +
+      omittedIntegrand X H c t := by
+  have hs : 1 < (contourPoint c t).re := by rw [re_contourPoint]; exact hc
+  simp only [smoothIntegrand, linearIntegrand, omittedIntegrand, perronWeight, quadIntegrand,
+    quadWeight]
+  rw [mul_div_mul_comm (multiplierW _) (riemannZeta _),
+    zeta_reciprocal_split hs (mobiusPoly H (contourPoint c t))]
+  ring
+
+/-- C9. The quadratic integrand is integrable on every line Re s = c > 1. -/
+theorem integrable_quadIntegrand {X c : ℝ} (hX : 0 < X) (hc : 1 < c) (H : ℕ) :
+    Integrable (fun t : ℝ => quadIntegrand X H (contourPoint c t)) := by
+  have hc0 : 0 < c := by linarith
+  refine ((((integrable_linearIntegrand hX hc0 H).const_mul 2).add
+    (integrable_omittedIntegrand hX hc H)).sub (integrable_smoothIntegrand hX hc)).congr
+    (ae_of_all _ fun t => ?_)
+  show 2 * linearIntegrand X H c t + omittedIntegrand X H c t - smoothIntegrand X c t = _
+  rw [smoothIntegrand_split hc H t]
+  ring
+
+/-- C9. The three-term splitting of V*(X): for X > 0, c > 1 and every H,
+V*(X) = 2∑_{a≤H} μ(a) B_X(a) − (2π)⁻¹ ∫ e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s dt + R_H(X)
+on s = c + it. -/
+theorem smoothV_three_term {X c : ℝ} (hX : 0 < X) (hc : 1 < c) (H : ℕ) :
+    (smoothV X : ℂ) =
+      2 * ∑ a ∈ Finset.Icc 1 H, (ArithmeticFunction.moebius a : ℂ) * (linearB X a : ℂ) -
+        (2 * π : ℂ)⁻¹ * (∫ t : ℝ, quadIntegrand X H (contourPoint c t)) + omittedR X H := by
+  have hc0 : 0 < c := by linarith
+  have hL := integrable_linearIntegrand hX hc0 H
+  have hR := integrable_omittedIntegrand hX hc H
+  have hQ := integrable_quadIntegrand hX hc H
+  have hsplit : (∫ t : ℝ, smoothIntegrand X c t) =
+      2 * (∫ t : ℝ, linearIntegrand X H c t) - (∫ t : ℝ, quadIntegrand X H (contourPoint c t)) +
+        ∫ t : ℝ, omittedIntegrand X H c t := by
+    calc (∫ t : ℝ, smoothIntegrand X c t)
+        = ∫ t : ℝ, (2 * linearIntegrand X H c t - quadIntegrand X H (contourPoint c t) +
+            omittedIntegrand X H c t) :=
+          integral_congr_ae (ae_of_all _ (smoothIntegrand_split hc H))
+      _ = (∫ t : ℝ, (2 * linearIntegrand X H c t - quadIntegrand X H (contourPoint c t))) +
+            ∫ t : ℝ, omittedIntegrand X H c t :=
+          integral_add ((hL.const_mul 2).sub hQ) hR
+      _ = _ := by rw [integral_sub (hL.const_mul 2) hQ, integral_const_mul]
+  rw [smoothV_eq_contour hX hc, hsplit, linear_term_eq_contour hX hc0 H,
+    omittedR_eq_contour hX hc H]
+  ring
 
 end
 end Farey

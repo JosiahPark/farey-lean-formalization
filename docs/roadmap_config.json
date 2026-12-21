@@ -311,7 +311,20 @@
         "Three-term splitting",
         "For X > 0, integer H ≥ 1 and c > 1, V*(X) = 2∑_{a≤H} μ(a) B_X(a) − (2π)⁻¹ ∫ e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s dt + R_H(X) on s = c + it, with R_H(X) = ∑ r_H(n) b*(n/X), where r_H is the Dirichlet convolution of 1/j, 1 and two copies of μ·1_{a>H}. Apply the three-term identity for ζ(s+1)/ζ(s) inside (3.1) and the smoothed Perron formula C4 to the linear and omitted terms.",
         "C4 C8",
-        "Gaussian"
+        "Gaussian",
+        "integrable_perronSeries",
+        "linearB_eq_contour",
+        "integrable_linearIntegrand",
+        "linear_term_eq_contour",
+        "lseriesSummable_mobiusTail",
+        "lseries_mobiusTail",
+        "lseriesSummable_omittedCoeff",
+        "lseries_omittedCoeff",
+        "integrable_omittedIntegrand",
+        "hasSum_omittedR",
+        "omittedR_eq_contour",
+        "integrable_quadIntegrand",
+        "smoothV_three_term"
       ],
       [
         "Omitted-square bound",
