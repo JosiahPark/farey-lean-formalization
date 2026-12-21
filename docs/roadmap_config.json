@@ -158,7 +158,14 @@
         "Dirichlet series",
         "For Re s > 1, the series ∑ f(j) j^(−s) with f = μ * (1/j) converges absolutely and equals ζ(s+1)/ζ(s).",
         "B3",
-        "Mellin"
+        "Mellin",
+        "fareyf_eq_convolution",
+        "abscissaOfAbsConv_fareyf_le",
+        "lseriesSummable_fareyf",
+        "lseries_fareyf",
+        "lseriesHasSum_fareyf",
+        "hasSum_fareyf_div_cpow",
+        "summable_norm_fareyf_div_cpow"
       ],
       [
         "Mellin identity",

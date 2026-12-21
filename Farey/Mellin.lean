@@ -1,6 +1,8 @@
+import Farey.Divisor
 import Mathlib.Analysis.MellinTransform
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.NumberTheory.LSeries.Dirichlet
 
 /-!
 # B7 · The cutoff `b` and its Mellin transform `W(s)/s`
@@ -28,9 +30,11 @@ Proved here, with `cutoffB` for `b` and `multiplierW` for `W`:
 * `norm_multiplierW_le`: `‖W(s)‖ ≤ 1` for `Re s ≥ 0` (used on the line `Re s = 1/2` in the
   proof of Theorem 3.1).
 
-Not proved here: the signed sum `V`, the Dirichlet series `∑ f(j) j^{-s} = ζ(s+1)/ζ(s)`, the
-Mellin identity (2.3) for `V`, and the statement about poles at zeta zeros. These are the
-items B8, B9 and B4 of the roadmap.
+The last section (item B8) proves that the Dirichlet series of `f = μ * (1/j)` (`fareyf`,
+Lemma 2.1) converges absolutely for `Re s > 1` and equals `ζ(s+1)/ζ(s)` there.
+
+Not proved here: the signed sum `V`, the Mellin identity (2.3) for `V`, and the statement about
+poles at zeta zeros. These are the items B9 and B4 of the roadmap.
 -/
 
 namespace Farey
@@ -244,6 +248,153 @@ theorem norm_multiplierW_le {s : ℂ} (hs : 0 ≤ s.re) : ‖multiplierW s‖ �
   calc ‖multiplierW s‖ ≤ 1 * |(2 : ℝ) - 1| :=
         intervalIntegral.norm_integral_le_of_norm_le_const hb
     _ = 1 := by norm_num
+
+/-! ### B8 · The Dirichlet series of `f = μ * (1/j)`
+
+arXiv:2612.25953v1, Section 2: the Mellin identity (2.3) "follows from absolute convergence of
+the divisor series", namely `∑_{j ≥ 1} f(j) j^{-s} = ζ(s+1)/ζ(s)` for `Re s > 1`, where
+`f(j) = j⁻¹ ∏_{p ∣ j} (1 - p)` is `fareyf` from Lemma 2.1 (`Farey/Divisor.lean`).
+
+Proved here, with Mathlib's `LSeries` (whose `n = 0` term is `0`) and `riemannZeta`:
+
+* `fareyf_eq_convolution`: `f(n) = ∑_{ab = n} μ(a)/b` for `n ≥ 1`, i.e. `f = μ ⍟ (1/j)`;
+* `abscissaOfAbsConv_fareyf_le`: the abscissa of absolute convergence is at most `1`;
+* `lseriesSummable_fareyf`, `summable_norm_fareyf_div_cpow`: for `Re s > 1` the series
+  `∑ f(j) j^{-s}` converges absolutely;
+* `lseries_fareyf`, `lseriesHasSum_fareyf`, `hasSum_fareyf_div_cpow`: for `Re s > 1` its sum is
+  `ζ(s+1)/ζ(s)`.
+
+The proof multiplies the absolutely convergent series of `μ` (sum `1/ζ(s)`) and of `1/j`
+(sum `ζ(s+1)`) with Mathlib's `LSeries_convolution'`. Nothing is claimed here about `Re s ≤ 1`,
+about the meromorphic continuation of `ζ(s+1)/ζ(s)`, or about `V`.
+-/
+
+section DirichletSeries
+
+open ArithmeticFunction
+open scoped LSeries.notation
+
+/-- The identity `e ↦ e` as a real arithmetic function. -/
+private def natIdMellin : ArithmeticFunction ℝ := ⟨fun e => (e : ℝ), by simp⟩
+
+private lemma natIdMellin_apply (e : ℕ) : natIdMellin e = (e : ℝ) := rfl
+
+private lemma natIdMellin_mult : IsMultiplicative natIdMellin := by
+  rw [IsMultiplicative.iff_ne_zero]
+  exact ⟨by simp [natIdMellin_apply], fun {m n} _ _ _ => by simp [natIdMellin_apply]⟩
+
+/-- `∑_{ab = n} μ(a)/b = f(n)` in `ℝ`, for `n ≥ 1`. -/
+private lemma sum_antidiagonal_moebius_div {n : ℕ} (hn : n ≠ 0) :
+    ∑ p ∈ n.divisorsAntidiagonal, (moebius p.1 : ℝ) * (1 / (p.2 : ℝ)) = fareyf n := by
+  have hprod := sum_moebius_mul_eq_prod natIdMellin natIdMellin_mult hn
+  simp only [natIdMellin_apply] at hprod
+  rw [Nat.sum_divisorsAntidiagonal (fun a b => (moebius a : ℝ) * (1 / (b : ℝ))), fareyf,
+    ← hprod, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a ha => ?_
+  have ha' := Nat.dvd_of_mem_divisors ha
+  have ha0 : (a : ℝ) ≠ 0 := by exact_mod_cast (Nat.pos_of_mem_divisors ha).ne'
+  rw [Nat.cast_div ha' ha0, one_div_div]
+  ring
+
+/-- B8. `f = μ ⍟ (1/j)` as complex sequences: `f(n) = ∑_{ab = n} μ(a)/b` for `n ≥ 1`. -/
+theorem fareyf_eq_convolution {n : ℕ} (hn : n ≠ 0) :
+    (fareyf n : ℂ) = ((fun m : ℕ => (moebius m : ℂ)) ⍟ (fun j : ℕ => 1 / (j : ℂ))) n := by
+  have h := congrArg (fun x : ℝ => (x : ℂ)) (sum_antidiagonal_moebius_div hn)
+  simp only [Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_one,
+    Complex.ofReal_intCast, Complex.ofReal_natCast] at h
+  rw [LSeries.convolution_def]
+  exact h.symm
+
+private lemma norm_fareyf_le {n : ℕ} (hn : n ≠ 0) : ‖(fareyf n : ℂ)‖ ≤ 1 := by
+  rw [Complex.norm_real, Real.norm_eq_abs]
+  exact abs_fareyf_le (Nat.pos_of_ne_zero hn)
+
+/-- B8. The abscissa of absolute convergence of `∑ f(j) j^{-s}` is at most `1`. -/
+theorem abscissaOfAbsConv_fareyf_le :
+    LSeries.abscissaOfAbsConv (fun j : ℕ => (fareyf j : ℂ)) ≤ 1 :=
+  LSeries.abscissaOfAbsConv_le_of_le_const ⟨1, fun _ hn => norm_fareyf_le hn⟩
+
+/-- B8. For `Re s > 1` the L-series of `f` converges (absolutely). -/
+theorem lseriesSummable_fareyf {s : ℂ} (hs : 1 < s.re) :
+    LSeriesSummable (fun j : ℕ => (fareyf j : ℂ)) s :=
+  LSeriesSummable_of_bounded_of_one_lt_re (m := 1) (fun _ hn => norm_fareyf_le hn) hs
+
+private lemma norm_inv_nat_le {n : ℕ} (hn : n ≠ 0) : ‖(1 : ℂ) / (n : ℂ)‖ ≤ 1 := by
+  have h1 : (1 : ℝ) ≤ n := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn
+  rw [norm_div, norm_one, Complex.norm_natCast, div_le_one (by linarith)]
+  exact h1
+
+private lemma lseriesSummable_inv_nat {s : ℂ} (hs : 1 < s.re) :
+    LSeriesSummable (fun j : ℕ => 1 / (j : ℂ)) s :=
+  LSeriesSummable_of_bounded_of_one_lt_re (m := 1) (fun _ hn => norm_inv_nat_le hn) hs
+
+private lemma term_inv_nat (s : ℂ) (n : ℕ) :
+    LSeries.term (fun j : ℕ => 1 / (j : ℂ)) s n = LSeries.term 1 (s + 1) n := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp only [LSeries.term_zero]
+  · have hn' : (n : ℂ) ≠ 0 := by exact_mod_cast hn
+    simp only [LSeries.term_of_ne_zero hn, Pi.one_apply]
+    rw [Complex.cpow_add _ _ hn', Complex.cpow_one]
+    ring
+
+/-- `∑_{j ≥ 1} j⁻¹ j^{-s} = ζ(s+1)` for `Re s > 1`. -/
+private lemma lseries_inv_nat {s : ℂ} (hs : 1 < s.re) :
+    LSeries (fun j : ℕ => 1 / (j : ℂ)) s = riemannZeta (s + 1) := by
+  have hs1 : 1 < (s + 1).re := by
+    rw [Complex.add_re, Complex.one_re]
+    linarith
+  rw [← LSeries_one_eq_riemannZeta hs1]
+  unfold LSeries
+  exact tsum_congr (term_inv_nat s)
+
+/-- `∑_{n ≥ 1} μ(n) n^{-s} = 1/ζ(s)` for `Re s > 1`. -/
+private lemma lseries_moebius_eq {s : ℂ} (hs : 1 < s.re) :
+    LSeries (fun m : ℕ => (moebius m : ℂ)) s = 1 / riemannZeta s := by
+  have h := LSeries_one_mul_Lseries_moebius hs
+  rw [LSeries_one_eq_riemannZeta hs] at h
+  rw [eq_div_iff (riemannZeta_ne_zero_of_one_lt_re hs)]
+  exact (mul_comm _ _).trans h
+
+/-- B8. `∑_{j ≥ 1} f(j) j^{-s} = ζ(s+1)/ζ(s)` for `Re s > 1` (Mathlib's `LSeries`). -/
+theorem lseries_fareyf {s : ℂ} (hs : 1 < s.re) :
+    LSeries (fun j : ℕ => (fareyf j : ℂ)) s = riemannZeta (s + 1) / riemannZeta s := by
+  rw [LSeries_congr (f := fun j : ℕ => (fareyf j : ℂ))
+      (g := (fun m : ℕ => (moebius m : ℂ)) ⍟ (fun j : ℕ => 1 / (j : ℂ)))
+      (fun hn => fareyf_eq_convolution hn) s,
+    LSeries_convolution' (ArithmeticFunction.LSeriesSummable_moebius_iff.mpr hs)
+      (lseriesSummable_inv_nat hs),
+    lseries_moebius_eq hs, lseries_inv_nat hs]
+  ring
+
+/-- B8. The L-series of `f` converges absolutely at `s` with sum `ζ(s+1)/ζ(s)` when
+`Re s > 1`. -/
+theorem lseriesHasSum_fareyf {s : ℂ} (hs : 1 < s.re) :
+    LSeriesHasSum (fun j : ℕ => (fareyf j : ℂ)) s (riemannZeta (s + 1) / riemannZeta s) :=
+  LSeriesHasSum_iff.mpr ⟨lseriesSummable_fareyf hs, lseries_fareyf hs⟩
+
+private lemma term_fareyf (s : ℂ) (j : ℕ) :
+    LSeries.term (fun j : ℕ => (fareyf j : ℂ)) s j = (fareyf j : ℂ) / (j : ℂ) ^ s := by
+  rcases eq_or_ne j 0 with rfl | hj
+  · simp [fareyf]
+  · simp only [LSeries.term_of_ne_zero hj]
+
+/-- B8, explicit form: `∑_{j ≥ 0} f(j)/j^s = ζ(s+1)/ζ(s)` for `Re s > 1` (here `f(0) = 0`). -/
+theorem hasSum_fareyf_div_cpow {s : ℂ} (hs : 1 < s.re) :
+    HasSum (fun j : ℕ => (fareyf j : ℂ) / (j : ℂ) ^ s)
+      (riemannZeta (s + 1) / riemannZeta s) := by
+  have h : HasSum (LSeries.term (fun j : ℕ => (fareyf j : ℂ)) s)
+      (riemannZeta (s + 1) / riemannZeta s) := lseriesHasSum_fareyf hs
+  have heq : LSeries.term (fun j : ℕ => (fareyf j : ℂ)) s =
+      fun j : ℕ => (fareyf j : ℂ) / (j : ℂ) ^ s := funext (term_fareyf s)
+  rw [heq] at h
+  exact h
+
+/-- B8, absolute convergence: `∑_{j ≥ 0} ‖f(j)/j^s‖ < ∞` for `Re s > 1`. -/
+theorem summable_norm_fareyf_div_cpow {s : ℂ} (hs : 1 < s.re) :
+    Summable fun j : ℕ => ‖(fareyf j : ℂ) / (j : ℂ) ^ s‖ :=
+  (hasSum_fareyf_div_cpow hs).summable.norm
+
+end DirichletSeries
 
 end
 end Farey

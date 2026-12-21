@@ -3,6 +3,31 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · B8 · Dirichlet series
+
+- Item: B8 · Dirichlet series was next in checklist order (needs only B3).
+- Done: appended to `Farey/Mellin.lean` (which now also imports `Farey.Divisor` and
+  `Mathlib.NumberTheory.LSeries.Dirichlet`): `fareyf_eq_convolution` (f(n) = ∑_{ab=n} μ(a)/b for
+  n ≥ 1, i.e. f = μ ⍟ (1/j) with Mathlib's `LSeries.convolution`), `abscissaOfAbsConv_fareyf_le`
+  (abscissa of absolute convergence ≤ 1), `lseriesSummable_fareyf`,
+  `summable_norm_fareyf_div_cpow` (absolute convergence for Re s > 1), `lseries_fareyf`,
+  `lseriesHasSum_fareyf` and `hasSum_fareyf_div_cpow` (sum ζ(s+1)/ζ(s) for Re s > 1, Mathlib's
+  `riemannZeta`). Proof: `sum_moebius_mul_eq_prod` with g = id gives the convolution identity;
+  `LSeries_convolution'` multiplies the L-series of μ (1/ζ(s), from
+  `LSeries_one_mul_Lseries_moebius`) and of 1/j (ζ(s+1), termwise equal to the L-series of 1 at
+  s + 1). Nothing in the paper needed weakening; nothing is claimed for Re s ≤ 1.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50699752457
+  (first build, passed) and https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50700142946
+  (with the theorem names in the config, passed).
+- Next: B9 · Mellin identity is first in checklist order. Define V(X) = ∑_{j ≥ 1} f(j) b(j/X)
+  (a finite sum, since b(j/X) = 0 for j ≥ X); prove V(X) = ∫₁² F(X/t) dt, V(X) = 0 for X < 1 and
+  |V(X)| ≤ X (from |f| ≤ 1 and 0 ≤ b ≤ 1, b(j/X) = 0 for j ≥ X). For (2.3), write
+  ∫₀^∞ V(X) X^(−s−1) dX = ∑ f(j) ∫₀^∞ b(j/X) X^(−s−1) dX; substituting X = j/v gives
+  j^(−s) ∫₀^∞ b(v) v^(s−1) dv = j^(−s) W(s)/s (`mellin_cutoffB`), and the interchange is justified
+  by `summable_norm_fareyf_div_cpow` with `integral_tsum`/`hasSum_integral_of_summable_integral_norm`
+  as in Mathlib's `NumberTheory/LSeries/MellinEqDirichlet.lean`. If over ~250 lines, split B9
+  into V's elementary properties and the Mellin identity.
+
 ## 2026-12-20 · B10 · Dirichlet series positivity (split from B5)
 
 - Item: B5 · Positivity (Lemma 2.2) was next in checklist order. The paper states it for Mellin
