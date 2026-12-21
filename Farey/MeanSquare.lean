@@ -232,7 +232,7 @@ private lemma fiber_lower {n j : ℕ} (hj : 0 < j) (hn : 4*j^2 ≤ n) :
   have sub : Ioc (n/(j+1)) (n/j) ⊆ (Icc 1 n).filter (fun d => n / d = j) := by
     intro d hd
     obtain ⟨h1,h2⟩ := mem_Ioc.mp hd
-    have hd1 : 0 < d := by omega
+    have hd1 : 0 < d := lt_of_le_of_lt (Nat.zero_le _) h1
     refine mem_filter.mpr ⟨mem_Icc.mpr ⟨hd1,h2.trans (Nat.div_le_self _ _)⟩, ?_⟩
     have h3 : j ≤ n/d := (Nat.le_div_iff_mul_le hd1).mpr
       (by rw [mul_comm]; exact (Nat.le_div_iff_mul_le hj).mp h2)
@@ -401,6 +401,160 @@ theorem dyadic_of_logMoment (h : LogMoment fareyF) : DyadicFareyBound := by
       mul_le_mul_of_nonneg_left ((h _ (by omega)).trans (mul_le_mul_of_nonneg_left hlog hC))
         (sq_nonneg _)
     _ = _ := by push_cast; ring
+
+theorem logMoment_of_dyadic (h : DyadicFareyBound) : LogMoment fareyF := by
+  obtain ⟨C,hC,h⟩ := h
+  let w := 6 / Real.pi^2
+  have hw : 0 < w := by unfold w; positivity
+  have hl := log2_pos
+  refine ⟨4 * (48 * C * 3 + 1 / Real.log 2) / w, by positivity, fun Y hY => ?_⟩
+  let N := 4*Y^2
+  have hN : 1 ≤ N := by unfold N; nlinarith
+  have hn : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hn' : (0 : ℝ) < N := by linarith
+  have hy : (1 : ℝ) ≤ Y := by exact_mod_cast hY
+  have hy' : (0 : ℝ) < Y := by linarith
+  have hlog : Real.log (2 * N) ≤ 3 * Real.log (2 * Y) := by
+    rw [show (3 : ℝ) * Real.log (2 * Y) = Real.log ((2 * (Y : ℝ))^3) by rw [Real.log_pow]; norm_num]
+    apply Real.log_le_log (by positivity)
+    unfold N
+    push_cast
+    nlinarith [mul_le_mul_of_nonneg_left hy (sq_nonneg (Y : ℝ))]
+  have he : (N : ℝ) ≤ (N : ℝ)^2 * (1 / Real.log 2 * Real.log (2 * Y)) := by
+    have hb : 1 ≤ 1 / Real.log 2 * Real.log (2 * Y) := by
+      rw [div_mul_eq_mul_div, one_mul, le_div_iff₀ hl, one_mul]
+      exact log2_lower hY
+    exact le_trans (by nlinarith : (N : ℝ) ≤ (N : ℝ)^2) (le_mul_of_one_le_right (sq_nonneg _) hb)
+  rw [div_mul_eq_mul_div, le_div_iff₀ hw]
+  apply le_of_mul_le_mul_left _ (show 0 < (N : ℝ)^2 by positivity)
+  calc
+    _ = ∑ _n ∈ Ioc N (2*N), w * N * discreteMoment fareyF Y := by
+      rw [sum_const, nsmul_eq_mul, Nat.card_Ioc, show 2*N - N = N by omega]
+      ring
+    _ ≤ ∑ n ∈ Ioc N (2*N), 4 * divisorMoment fareyF n := by
+      refine sum_le_sum fun n hn => ?_
+      have hNn := (mem_Ioc.mp hn).1.le
+      refine le_trans ?_ (divisor_pointwise_lower fareyF Y n hNn)
+      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+        (Nat.cast_le.mpr hNn) hw.le) (moment_nonneg _ _)
+    _ ≤ 4 * (48 * (N : ℝ)^2 * (C * (3 * Real.log (2 * Y))) +
+        (N : ℝ)^2 * (1 / Real.log 2 * Real.log (2 * Y))) := by
+      rw [← mul_sum]
+      refine mul_le_mul_of_nonneg_left ((dyadic_compare N).2.trans
+        (add_le_add ?_ he)) (by norm_num)
+      exact mul_le_mul_of_nonneg_left ((h N hN).trans
+        (mul_le_mul_of_nonneg_left hlog hC)) (by positivity)
+    _ = _ := by ring
+
+theorem logMoment_farey_iff_dyadic : LogMoment fareyF ↔ DyadicFareyBound :=
+  ⟨dyadic_of_logMoment, logMoment_of_dyadic⟩
+
+/-! ### The step-function integrals in (7.1) and (7.2) -/
+
+open MeasureTheory
+
+def momentDensity (g : ℕ → ℝ) (t : ℝ) : ℝ := (g ⌊t⌋₊ / t)^2
+
+def squareIntegral (g : ℕ → ℝ) (X : ℝ) : ℝ := ∫ t in (1 : ℝ)..X, momentDensity g t
+
+def WeakMeanSquare (g : ℕ → ℝ) : Prop :=
+  ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℝ, 1 ≤ X → squareIntegral g X ≤ C * Real.log (2 * X)
+
+private lemma cell_int (g : ℕ → ℝ) {j : ℕ} (hj : 1 ≤ j) :
+    IntervalIntegrable (momentDensity g) volume (j : ℝ) (↑(j+1 : ℕ) : ℝ) := by
+  have h : (0 : ℝ) < j := by exact_mod_cast (show 0 < j from hj)
+  have hl : (j : ℝ) ≤ (↑(j+1 : ℕ) : ℝ) := by exact_mod_cast Nat.le_succ j
+  have hc : ContinuousOn (fun t : ℝ => (g j / t)^2) (Set.uIcc (j : ℝ) (↑(j+1 : ℕ) : ℝ)) := by
+    rw [Set.uIcc_of_le hl]
+    exact (continuousOn_const.div continuousOn_id (fun t ht => (h.trans_le ht.1).ne')).pow 2
+  refine (hc.intervalIntegrable).congr_uIoo ?_
+  rw [Set.uIoo_of_le hl]
+  intro t ht
+  have he : ⌊t⌋₊ = j := (Nat.floor_eq_iff' (by omega : j ≠ 0)).mpr
+    ⟨ht.1.le, by simpa using ht.2⟩
+  simp [momentDensity, he]
+
+private lemma cell_estimate (g : ℕ → ℝ) {j : ℕ} (hj : 1 ≤ j) :
+    let A := ∫ t in (j : ℝ)..(↑(j+1 : ℕ) : ℝ), momentDensity g t
+    (g j / j)^2 / 4 ≤ A ∧ A ≤ (g j / j)^2 := by
+  have h : (1 : ℝ) ≤ j := by exact_mod_cast hj
+  have hl : (j : ℝ) ≤ (↑(j+1 : ℕ) : ℝ) := by exact_mod_cast Nat.le_succ j
+  have hi := cell_int g hj
+  have he (t : ℝ) (ht : t ∈ Set.Ioo (j : ℝ) (↑(j+1 : ℕ) : ℝ)) :
+      momentDensity g t = (g j)^2 / t^2 := by
+    have hf : ⌊t⌋₊ = j := (Nat.floor_eq_iff' (by omega : j ≠ 0)).mpr
+      ⟨ht.1.le, by simpa using ht.2⟩
+    rw [momentDensity, hf, div_pow]
+  have hk (c : ℝ) : (∫ _t in (j : ℝ)..(↑(j+1 : ℕ) : ℝ), c) = c := by
+    simp [intervalIntegral.integral_const]
+  constructor
+  · refine (hk _).symm.le.trans (intervalIntegral.integral_mono_on_of_le_Ioo hl
+      intervalIntegrable_const hi ?_)
+    intro t ht
+    have ht1 : (j : ℝ) < t := ht.1
+    have ht2 : t < (j : ℝ) + 1 := by simpa using ht.2
+    rw [he t ht, div_pow, show (g j)^2 / (j : ℝ)^2 / 4 = (g j)^2 / ((j : ℝ)^2 * 4) by ring]
+    exact div_le_div_of_nonneg_left (sq_nonneg _) (by nlinarith) (by nlinarith)
+  · refine le_trans (intervalIntegral.integral_mono_on_of_le_Ioo hl hi
+      intervalIntegrable_const ?_) (hk _).le
+    intro t ht
+    have ht1 : (j : ℝ) < t := ht.1
+    rw [he t ht, div_pow]
+    exact div_le_div_of_nonneg_left (sq_nonneg _) (by nlinarith) (by nlinarith)
+
+/-- Compare the paper's integral with the finite sum at the end of a unit cell. -/
+theorem squareIntegral_bounds (g : ℕ → ℝ) (Y : ℕ) :
+    discreteMoment g Y / 4 ≤ squareIntegral g (Y + 1 : ℝ) ∧
+    squareIntegral g (Y + 1 : ℝ) ≤ discreteMoment g Y := by
+  have he := intervalIntegral.sum_integral_adjacent_intervals_Ico
+    (a := fun j : ℕ => (j : ℝ)) (show 1 ≤ Y+1 by omega)
+    (fun j hj => cell_int g hj.1)
+  have hset : Ico 1 (Y+1) = Icc 1 Y := by ext; simp; omega
+  rw [hset, Nat.cast_one, Nat.cast_add, Nat.cast_one] at he
+  rw [squareIntegral, ← he, discreteMoment, sum_div]
+  exact ⟨sum_le_sum fun j hj => (cell_estimate g (mem_Icc.mp hj).1).1,
+    sum_le_sum fun j hj => (cell_estimate g (mem_Icc.mp hj).1).2⟩
+
+/-- Uniform bounds at all real cutoffs are equivalent to the discrete estimates. -/
+theorem weakMeanSquare_iff_logMoment (g : ℕ → ℝ) : WeakMeanSquare g ↔ LogMoment g := by
+  constructor
+  · rintro ⟨C,hC,h⟩
+    refine ⟨8*C, by positivity, fun Y hY => ?_⟩
+    have hy : (1 : ℝ) ≤ Y := by exact_mod_cast hY
+    have hl : Real.log (2 * ((Y : ℝ) + 1)) ≤ 2 * Real.log (2 * Y) := by
+      rw [show (2 : ℝ) * Real.log (2 * Y) = Real.log ((2 * (Y : ℝ))^2) by
+        rw [Real.log_pow]; norm_num]
+      exact Real.log_le_log (by positivity) (by nlinarith)
+    linarith [(squareIntegral_bounds g Y).1, h (Y+1) (by linarith),
+      mul_le_mul_of_nonneg_left hl hC]
+  · rintro ⟨C,hC,h⟩
+    refine ⟨C,hC,fun X hX => ?_⟩
+    let Y := ⌊X⌋₊
+    have hY : 1 ≤ Y := (Nat.le_floor (by simpa using hX))
+    have hy : (Y : ℝ) ≤ X := Nat.floor_le (by linarith)
+    have hi := IntervalIntegrable.trans_iterate_Ico
+      (a := fun j : ℕ => (j : ℝ)) (show 1 ≤ Y+1 by omega)
+      (fun j hj => cell_int g hj.1)
+    rw [Nat.cast_one, Nat.cast_add, Nat.cast_one] at hi
+    have hm : squareIntegral g X ≤ squareIntegral g (Y+1) :=
+      intervalIntegral.integral_mono_interval le_rfl hX (Nat.lt_floor_add_one X).le
+        (Filter.Eventually.of_forall fun t => sq_nonneg _) hi
+    exact hm.trans ((squareIntegral_bounds g Y).2.trans ((h Y hY).trans
+      (mul_le_mul_of_nonneg_left (Real.log_le_log (by positivity) (by linarith)) hC)))
+
+/-- Theorem 7.1, equations (7.1) and (7.2). -/
+theorem weak_mertens_iff_farey_integral :
+    WeakMeanSquare mertensReal ↔ WeakMeanSquare fareyF :=
+  (weakMeanSquare_iff_logMoment _).trans (logMoment_mertens_iff.trans
+    (weakMeanSquare_iff_logMoment _).symm)
+
+/-- Theorem 7.1, equations (7.2) and (7.3). -/
+theorem weak_farey_integral_iff_dyadic : WeakMeanSquare fareyF ↔ DyadicFareyBound :=
+  (weakMeanSquare_iff_logMoment _).trans logMoment_farey_iff_dyadic
+
+/-- The weak Mertens conjecture is equivalent to the logarithmic dyadic Farey bound. -/
+theorem weak_mertens_iff_dyadic : WeakMeanSquare mertensReal ↔ DyadicFareyBound :=
+  weak_mertens_iff_farey_integral.trans weak_farey_integral_iff_dyadic
 
 end
 end Farey
