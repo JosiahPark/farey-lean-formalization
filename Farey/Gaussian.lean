@@ -2147,5 +2147,425 @@ theorem abs_reconstruction_le_trivial {K X : ℝ} (hK : 0 ≤ K) (hX : 0 < X)
       _ = 2 * (Real.log X + 2) * (Real.exp (cutoffD K X) + 1) * Real.sqrt X := by ring
   linarith
 
+
+/-!
+## C17 · Linear term at the cutoffs
+
+arXiv:2612.25953v1, Section 3, the paragraph "The linear term" in the proof of Theorem 3.1:
+with the Vinogradov–Korobov estimate M(t) ≪ t exp(−c(log t)^(3/5)(log log t)^(−1/5)), splitting
+max_{t≤H}|M(t)| at a small power of X shows that the normalized linear term
+2(L+2) max_{t≤H_K}|M(t)|/√X is smaller than any fixed inverse power of L = log X.
+
+The Mertens estimate enters only as an explicit hypothesis. `MertensDecay` states the form that
+the argument uses: for every B > 0 there is C with |M(n)| ≤ C n e^(−B√(log n)) for all n ≥ 1.
+The Vinogradov–Korobov estimate implies it, and so does any zero-free region that gives an error
+term exp(−c(log t)^θ) with θ > 1/2. Proving such an estimate is item C18 and is not done here.
+
+Proved here:
+
+* `mertensDecay_of_vinogradovKorobov`: `VinogradovKorobovMertens` (the estimate
+  |M(n)| ≤ C n exp(−c(log n)^(3/5)(log log n)^(−1/5)) for n ≥ 3, with some c > 0) implies
+  `MertensDecay`. The comparison B√ℓ ≤ cℓ^(3/5)(log ℓ)^(−1/5) for ℓ ≥ (1 + 4B⁵/c⁵)⁴ comes from
+  log ℓ ≤ 4ℓ^(1/4); smaller n are absorbed into the constant with |M(n)| ≤ n.
+* `linear_at_cutoff_of_mertensDecay`, for K ≥ 0: under `MertensDecay` there is C such that
+  2(L + 2)|M(n)|/√X ≤ C e^(−K log L)/√L = C L^(−K−1/2) for every n ≤ H_K and every X > 0 with
+  L = log X ≥ 1; that is, the normalized linear term 2(L + 2) max_{n≤H_K}|M(n)|/√X is
+  O_K(L^(−K−1/2)). The proof bounds |M(n)| by n for n ≤ X^(1/4) and by
+  C₃ n e^(−3√(log n)) ≤ C₃ H_K e^(−3√L/2) for X^(1/4) < n ≤ H_K (the paper splits at √H; any
+  small power of X works), then uses d_K ≤ √L/2 + 1/2 + 2K and x^m e^(−x/4) ≤ 4^m m!
+  (from x^m/m! ≤ e^x).
+* `reconstruction_of_mertensDecay`, for K ≥ 0: under `MertensDecay` there is C such that for every
+  X > 0 with L = log X ≥ 1,
+    |J_K(X) + V*(X)/√X| ≤ C e^(−K log L)/√L = C L^(−K−1/2),
+  from the linear-term bound and `abs_reconstruction_le` (C16). This is Theorem 3.1 (3.5) with
+  the Mertens input as a hypothesis, for every K ≥ 0 rather than K ≥ 1, and for all L ≥ 1 rather
+  than for sufficiently large L. `reconstruction_of_vinogradovKorobov` states it with the
+  Vinogradov–Korobov estimate as the hypothesis.
+
+Not proved here: the Vinogradov–Korobov estimate itself (C18), so Theorem 3.1 remains conditional
+on `VinogradovKorobovMertens` (or `MertensDecay`) in Lean.
+-/
+
+/-- C17. The Mertens input of Theorem 3.1, as a hypothesis: for every B > 0 there is C with
+|M(n)| ≤ C n e^(−B√(log n)) for all n ≥ 1. It follows from the Vinogradov–Korobov estimate. -/
+def MertensDecay : Prop :=
+  ∀ B : ℝ, 0 < B → ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n →
+    |(mertens n : ℝ)| ≤ C * n * Real.exp (-(B * Real.sqrt (Real.log n)))
+
+private lemma poly_exp_bound {x K : ℝ} (hx : 1 ≤ x) :
+    (x ^ 2 + 2) * x * Real.exp (K * Real.log (x ^ 2)) * Real.exp (-(x / 4)) ≤
+      3 * 4 ^ (⌈2 * K⌉₊ + 3) * ((⌈2 * K⌉₊ + 3).factorial : ℝ) := by
+  obtain ⟨N₀, hN₀⟩ : ∃ N₀, N₀ = ⌈2 * K⌉₊ := ⟨_, rfl⟩
+  rw [← hN₀]
+  have hx0 : 0 < x := by linarith
+  have hpow : Real.exp (K * Real.log (x ^ 2)) ≤ x ^ N₀ := by
+    have h1 : Real.exp (K * Real.log (x ^ 2)) = x ^ (2 * K) := by
+      rw [Real.rpow_def_of_pos hx0, Real.log_pow]
+      congr 1
+      push_cast
+      ring
+    rw [h1, ← Real.rpow_natCast]
+    exact Real.rpow_le_rpow_of_exponent_le hx (by rw [hN₀]; exact Nat.le_ceil _)
+  have hF : (0 : ℝ) < ((N₀ + 3).factorial : ℝ) := by exact_mod_cast Nat.factorial_pos _
+  have h4 : (0 : ℝ) < 4 ^ (N₀ + 3) := by positivity
+  have hfac := Real.pow_div_factorial_le_exp (x / 4) (by linarith) (N₀ + 3)
+  rw [div_pow, div_div, div_le_iff₀ (mul_pos h4 hF)] at hfac
+  have hE : Real.exp (x / 4) * Real.exp (-(x / 4)) = 1 := by
+    rw [← Real.exp_add]
+    simp
+  have hkey : x ^ (N₀ + 3) * Real.exp (-(x / 4)) ≤ 4 ^ (N₀ + 3) * ((N₀ + 3).factorial : ℝ) := by
+    calc x ^ (N₀ + 3) * Real.exp (-(x / 4))
+        ≤ Real.exp (x / 4) * (4 ^ (N₀ + 3) * ((N₀ + 3).factorial : ℝ)) *
+            Real.exp (-(x / 4)) := mul_le_mul_of_nonneg_right hfac (Real.exp_pos _).le
+      _ = 4 ^ (N₀ + 3) * ((N₀ + 3).factorial : ℝ) := by
+          linear_combination (4 ^ (N₀ + 3) * ((N₀ + 3).factorial : ℝ)) * hE
+  have hx2 : x ^ 2 + 2 ≤ 3 * x ^ 2 := by nlinarith
+  calc (x ^ 2 + 2) * x * Real.exp (K * Real.log (x ^ 2)) * Real.exp (-(x / 4))
+      ≤ (3 * x ^ 2) * x * x ^ N₀ * Real.exp (-(x / 4)) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul (mul_le_mul_of_nonneg_right hx2 hx0.le) hpow
+          (Real.exp_pos _).le (by positivity)) (Real.exp_pos _).le
+    _ = 3 * (x ^ (N₀ + 3) * Real.exp (-(x / 4))) := by ring
+    _ ≤ 3 * (4 ^ (N₀ + 3) * ((N₀ + 3).factorial : ℝ)) :=
+        mul_le_mul_of_nonneg_left hkey (by norm_num)
+    _ = 3 * 4 ^ (N₀ + 3) * ((N₀ + 3).factorial : ℝ) := by ring
+
+/-- C17. The linear term at the cutoffs: under `MertensDecay`, for each K ≥ 0 there is C with
+2(L + 2)|M(n)|/√X ≤ C e^(−K log L)/√L = C L^(−K−1/2) for every n ≤ H_K and every X > 0 with
+L = log X ≥ 1. -/
+theorem linear_at_cutoff_of_mertensDecay (hM : MertensDecay) {K : ℝ} (hK : 0 ≤ K) :
+    ∃ C : ℝ, ∀ X : ℝ, 0 < X → 1 ≤ Real.log X → ∀ n ≤ cutoffH K X,
+      2 * (Real.log X + 2) * |(mertens n : ℝ)| / Real.sqrt X ≤
+        C * Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) := by
+  obtain ⟨C₀, hC₀⟩ := hM 3 (by norm_num)
+  obtain ⟨C₁, hC₁0, hC₀₁⟩ : ∃ C₁ : ℝ, 0 ≤ C₁ ∧ C₀ ≤ C₁ :=
+    ⟨max C₀ 0, le_max_right _ _, le_max_left _ _⟩
+  obtain ⟨P, hPdef⟩ : ∃ P : ℝ, P = 3 * 4 ^ (⌈2 * K⌉₊ + 3) * ((⌈2 * K⌉₊ + 3).factorial : ℝ) :=
+    ⟨_, rfl⟩
+  have hP0 : 0 ≤ P := by rw [hPdef]; positivity
+  refine ⟨2 * (1 + 2 * C₁ * Real.exp (1 / 2 + 2 * K)) * P, ?_⟩
+  intro X hX hL
+  have hX1 : 1 ≤ X := by
+    by_contra hc
+    have := Real.log_neg hX (not_le.mp hc)
+    linarith
+  have hd0 : 0 ≤ cutoffD K X := by
+    have := cutoffD_ge hK hL
+    have := one_le_sqrt_log hL
+    linarith
+  obtain ⟨lg, hLX⟩ : ∃ lg, lg = Real.log X := ⟨_, rfl⟩
+  obtain ⟨x, hxd⟩ : ∃ x, x = Real.sqrt lg := ⟨_, rfl⟩
+  have hx1 : 1 ≤ x := by rw [hxd, hLX]; exact one_le_sqrt_log hL
+  rw [← hLX] at hL
+  have hlg0 : 0 < lg := by linarith
+  have hx0 : 0 < x := by linarith
+  have hx2 : x ^ 2 = lg := by rw [hxd]; exact Real.sq_sqrt hlg0.le
+  have hxlg : x ≤ lg := by nlinarith
+  have hlog : Real.log lg ≤ 2 * x := by
+    have h2 : Real.log lg = 2 * Real.log x := by
+      rw [← hx2, Real.log_pow, Nat.cast_ofNat]
+    have h3 := Real.log_le_sub_one_of_pos hx0
+    linarith
+  have hd : cutoffD K X ≤ x / 2 + 1 / 2 + 2 * K := by
+    have h2 : cutoffD K X = (x + 1) / 2 + K * Real.log lg / x := by
+      rw [cutoffD, ← hLX, ← hxd]
+    have h3 : K * Real.log lg / x ≤ 2 * K := by
+      rw [div_le_iff₀ hx0]
+      nlinarith [mul_le_mul_of_nonneg_left hlog hK]
+    linarith
+  have hs0 : 0 < Real.sqrt X := Real.sqrt_pos.mpr hX
+  have hsX : Real.sqrt X = Real.exp (lg / 2) := by
+    rw [hLX, ← Real.log_sqrt hX.le, Real.exp_log hs0]
+  have hs1 : 1 ≤ Real.sqrt X := by rw [hsX]; exact Real.one_le_exp (by linarith)
+  have hy1 : 1 ≤ Real.sqrt X * Real.exp (cutoffD K X) :=
+    one_le_mul_of_one_le_of_one_le hs1 (Real.one_le_exp hd0)
+  have hH : (cutoffH K X : ℝ) ≤ 2 * (Real.sqrt X * Real.exp (cutoffD K X)) := by
+    have h' : (cutoffH K X : ℝ) ≤ Real.sqrt X * Real.exp (cutoffD K X) + 1 :=
+      (Nat.ceil_lt_add_one (by linarith)).le
+    linarith
+  -- the Mertens bound on [0, H_K], split at X^(1/4) = e^(L/4)
+  have hMb : ∀ n ≤ cutoffH K X, |(mertens n : ℝ)| ≤
+      Real.exp (lg / 4) + C₁ * (2 * (Real.sqrt X * Real.exp (cutoffD K X))) *
+        Real.exp (-(3 * x / 2)) := by
+    intro n hn
+    have hrest : 0 ≤ C₁ * (2 * (Real.sqrt X * Real.exp (cutoffD K X))) *
+        Real.exp (-(3 * x / 2)) := by positivity
+    by_cases hq : (n : ℝ) ≤ Real.exp (lg / 4)
+    · linarith [abs_mertens_le n]
+    · have hq' : Real.exp (lg / 4) < n := not_le.mp hq
+      have hn1 : 1 ≤ n := by
+        have h5 : (1 : ℝ) < n := lt_of_le_of_lt (Real.one_le_exp (by linarith)) hq'
+        exact_mod_cast h5.le
+      have hlogn : lg / 4 < Real.log n := by
+        have h5 := Real.log_lt_log (Real.exp_pos _) hq'
+        rwa [Real.log_exp] at h5
+      have hsq : x / 2 ≤ Real.sqrt (Real.log n) := by
+        apply Real.le_sqrt_of_sq_le
+        nlinarith
+      have hexp : Real.exp (-(3 * Real.sqrt (Real.log n))) ≤ Real.exp (-(3 * x / 2)) :=
+        Real.exp_le_exp.mpr (by linarith)
+      have hnH : (n : ℝ) ≤ 2 * (Real.sqrt X * Real.exp (cutoffD K X)) :=
+        (by exact_mod_cast hn : (n : ℝ) ≤ cutoffH K X).trans hH
+      calc |(mertens n : ℝ)| ≤ C₀ * n * Real.exp (-(3 * Real.sqrt (Real.log n))) := hC₀ n hn1
+        _ ≤ C₁ * n * Real.exp (-(3 * Real.sqrt (Real.log n))) :=
+            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC₀₁ (Nat.cast_nonneg n))
+              (Real.exp_pos _).le
+        _ ≤ C₁ * (2 * (Real.sqrt X * Real.exp (cutoffD K X))) * Real.exp (-(3 * x / 2)) :=
+            mul_le_mul (mul_le_mul_of_nonneg_left hnH hC₁0) hexp (Real.exp_pos _).le
+              (by positivity)
+        _ ≤ _ := by linarith [Real.exp_pos (lg / 4)]
+  rw [← hLX, ← hxd]
+  -- the normalized linear term
+  have hq4 : Real.exp (lg / 4) / Real.sqrt X ≤ Real.exp (-(x / 4)) := by
+    rw [hsX, ← Real.exp_sub]
+    exact Real.exp_le_exp.mpr (by linarith)
+  have hd4 : Real.exp (cutoffD K X) * Real.exp (-(3 * x / 2)) ≤
+      Real.exp (1 / 2 + 2 * K) * Real.exp (-(x / 4)) := by
+    rw [← Real.exp_add, ← Real.exp_add]
+    exact Real.exp_le_exp.mpr (by linarith)
+  have hBX : (Real.exp (lg / 4) + C₁ * (2 * (Real.sqrt X * Real.exp (cutoffD K X))) *
+      Real.exp (-(3 * x / 2))) / Real.sqrt X ≤
+      (1 + 2 * C₁ * Real.exp (1 / 2 + 2 * K)) * Real.exp (-(x / 4)) := by
+    have e : (Real.exp (lg / 4) + C₁ * (2 * (Real.sqrt X * Real.exp (cutoffD K X))) *
+        Real.exp (-(3 * x / 2))) / Real.sqrt X = Real.exp (lg / 4) / Real.sqrt X +
+        2 * C₁ * (Real.exp (cutoffD K X) * Real.exp (-(3 * x / 2))) := by
+      rw [add_div]
+      congr 1
+      rw [div_eq_iff hs0.ne']
+      ring
+    rw [e]
+    calc Real.exp (lg / 4) / Real.sqrt X +
+          2 * C₁ * (Real.exp (cutoffD K X) * Real.exp (-(3 * x / 2)))
+        ≤ Real.exp (-(x / 4)) + 2 * C₁ * (Real.exp (1 / 2 + 2 * K) * Real.exp (-(x / 4))) :=
+          add_le_add hq4 (mul_le_mul_of_nonneg_left hd4 (by positivity))
+      _ = (1 + 2 * C₁ * Real.exp (1 / 2 + 2 * K)) * Real.exp (-(x / 4)) := by ring
+  have hPoly : (lg + 2) * Real.exp (-(x / 4)) * x ≤ P * Real.exp (-(K * Real.log lg)) := by
+    have h := poly_exp_bound (K := K) hx1
+    rw [hx2, ← hPdef] at h
+    have hE : Real.exp (K * Real.log lg) * Real.exp (-(K * Real.log lg)) = 1 := by
+      rw [← Real.exp_add]
+      simp
+    calc (lg + 2) * Real.exp (-(x / 4)) * x
+        = (lg + 2) * x * Real.exp (K * Real.log lg) * Real.exp (-(x / 4)) *
+            Real.exp (-(K * Real.log lg)) := by
+          linear_combination (-((lg + 2) * Real.exp (-(x / 4)) * x)) * hE
+      _ ≤ P * Real.exp (-(K * Real.log lg)) := mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
+  have hlin : 2 * (lg + 2) * (Real.exp (lg / 4) + C₁ * (2 * (Real.sqrt X *
+      Real.exp (cutoffD K X))) * Real.exp (-(3 * x / 2))) / Real.sqrt X ≤
+      2 * (1 + 2 * C₁ * Real.exp (1 / 2 + 2 * K)) * P * Real.exp (-(K * Real.log lg)) / x := by
+    rw [mul_div_assoc, le_div_iff₀ hx0]
+    calc 2 * (lg + 2) * ((Real.exp (lg / 4) + C₁ * (2 * (Real.sqrt X *
+          Real.exp (cutoffD K X))) * Real.exp (-(3 * x / 2))) / Real.sqrt X) * x
+        ≤ 2 * (lg + 2) * ((1 + 2 * C₁ * Real.exp (1 / 2 + 2 * K)) * Real.exp (-(x / 4))) * x :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hBX (by positivity)) hx0.le
+      _ = 2 * (1 + 2 * C₁ * Real.exp (1 / 2 + 2 * K)) * ((lg + 2) * Real.exp (-(x / 4)) * x) := by
+          ring
+      _ ≤ 2 * (1 + 2 * C₁ * Real.exp (1 / 2 + 2 * K)) * (P * Real.exp (-(K * Real.log lg))) :=
+          mul_le_mul_of_nonneg_left hPoly (by positivity)
+      _ = 2 * (1 + 2 * C₁ * Real.exp (1 / 2 + 2 * K)) * P * Real.exp (-(K * Real.log lg)) := by
+          ring
+  intro m hm
+  calc 2 * (lg + 2) * |(mertens m : ℝ)| / Real.sqrt X
+      ≤ 2 * (lg + 2) * (Real.exp (lg / 4) + C₁ * (2 * (Real.sqrt X *
+          Real.exp (cutoffD K X))) * Real.exp (-(3 * x / 2))) / Real.sqrt X :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (hMb m hm) (by linarith)) hs0.le
+    _ ≤ _ := hlin
+
+/-- C17. Theorem 3.1 with the Mertens input as a hypothesis: under `MertensDecay`, for each
+K ≥ 0 there is C with |J_K(X) + V*(X)/√X| ≤ C e^(−K log L)/√L = C L^(−K−1/2) for every X > 0
+with L = log X ≥ 1. -/
+theorem reconstruction_of_mertensDecay (hM : MertensDecay) {K : ℝ} (hK : 0 ≤ K) :
+    ∃ C : ℝ, ∀ X : ℝ, 0 < X → 1 ≤ Real.log X →
+      |quadJ X (cutoffH K X) (cutoffT K X) + smoothV X / Real.sqrt X| ≤
+        C * Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) := by
+  obtain ⟨C₂, hC₂⟩ := linear_at_cutoff_of_mertensDecay hM hK
+  refine ⟨C₂ + 4 * Real.exp (1 / 2) + 40, ?_⟩
+  intro X hX hL
+  have hs0 : 0 < Real.sqrt X := Real.sqrt_pos.mpr hX
+  have hL0 : 0 < Real.log X := by linarith
+  have hL2 : 0 < 2 * (Real.log X + 2) := by linarith
+  have hr0 : 0 < Real.sqrt (Real.log X) := Real.sqrt_pos.mpr hL0
+  have hr1 : 1 ≤ Real.sqrt (Real.log X) := one_le_sqrt_log hL
+  have hr2 : Real.sqrt (Real.log X) ^ 2 = Real.log X := Real.sq_sqrt hL0.le
+  have hrL : Real.sqrt (Real.log X) ≤ Real.log X := by nlinarith
+  have hlog0 : 0 ≤ Real.log (Real.log X) := Real.log_nonneg hL
+  obtain ⟨Q, hQ⟩ : ∃ Q : ℝ,
+      Q = C₂ * Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) := ⟨_, rfl⟩
+  have hMB : ∀ n ≤ cutoffH K X,
+      |(mertens n : ℝ)| ≤ Q * Real.sqrt X / (2 * (Real.log X + 2)) := by
+    intro n hn
+    have h := hC₂ X hX hL n hn
+    rw [← hQ, div_le_iff₀ hs0] at h
+    rw [le_div_iff₀ hL2]
+    calc |(mertens n : ℝ)| * (2 * (Real.log X + 2))
+        = 2 * (Real.log X + 2) * |(mertens n : ℝ)| := by ring
+      _ ≤ Q * Real.sqrt X := h
+  have h1 := abs_reconstruction_le hK hX hL hMB
+  have hB : 2 * (Real.log X + 2) * (Q * Real.sqrt X / (2 * (Real.log X + 2))) / Real.sqrt X =
+      Q := by
+    calc 2 * (Real.log X + 2) * (Q * Real.sqrt X / (2 * (Real.log X + 2))) / Real.sqrt X
+        = Q * ((2 * (Real.log X + 2)) / (2 * (Real.log X + 2))) *
+            (Real.sqrt X / Real.sqrt X) := by ring
+      _ = Q * 1 * 1 := by rw [div_self hL2.ne', div_self hs0.ne']
+      _ = Q := by ring
+  have hom : 4 * Real.exp (1 / 2) * Real.exp (-(2 * K * Real.log (Real.log X))) / Real.log X ≤
+      4 * Real.exp (1 / 2) * Real.exp (-(K * Real.log (Real.log X))) /
+        Real.sqrt (Real.log X) := by
+    have he : Real.exp (-(2 * K * Real.log (Real.log X))) ≤
+        Real.exp (-(K * Real.log (Real.log X))) :=
+      Real.exp_le_exp.mpr (by nlinarith [mul_nonneg hK hlog0])
+    calc 4 * Real.exp (1 / 2) * Real.exp (-(2 * K * Real.log (Real.log X))) / Real.log X
+        ≤ 4 * Real.exp (1 / 2) * Real.exp (-(K * Real.log (Real.log X))) / Real.log X :=
+          div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left he (by positivity)) hL0.le
+      _ ≤ 4 * Real.exp (1 / 2) * Real.exp (-(K * Real.log (Real.log X))) /
+            Real.sqrt (Real.log X) :=
+          div_le_div_of_nonneg_left (by positivity) hr0 hrL
+  have heq : (C₂ + 4 * Real.exp (1 / 2) + 40) * Real.exp (-(K * Real.log (Real.log X))) /
+      Real.sqrt (Real.log X) =
+      Q + 4 * Real.exp (1 / 2) * Real.exp (-(K * Real.log (Real.log X))) /
+        Real.sqrt (Real.log X) +
+      40 * Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) := by
+    rw [hQ]
+    ring
+  linarith
+
+
+/-- C17. The Vinogradov–Korobov estimate for M(t), as a hypothesis: there are c > 0 and C with
+|M(n)| ≤ C n exp(−c (log n)^(3/5) (log log n)^(−1/5)) for every n ≥ 3. Proving it is item C18. -/
+def VinogradovKorobovMertens : Prop :=
+  ∃ c : ℝ, 0 < c ∧ ∃ C : ℝ, ∀ n : ℕ, 3 ≤ n →
+    |(mertens n : ℝ)| ≤ C * n *
+      Real.exp (-(c * Real.log n ^ (3 / 5 : ℝ) * Real.log (Real.log n) ^ (-(1 / 5 : ℝ))))
+
+private lemma vk_exponent_ge {B c ℓ : ℝ} (hB : 0 < B) (hc : 0 < c)
+    (hℓ : (1 + 4 * B ^ 5 / c ^ 5) ^ 4 ≤ ℓ) :
+    B * Real.sqrt ℓ ≤ c * ℓ ^ (3 / 5 : ℝ) * Real.log ℓ ^ (-(1 / 5 : ℝ)) := by
+  obtain ⟨a, ha_def⟩ : ∃ a, a = 4 * B ^ 5 / c ^ 5 := ⟨_, rfl⟩
+  rw [← ha_def] at hℓ
+  have hc5 : c ^ 5 ≠ 0 := by positivity
+  have ha : 0 < a := by rw [ha_def]; positivity
+  have hca : c ^ 5 * a = 4 * B ^ 5 := by
+    rw [ha_def, mul_comm, div_mul_cancel₀ _ hc5]
+  have hℓ1 : 1 < ℓ := by
+    have h1 : (1 : ℝ) < (1 + a) ^ 4 := one_lt_pow₀ (by linarith) (by norm_num)
+    linarith
+  have hℓ0 : 0 < ℓ := by linarith
+  have hlog : 0 < Real.log ℓ := Real.log_pos hℓ1
+  obtain ⟨p, hp⟩ : ∃ p, p = ℓ ^ (1 / 20 : ℝ) := ⟨_, rfl⟩
+  have hp0 : 0 < p := by rw [hp]; exact Real.rpow_pos_of_pos hℓ0 _
+  have hpow : ∀ k : ℕ, p ^ k = ℓ ^ ((k : ℝ) / 20) := by
+    intro k
+    rw [hp, ← Real.rpow_natCast, ← Real.rpow_mul hℓ0.le]
+    congr 1
+    ring
+  have hsqrt : Real.sqrt ℓ = p ^ 10 := by
+    rw [hpow, Real.sqrt_eq_rpow]
+    congr 1
+    norm_num
+  have h35 : ℓ ^ (3 / 5 : ℝ) = p ^ 12 := by
+    rw [hpow]
+    congr 1
+    norm_num
+  have h14 : ℓ ^ (1 / 4 : ℝ) = p ^ 5 := by
+    rw [hpow]
+    congr 1
+    norm_num
+  obtain ⟨w, hw⟩ : ∃ w, w = Real.log ℓ ^ (1 / 5 : ℝ) := ⟨_, rfl⟩
+  have hw0 : 0 < w := by rw [hw]; exact Real.rpow_pos_of_pos hlog _
+  have hw5 : w ^ 5 = Real.log ℓ := by
+    rw [hw, ← Real.rpow_natCast, ← Real.rpow_mul hlog.le]
+    norm_num
+  have hneg : Real.log ℓ ^ (-(1 / 5 : ℝ)) = w⁻¹ := by
+    rw [Real.rpow_neg hlog.le, hw]
+  have hq5 : 1 + a ≤ p ^ 5 := by
+    have h1 : ((1 + a) ^ (4 : ℕ)) ^ (1 / 4 : ℝ) = 1 + a := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]
+      norm_num
+    rw [← h14, ← h1]
+    exact Real.rpow_le_rpow (by positivity) hℓ (by norm_num)
+  have hl5 : w ^ 5 ≤ 4 * p ^ 5 := by
+    have h1 := Real.log_le_rpow_div hℓ0.le (by norm_num : (0 : ℝ) < 1 / 4)
+    rw [hw5, ← h14]
+    calc Real.log ℓ ≤ ℓ ^ (1 / 4 : ℝ) / (1 / 4) := h1
+      _ = 4 * ℓ ^ (1 / 4 : ℝ) := by ring
+  have key : B * w ≤ c * p ^ 2 := by
+    by_contra hcon
+    have hlt : c * p ^ 2 < B * w := not_le.mp hcon
+    have h5 := pow_lt_pow_left₀ hlt (by positivity) (by norm_num : (5 : ℕ) ≠ 0)
+    have h6 : B ^ 5 * w ^ 5 ≤ B ^ 5 * (4 * p ^ 5) :=
+      mul_le_mul_of_nonneg_left hl5 (by positivity)
+    have h7 : 0 ≤ c ^ 5 * p ^ 5 * (p ^ 5 - (1 + a)) :=
+      mul_nonneg (by positivity) (sub_nonneg.mpr hq5)
+    have h8 : 0 < c ^ 5 * p ^ 5 := by positivity
+    have h9 : c ^ 5 * a * p ^ 5 = 4 * B ^ 5 * p ^ 5 := by rw [hca]
+    linarith
+  rw [hsqrt, h35, hneg, show c * p ^ 12 * w⁻¹ = c * p ^ 12 / w by ring, le_div_iff₀ hw0]
+  calc B * p ^ 10 * w = p ^ 10 * (B * w) := by ring
+    _ ≤ p ^ 10 * (c * p ^ 2) := mul_le_mul_of_nonneg_left key (by positivity)
+    _ = c * p ^ 12 := by ring
+
+/-- C17. The Vinogradov–Korobov estimate implies `MertensDecay`. -/
+theorem mertensDecay_of_vinogradovKorobov (h : VinogradovKorobovMertens) : MertensDecay := by
+  obtain ⟨c, hc, C, hC⟩ := h
+  intro B hB
+  obtain ⟨T, hT⟩ : ∃ T : ℝ, T = (1 + 4 * B ^ 5 / c ^ 5) ^ 4 := ⟨_, rfl⟩
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, N = max 3 ⌈Real.exp T⌉₊ := ⟨_, rfl⟩
+  refine ⟨max (max C 0) (Real.exp (B * Real.sqrt (Real.log N))), fun n hn => ?_⟩
+  have hC0 : 0 ≤ max C 0 := le_max_right _ _
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
+  by_cases hnN : n < N
+  · have hlogn : Real.sqrt (Real.log n) ≤ Real.sqrt (Real.log N) :=
+      Real.sqrt_le_sqrt (Real.log_le_log hn0 (by exact_mod_cast hnN.le))
+    have hE : 1 ≤ Real.exp (B * Real.sqrt (Real.log N)) *
+        Real.exp (-(B * Real.sqrt (Real.log n))) := by
+      rw [← Real.exp_add]
+      exact Real.one_le_exp (by nlinarith [mul_le_mul_of_nonneg_left hlogn hB.le])
+    calc |(mertens n : ℝ)| ≤ n := abs_mertens_le n
+      _ = n * 1 := (mul_one _).symm
+      _ ≤ n * (Real.exp (B * Real.sqrt (Real.log N)) *
+            Real.exp (-(B * Real.sqrt (Real.log n)))) := mul_le_mul_of_nonneg_left hE hn0.le
+      _ = Real.exp (B * Real.sqrt (Real.log N)) * n *
+            Real.exp (-(B * Real.sqrt (Real.log n))) := by ring
+      _ ≤ max (max C 0) (Real.exp (B * Real.sqrt (Real.log N))) * n *
+            Real.exp (-(B * Real.sqrt (Real.log n))) :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_right (le_max_right _ _) (Nat.cast_nonneg n))
+            (Real.exp_pos _).le
+  · have hnN' : N ≤ n := not_lt.mp hnN
+    have hn3 : 3 ≤ n := le_trans (by rw [hN]; exact le_max_left _ _) hnN'
+    have hexpT : Real.exp T ≤ n := by
+      have h1 : Real.exp T ≤ (⌈Real.exp T⌉₊ : ℝ) := Nat.le_ceil _
+      have h2 : ⌈Real.exp T⌉₊ ≤ n := le_trans (by rw [hN]; exact le_max_right _ _) hnN'
+      exact h1.trans (by exact_mod_cast h2)
+    have hlogT : T ≤ Real.log n := (Real.le_log_iff_exp_le hn0).mpr hexpT
+    have hkey := vk_exponent_ge (ℓ := Real.log n) hB hc (by rw [← hT]; exact hlogT)
+    have hexp : Real.exp (-(c * Real.log n ^ (3 / 5 : ℝ) *
+        Real.log (Real.log n) ^ (-(1 / 5 : ℝ)))) ≤
+        Real.exp (-(B * Real.sqrt (Real.log n))) :=
+      Real.exp_le_exp.mpr (by linarith)
+    calc |(mertens n : ℝ)| ≤ C * n * Real.exp (-(c * Real.log n ^ (3 / 5 : ℝ) *
+          Real.log (Real.log n) ^ (-(1 / 5 : ℝ)))) := hC n hn3
+      _ ≤ max C 0 * n * Real.exp (-(c * Real.log n ^ (3 / 5 : ℝ) *
+          Real.log (Real.log n) ^ (-(1 / 5 : ℝ)))) :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_right (le_max_left _ _) (Nat.cast_nonneg n))
+            (Real.exp_pos _).le
+      _ ≤ max C 0 * n * Real.exp (-(B * Real.sqrt (Real.log n))) :=
+          mul_le_mul_of_nonneg_left hexp (mul_nonneg hC0 (Nat.cast_nonneg n))
+      _ ≤ max (max C 0) (Real.exp (B * Real.sqrt (Real.log N))) * n *
+            Real.exp (-(B * Real.sqrt (Real.log n))) :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_right (le_max_left _ _) (Nat.cast_nonneg n))
+            (Real.exp_pos _).le
+
+/-- C17. Theorem 3.1 with the Vinogradov–Korobov estimate as a hypothesis: for each K ≥ 0
+there is C with |J_K(X) + V*(X)/√X| ≤ C e^(−K log L)/√L = C L^(−K−1/2) for every X > 0 with
+L = log X ≥ 1. -/
+theorem reconstruction_of_vinogradovKorobov (h : VinogradovKorobovMertens) {K : ℝ}
+    (hK : 0 ≤ K) :
+    ∃ C : ℝ, ∀ X : ℝ, 0 < X → 1 ≤ Real.log X →
+      |quadJ X (cutoffH K X) (cutoffT K X) + smoothV X / Real.sqrt X| ≤
+        C * Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) :=
+  reconstruction_of_mertensDecay (mertensDecay_of_vinogradovKorobov h) hK
+
 end
 end Farey

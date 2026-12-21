@@ -3,6 +3,36 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C17 · Linear term at the cutoffs
+
+- Item: C17 was next in checklist order (dep C16 verified). Scheduled run (19:09 UTC). It started
+  from the C17 work left on `claude/farey-work` by the earlier session (commits 51993be, c9cd0ba,
+  21645c3; branch CI https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50859174962
+  passed, but nothing was landed or logged). This run extracted the item's literal statement, the
+  linear-term bound, as its own theorem and derived the reconstruction from it and C16. About 420
+  added lines in `Farey/Gaussian.lean`, of which about 45 are docstrings; no split.
+- Done: definitions `MertensDecay` (for every B > 0 some C has |M(n)| ≤ C n e^(−B√(log n)), n ≥ 1)
+  and `VinogradovKorobovMertens` (|M(n)| ≤ C n exp(−c(log n)^(3/5)(log log n)^(−1/5)) for n ≥ 3,
+  some c > 0); theorems `linear_at_cutoff_of_mertensDecay` (under `MertensDecay`, for K ≥ 0 some C
+  has 2(L+2)|M(n)|/√X ≤ C e^(−K log L)/√L for all n ≤ H_K and all X with L = log X ≥ 1),
+  `reconstruction_of_mertensDecay` ((3.5): |J_K(X) + V*(X)/√X| ≤ C e^(−K log L)/√L for all
+  L ≥ 1), `mertensDecay_of_vinogradovKorobov` and `reconstruction_of_vinogradovKorobov`.
+- Differences from the paper: the split is at X^(1/4) instead of √H; K ≥ 0 and every L ≥ 1
+  instead of K ≥ 1 and L large. Nothing in the paper was contradicted. Theorem 3.1 stays
+  conditional on the Vinogradov–Korobov estimate in Lean (C18).
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50878016430
+  (failed: `linarith` in the X^(1/4) split after an unused-looking `x ≤ L` was removed; restored),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50878646236 (passed, with
+  the theorem names in the config; 255 theorems audited, 38 of 51 items).
+- Next: C18 (Vinogradov–Korobov bound) is now first in checklist order. It clearly needs far more
+  than 250 lines (Mathlib v4.35 has no zero-free region beyond Re s = 1 and no Perron formula
+  for 1/ζ), so the next run should split it by rule (b), for example: a truncated Perron formula
+  for M(x) with explicit error; the deduction of `VinogradovKorobovMertens` from a zero-free
+  region σ ≥ 1 − c(log t)^(−2/3)(log log t)^(−1/3) plus a bound for 1/ζ in that region, both
+  taken as hypotheses; and the zero-free region itself (Vinogradov–Korobov exponential sums),
+  which may stay open. The de la Vallée Poussin region alone does not give `MertensDecay`.
+  The other ready items (D3, E2, E5, F2) do not depend on C18.
+
 ## 2026-12-21 · C3 split; C15 · Cutoff estimates; C16 · Reconstruction at the cutoffs
 
 - Item: C3 (Theorem 3.1) was next in checklist order. It needs the Vinogradov–Korobov bound for

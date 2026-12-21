@@ -423,7 +423,11 @@
         "Linear term at the cutoffs",
         "Taking the Vinogradov–Korobov bound M(t) ≪ t exp(−c(log t)^(3/5)(log log t)^(−1/5)) as an explicit hypothesis, show 2(L+2) max_{n≤H_K}|M(n)|/√X = O_K(L^(−K−1/2)). With C16 this gives Theorem 3.1 under that hypothesis.",
         "C16",
-        "Gaussian"
+        "Gaussian",
+        "linear_at_cutoff_of_mertensDecay",
+        "reconstruction_of_mertensDecay",
+        "mertensDecay_of_vinogradovKorobov",
+        "reconstruction_of_vinogradovKorobov"
       ],
       [
         "Vinogradov–Korobov bound",
