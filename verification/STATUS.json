@@ -783,6 +783,94 @@
       "propext"
     ]
   },
+  "smoothV_add_quadJ_eq": {
+    "source": "Farey/Gaussian.lean#L1775",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_smoothV_add_quadJ_le": {
+    "source": "Farey/Gaussian.lean#L1788",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_quadJ_add_smoothV_div_le": {
+    "source": "Farey/Gaussian.lean#L1816",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "two_le_cutoffA": {
+    "source": "Farey/Gaussian.lean#L1888",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "one_le_cutoffH": {
+    "source": "Farey/Gaussian.lean#L1895",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sqrt_log_le_cutoffT": {
+    "source": "Farey/Gaussian.lean#L1899",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "omitted_at_cutoff": {
+    "source": "Farey/Gaussian.lean#L1910",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tail_at_cutoff": {
+    "source": "Farey/Gaussian.lean#L2012",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_reconstruction_le": {
+    "source": "Farey/Gaussian.lean#L2087",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_mertens_le": {
+    "source": "Farey/Gaussian.lean#L2108",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_reconstruction_le_trivial": {
+    "source": "Farey/Gaussian.lean#L2118",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "laplace_singular_at_abscissa": {
     "source": "Farey/Landau.lean#L52",
     "axioms": [
