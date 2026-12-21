@@ -704,7 +704,7 @@
     ]
   },
   "smoothV_add_quad_eq": {
-    "source": "Farey/Gaussian.lean#L1484",
+    "source": "Farey/Gaussian.lean#L1485",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -712,7 +712,7 @@
     ]
   },
   "norm_smoothV_add_quad_le": {
-    "source": "Farey/Gaussian.lean#L1498",
+    "source": "Farey/Gaussian.lean#L1499",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -720,7 +720,63 @@
     ]
   },
   "norm_smoothV_add_quad_le_max": {
-    "source": "Farey/Gaussian.lean#L1511",
+    "source": "Farey/Gaussian.lean#L1512",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_quadIntegrand_le_of_pos": {
+    "source": "Farey/Gaussian.lean#L1566",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_quadRegular_le": {
+    "source": "Farey/Gaussian.lean#L1589",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mobiusPoly_one": {
+    "source": "Farey/Gaussian.lean#L1625",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_quadIntegrand_shift": {
+    "source": "Farey/Gaussian.lean#L1637",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "quad_contour_shift": {
+    "source": "Farey/Gaussian.lean#L1703",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_quad_contour_sub_le": {
+    "source": "Farey/Gaussian.lean#L1721",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_quad_contour_sub_le": {
+    "source": "Farey/Gaussian.lean#L1733",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
