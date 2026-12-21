@@ -2567,5 +2567,36 @@ theorem reconstruction_of_vinogradovKorobov (h : VinogradovKorobovMertens) {K : 
         C * Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) :=
   reconstruction_of_mertensDecay (mertensDecay_of_vinogradovKorobov h) hK
 
+/-! ### Reconstruction with the finite maximum of the Mertens function -/
+
+/-- The ordinary square in (3.3) makes the residue contribution nonnegative. -/
+theorem criticalI_le_quadJ (X : ℝ) (H : ℕ) (T : ℝ) :
+    criticalI X H T ≤ quadJ X H T := by
+  have := residueConst_pos
+  unfold quadJ
+  exact le_add_of_nonneg_right (by positivity)
+
+/-- The finite truncation error with the actual maximum, for arbitrary cutoffs. -/
+theorem abs_quadJ_add_smoothV_div_le_max {X A T : ℝ} (hX : 1 ≤ X) (hA : 1 < A) (hT : 0 < T)
+    {H : ℕ} (hH : 1 ≤ H) :
+    |quadJ X H T + smoothV X / Real.sqrt X| ≤
+      (2 * (Real.log X + 2) * (Finset.range (H + 1)).sup' Finset.nonempty_range_add_one
+        (fun n => |(mertens n : ℝ)|) +
+        ‖riemannZeta A‖ * ‖riemannZeta ((A : ℂ) + 1)‖ * Real.exp (A ^ 2 / 2) *
+          X ^ A * (H : ℝ) ^ (2 * (1 - A)) / (A - 1) ^ 2) / Real.sqrt X +
+        20 * H * Real.exp (-(1 / 2) * T ^ 2) / T :=
+  abs_quadJ_add_smoothV_div_le hX hA hT hH fun n hn =>
+    Finset.le_sup' (fun n => |(mertens n : ℝ)|) (Finset.mem_range.mpr (by omega))
+
+/-- At (3.4), the linear term needs only the maximum over the explicit finite range. -/
+theorem abs_reconstruction_le_max {K X : ℝ} (hK : 0 ≤ K) (hX : 0 < X) (hL : 1 ≤ Real.log X) :
+    |quadJ X (cutoffH K X) (cutoffT K X) + smoothV X / Real.sqrt X| ≤
+      2 * (Real.log X + 2) * (Finset.range (cutoffH K X + 1)).sup'
+        Finset.nonempty_range_add_one (fun n => |(mertens n : ℝ)|) / Real.sqrt X +
+        4 * Real.exp (1 / 2) * Real.exp (-(2 * K * Real.log (Real.log X))) / Real.log X +
+        40 * Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) :=
+  abs_reconstruction_le hK hX hL fun n hn =>
+    Finset.le_sup' (fun n => |(mertens n : ℝ)|) (Finset.mem_range.mpr (by omega))
+
 end
 end Farey
