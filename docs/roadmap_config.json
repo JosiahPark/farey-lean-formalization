@@ -294,7 +294,14 @@
         "Contour shift",
         "For integers H ≥ 1 and T ≥ 1, shift the quadratic contour integral of e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s from Re s = c > 1 to Re s = 1/2. The only crossed pole is s = 1, with residue C_* X D_H(1)². The horizontal sides vanish by Gaussian decay. Pairing conjugate halves of the new line gives √X I_{X;H,T}, with a vertical tail of at most 20 H e^(−T²/2)/T after division by √X.",
         "C1 C6 C11 C12 C13 C14",
-        "Gaussian"
+        "Gaussian",
+        "norm_quadIntegrand_le_of_pos",
+        "norm_quadRegular_le",
+        "mobiusPoly_one",
+        "integral_quadIntegrand_shift",
+        "quad_contour_shift",
+        "norm_quad_contour_sub_le",
+        "abs_quad_contour_sub_le"
       ],
       [
         "Linear term",

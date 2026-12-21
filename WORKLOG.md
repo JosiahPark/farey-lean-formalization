@@ -3,6 +3,34 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C7 · Contour shift
+
+- Item: C7 was next in checklist order (deps C1, C6, C11–C14 verified). Proved in
+  `Farey/Gaussian.lean` (about 220 added lines, of which about 40 are the docstring), no split.
+  No new imports. The C5 docstring now points at the new section.
+- Done: definitions `mobiusSum H` (the real number D_H(1) = ∑_{a≤H} μ(a)/a) and `quadJ X H T`
+  (J_{H,T}(X) = I_{X;H,T} + C_* √X D_H(1)² of (3.3)); theorems `norm_quadIntegrand_le_of_pos`
+  (the C12 strip bound for every X > 0, with X^(1/2) + X^c in place of X^c, via q at X = q at 1
+  times X^s), `norm_quadRegular_le` (Gaussian decay of the remainder q − pole term),
+  `mobiusPoly_one` (D_H(1) = `mobiusSum H`), `integral_quadIntegrand_shift` (for X > 0, c > 1:
+  ∫ q(c + it) dt = ∫ q(1/2 + it) dt + 2π C_* X D_H(1)², from C13 applied to `quadRegular` on
+  1/2 ≤ Re s ≤ c and C14 for the pole term), `quad_contour_shift` ((2π)⁻¹ ∫ q(c + it) dt =
+  √X (J_{H,T}(X) + `criticalTail X H T`) for every real T), `norm_quad_contour_sub_le`
+  (|Q − √X J| ≤ √X · 20 H e^(−T²/2)/T for T > 0) and `abs_quad_contour_sub_le`
+  (|Re Q/√X − J| ≤ 20 H e^(−T²/2)/T). Nothing in the paper needed weakening (any natural H,
+  real T > 0).
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50844120388
+  (passed on the first attempt; one `<;>` reported unnecessary) and
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50844841196 (with the
+  theorem names in the config, passed).
+- Next: C2 (truncation error) is now first in checklist order (deps C1, C4–C7 verified). Combine
+  `smoothV_add_quad_eq`/`norm_smoothV_add_quad_le` (C5) with `quad_contour_shift` and
+  `abs_criticalTail_le`: for X ≥ 1, c > 1, A > 1, H ≥ 1, T > 0 and |M(n)| ≤ K for n ≤ H,
+  |V*(X) + √X J_{H,T}(X)| ≤ 2(log X + 2)K + ζ(A)ζ(A+1)e^(A²/2)X^A H^(2(1−A))/(A−1)² +
+  √X · 20 H e^(−T²/2)/T. Note V*(X) is real, so the combination can be stated for real numbers.
+  The Vinogradov–Korobov bound for M(t) is not in Mathlib; C2 should take the Mertens bound as
+  a hypothesis K, and C3 may need a split (an explicit named hypothesis for the Mertens estimate).
+
 ## 2026-12-21 · C14 · Gaussian pole
 
 - Item: C14 was next in checklist order (no deps). Proved in `Farey/Contour.lean` (about 230

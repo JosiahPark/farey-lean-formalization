@@ -1477,7 +1477,8 @@ n = 0, where M(0) = 0, so it equals the paper's max_{t≤H} |M(t)|.
 
 Not proved here: any estimate for M(t) (the paper uses the Vinogradov–Korobov bound, which is
 not formalized), the choice A = 2d_K, H = H_K of Theorem 3.1 with the resulting normalized
-error, the contour shift of Q to Re s = 1/2 (C7, C12–C14) and Theorem 3.1 itself (C2, C3).
+error and Theorem 3.1 itself (C2, C3). The contour shift of Q to Re s = 1/2 is the next
+section (C7).
 -/
 
 /-- C5. V*(X) plus the quadratic contour term is the linear term plus the omitted square. -/
@@ -1518,6 +1519,223 @@ theorem norm_smoothV_add_quad_le_max {X c A : ℝ} (hX : 1 ≤ X) (hc : 1 < c) (
           X ^ A * (H : ℝ) ^ (2 * (1 - A)) / (A - 1) ^ 2 :=
   norm_smoothV_add_quad_le hX hc hA hH fun n hn =>
     Finset.le_sup' (fun n => |(mertens n : ℝ)|) (Finset.mem_range.mpr (by omega))
+
+
+/-!
+## C7 · Contour shift of the quadratic term
+
+arXiv:2612.25953v1, Section 3, definitions (3.2) of I_{X;H,T} and (3.3) of J_{H,T}(X) and the
+paragraph "The quadratic term" in the proof of Theorem 3.1: the quadratic contour integral
+Q = (2π)⁻¹ ∫ q(c + it) dt, with q(s) = e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s (`quadIntegrand`)
+and c > 1, is moved to Re s = 1/2. The only crossed pole is s = 1, with residue C_* X D_H(1)²; the
+horizontal sides vanish by Gaussian decay; pairing the conjugate halves of the new line gives
+√X I_{X;H,T}, with a vertical tail of at most 20 H e^(−T²/2)/T after division by √X.
+
+The proof combines C12 (q = pole term + `quadRegular`, the remainder being holomorphic on
+Re s > 0), C13 (the strip shift for the remainder on 1/2 ≤ Re s ≤ c, with the decay from
+`strip_decay_of_gaussian`), C14 (the pole term integrals on Re s = c and Re s = 1/2 differ by
+2π C_* X D_H(1)²) and C11 (the pairing on the critical line and the tail bound).
+
+Notation: `mobiusSum H` is the real number D_H(1) = ∑_{a≤H} μ(a)/a, and `quadJ X H T` is
+J_{H,T}(X) = I_{X;H,T} + C_* √X D_H(1)² of (3.3).
+
+Proved here, for X > 0, c > 1 and every natural number H:
+
+* `norm_quadIntegrand_le_of_pos`: for 1/2 ≤ Re s ≤ c and |Im s| ≥ 1,
+  |q(s)| ≤ 36 H (X^(1/2) + X^c) e^(c²/2) e^(−(Im s)²/2) (the C12 bound for every X > 0);
+* `norm_quadRegular_le`: the same Gaussian decay for the remainder q(s) − (pole term);
+* `mobiusPoly_one`: D_H(1) = `mobiusSum H`, so D_H(1) is real;
+* `integral_quadIntegrand_shift`: the contour shift
+  ∫ q(c + it) dt = ∫ q(1/2 + it) dt + 2π C_* X D_H(1)²;
+* `quad_contour_shift`: for every real T, Q = √X (J_{H,T}(X) + `criticalTail X H T`), with
+  `criticalTail X H T` = π⁻¹ Re ∫_T^∞ (integrand of (3.2)) dt; in particular Q is real;
+* `norm_quad_contour_sub_le`: for T > 0, |Q − √X J_{H,T}(X)| ≤ √X · 20 H e^(−T²/2)/T;
+* `abs_quad_contour_sub_le`: for T > 0, |Re Q/√X − J_{H,T}(X)| ≤ 20 H e^(−T²/2)/T, the
+  normalized form of the paper.
+
+The paper takes integers H ≥ 1 and T ≥ 1; here H is any natural number and T > 0 (for the
+exact identity any real T). Nothing needed weakening.
+
+Not proved here: the combination with C5 into the truncation error of Theorem 3.1 at the
+cutoffs (3.4) and the reconstruction (3.5) (items C2, C3), which needs the Vinogradov–Korobov
+bound for M(t).
+-/
+
+/-- C7. Gaussian decay of the quadratic integrand in the strip 1/2 ≤ Re s ≤ c, |Im s| ≥ 1,
+for every X > 0. -/
+theorem norm_quadIntegrand_le_of_pos {X c : ℝ} (hX : 0 < X) (H : ℕ) {s : ℂ}
+    (hσ : 1 / 2 ≤ s.re) (hσc : s.re ≤ c) (ht : 1 ≤ |s.im|) :
+    ‖quadIntegrand X H s‖ ≤ 36 * H * (X ^ (1 / 2 : ℝ) + X ^ c) * Real.exp (c ^ 2 / 2) *
+      Real.exp (-(1 / 2) * s.im ^ 2) := by
+  have h1 := norm_quadIntegrand_le (X := 1) (c := c) le_rfl H hσ hσc ht
+  rw [Real.one_rpow, mul_one] at h1
+  have heq : quadIntegrand X H s = quadIntegrand 1 H s * (X : ℂ) ^ s := by
+    simp only [quadIntegrand, Complex.ofReal_one, Complex.one_cpow, mul_one]
+  have hXs : ‖(X : ℂ) ^ s‖ ≤ X ^ (1 / 2 : ℝ) + X ^ c := by
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos hX]
+    rcases le_total X 1 with h | h
+    · linarith [Real.rpow_le_rpow_of_exponent_ge hX h hσ, Real.rpow_nonneg hX.le c]
+    · linarith [Real.rpow_le_rpow_of_exponent_le h hσc, Real.rpow_nonneg hX.le (1 / 2 : ℝ)]
+  rw [heq, norm_mul]
+  calc ‖quadIntegrand 1 H s‖ * ‖(X : ℂ) ^ s‖
+      ≤ (36 * H * Real.exp (c ^ 2 / 2) * Real.exp (-(1 / 2) * s.im ^ 2)) *
+          (X ^ (1 / 2 : ℝ) + X ^ c) :=
+        mul_le_mul h1 hXs (norm_nonneg _) (by positivity)
+    _ = 36 * H * (X ^ (1 / 2 : ℝ) + X ^ c) * Real.exp (c ^ 2 / 2) *
+          Real.exp (-(1 / 2) * s.im ^ 2) := by ring
+
+/-- C7. Gaussian decay of the remainder q(s) − (pole term) in the strip 1/2 ≤ Re s ≤ c,
+|Im s| ≥ 1. -/
+theorem norm_quadRegular_le {X c : ℝ} (hX : 0 < X) (H : ℕ) {s : ℂ}
+    (hσ : 1 / 2 ≤ s.re) (hσc : s.re ≤ c) (ht : 1 ≤ |s.im|) :
+    ‖quadRegular X H s‖ ≤
+      (36 * H * (X ^ (1 / 2 : ℝ) + X ^ c) * Real.exp (c ^ 2 / 2) +
+        residueConst * X * ‖mobiusPoly H 1‖ ^ 2 * Real.exp (c ^ 2 / 2)) *
+        Real.exp (-(1 / 2) * s.im ^ 2) := by
+  have hs1 : s ≠ 1 := by
+    rintro rfl
+    norm_num at ht
+  have hreg : quadRegular X H s = quadIntegrand X H s - poleTerm X H s := by
+    rw [quadIntegrand_eq_poleTerm_add hs1 X H]
+    ring
+  have hq := norm_quadIntegrand_le_of_pos hX H hσ hσc ht
+  have hp := norm_poleTerm_le hX H ht
+  have hσ2 : (s.re - 1) ^ 2 / 2 ≤ c ^ 2 / 2 := by
+    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ c - s.re + 1)
+      (by linarith : (0 : ℝ) ≤ c + s.re - 1)]
+  have hC : 0 ≤ residueConst * X * ‖mobiusPoly H 1‖ ^ 2 :=
+    mul_nonneg (mul_nonneg residueConst_pos.le hX.le) (sq_nonneg _)
+  have hp' : ‖poleTerm X H s‖ ≤ residueConst * X * ‖mobiusPoly H 1‖ ^ 2 *
+      Real.exp (c ^ 2 / 2) * Real.exp (-(1 / 2) * s.im ^ 2) :=
+    hp.trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hσ2) hC) (Real.exp_pos _).le)
+  rw [hreg]
+  calc ‖quadIntegrand X H s - poleTerm X H s‖ ≤ ‖quadIntegrand X H s‖ + ‖poleTerm X H s‖ :=
+        norm_sub_le _ _
+    _ ≤ 36 * H * (X ^ (1 / 2 : ℝ) + X ^ c) * Real.exp (c ^ 2 / 2) *
+          Real.exp (-(1 / 2) * s.im ^ 2) +
+        residueConst * X * ‖mobiusPoly H 1‖ ^ 2 * Real.exp (c ^ 2 / 2) *
+          Real.exp (-(1 / 2) * s.im ^ 2) := add_le_add hq hp'
+    _ = _ := by ring
+
+/-- C7. The real number D_H(1) = ∑_{a≤H} μ(a)/a. -/
+def mobiusSum (H : ℕ) : ℝ := ∑ a ∈ Finset.Icc 1 H, ((ArithmeticFunction.moebius a : ℤ) : ℝ) / a
+
+/-- C7. D_H(1) is the real number ∑_{a≤H} μ(a)/a. -/
+theorem mobiusPoly_one (H : ℕ) : mobiusPoly H 1 = (mobiusSum H : ℂ) := by
+  rw [mobiusPoly, mobiusSum, Complex.ofReal_sum]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [Complex.cpow_neg_one, Complex.ofReal_div, Complex.ofReal_intCast, Complex.ofReal_natCast,
+    div_eq_mul_inv]
+
+/-- C7. Equation (3.3): J_{H,T}(X) = I_{X;H,T} + C_* √X D_H(1)². -/
+def quadJ (X : ℝ) (H : ℕ) (T : ℝ) : ℝ :=
+  criticalI X H T + residueConst * Real.sqrt X * mobiusSum H ^ 2
+
+/-- C7. The contour shift of the quadratic term from Re s = c > 1 to Re s = 1/2: the line
+integrals differ by 2π times the residue C_* X D_H(1)² at s = 1. -/
+theorem integral_quadIntegrand_shift {X c : ℝ} (hX : 0 < X) (hc : 1 < c) (H : ℕ) :
+    ∫ t : ℝ, quadIntegrand X H (contourPoint c t) =
+      (∫ t : ℝ, quadIntegrand X H (halfPoint t)) +
+        2 * π * ((residueConst : ℂ) * X * mobiusPoly H 1 ^ 2) := by
+  have hc0 : (1 / 2 : ℝ) ≤ c := by linarith
+  have hne : ∀ σ : ℝ, σ ≠ 1 → ∀ t : ℝ, (σ : ℂ) + t * Complex.I ≠ 1 := by
+    intro σ hσ t h
+    apply hσ
+    simpa using congrArg Complex.re h
+  have hreg : ∀ σ : ℝ, σ ≠ 1 → ∀ t : ℝ,
+      quadRegular X H ((σ : ℂ) + t * Complex.I) =
+        quadIntegrand X H ((σ : ℂ) + t * Complex.I) - poleTerm X H ((σ : ℂ) + t * Complex.I) := by
+    intro σ hσ t
+    rw [quadIntegrand_eq_poleTerm_add (hne σ hσ t) X H]
+    ring
+  have hh1 : (1 / 2 : ℝ) ≠ 1 := by norm_num
+  have hQc : Integrable (fun t : ℝ => quadIntegrand X H ((c : ℂ) + t * Complex.I)) :=
+    integrable_quadIntegrand hX hc H
+  have hQh : Integrable (fun t : ℝ => quadIntegrand X H (((1 / 2 : ℝ) : ℂ) + t * Complex.I)) :=
+    ((integrable_criticalIntegrand hX H).const_mul (Real.sqrt X : ℂ)).congr
+      (ae_of_all _ fun t => (quadIntegrand_halfPoint hX H t).symm)
+  have hPc := integrable_poleTerm X H hc.ne'
+  have hPh := integrable_poleTerm X H hh1
+  have hRc : Integrable (fun t : ℝ => quadRegular X H ((c : ℂ) + t * Complex.I)) :=
+    (hQc.sub hPc).congr (ae_of_all _ fun t =>
+      show quadIntegrand X H ((c : ℂ) + t * Complex.I) - poleTerm X H ((c : ℂ) + t * Complex.I) =
+        quadRegular X H ((c : ℂ) + t * Complex.I) from (hreg c hc.ne' t).symm)
+  have hRh : Integrable (fun t : ℝ => quadRegular X H (((1 / 2 : ℝ) : ℂ) + t * Complex.I)) :=
+    (hQh.sub hPh).congr (ae_of_all _ fun t =>
+      show quadIntegrand X H (((1 / 2 : ℝ) : ℂ) + t * Complex.I) -
+          poleTerm X H (((1 / 2 : ℝ) : ℂ) + t * Complex.I) =
+        quadRegular X H (((1 / 2 : ℝ) : ℂ) + t * Complex.I) from (hreg (1 / 2) hh1 t).symm)
+  have hdiff : DifferentiableOn ℂ (quadRegular X H) {s : ℂ | (1 / 2 : ℝ) ≤ s.re ∧ s.re ≤ c} :=
+    (differentiableOn_quadRegular hX H).mono fun s hs => by
+      show 0 < s.re
+      have h := hs.1
+      linarith
+  have hdecay := strip_decay_of_gaussian (f := quadRegular X H) (a := 1 / 2) (b := c) (T₀ := 1)
+    (K := 36 * H * (X ^ (1 / 2 : ℝ) + X ^ c) * Real.exp (c ^ 2 / 2) +
+      residueConst * X * ‖mobiusPoly H 1‖ ^ 2 * Real.exp (c ^ 2 / 2)) fun σ hσ t ht => by
+    have hre : ((σ : ℂ) + t * Complex.I).re = σ := by simp
+    have him : ((σ : ℂ) + t * Complex.I).im = t := by simp
+    have h := norm_quadRegular_le hX H (c := c) (s := (σ : ℂ) + t * Complex.I)
+      (by rw [hre]; exact hσ.1) (by rw [hre]; exact hσ.2) (by rw [him]; exact ht)
+    rw [him] at h
+    exact h
+  have hshift := integral_vertical_eq_of_differentiableOn (a := 1 / 2) (b := c) hc0 hdiff hRh hRc
+    hdecay
+  have eqc : ∫ t : ℝ, quadIntegrand X H (contourPoint c t) =
+      (∫ t : ℝ, poleTerm X H ((c : ℂ) + t * Complex.I)) +
+        ∫ t : ℝ, quadRegular X H ((c : ℂ) + t * Complex.I) := by
+    rw [← integral_add hPc hRc]
+    refine integral_congr_ae (ae_of_all _ fun t => ?_)
+    exact quadIntegrand_eq_poleTerm_add (hne c hc.ne' t) X H
+  have eqh : ∫ t : ℝ, quadIntegrand X H (halfPoint t) =
+      (∫ t : ℝ, poleTerm X H (((1 / 2 : ℝ) : ℂ) + t * Complex.I)) +
+        ∫ t : ℝ, quadRegular X H (((1 / 2 : ℝ) : ℂ) + t * Complex.I) := by
+    rw [← integral_add hPh hRh]
+    refine integral_congr_ae (ae_of_all _ fun t => ?_)
+    exact quadIntegrand_eq_poleTerm_add (hne (1 / 2) hh1 t) X H
+  have hpole := integral_poleTerm_sub X H (σ₁ := 1 / 2) (σ₂ := c) (by norm_num) hc
+  rw [eqc, eqh, ← hshift]
+  linear_combination hpole
+
+/-- C7. The quadratic contour term after the shift: for X > 0, c > 1 and every real T,
+(2π)⁻¹ ∫ q(c + it) dt = √X (J_{H,T}(X) + tail above height T); in particular it is real. -/
+theorem quad_contour_shift {X c : ℝ} (hX : 0 < X) (hc : 1 < c) (H : ℕ) (T : ℝ) :
+    (2 * π : ℂ)⁻¹ * ∫ t : ℝ, quadIntegrand X H (contourPoint c t) =
+      ((Real.sqrt X * (quadJ X H T + criticalTail X H T) : ℝ) : ℂ) := by
+  have hπ : (2 * π : ℂ) ≠ 0 :=
+    mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
+  have hsq : Real.sqrt X * Real.sqrt X = X := Real.mul_self_sqrt hX.le
+  have hreal : Real.sqrt X * (criticalI X H T + criticalTail X H T) +
+      residueConst * X * mobiusSum H ^ 2 =
+      Real.sqrt X * (quadJ X H T + criticalTail X H T) := by
+    rw [quadJ]
+    linear_combination (-(residueConst * mobiusSum H ^ 2)) * hsq
+  rw [integral_quadIntegrand_shift hX hc H, mul_add, critical_line_pairing hX H T,
+    inv_mul_cancel_left₀ hπ, mobiusPoly_one, ← hreal]
+  push_cast
+  ring
+
+/-- C7. The vertical tail of the shifted quadratic term:
+|(2π)⁻¹ ∫ q(c + it) dt − √X J_{H,T}(X)| ≤ √X · 20 H e^(−T²/2)/T for T > 0. -/
+theorem norm_quad_contour_sub_le {X c T : ℝ} (hX : 0 < X) (hc : 1 < c) (hT : 0 < T) (H : ℕ) :
+    ‖(2 * π : ℂ)⁻¹ * (∫ t : ℝ, quadIntegrand X H (contourPoint c t)) -
+        ((Real.sqrt X * quadJ X H T : ℝ) : ℂ)‖ ≤
+      Real.sqrt X * (20 * H * Real.exp (-(1 / 2) * T ^ 2) / T) := by
+  have e : Real.sqrt X * (quadJ X H T + criticalTail X H T) - Real.sqrt X * quadJ X H T =
+      Real.sqrt X * criticalTail X H T := by ring
+  rw [quad_contour_shift hX hc H T, ← Complex.ofReal_sub, e, Complex.norm_real, Real.norm_eq_abs,
+    abs_mul, abs_of_nonneg (Real.sqrt_nonneg X)]
+  exact mul_le_mul_of_nonneg_left (abs_criticalTail_le hX hT H) (Real.sqrt_nonneg X)
+
+/-- C7. The normalized form: |Re((2π)⁻¹ ∫ q(c + it) dt)/√X − J_{H,T}(X)| ≤ 20 H e^(−T²/2)/T
+for X > 0, c > 1 and T > 0. -/
+theorem abs_quad_contour_sub_le {X c T : ℝ} (hX : 0 < X) (hc : 1 < c) (hT : 0 < T) (H : ℕ) :
+    |((2 * π : ℂ)⁻¹ * ∫ t : ℝ, quadIntegrand X H (contourPoint c t)).re / Real.sqrt X -
+        quadJ X H T| ≤ 20 * H * Real.exp (-(1 / 2) * T ^ 2) / T := by
+  rw [quad_contour_shift hX hc H T, Complex.ofReal_re,
+    mul_div_cancel_left₀ _ (Real.sqrt_pos.mpr hX).ne', add_sub_cancel_left]
+  exact abs_criticalTail_le hX hT H
 
 end
 end Farey
