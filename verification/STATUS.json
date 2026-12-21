@@ -495,6 +495,46 @@
       "propext"
     ]
   },
+  "tsum_norm_term_convolution_le": {
+    "source": "Farey/Gaussian.lean#L1269",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tsum_norm_term_mobiusTail_le": {
+    "source": "Farey/Gaussian.lean#L1341",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "riemannZeta_ofReal_eq_norm": {
+    "source": "Farey/Gaussian.lean#L1372",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tsum_norm_term_omittedCoeff_le": {
+    "source": "Farey/Gaussian.lean#L1379",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_omittedR_le": {
+    "source": "Farey/Gaussian.lean#L1417",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "laplace_singular_at_abscissa": {
     "source": "Farey/Landau.lean#L52",
     "axioms": [
