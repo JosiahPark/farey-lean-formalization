@@ -49,7 +49,7 @@ Together these give the paper's statement for the new line: the normalized line 
 I_{X;H,T} up to an error of at most 20 H e^(−T²/2)/T. The paper takes integer H ≥ 1 and T ≥ 1;
 here H is any natural number (D_0 = 0) and T > 0 suffices.
 
-Not proved here: the contour shift from Re s = c > 1 to Re s = 1/2 itself (item C7). The residue
+The contour shift is proved in Farey.Gaussian (C7). The residue
 C_* X D_H(1)² at s = 1 and the decay of the integrand in the strip (item C12), the strip shift for
 holomorphic functions (C13) and the line integrals of the Gaussian pole (C14) are proved in later
 sections of this file.
@@ -360,7 +360,7 @@ Proved here:
 
 Nothing in the paper needed weakening; H may be any natural number. The Cauchy integral argument
 on the strip (C13) and the line integrals of the Gaussian pole (C14) are the next two sections of
-this file. Not proved here: the combination into the contour shift (C7).
+this file. Farey.Gaussian combines the pieces in C7.
 -/
 
 private lemma hasDerivAt_twoPow (s : ℂ) :
@@ -606,7 +606,7 @@ The uniform decay is written as: for every ε > 0 there is U₀ with |f(σ + it)
 σ ∈ [a, b] and |t| ≥ U₀, which is equivalent to sup_{a≤σ≤b} |f(σ + it)| → 0 as |t| → ∞. Nothing
 is weaker than the roadmap statement: a ≤ b replaces a < b, and holomorphy on the open strip with
 continuity up to its boundary suffices. The line integrals of the Gaussian pole (C14) are the
-next section. Not proved here: the application to the quadratic integrand (C7).
+next section. See Farey.Gaussian for the application to the quadratic integrand (C7).
 -/
 
 open Filter Topology
@@ -746,9 +746,8 @@ Proved here:
   line Re s = σ ≠ 1, and its integrals over Re s = σ₂ > 1 and Re s = σ₁ < 1 differ by
   2π C_* X D_H(1)².
 
-Nothing in the paper needed weakening; any σ₁ < 1 < σ₂ is allowed. Not proved here: the
-combination of these integrals with the strip shift (C13) and the residue decomposition (C12)
-into the contour shift of the quadratic term (C7).
+Any σ₁ < 1 < σ₂ is allowed. In Farey.Gaussian, C7 combines these integrals with the strip
+shift of C13 and residue decomposition of C12 to shift the quadratic term.
 -/
 
 /-- C14. The Gaussian pole integrand e^(w²/2)/w at w = a + it. -/

@@ -283,8 +283,7 @@ t-integral is Gaussian and the w-integral is the Mellin transform W(s)/s of `b`
 (`mellin_cutoffB`) in logarithmic coordinates. The sum over n is interchanged with the
 t-integral by `hasSum_integral_of_summable_integral_norm`, using |W(s)| ≤ 1 and |s| ≥ c.
 
-Not proved here: the three-term splitting of V*(X) itself, the omitted-square bound (3.6), the
-linear-term bound, and the shift of the quadratic contour to Re s = 1/2 (items C5–C7).
+The later sections prove the splitting (C9), both arithmetic bounds (C5) and the shift (C7).
 -/
 
 /-- C4. The Gaussian Perron weight e^{s²/2} W(s)/s on the line s = c + it. -/
@@ -551,9 +550,8 @@ log Y = L + z ≤ L + e^{z−1}, so B_X(1) ≤ 1 + L + 𝔼[e^{Z−1}] = 1 + L +
 summation gives |∑_{a≤H} μ(a)B(a)| ≤ B(1) max_{n≤H} |M(n)| for every B that is nonnegative and
 decreasing on [1, H]; the maximum is the hypothesis K.
 
-Not proved here: that the linear term of the three-term splitting of V*(X) equals
-2∑_{a≤H} μ(a) B_X(a) (item C9), and the Vinogradov–Korobov bound for M(t), which the paper cites
-from the literature and which enters only in Theorem 3.1 (C3).
+C9 identifies the linear term. The Vinogradov–Korobov bound on M(t) is a separate
+input to the asymptotic argument in C3.
 -/
 
 /-- C8. The cutoff b is decreasing on ℝ. -/
@@ -850,8 +848,7 @@ Proved here:
 The identity is stated in ℂ (V*(X) and B_X(a) are real and cast to ℂ); R_H(X) is defined as a
 complex series. The paper takes integers H ≥ 1; here H is any natural number (D_0 = 0).
 
-Not proved here: the bound (3.6) for R_H(X) (item C10), the shift of the quadratic contour to
-Re s = 1/2 (C7, C12–C14) and Theorem 3.1 itself (C3).
+C10 bounds R_H(X) and C7 moves the contour to the critical line.
 -/
 
 open scoped LSeries.notation
@@ -1230,9 +1227,7 @@ Proved here:
 R_H(X) is the complex series `omittedR` of C9; the bound is for its complex absolute value.
 The hypothesis H ≥ 1 is needed (for H = 0 the right side vanishes).
 
-Not proved here: the choice of A, H in the proof of Theorem 3.1 and the resulting
-normalized error, the contour shift of the quadratic term (C7, C12–C14) and Theorem 3.1 itself
-(C2, C3).
+C2 combines this estimate with the linear bound and the contour shift.
 -/
 
 private lemma hasSum_conv_norms {a b : ℕ → ℝ} (ha0 : a 0 = 0) (hb0 : b 0 = 0)
@@ -1475,9 +1470,8 @@ As in C10, ζ(A) and ζ(A+1) appear as the norms ‖ζ(A)‖ and ‖ζ(A+1)‖, 
 `riemannZeta_ofReal_eq_norm` identifies with the positive real values. The maximum includes
 n = 0, where M(0) = 0, so it equals the paper's max_{t≤H} |M(t)|.
 
-Not proved here: any estimate for M(t) (the paper uses the Vinogradov–Korobov bound, which is
-not formalized), the choice A = 2d_K, H = H_K of Theorem 3.1 with the resulting normalized
-error, the contour shift of Q to Re s = 1/2 (C7, C12–C14) and Theorem 3.1 itself (C2, C3).
+C7 and C2 below handle the shift and the finite error. The asymptotic Mertens
+estimate for the linear term belongs to C3.
 -/
 
 /-- C5. V*(X) plus the quadratic contour term is the linear term plus the omitted square. -/
@@ -1585,6 +1579,7 @@ theorem quadRegular_shift {X c : ℝ} (hX : 1 ≤ X) (hc : 1 < c) (H : ℕ) :
     change (Real.sqrt X : ℂ) * criticalIntegrand X H t - poleTerm X H (halfPoint t) =
       quadRegular X H (contourPoint (1/2) t)
     rw [regular_on_line X H (by norm_num), ← quadIntegrand_halfPoint hx H t]
+    rfl
   · refine ((integrable_quadIntegrand hx hc H).sub
       (integrable_poleTerm X H hc.ne')).congr ?_
     exact Filter.Eventually.of_forall fun t => (regular_on_line X H hc.ne' t).symm
@@ -1602,8 +1597,11 @@ theorem quadratic_contour_shift {X c : ℝ} (hX : 1 ≤ X) (hc : 1 < c) (H : ℕ
   have he := quadRegular_shift hX hc H
   change (∫ t : ℝ, quadRegular X H (contourPoint (1/2) t)) = _ at he
   simp_rw [regular_on_line X H hhalf.ne, regular_on_line X H hc.ne'] at he
-  rw [integral_sub hi (integrable_poleTerm X H hhalf.ne),
-      integral_sub (integrable_quadIntegrand hx hc H) (integrable_poleTerm X H hc.ne')] at he
+  change Integrable (fun t => quadIntegrand X H (contourPoint (1/2) t)) at hi
+  have hp (σ : ℝ) (h : σ ≠ 1) : Integrable (fun t => poleTerm X H (contourPoint σ t)) :=
+    integrable_poleTerm X H h
+  rw [integral_sub hi (hp _ hhalf.ne),
+      integral_sub (integrable_quadIntegrand hx hc H) (hp _ hc.ne')] at he
   rw [← integral_poleTerm_sub X H hhalf hc]
   simp only [contourPoint, halfPoint] at he ⊢
   linear_combination -he
@@ -1628,7 +1626,7 @@ theorem criticalI_le_truncatedJ (X : ℝ) (H : ℕ) (T : ℝ) :
 theorem quadratic_contour_eq_J {X c : ℝ} (hX : 1 ≤ X) (hc : 1 < c) (H : ℕ) (T : ℝ) :
     (2 * π : ℂ)⁻¹ * (∫ t : ℝ, quadIntegrand X H (contourPoint c t)) =
       ((Real.sqrt X * (truncatedJ X H T + criticalTail X H T) : ℝ) : ℂ) := by
-  have hπ : (2 * π : ℂ) ≠ 0 := by positivity
+  have hπ : (2 * π : ℂ) ≠ 0 := mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
   rw [quadratic_contour_shift hX hc, mul_add, critical_line_pairing (by linarith : 0 < X) H T,
     inv_mul_cancel_left₀ hπ, mobiusPoly_one_eq, truncatedJ]
   have hs : (Real.sqrt X : ℂ)^2 = (X : ℂ) := by

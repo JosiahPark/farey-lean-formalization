@@ -237,16 +237,14 @@
       ],
       [
         "Truncation error",
-        "Lean proves the Gaussian cutoff bound, the three-term decomposition of ζ(s+1)/ζ(s) and the exponent identity for the omitted square. Bound the omitted sum and linear term, shift the quadratic contour with its residue and estimate its vertical tail.",
+        "For X ≥ 1, H ≥ 1, T > 0 and A > 1, bound |J_{H,T}(X) + V∗(X)/√X| by the sum of the normalized Mertens and omitted-square estimates and 20 H exp(−T²/2)/T. The canonical choice and asymptotic rate belong to C3.",
         "C1 C4 C5 C6 C7",
         "Gaussian",
-        {
-          "support": [
-            "smoothB_majorant",
-            "zeta_reciprocal_split",
-            "omitted_square_exponent"
-          ]
-        }
+        "smoothB_majorant",
+        "zeta_reciprocal_split",
+        "omitted_square_exponent",
+        "reconstruction_bound",
+        "reconstruction_bound_max"
       ],
       [
         "Theorem 3.1",
@@ -292,9 +290,16 @@
       ],
       [
         "Contour shift",
-        "For integers H ≥ 1 and T ≥ 1, shift the quadratic contour integral of e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s from Re s = c > 1 to Re s = 1/2. The only crossed pole is s = 1, with residue C_* X D_H(1)². The horizontal sides vanish by Gaussian decay. Pairing conjugate halves of the new line gives √X I_{X;H,T}, with a vertical tail of at most 20 H e^(−T²/2)/T after division by √X.",
+        "Shifting the quadratic contour from c > 1 to 1/2 adds the residue C_* X D_H(1)². After dividing by √X the result is J_{H,T}(X) plus a signed tail of magnitude at most 20 H exp(−T²/2)/T for X ≥ 1 and T > 0.",
         "C1 C6 C11 C12 C13 C14",
-        "Gaussian"
+        "Gaussian",
+        "quadRegular_decay",
+        "quadRegular_shift",
+        "quadratic_contour_shift",
+        "mobiusPoly_one_eq",
+        "criticalI_le_truncatedJ",
+        "quadratic_contour_eq_J",
+        "quadratic_contour_error"
       ],
       [
         "Linear term",

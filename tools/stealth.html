@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)} *,*::before,*::after{box-sizing:border-box} body{margin:0;font:14px system-ui,sans-serif} [hidden]{display:none!important}</style>
-<title>Farey verification roadmap</title>
+<title>Farey sequences · Lean formalization roadmap</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
@@ -109,6 +109,14 @@ aside{font-size:16px;overflow-wrap:anywhere}
 #side h3{font-size:12px}
 #side h2{font-size:24px}
 #wrap{min-height:0}
+
+.order{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 4px}
+.order select,.back{font:inherit;color:var(--accent);border:1px solid var(--rule);border-radius:5px;background:var(--panel);cursor:pointer;padding:4px 8px;min-height:32px}
+.order small{color:var(--muted);margin-left:auto}
+.sequence{font:13px/1.7 var(--mono);color:var(--accent);font-variant-numeric:tabular-nums}
+.sequence svg{display:block;width:100%;height:30px}
+.omitted{color:var(--muted)}
+.back{margin-bottom:12px;font-size:14px}
 @media(max-width:760px){
 body{height:100dvh}header{gap:5px;padding:9px 12px}h1{font-size:22px}
 .stats{gap:5px 12px}.stat b{font-size:14px}.stat span{font-size:10px}
@@ -125,8 +133,8 @@ if(requestedView==='graph'||requestedView==='cards')location.replace('explorer.h
 <body>
 <header>
   <div>
-    <h1>Farey verification roadmap</h1>
-    <div class="sub">Josiah Park · <a href="https://arxiv.org/abs/2612.25953v1">arXiv:2612.25953v1</a> · <a href="https://github.com/JosiahPark/farey-lean-formalization/blob/main/ROADMAP.md">Checklist</a> · <a href="https://github.com/JosiahPark/farey-lean-formalization/blob/main/verification/STATUS.md">Axiom audit</a></div>
+    <h1>Farey sequences · Lean formalization</h1>
+    <div class="sub">Proof roadmap · Josiah Park · <a href="https://arxiv.org/abs/2612.25953v1">arXiv:2612.25953v1</a> · <a href="https://github.com/JosiahPark/farey-lean-formalization/blob/main/ROADMAP.md">Checklist</a> · <a href="https://github.com/JosiahPark/farey-lean-formalization/blob/main/verification/STATUS.md">Axiom audit</a></div>
   </div>
   <div class="stats" id="stats"></div>
 </header>
@@ -270,9 +278,40 @@ function refBtn(id) {
   return `<button class="ref" data-ref="${esc(id)}"><span class="dot" style="background:${col}"></span>${esc(it ? id + " " + it.short : r ? r.name : id)}</button>`;
 }
 function wireRefs() {
+  if(sel){const back=document.createElement("button");back.className="back";back.textContent="← Farey overview";back.onclick=showOverview;side.prepend(back);}
   side.querySelectorAll("[data-ref]").forEach(b => b.addEventListener("click", () => { const id = b.dataset.ref; M.byId[id] ? select(id, true) : selectResult(id, true); }));
 }
 
+let exampleOrder=5;
+function fareyTerms(n){
+ const gcd=(a,b)=>b?gcd(b,a%b):a;
+ const terms=[];
+ for(let d=1;d<=n;d++)for(let a=0;a<=d;a++)if(gcd(a,d)===1)terms.push([a,d]);
+ return terms.sort(([a,b],[c,d])=>a*d-c*b);
+}
+function drawExample(){
+ const terms=fareyTerms(exampleOrder);
+ const box=side.querySelector(".sequence");
+ box.replaceChildren();
+ const line=el("svg",{viewBox:"0 0 320 30","aria-hidden":"true"},box);
+ el("line",{x1:5,x2:315,y1:15,y2:15,stroke:"var(--rule)","stroke-width":2},line);
+ terms.forEach(([a,d],i)=>{
+   el("circle",{cx:5+310*a/d,cy:15,r:3.1,fill:i?"var(--accent)":"var(--panel)",stroke:i?"var(--accent)":"var(--muted)"},line);
+   const f=document.createElement("span");
+   f.textContent=a+"/"+d;
+   if(!i)f.className="omitted";
+   if(i)box.append(" · ");
+   box.append(f);
+ });
+ side.querySelector("#nodeCount").textContent="m = "+(terms.length-1)+" positive nodes";
+}
+function showOverview(){
+ sel=null;hot(null);
+ if(location.protocol.startsWith("http")&&location.search!=="?test")history.replaceState(null,"",location.pathname+location.search);
+ document.getElementById("graphLink").href="explorer.html?view=graph";
+ document.getElementById("cardsLink").href="explorer.html";
+ intro();side.scrollTop=0;
+}
 function sync(id,key){
  if(location.protocol.startsWith("http")&&location.search!=="?test")history.replaceState(null,"","#"+id);
  document.getElementById("graphLink").href="explorer.html?view=graph#"+key;
@@ -320,14 +359,29 @@ function scrollTo(x, y) { wrap.scrollTo({left: x * scale - wrap.clientWidth / 2,
 
 function intro(){
  const count=s=>M.results.filter(r=>r.status===s).length;
- side.innerHTML=`<h2>Paper results</h2>
+ side.innerHTML=`<h2>The Farey sequence</h2>
+   <p>F<sub>n</sub> lists the reduced fractions in [0, 1] with denominator at most n, in increasing order.</p>
+   <div class="order"><label for="order">Order n</label><select id="order">${Array.from({length:10},(_,i)=>'<option>'+(i+1)+'</option>').join("")}</select><small id="nodeCount"></small></div>
+   <div class="sequence"></div>
+   <p>The Lean proofs omit 0/1 and keep 1/1. The discrepancy E(n) adds up the squared distances from the m positive nodes to their ranks k/m.</p>
+   <h3>Fractions and discrepancy</h3>
+   <div class="refs">${["A5","A1","A6","B3"].map(refBtn).join("")}</div>
+   <h3>Gaussian reconstruction and sparse sampling</h3>
+   <div class="refs">${["B4","C2","C3","D4","D6"].map(refBtn).join("")}</div>
+   <h3>Mean squares and applications</h3>
+   <div class="refs">${["F1","F2","F3","F4"].map(refBtn).join("")}</div>
+   <h3>Paper results</h3>
    <p><strong>${count("proved")} verified · ${count("stated")} partial · ${count("missing")} open</strong></p>
    <p>A result is verified once all its listed items have audited proofs. Partial means only some do. Each proof retains its stated hypotheses.</p>
    ${cards.D6?.support && cards.D4.state!=="Verified" ? '<p class="note">Lean verifies the conditional deduction in D6. Applying it to the paper’s samples still requires the exact exponent in Theorem 4.3.</p>' : ""}
-   <h3>Start here</h3><div class="refs">${[M.next?.id,"T43","C44","T73"].filter(Boolean).map(refBtn).join("")}</div>
+   <h3>Next item and paper results</h3><div class="refs">${[M.next?.id,"T43","C44","T73"].filter(Boolean).map(refBtn).join("")}</div>
    <h3>Reading the map</h3>
    <p>Solid lines connect items to prerequisites. Dashed lines lead to paper results. A ready item has no outstanding prerequisites.</p>
    <p>Select a result to see which proofs can start now, including indirect prerequisites. Select a work item to inspect its Lean declarations or planned module.</p>`;
+ const order=side.querySelector("#order");
+ order.value=String(exampleOrder);
+ order.onchange=()=>{exampleOrder=Number(order.value);drawExample()};
+ drawExample();
  wireRefs();
 }
 function stats() {
@@ -377,6 +431,17 @@ function openHash(){
 }
 openHash();addEventListener("hashchange",openHash);
 if(location.search==="?test"){
+ const example=document.getElementById("order");
+ for(const [n,m] of [[1,1],[2,2],[5,10],[10,32]]){
+  example.value=String(n);example.onchange();
+  if(side.querySelectorAll(".sequence circle").length!==m+1)throw Error("order "+n);
+ }
+ if(fareyTerms(5).map(f=>f.join("/")).join(" ")!=="0/1 1/5 1/4 1/3 2/5 1/2 3/5 2/3 3/4 4/5 1/1")throw Error("F5");
+ for(const b of [...side.querySelectorAll("[data-ref]")]){
+  b.click();if(sel!==b.dataset.ref)throw Error("overview link");
+  side.querySelector(".back").click();
+  if(sel||side.querySelector("#order").value!=="10")throw Error("return to overview");
+ }
  for(const r of M.results){
   const completed=r.items.filter(i=>cards[i].state==="Verified").length;
   if(r.status!==(completed===r.items.length?"proved":completed?"stated":"missing"))throw Error("result status "+r.id);
