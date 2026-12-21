@@ -628,7 +628,8 @@
         "local_reciprocal_of_upperBound",
         "local_reciprocal_of_rh",
         "local_reciprocal_boundary",
-        "local_reciprocal_theta"
+        "local_reciprocal_theta",
+        "local_reciprocal_polynomial"
       ],
       [
         "Smoothed bound",

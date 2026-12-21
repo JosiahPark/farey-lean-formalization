@@ -376,5 +376,29 @@ theorem local_reciprocal_theta (hne : zeroRealParts.Nonempty) {L : ℝ} {s : ℂ
   · exact h.trans (hub hx)
   · linarith [hub (reflect_zero_left hx h)]
 
+/-- The polynomial in height used in the contour shift for Theorem 5.2.
+The exponent is uniform on the whole closed strip. -/
+theorem local_reciprocal_polynomial {β L : ℝ} {s : ℂ} (hβ : 1 / 2 ≤ β)
+    (hub : β ∈ upperBounds zeroRealParts) (hL : 1 ≤ L)
+    (hσ : β + 1 / L ≤ s.re) (h2 : s.re ≤ 2) :
+    let B := 16 + 9 * Real.log (4 * L)
+    ‖zetaReciprocal s‖ ≤ (20 : ℝ) ^ B * (|s.im| + 5) ^ (2 * B + 1) := by
+  refine (local_reciprocal_of_upperBound hβ hub hL hσ h2).trans_eq ?_
+  set y := |s.im| + 5
+  have hy : 0 < y := by unfold y; positivity
+  have hl : 0 < 4 * L := by linarith
+  have hp : reciprocalP s.im = Real.log 20 + 2 * Real.log y := by
+    change Real.log (20 * y ^ 2) = _
+    rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow, Nat.cast_ofNat]
+  rw [Real.rpow_def_of_pos hl, Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 20),
+    Real.rpow_def_of_pos hy, hp]
+  conv_lhs =>
+    lhs
+    lhs
+    rw [← Real.exp_log hy]
+  rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
+  congr 1
+  ring
+
 end
 end Farey
