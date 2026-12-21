@@ -871,6 +871,38 @@
       "propext"
     ]
   },
+  "linear_at_cutoff_of_mertensDecay": {
+    "source": "Farey/Gaussian.lean#L2235",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "reconstruction_of_mertensDecay": {
+    "source": "Farey/Gaussian.lean#L2376",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mertensDecay_of_vinogradovKorobov": {
+    "source": "Farey/Gaussian.lean#L2507",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "reconstruction_of_vinogradovKorobov": {
+    "source": "Farey/Gaussian.lean#L2563",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "laplace_singular_at_abscissa": {
     "source": "Farey/Landau.lean#L52",
     "axioms": [
