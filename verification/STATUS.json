@@ -1,6 +1,6 @@
 {
   "norm_mobiusPoly_le": {
-    "source": "Farey/Contour.lean#L109",
+    "source": "Farey/Contour.lean#L112",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8,7 +8,7 @@
     ]
   },
   "norm_quadWeight_half_le": {
-    "source": "Farey/Contour.lean#L132",
+    "source": "Farey/Contour.lean#L135",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16,7 +16,7 @@
     ]
   },
   "norm_criticalIntegrand_le": {
-    "source": "Farey/Contour.lean#L152",
+    "source": "Farey/Contour.lean#L155",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24,7 +24,7 @@
     ]
   },
   "quadIntegrand_halfPoint": {
-    "source": "Farey/Contour.lean#L161",
+    "source": "Farey/Contour.lean#L164",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32,7 +32,7 @@
     ]
   },
   "criticalIntegrand_neg": {
-    "source": "Farey/Contour.lean#L201",
+    "source": "Farey/Contour.lean#L204",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -40,7 +40,7 @@
     ]
   },
   "integrable_criticalIntegrand": {
-    "source": "Farey/Contour.lean#L248",
+    "source": "Farey/Contour.lean#L251",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -48,7 +48,7 @@
     ]
   },
   "critical_line_pairing": {
-    "source": "Farey/Contour.lean#L267",
+    "source": "Farey/Contour.lean#L270",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56,7 +56,79 @@
     ]
   },
   "abs_criticalTail_le": {
-    "source": "Farey/Contour.lean#L280",
+    "source": "Farey/Contour.lean#L283",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiableAt_quadIntegrand": {
+    "source": "Farey/Contour.lean#L415",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "residueConst_eq": {
+    "source": "Farey/Contour.lean#L426",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "residueConst_pos": {
+    "source": "Farey/Contour.lean#L433",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "quadNumerator_one": {
+    "source": "Farey/Contour.lean#L457",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiableOn_quadRegular": {
+    "source": "Farey/Contour.lean#L465",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "quadIntegrand_eq_poleTerm_add": {
+    "source": "Farey/Contour.lean#L477",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "quadIntegrand_residue": {
+    "source": "Farey/Contour.lean#L492",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_quadIntegrand_le": {
+    "source": "Farey/Contour.lean#L505",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_poleTerm_le": {
+    "source": "Farey/Contour.lean#L548",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
