@@ -238,7 +238,7 @@
       [
         "Truncation error",
         "Lean proves the Gaussian cutoff bound, the three-term decomposition of ζ(s+1)/ζ(s) and the exponent identity for the omitted square. Bound the omitted sum and linear term, shift the quadratic contour with its residue and estimate its vertical tail.",
-        "C1",
+        "C1 C4 C5 C6 C7",
         "Gaussian",
         {
           "support": [
@@ -252,6 +252,34 @@
         "Theorem 3.1",
         "For each fixed K ≥ 1, prove J_K(X) + V*(X)/√X = O_K((log X)^(−K−1/2)).",
         "C2",
+        "Gaussian"
+      ],
+      [
+        "Smoothed Perron formula",
+        "For v > 0 and c > 0, b*(v) = (2π)⁻¹ ∫ e^(s²/2) W(s)/s · v^(−s) dt on s = c + it. For X > 0 and coefficients a with ∑ |a(n)| n^(−c) < ∞, the series ∑ a(n) b*(n/X) converges to (2π)⁻¹ ∫ e^(s²/2) W(s)/s · ∑ a(n) n^(−s) · X^s dt.",
+        "C1",
+        "Gaussian",
+        "norm_perronWeight_le",
+        "smoothB_eq_contour",
+        "integrable_perronIntegrand",
+        "smoothB_series_eq_contour"
+      ],
+      [
+        "Omitted square and linear term",
+        "Split V*(X) by the three-term identity into 2∑_{a≤H} μ(a) B_X(a) with B_X(a) = ∑_j b*(aj/X)/j, minus the quadratic contour integral on Re s = c > 1, plus the omitted square R_H(X). Prove (3.6): |R_H(X)| ≤ ζ(A)ζ(A+1) e^(A²/2) X^A H^(2(1−A))/(A−1)² for A > 1. Show B_X is nonnegative, decreasing and at most L + 2 for X ≥ 1, so Abel summation bounds the linear term by 2(L+2) max_{t≤H} |M(t)|.",
+        "C4",
+        "Gaussian"
+      ],
+      [
+        "Zeta in the strip",
+        "For Re s > 0 and s ≠ 1, ζ(s) = s/(s−1) − s ∫₁^∞ {x} x^(−s−1) dx. Hence |ζ(s)/s| ≤ |s−1|⁻¹ + 2 ≤ 4 and |ζ(s+1)| ≤ 3 on Re s = 1/2, and |ζ(s)| grows at most linearly in |s| on 1/2 ≤ Re s ≤ 2 away from s = 1.",
+        "",
+        "Strip"
+      ],
+      [
+        "Contour shift",
+        "For integers H ≥ 1 and T ≥ 1, shift the quadratic contour integral of e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s from Re s = c > 1 to Re s = 1/2. The only crossed pole is s = 1, with residue C_* X D_H(1)². The horizontal sides vanish by Gaussian decay. Pairing conjugate halves of the new line gives √X I_{X;H,T}, with a vertical tail of at most 20 H e^(−T²/2)/T after division by √X.",
+        "C1 C6",
         "Gaussian"
       ]
     ]

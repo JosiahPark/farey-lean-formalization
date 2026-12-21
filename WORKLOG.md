@@ -3,6 +3,34 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C4 · Smoothed Perron formula (split from C2)
+
+- Item: C2 · Truncation error was next in checklist order. It needs the three-term splitting of
+  V*(X), the omitted-square bound (3.6), the Abel bound for the linear term, bounds for ζ on
+  Re s = 1/2 and a residue contour shift, well over 250 Lean lines, so it was split: C4 (smoothed
+  Perron formula), C5 (omitted square and linear term), C6 (zeta in the strip, new module
+  `Farey/Strip.lean`) and C7 (contour shift and vertical tail) were appended to group C, added to
+  C2's deps and to the Theorem 3.1 and Corollary 5.3 rows of tools/results.json.
+- Done: C4 appended to `Farey/Gaussian.lean`: definition `perronWeight c t` (e^{s²/2} W(s)/s at
+  s = c + it) and theorems `norm_perronWeight_le` (≤ e^{c²/2} c⁻¹ e^{−t²/2} for c > 0),
+  `smoothB_eq_contour` (b*(v) = (2π)⁻¹ ∫ perronWeight c t · v^(−s) dt for v > 0, c > 0),
+  `integrable_perronIntegrand` and `smoothB_series_eq_contour` (for X > 0, c > 0 and
+  `LSeriesSummable a c`: HasSum of a(n) b*(n/X) over n ≥ 1 to (2π)⁻¹ ∫ perronWeight · LSeries a s ·
+  X^s dt). Proof: Fubini over (t, w) as in C1 with `cutoffB (exp w)` in place of `signedV`; the
+  w-integral is `mellin_cutoffB` in logarithmic coordinates, the t-integral is
+  `integral_cexp_quadratic`, and the sum is exchanged by `hasSum_integral_of_summable_integral_norm`.
+  Nothing in the paper needed weakening.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50727820726
+  (first build, passed) and https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50728275723
+  (with the theorem names in the config).
+- Next: C5 and C6 are ready. For C5, apply `smoothB_series_eq_contour` to the coefficients of
+  ζ(s+1)D_H(s) (μ(a)·1_{a≤H} convolved with 1/j) and of ζ(s+1)ζ(s)E_H(s)² (E_H = μ·1_{a>H}), using
+  Mathlib's `LSeries_convolution'`, and subtract from `smoothV_eq_contour` with
+  `zeta_reciprocal_split`; |coefficients| ≤ the convolution of absolute values gives (3.6) with
+  `smoothB_majorant`. For C6, this Mathlib has ζ(s) = s/(s−1) − s∫₁^∞{x}x^(−s−1)dx only
+  in the real form of `Harmonic/ZetaAsymp.lean` (s > 1): prove it for Re s > 1 by Abel summation and continue by the identity theorem (both sides
+  analytic on Re s > 0 minus 1). If either exceeds ~250 lines, split it at the end of group C.
+
 ## 2026-12-21 · B11 · Generalized Dirichlet positivity (superseded, not landed)
 
 - Item: B11 was next in checklist order when this run started (03:15 UTC). While it ran, main
