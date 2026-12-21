@@ -3,6 +3,34 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C18 split; C19 · Logarithmic smoothing
+
+- Item: C18 (Vinogradov–Korobov bound) was next in checklist order. It clearly needs far more than
+  250 lines (Mathlib v4.35 has no zero-free region beyond Re s = 1 and no Perron formula for
+  1/ζ), so it was split by rule (b) into C19 (logarithmic smoothing), C20 (Perron formula for
+  M₁(x) = ∑_{n≤x} μ(n) log(x/n), deps C19), C21 (contour shift into a zero-free region taken as
+  an explicit hypothesis, giving `VinogradovKorobovMertens`; deps C17 C19 C20) and C22 (the
+  Vinogradov–Korobov zero-free region with |1/ζ| ≤ A₀ λ^(2/3)(log λ)^(1/3), λ = log(|t| + 3)).
+  C18 now needs C19 C20 C21 C22; the new ids were added to the tools/results.json rows that
+  contain C18 (T31, T43, T51, T52). Scheduled run (20:09 UTC). C19 was proved in the new module
+  `Farey/Mertens.lean` (about 140 lines, of which about 40 are the docstring).
+- Done (C19): definition `mertensLog` (M₁); theorems `mertensLog_sub_eq` (for 0 < x ≤ y,
+  M₁(y) − M₁(x) = M(x) log(y/x) + ∑_{x<n≤y} μ(n) log(y/n)), `abs_mertensLog_window_le` (the
+  window sum is at most log(y/x)(y − x + 1)) and `abs_mertens_le_mertensLog` (|M(x)| ≤
+  (|M₁(xe^h)| + |M₁(x)|)/h + x(e^h − 1) + 1 for x > 0, h > 0). Nothing needed weakening.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50889716141
+  (passed on the first attempt), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50890396670
+  (with the theorem names in the config, passed; 258 theorems audited, 39 of 55 items).
+- Next: C20 (Perron formula for M₁) is first in checklist order. Plan: f(u) = max(0, −log u) has
+  Mellin transform 1/s² for Re s > 0 (substitute u = e^(−v): ∫₀^∞ v e^(−sv) dv = 1/s² for
+  complex s; Mathlib's `Complex.integral_cpow_mul_exp_neg_mul_Ioi` only takes real r, so this
+  needs its own short proof), so Mathlib's `mellinInv_mellin_eq` (MellinInversion.lean) gives
+  (2π)⁻¹ ∫ y^(c+it)/(c+it)² dt = max(0, log y) for y > 0, c > 0. Then sum over n with
+  μ(n) n^(−s) (absolutely summable for c > 1, integrable majorant 1/|s|²), as C4/C9 do for b*,
+  and identify ∑ μ(n) n^(−s) = 1/ζ(s) with `LSeries_one_mul_Lseries_moebius` /
+  `LSeriesSummable_moebius_iff` (NumberTheory/LSeries/Dirichlet.lean). C21 will likely need its
+  own split (rectangle shift; bounds on the sides; the choice of T and the deduction).
+
 ## 2026-12-21 · C17 · Linear term at the cutoffs
 
 - Item: C17 was next in checklist order (dep C16 verified). Scheduled run (19:09 UTC). It started

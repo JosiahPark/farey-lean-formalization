@@ -432,6 +432,33 @@
       [
         "Vinogradov–Korobov bound",
         "Prove the unconditional estimate M(t) ≪ t exp(−c(log t)^(3/5)(log log t)^(−1/5)) cited in the proof of Theorem 3.1. It needs the Vinogradov–Korobov zero-free region for ζ and a Perron-formula argument; neither is in Mathlib.",
+        "C19 C20 C21 C22",
+        "Mertens"
+      ],
+      [
+        "Logarithmic smoothing",
+        "For real x let M₁(x) = ∑_{n≤x} μ(n) log(x/n). For 0 < x ≤ y, M₁(y) − M₁(x) = M(x) log(y/x) + ∑_{x<n≤y} μ(n) log(y/n), and the last sum is at most log(y/x)(y − x + 1) in absolute value. Hence |M(x)| ≤ (|M₁(xe^h)| + |M₁(x)|)/h + x(e^h − 1) + 1 for x > 0 and h > 0, which turns a bound for M₁ into one for M.",
+        "",
+        "Mertens",
+        "mertensLog_sub_eq",
+        "abs_mertensLog_window_le",
+        "abs_mertens_le_mertensLog"
+      ],
+      [
+        "Perron formula for M₁",
+        "For x > 0 and c > 1, M₁(x) = (2π)⁻¹ ∫ x^(c+it) / ((c+it)² ζ(c+it)) dt. Use the Mellin pair ∫₀¹ log(1/u) u^(s−1) du = 1/s² with Mathlib's Mellin inversion, so that (2π)⁻¹ ∫ y^(c+it)/(c+it)² dt = max(0, log y) for y > 0, and integrate ∑ μ(n) n^(−s) = 1/ζ(s) termwise.",
+        "C19",
+        "Mertens"
+      ],
+      [
+        "Mertens bound from a zero-free region",
+        "Take the statement of C22 as an explicit hypothesis. Shift the contour of C20 from Re s = 1 + 1/log x to the rectangle with left side Re s = 1 − c₀ λ(T)^(−2/3)(log λ(T))^(−1/3), |t| ≤ T, where the integrand is holomorphic (removable at s = 1). Bound the sides and the tails |t| > T, choose log T of order (log x)^(3/5)(log log x)^(−1/5), obtain |M₁(x)| ≪ x exp(−c₁(log x)^(3/5)(log log x)^(−1/5)), and deduce `VinogradovKorobovMertens` from C19 with h = exp(−(c₁/2)(log x)^(3/5)(log log x)^(−1/5)).",
+        "C17 C19 C20",
+        "Mertens"
+      ],
+      [
+        "Vinogradov–Korobov zero-free region",
+        "Prove the hypothesis of C21: with λ(t) = log(|t| + 3) there are c₀ > 0 and A₀ such that ζ(σ+it) ≠ 0 and |1/ζ(σ+it)| ≤ A₀ λ(t)^(2/3)(log λ(t))^(1/3) for all real t and σ ≥ 1 − c₀ λ(t)^(−2/3)(log λ(t))^(−1/3). This rests on the Vinogradov–Korobov exponential-sum estimates for ζ near Re s = 1 (Titchmarsh, Ch. VI), which Mathlib v4.35 does not have.",
         "",
         "Mertens"
       ]

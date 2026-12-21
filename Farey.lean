@@ -16,3 +16,4 @@ import Farey.Gaussian
 import Farey.Strip
 import Farey.Contour
 import Farey.MeanSquare
+import Farey.Mertens
