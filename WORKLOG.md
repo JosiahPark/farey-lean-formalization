@@ -3,6 +3,26 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · B11 · Generalized Dirichlet positivity (superseded, not landed)
+
+- Item: B11 was next in checklist order when this run started (03:15 UTC). While it ran, main
+  received af0cff2 (B5, B11 and B12 in `Farey/Landau.lean`, via Mathlib's `complexMGF` of a
+  positive measure: `sampled_singular_at_abscissa`, `sampled_abscissa_le_of_regular`) and a699ad3
+  (C1, C2 lemmas). This run's B11 therefore duplicates a verified item and was not merged.
+- What was built (kept on `claude/farey-work`, commit 2b2f6e2, appended to
+  `Farey/Positivity.lean`): `gdSeries w u s = ∑ wₙ e^(−s uₙ)` over ℕ with `gdAbscissa`
+  (Mathlib-style abscissa of absolute convergence), `hasDerivAt_gdSeries` and
+  `iteratedDeriv_gdSeries` (holomorphy and F⁽ᵐ⁾ = (−1)^m ∑ uₙ^m wₙ e^(−s uₙ) right of a point
+  of absolute convergence), `gdSeries_singular_at_abscissa` and `gdAbscissa_le_of_regular`.
+  All four built and audited with only propext, Classical.choice and Quot.sound:
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50721144388 (the first
+  run, 50720707287, failed because `Real.pow_div_factorial_le_exp` takes `x` explicitly) and
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50721541941 (with the
+  names in the config). If an explicit derivative formula for the sampled series is wanted
+  later (for example in D4), these can be cherry-picked from that commit.
+- Next: take the first ready item in checklist order from ROADMAP.md once the CI run for
+  a699ad3 has refreshed it (D3, E2, E5, F1 and F2 were ready; C1 was just added by a699ad3).
+
 ## 2026-12-21 · B9 · Mellin identity
 
 - Item: B9 · Mellin identity was next in checklist order (needs B7 and B8, both verified).
