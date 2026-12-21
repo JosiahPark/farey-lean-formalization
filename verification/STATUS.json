@@ -1320,7 +1320,7 @@
     ]
   },
   "mertensLog_sub_eq": {
-    "source": "Farey/Mertens.lean#L84",
+    "source": "Farey/Mertens.lean#L92",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1328,7 +1328,7 @@
     ]
   },
   "abs_mertensLog_window_le": {
-    "source": "Farey/Mertens.lean#L106",
+    "source": "Farey/Mertens.lean#L114",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1336,7 +1336,7 @@
     ]
   },
   "abs_mertens_le_mertensLog": {
-    "source": "Farey/Mertens.lean#L143",
+    "source": "Farey/Mertens.lean#L151",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1344,7 +1344,7 @@
     ]
   },
   "logCut_div": {
-    "source": "Farey/Mertens.lean#L189",
+    "source": "Farey/Mertens.lean#L197",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1352,7 +1352,7 @@
     ]
   },
   "mellin_logCut": {
-    "source": "Farey/Mertens.lean#L217",
+    "source": "Farey/Mertens.lean#L225",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1360,7 +1360,7 @@
     ]
   },
   "integrable_cpow_div_sq": {
-    "source": "Farey/Mertens.lean#L277",
+    "source": "Farey/Mertens.lean#L285",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1368,7 +1368,7 @@
     ]
   },
   "logCut_eq_contour": {
-    "source": "Farey/Mertens.lean#L311",
+    "source": "Farey/Mertens.lean#L319",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1376,7 +1376,7 @@
     ]
   },
   "max_log_eq_contour": {
-    "source": "Farey/Mertens.lean#L344",
+    "source": "Farey/Mertens.lean#L352",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1384,7 +1384,7 @@
     ]
   },
   "mertensLog_eq_contour": {
-    "source": "Farey/Mertens.lean#L378",
+    "source": "Farey/Mertens.lean#L386",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1392,7 +1392,7 @@
     ]
   },
   "norm_inv_zeta_le_of_one_lt_re": {
-    "source": "Farey/Mertens.lean#L463",
+    "source": "Farey/Mertens.lean#L471",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1400,14 +1400,6 @@
     ]
   },
   "perronKernel_eq": {
-    "source": "Farey/Mertens.lean#L486",
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ]
-  },
-  "differentiableAt_perronKernel": {
     "source": "Farey/Mertens.lean#L494",
     "axioms": [
       "Classical.choice",
@@ -1415,8 +1407,16 @@
       "propext"
     ]
   },
+  "differentiableAt_perronKernel": {
+    "source": "Farey/Mertens.lean#L502",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "norm_perron_truncation_le": {
-    "source": "Farey/Mertens.lean#L537",
+    "source": "Farey/Mertens.lean#L545",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1424,7 +1424,7 @@
     ]
   },
   "norm_perron_shift_le": {
-    "source": "Farey/Mertens.lean#L582",
+    "source": "Farey/Mertens.lean#L590",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1432,7 +1432,7 @@
     ]
   },
   "norm_perron_left_le": {
-    "source": "Farey/Mertens.lean#L630",
+    "source": "Farey/Mertens.lean#L638",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1440,7 +1440,7 @@
     ]
   },
   "abs_mertensLog_le_rectangle": {
-    "source": "Farey/Mertens.lean#L649",
+    "source": "Farey/Mertens.lean#L657",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1448,7 +1448,7 @@
     ]
   },
   "abs_mertensLog_le_of_perron_height": {
-    "source": "Farey/Mertens.lean#L679",
+    "source": "Farey/Mertens.lean#L687",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1456,7 +1456,47 @@
     ]
   },
   "abs_mertens_le_of_perron_height": {
-    "source": "Farey/Mertens.lean#L741",
+    "source": "Farey/Mertens.lean#L749",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "perronRectangle_of_region": {
+    "source": "Farey/Mertens.lean#L883",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_mertens_le_of_region": {
+    "source": "Farey/Mertens.lean#L1043",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinogradovKorobovMertens_of_region": {
+    "source": "Farey/Mertens.lean#L1088",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mertensDecay_of_region": {
+    "source": "Farey/Mertens.lean#L1122",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "reconstruction_of_region": {
+    "source": "Farey/Mertens.lean#L1127",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
