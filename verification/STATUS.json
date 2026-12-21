@@ -1287,6 +1287,30 @@
       "propext"
     ]
   },
+  "mertensLog_sub_eq": {
+    "source": "Farey/Mertens.lean#L55",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_mertensLog_window_le": {
+    "source": "Farey/Mertens.lean#L77",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_mertens_le_mertensLog": {
+    "source": "Farey/Mertens.lean#L114",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "mem_closedNodes": {
     "source": "Farey/Nodes.lean#L18",
     "axioms": [

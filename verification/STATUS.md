@@ -1,8 +1,8 @@
 # Lean verification report
 
-**255 public theorems audited** across 18 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**258 public theorems audited** across 19 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**38 of 51 work items verified** · 5 ready · 8 waiting · [Checklist](../ROADMAP.md)
+**39 of 55 work items verified** · 6 ready · 10 waiting · [Checklist](../ROADMAP.md)
 
 **5 of 17 paper results verified** · 8 partial · 4 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -20,6 +20,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Landau.lean](../Farey/Landau.lean) | 6 |
 | [MeanSquare.lean](../Farey/MeanSquare.lean) | 15 |
 | [Mellin.lean](../Farey/Mellin.lean) | 27 |
+| [Mertens.lean](../Farey/Mertens.lean) | 3 |
 | [Nodes.lean](../Farey/Nodes.lean) | 11 |
 | [Parseval.lean](../Farey/Parseval.lean) | 18 |
 | [Poles.lean](../Farey/Poles.lean) | 9 |
@@ -196,6 +197,9 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.mellinConvergent_signedV](../Farey/Mellin.lean#L601) | Classical.choice, Quot.sound, propext |
 | [Farey.mellin_signedV](../Farey/Mellin.lean#L742) | Classical.choice, Quot.sound, propext |
 | [Farey.integral_signedV_mul_cpow](../Farey/Mellin.lean#L762) | Classical.choice, Quot.sound, propext |
+| [Farey.mertensLog_sub_eq](../Farey/Mertens.lean#L55) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_mertensLog_window_le](../Farey/Mertens.lean#L77) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_mertens_le_mertensLog](../Farey/Mertens.lean#L114) | Classical.choice, Quot.sound, propext |
 | [Farey.mem_closedNodes](../Farey/Nodes.lean#L18) | Classical.choice, Quot.sound, propext |
 | [Farey.mem_positiveNodes](../Farey/Nodes.lean#L43) | Classical.choice, Quot.sound, propext |
 | [Farey.closedNodes_reflection](../Farey/Nodes.lean#L52) | Classical.choice, Quot.sound, propext |
