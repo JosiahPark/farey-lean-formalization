@@ -3,6 +3,9 @@ import Mathlib.Analysis.MellinTransform
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.NumberTheory.LSeries.Dirichlet
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Function.Floor
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # B7 · The cutoff `b` and its Mellin transform `W(s)/s`
@@ -30,11 +33,12 @@ Proved here, with `cutoffB` for `b` and `multiplierW` for `W`:
 * `norm_multiplierW_le`: `‖W(s)‖ ≤ 1` for `Re s ≥ 0` (used on the line `Re s = 1/2` in the
   proof of Theorem 3.1).
 
-The last section (item B8) proves that the Dirichlet series of `f = μ * (1/j)` (`fareyf`,
-Lemma 2.1) converges absolutely for `Re s > 1` and equals `ζ(s+1)/ζ(s)` there.
+The section on item B8 proves that the Dirichlet series of `f = μ * (1/j)` (`fareyf`,
+Lemma 2.1) converges absolutely for `Re s > 1` and equals `ζ(s+1)/ζ(s)` there. The last section
+(item B9) defines the signed sum `V` and proves the Mellin identity (2.3) for `Re s > 1`.
 
-Not proved here: the signed sum `V`, the Mellin identity (2.3) for `V`, and the statement about
-poles at zeta zeros. These are the items B9 and B4 of the roadmap.
+Not proved here: the statement about poles at zeta zeros, which needs the continuation of
+`ζ(s+1)/ζ(s)` to `Re s ≤ 1`. This is item B4 of the roadmap.
 -/
 
 namespace Farey
@@ -395,6 +399,375 @@ theorem summable_norm_fareyf_div_cpow {s : ℂ} (hs : 1 < s.re) :
   (hasSum_fareyf_div_cpow hs).summable.norm
 
 end DirichletSeries
+
+/-! ### B9 · The signed sum `V` and the Mellin identity (2.3)
+
+arXiv:2612.25953v1, Section 2: for `X > 0`,
+
+  `V(X) = ∑_{j ≥ 1} f(j) b(j/X) = ∫₁² F(X/t) dt`,
+
+with `f = fareyf`, `F = fareyF` (real arguments floored, `F(x) = F(⌊x⌋)`) and `b = cutoffB`.
+Since `b(j/X) = 0` for `j ≥ X`, the sum is finite; `signedV X` is defined as the sum over
+`1 ≤ j ≤ ⌊X⌋`.
+
+Proved here:
+
+* `hasSum_signedV`: for `X > 0`, `∑_{j ≥ 0} f(j) b(j/X)` has sum `V(X)` (all terms with `j = 0`
+  or `j > ⌊X⌋` vanish);
+* `signedV_eq_integral`: `V(X) = ∫₁² F(⌊X/t⌋) dt` for every real `X`;
+* `signedV_eq_zero`: `V(X) = 0` for `X < 1`; `abs_signedV_le`: `|V(X)| ≤ X` for `X ≥ 0`;
+* `measurable_cutoffB`, `mellinConvergent_cutoffB` (`∫₀^∞ b(v) v^{s-1} dv` converges absolutely
+  for `Re s > 0`), `measurable_signedV`;
+* `mellinConvergent_signedV`: for `Re s > 1` the integral `∫₀^∞ V(X) X^{-s-1} dX` converges
+  absolutely (Mathlib's `MellinConvergent` at `-s`);
+* `mellin_signedV`, `integral_signedV_mul_cpow`: equation (2.3),
+  `∫₀^∞ V(X) X^{-s-1} dX = W(s) ζ(s+1) / (s ζ(s))` for `Re s > 1`.
+
+The proof of (2.3) integrates termwise: `∫₀^∞ b(j/X) X^{-s-1} dX = j^{-s} W(s)/s` by the
+substitutions `X ↦ 1/X` and `X ↦ jX` in `mellin_cutoffB`, and the interchange of sum and
+integral is justified by the absolute convergence `∑ |f(j)| j^{-Re s} < ∞` of item B8
+(`hasSum_integral_of_summable_integral_norm`). Nothing is claimed here for `Re s ≤ 1`: the
+continuation of the right side and its poles at zeta zeros are item B4.
+-/
+
+section SignedSum
+
+/-- The signed sum `V(X) = ∑_{j ≥ 1} f(j) b(j/X)` of arXiv:2612.25953v1, Section 2. As
+`b(j/X) = 0` for `j ≥ X`, only `1 ≤ j ≤ ⌊X⌋` contribute. -/
+def signedV (X : ℝ) : ℝ := ∑ j ∈ Finset.Icc 1 ⌊X⌋₊, fareyf j * cutoffB ((j : ℝ) / X)
+
+private lemma fareyf_zero : fareyf 0 = 0 := by simp [fareyf]
+
+/-- B9. For `X > 0` the full series `∑_{j ≥ 0} f(j) b(j/X)` has sum `V(X)`. -/
+theorem hasSum_signedV {X : ℝ} (hX : 0 < X) :
+    HasSum (fun j : ℕ => fareyf j * cutoffB ((j : ℝ) / X)) (signedV X) := by
+  unfold signedV
+  refine hasSum_sum_of_ne_finset_zero fun j hj => ?_
+  simp only [Finset.mem_Icc, not_and_or, not_le] at hj
+  rcases hj with hj | hj
+  · obtain rfl : j = 0 := by omega
+    rw [fareyf_zero, zero_mul]
+  · have hXj : X < (j : ℝ) := Nat.lt_of_floor_lt hj
+    rw [cutoffB_eq_zero ((one_le_div hX).mpr hXj.le), mul_zero]
+
+/-- B9. `V(X) = 0` for `X < 1`. -/
+theorem signedV_eq_zero {X : ℝ} (hX : X < 1) : signedV X = 0 := by
+  rw [signedV, Nat.floor_eq_zero.mpr hX, Finset.Icc_eq_empty_of_lt Nat.zero_lt_one,
+    Finset.sum_empty]
+
+/-- B9. `|V(X)| ≤ X` for `X ≥ 0`, from `|f| ≤ 1` and `0 ≤ b ≤ 1`. -/
+theorem abs_signedV_le {X : ℝ} (hX : 0 ≤ X) : |signedV X| ≤ X := by
+  unfold signedV
+  calc |∑ j ∈ Finset.Icc 1 ⌊X⌋₊, fareyf j * cutoffB ((j : ℝ) / X)|
+      ≤ ∑ j ∈ Finset.Icc 1 ⌊X⌋₊, |fareyf j * cutoffB ((j : ℝ) / X)| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ j ∈ Finset.Icc 1 ⌊X⌋₊, (1 : ℝ) := by
+        refine Finset.sum_le_sum fun j hj => ?_
+        have hj0 : 0 < j := by
+          have := (Finset.mem_Icc.mp hj).1
+          omega
+        rw [abs_mul, abs_of_nonneg (cutoffB_nonneg _)]
+        exact (mul_le_mul (abs_fareyf_le hj0) (cutoffB_le_one _) (cutoffB_nonneg _)
+          zero_le_one).trans_eq (one_mul 1)
+    _ = (⌊X⌋₊ : ℝ) := by simp
+    _ ≤ X := Nat.floor_le hX
+
+/-- For `X > 0` and `t ≥ 1`, `F(⌊X/t⌋) = ∑_{1 ≤ j ≤ ⌊X⌋} f(j) 1_{t (j/X) ≤ 1}`. -/
+private lemma fareyF_floor_div {X t : ℝ} (hX : 0 < X) (ht : 1 ≤ t) :
+    fareyF ⌊X / t⌋₊ = ∑ j ∈ Finset.Icc 1 ⌊X⌋₊,
+      fareyf j * (if t * ((j : ℝ) / X) ≤ 1 then (1 : ℝ) else 0) := by
+  have ht0 : 0 < t := by linarith
+  have key : ∀ j : ℕ, t * ((j : ℝ) / X) ≤ 1 ↔ j ≤ ⌊X / t⌋₊ := by
+    intro j
+    rw [Nat.le_floor_iff (div_nonneg hX.le ht0.le), le_div_iff₀ ht0, ← mul_div_assoc,
+      div_le_one hX, mul_comm t]
+  have hsub : Finset.Icc 1 ⌊X / t⌋₊ ⊆ Finset.Icc 1 ⌊X⌋₊ :=
+    Finset.Icc_subset_Icc le_rfl (Nat.floor_le_floor (div_le_self hX.le ht))
+  rw [fareyF_eq_sum]
+  calc ∑ j ∈ Finset.Icc 1 ⌊X / t⌋₊, fareyf j
+      = ∑ j ∈ Finset.Icc 1 ⌊X / t⌋₊,
+          fareyf j * (if t * ((j : ℝ) / X) ≤ 1 then (1 : ℝ) else 0) := by
+        refine Finset.sum_congr rfl fun j hj => ?_
+        rw [ite_eq_left ((key j).2 (Finset.mem_Icc.mp hj).2), mul_one]
+    _ = ∑ j ∈ Finset.Icc 1 ⌊X⌋₊,
+          fareyf j * (if t * ((j : ℝ) / X) ≤ 1 then (1 : ℝ) else 0) := by
+        refine Finset.sum_subset hsub fun j hj hj' => ?_
+        have hj1 : 1 ≤ j := (Finset.mem_Icc.mp hj).1
+        have hjt : ¬ j ≤ ⌊X / t⌋₊ := fun h => hj' (Finset.mem_Icc.mpr ⟨hj1, h⟩)
+        rw [ite_eq_right (mt (key j).1 hjt), mul_zero]
+
+private lemma intervalIntegrable_cutoff_integrand (v : ℝ) :
+    IntervalIntegrable (fun t : ℝ => if t * v ≤ 1 then (1 : ℝ) else 0) volume 1 2 := by
+  refine (intervalIntegrable_const (c := (1 : ℝ))).mono_fun ?_ ?_
+  · exact (Measurable.ite (measurableSet_le (measurable_id.mul_const v) measurable_const)
+      measurable_const measurable_const).aestronglyMeasurable
+  · refine Filter.Eventually.of_forall fun t => ?_
+    by_cases h : t * v ≤ 1 <;> simp [h]
+
+/-- B9. `V(X) = ∫₁² F(X/t) dt` with `F(x) = F(⌊x⌋)`, for every real `X` (both sides vanish for
+`X ≤ 0`). -/
+theorem signedV_eq_integral (X : ℝ) :
+    signedV X = ∫ t in (1 : ℝ)..2, fareyF ⌊X / t⌋₊ := by
+  rcases le_or_gt X 0 with hX | hX
+  · have h0 : Set.EqOn (fun t : ℝ => fareyF ⌊X / t⌋₊) (fun _ => 0) (Set.uIcc 1 2) := by
+      intro t ht
+      rw [Set.uIcc_of_le one_le_two] at ht
+      have hXt : X / t < 1 := by
+        have : X / t ≤ 0 := div_nonpos_of_nonpos_of_nonneg hX (by linarith [ht.1])
+        linarith
+      show fareyF ⌊X / t⌋₊ = 0
+      rw [Nat.floor_eq_zero.mpr hXt, fareyF, Finset.Icc_eq_empty_of_lt Nat.zero_lt_one,
+        Finset.sum_empty]
+    have hX1 : X < 1 := by linarith
+    rw [intervalIntegral.integral_congr h0, intervalIntegral.integral_zero, signedV_eq_zero hX1]
+  · have h1 : Set.EqOn (fun t : ℝ => fareyF ⌊X / t⌋₊)
+        (fun t : ℝ => ∑ j ∈ Finset.Icc 1 ⌊X⌋₊,
+          fareyf j * (if t * ((j : ℝ) / X) ≤ 1 then (1 : ℝ) else 0)) (Set.uIcc 1 2) := by
+      intro t ht
+      rw [Set.uIcc_of_le one_le_two] at ht
+      exact fareyF_floor_div hX ht.1
+    rw [intervalIntegral.integral_congr h1, intervalIntegral.integral_finsetSum]
+    · unfold signedV
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [intervalIntegral.integral_const_mul]
+      rfl
+    · intro j _
+      exact (intervalIntegrable_cutoff_integrand ((j : ℝ) / X)).const_mul (fareyf j)
+
+/-! #### Measurability and absolute convergence -/
+
+private lemma cutoffB_eq_ite (v : ℝ) :
+    cutoffB v = if v ≤ 1 / 2 then 1 else if v ≤ 1 then v⁻¹ - 1 else 0 := by
+  split_ifs with h1 h2
+  · exact cutoffB_eq_one h1
+  · exact cutoffB_eq_of_mem (not_le.mp h1).le h2
+  · exact cutoffB_eq_zero (not_le.mp h2).le
+
+/-- B9. `b` is measurable. -/
+theorem measurable_cutoffB : Measurable cutoffB := by
+  have h : cutoffB = fun v : ℝ => if v ≤ 1 / 2 then 1 else if v ≤ 1 then v⁻¹ - 1 else 0 :=
+    funext cutoffB_eq_ite
+  rw [h]
+  exact Measurable.ite (measurableSet_le measurable_id measurable_const) measurable_const
+    (Measurable.ite (measurableSet_le measurable_id measurable_const)
+      (measurable_inv.sub_const 1) measurable_const)
+
+/-- B9. The Mellin integral `∫₀^∞ b(v) v^{s-1} dv` converges absolutely for `Re s > 0`. -/
+theorem mellinConvergent_cutoffB {s : ℂ} (hs : 0 < s.re) :
+    MellinConvergent (fun v : ℝ => (cutoffB v : ℂ)) s := by
+  have hg : Integrable (Set.indicator (Set.Ioc (0 : ℝ) 1) fun v : ℝ => v ^ (s.re - 1))
+      (volume.restrict (Set.Ioi (0 : ℝ))) := by
+    have h := intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := 1) (r := s.re - 1)
+      (by linarith)
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one] at h
+    exact (h.integrable_indicator measurableSet_Ioc).restrict
+  show Integrable (fun v : ℝ => (v : ℂ) ^ (s - 1) • (cutoffB v : ℂ))
+    (volume.restrict (Set.Ioi (0 : ℝ)))
+  refine hg.mono' ?_ ?_
+  · exact ((Complex.measurable_ofReal.pow_const (s - 1)).smul
+      (Complex.measurable_ofReal.comp measurable_cutoffB)).aestronglyMeasurable
+  · rw [ae_restrict_iff' measurableSet_Ioi]
+    refine Filter.Eventually.of_forall fun v hv => ?_
+    have hv' : 0 < v := hv
+    show ‖(v : ℂ) ^ (s - 1) • (cutoffB v : ℂ)‖ ≤
+      Set.indicator (Set.Ioc (0 : ℝ) 1) (fun v : ℝ => v ^ (s.re - 1)) v
+    rw [norm_smul, Complex.norm_cpow_eq_rpow_re_of_pos hv', Complex.sub_re, Complex.one_re,
+      Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (cutoffB_nonneg v)]
+    by_cases h1 : v ≤ 1
+    · rw [Set.indicator_of_mem (show v ∈ Set.Ioc (0 : ℝ) 1 from ⟨hv', h1⟩)]
+      exact mul_le_of_le_one_right (Real.rpow_nonneg hv'.le _) (cutoffB_le_one v)
+    · rw [cutoffB_eq_zero (not_le.mp h1).le, mul_zero]
+      exact Set.indicator_nonneg (fun x hx => Real.rpow_nonneg hx.1.le _) _
+
+/-- B9. `V` is measurable. -/
+theorem measurable_signedV : Measurable signedV := by
+  have hN : ∀ N : ℕ, Measurable fun X : ℝ =>
+      ∑ j ∈ Finset.Icc 1 N, fareyf j * cutoffB ((j : ℝ) / X) := fun N =>
+    Finset.measurable_sum _ fun j _ =>
+      measurable_const.mul (measurable_cutoffB.comp (measurable_const.div measurable_id))
+  have h : Measurable fun p : ℝ × ℕ =>
+      ∑ j ∈ Finset.Icc 1 p.2, fareyf j * cutoffB ((j : ℝ) / p.1) :=
+    measurable_from_prod_countable_left hN
+  have hfl : Measurable fun X : ℝ => (X, ⌊X⌋₊) := measurable_id.prodMk Nat.measurable_floor
+  have e : signedV = (fun p : ℝ × ℕ =>
+      ∑ j ∈ Finset.Icc 1 p.2, fareyf j * cutoffB ((j : ℝ) / p.1)) ∘ fun X : ℝ => (X, ⌊X⌋₊) := by
+    funext X
+    simp only [signedV, Function.comp_apply]
+  rw [e]
+  exact h.comp hfl
+
+/-- B9. For `Re s > 1` the integral `∫₀^∞ V(X) X^{-s-1} dX` converges absolutely: `V = 0` on
+`(0, 1)` and `|V(X) X^{-s-1}| ≤ X^{-Re s}`. -/
+theorem mellinConvergent_signedV {s : ℂ} (hs : 1 < s.re) :
+    MellinConvergent (fun X : ℝ => (signedV X : ℂ)) (-s) := by
+  have hg : IntegrableOn (fun X : ℝ => X ^ (-s.re)) (Set.Ioi (1 / 2 : ℝ)) :=
+    integrableOn_Ioi_rpow_of_lt (by linarith) (by norm_num)
+  have hg' : Integrable (Set.indicator (Set.Ioi (1 / 2 : ℝ)) fun X : ℝ => X ^ (-s.re))
+      (volume.restrict (Set.Ioi (0 : ℝ))) :=
+    ((integrable_indicator_iff measurableSet_Ioi).mpr hg).restrict
+  show Integrable (fun X : ℝ => (X : ℂ) ^ (-s - 1) • (signedV X : ℂ))
+    (volume.restrict (Set.Ioi (0 : ℝ)))
+  refine hg'.mono' ?_ ?_
+  · exact ((Complex.measurable_ofReal.pow_const (-s - 1)).smul
+      (Complex.measurable_ofReal.comp measurable_signedV)).aestronglyMeasurable
+  · rw [ae_restrict_iff' measurableSet_Ioi]
+    refine Filter.Eventually.of_forall fun X hX => ?_
+    have hX' : 0 < X := hX
+    show ‖(X : ℂ) ^ (-s - 1) • (signedV X : ℂ)‖ ≤
+      Set.indicator (Set.Ioi (1 / 2 : ℝ)) (fun X : ℝ => X ^ (-s.re)) X
+    rw [norm_smul, Complex.norm_cpow_eq_rpow_re_of_pos hX', Complex.norm_real, Real.norm_eq_abs,
+      Complex.sub_re, Complex.neg_re, Complex.one_re]
+    by_cases h1 : 1 / 2 < X
+    · rw [Set.indicator_of_mem (show X ∈ Set.Ioi (1 / 2 : ℝ) from h1)]
+      calc X ^ (-s.re - 1) * |signedV X| ≤ X ^ (-s.re - 1) * X :=
+            mul_le_mul_of_nonneg_left (abs_signedV_le hX'.le) (Real.rpow_nonneg hX'.le _)
+        _ = X ^ (-s.re) := by rw [← Real.rpow_add_one hX'.ne', sub_add_cancel]
+    · have hX1 : X < 1 := by linarith [not_lt.mp h1]
+      rw [signedV_eq_zero hX1, abs_zero, mul_zero]
+      exact Set.indicator_nonneg
+        (fun x (hx : 1 / 2 < x) => Real.rpow_nonneg (by linarith) _) _
+
+/-! #### Termwise Mellin transforms -/
+
+private lemma mellinConvergent_cutoffB_div {s : ℂ} (hs : 0 < s.re) {a : ℝ} (ha : 0 < a) :
+    MellinConvergent (fun X : ℝ => (cutoffB (a / X) : ℂ)) (-s) := by
+  have h0 : MellinConvergent (fun u : ℝ => (cutoffB (a * u) : ℂ)) s :=
+    (MellinConvergent.comp_mul_left (f := fun v : ℝ => (cutoffB v : ℂ)) ha).mpr
+      (mellinConvergent_cutoffB hs)
+  have h1 := (MellinConvergent.comp_rpow (f := fun u : ℝ => (cutoffB (a * u) : ℂ))
+    (s := -s) (a := -1) (by norm_num)).mpr (by
+      rw [Complex.ofReal_neg, Complex.ofReal_one, div_neg, div_one, neg_neg]
+      exact h0)
+  simp only [Real.rpow_neg_one, ← div_eq_mul_inv] at h1
+  exact h1
+
+/-- `∫₀^∞ b(a/X) X^{-s-1} dX = a^{-s} W(s)/s` for `a > 0` and `Re s > 0`. -/
+private lemma mellin_cutoffB_div {s : ℂ} (hs : 0 < s.re) {a : ℝ} (ha : 0 < a) :
+    mellin (fun X : ℝ => (cutoffB (a / X) : ℂ)) (-s) = (a : ℂ) ^ (-s) * (multiplierW s / s) := by
+  have h := mellin_comp_inv (fun u : ℝ => (cutoffB (a * u) : ℂ)) (-s)
+  simp only [neg_neg, ← div_eq_mul_inv] at h
+  rw [h, mellin_comp_mul_left (fun v : ℝ => (cutoffB v : ℂ)) s ha, mellin_cutoffB hs,
+    smul_eq_mul]
+
+/-- `∫₀^∞ |b(a/X) X^{-s-1}| dX = ‖a^{-σ} W(σ)/σ‖` with `σ = Re s`. -/
+private lemma integral_norm_cutoff_div {s : ℂ} (hs : 0 < s.re) {a : ℝ} (ha : 0 < a) :
+    ∫ X in Set.Ioi (0 : ℝ), ‖(X : ℂ) ^ (-s - 1) • (cutoffB (a / X) : ℂ)‖ =
+      ‖(a : ℂ) ^ (-(s.re : ℂ)) * (multiplierW s.re / s.re)‖ := by
+  have hσ : 0 < (s.re : ℂ).re := by rwa [Complex.ofReal_re]
+  rw [← mellin_cutoffB_div hσ ha]
+  have h1 : Set.EqOn (fun X : ℝ => ‖(X : ℂ) ^ (-s - 1) • (cutoffB (a / X) : ℂ)‖)
+      (fun X : ℝ => X ^ (-s.re - 1) * cutoffB (a / X)) (Set.Ioi 0) := by
+    intro X hX
+    have hX' : 0 < X := hX
+    show ‖(X : ℂ) ^ (-s - 1) • (cutoffB (a / X) : ℂ)‖ = X ^ (-s.re - 1) * cutoffB (a / X)
+    rw [norm_smul, Complex.norm_cpow_eq_rpow_re_of_pos hX', Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (cutoffB_nonneg _), Complex.sub_re, Complex.neg_re, Complex.one_re]
+  have h2 : Set.EqOn (fun X : ℝ => (X : ℂ) ^ (-(s.re : ℂ) - 1) • (cutoffB (a / X) : ℂ))
+      (fun X : ℝ => ((X ^ (-s.re - 1) * cutoffB (a / X) : ℝ) : ℂ)) (Set.Ioi 0) := by
+    intro X hX
+    have hX' : 0 < X := hX
+    simp only [smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_cpow hX'.le, Complex.ofReal_sub,
+      Complex.ofReal_neg, Complex.ofReal_one]
+  rw [setIntegral_congr_fun measurableSet_Ioi h1, mellin,
+    setIntegral_congr_fun measurableSet_Ioi h2, integral_complex_ofReal, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg]
+  exact setIntegral_nonneg measurableSet_Ioi fun X hX =>
+    mul_nonneg (Real.rpow_nonneg (le_of_lt hX) _) (cutoffB_nonneg _)
+
+/-- The `j`-th term `f(j) X^{-s-1} b(j/X)` of the Mellin integrand of `V`. -/
+private def vTerm (s : ℂ) (j : ℕ) (X : ℝ) : ℂ :=
+  (fareyf j : ℂ) * ((X : ℂ) ^ (-s - 1) • (cutoffB ((j : ℝ) / X) : ℂ))
+
+private lemma vTerm_zero (s : ℂ) : vTerm s 0 = fun _ => 0 := by
+  funext X
+  simp [vTerm, fareyf_zero]
+
+private lemma integrable_vTerm {s : ℂ} (hs : 0 < s.re) (j : ℕ) :
+    Integrable (vTerm s j) (volume.restrict (Set.Ioi (0 : ℝ))) := by
+  rcases Nat.eq_zero_or_pos j with rfl | hj
+  · rw [vTerm_zero]
+    exact integrable_zero _ _ _
+  · exact Integrable.const_mul (mellinConvergent_cutoffB_div hs (Nat.cast_pos.mpr hj))
+      (fareyf j : ℂ)
+
+private lemma integral_vTerm {s : ℂ} (hs : 0 < s.re) (j : ℕ) :
+    ∫ X in Set.Ioi (0 : ℝ), vTerm s j X = (fareyf j : ℂ) / (j : ℂ) ^ s * (multiplierW s / s) := by
+  rcases Nat.eq_zero_or_pos j with rfl | hj
+  · rw [vTerm_zero]
+    simp [fareyf_zero]
+  · have hj' : (0 : ℝ) < j := Nat.cast_pos.mpr hj
+    have h : ∫ X in Set.Ioi (0 : ℝ), vTerm s j X =
+        (fareyf j : ℂ) * mellin (fun X : ℝ => (cutoffB ((j : ℝ) / X) : ℂ)) (-s) := by
+      simp only [vTerm, mellin]
+      exact integral_const_mul _ _
+    rw [h, mellin_cutoffB_div hs hj', Complex.ofReal_natCast, Complex.cpow_neg]
+    ring
+
+private lemma integral_norm_vTerm {s : ℂ} (hs : 0 < s.re) (j : ℕ) :
+    ∫ X in Set.Ioi (0 : ℝ), ‖vTerm s j X‖ =
+      ‖(fareyf j : ℂ) / (j : ℂ) ^ s‖ * ‖multiplierW s.re / s.re‖ := by
+  rcases Nat.eq_zero_or_pos j with rfl | hj
+  · rw [vTerm_zero]
+    simp [fareyf_zero]
+  · have hj' : (0 : ℝ) < j := Nat.cast_pos.mpr hj
+    have h : ∫ X in Set.Ioi (0 : ℝ), ‖vTerm s j X‖ = ‖(fareyf j : ℂ)‖ *
+        ∫ X in Set.Ioi (0 : ℝ), ‖(X : ℂ) ^ (-s - 1) • (cutoffB ((j : ℝ) / X) : ℂ)‖ := by
+      simp only [vTerm, norm_mul]
+      exact integral_const_mul _ _
+    rw [h, integral_norm_cutoff_div hs hj']
+    simp only [norm_mul, norm_div, Complex.ofReal_natCast, Complex.norm_natCast_cpow_of_pos hj,
+      Complex.neg_re, Complex.ofReal_re]
+    rw [Real.rpow_neg hj'.le]
+    ring
+
+private lemma summable_integral_norm_vTerm {s : ℂ} (hs : 1 < s.re) :
+    Summable fun j : ℕ => ∫ X in Set.Ioi (0 : ℝ), ‖vTerm s j X‖ :=
+  ((summable_norm_fareyf_div_cpow hs).mul_right ‖multiplierW s.re / s.re‖).congr
+    fun j => (integral_norm_vTerm (by linarith) j).symm
+
+private lemma hasSum_vTerm (s : ℂ) {X : ℝ} (hX : 0 < X) :
+    HasSum (fun j : ℕ => vTerm s j X) ((X : ℂ) ^ (-s - 1) • (signedV X : ℂ)) := by
+  have h := (Complex.hasSum_ofReal.mpr (hasSum_signedV hX)).mul_left ((X : ℂ) ^ (-s - 1))
+  have e : (fun j : ℕ => vTerm s j X) =
+      fun j : ℕ => (X : ℂ) ^ (-s - 1) * ((fareyf j * cutoffB ((j : ℝ) / X) : ℝ) : ℂ) := by
+    funext j
+    simp only [vTerm, smul_eq_mul, Complex.ofReal_mul]
+    ring
+  rw [e, smul_eq_mul]
+  exact h
+
+/-- B9, equation (2.3) in Mathlib's `mellin` form: for `Re s > 1`,
+`∫₀^∞ X^{-s-1} V(X) dX = W(s) ζ(s+1) / (s ζ(s))`. The integral converges absolutely
+(`mellinConvergent_signedV`). -/
+theorem mellin_signedV {s : ℂ} (hs : 1 < s.re) :
+    mellin (fun X : ℝ => (signedV X : ℂ)) (-s) =
+      multiplierW s * riemannZeta (s + 1) / (s * riemannZeta s) := by
+  have hs0 : 0 < s.re := by linarith
+  have hsum := hasSum_integral_of_summable_integral_norm
+    (μ := volume.restrict (Set.Ioi (0 : ℝ))) (integrable_vTerm hs0)
+    (summable_integral_norm_vTerm hs)
+  have hint : ∫ X in Set.Ioi (0 : ℝ), ∑' j : ℕ, vTerm s j X =
+      mellin (fun X : ℝ => (signedV X : ℂ)) (-s) := by
+    rw [mellin]
+    exact setIntegral_congr_fun measurableSet_Ioi fun X hX => (hasSum_vTerm s hX).tsum_eq
+  have hfun : (fun j : ℕ => ∫ X in Set.Ioi (0 : ℝ), vTerm s j X) =
+      fun j : ℕ => (fareyf j : ℂ) / (j : ℂ) ^ s * (multiplierW s / s) :=
+    funext (integral_vTerm hs0)
+  rw [hint, hfun] at hsum
+  rw [hsum.unique ((hasSum_fareyf_div_cpow hs).mul_right (multiplierW s / s))]
+  ring
+
+/-- B9, equation (2.3) as written in the paper: for `Re s > 1`,
+`∫₀^∞ V(X) X^{-s-1} dX = W(s) ζ(s+1) / (s ζ(s))`. -/
+theorem integral_signedV_mul_cpow {s : ℂ} (hs : 1 < s.re) :
+    ∫ X in Set.Ioi (0 : ℝ), (signedV X : ℂ) * (X : ℂ) ^ (-s - 1) =
+      multiplierW s * riemannZeta (s + 1) / (s * riemannZeta s) := by
+  rw [← mellin_signedV hs, mellin]
+  congr 1
+  funext X
+  rw [smul_eq_mul, mul_comm]
+
+end SignedSum
 
 end
 end Farey

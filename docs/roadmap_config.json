@@ -171,7 +171,17 @@
         "Mellin identity",
         "Equation (2.3). V(X) = ∑ f(j) b(j/X) = ∫₁² F(X/t) dt vanishes for X < 1 and satisfies |V(X)| ≤ X; for Re s > 1, ∫₀^∞ V(X) X^(−s−1) dX = W(s)ζ(s+1)/(sζ(s)).",
         "B7 B8",
-        "Mellin"
+        "Mellin",
+        "hasSum_signedV",
+        "signedV_eq_integral",
+        "signedV_eq_zero",
+        "abs_signedV_le",
+        "measurable_cutoffB",
+        "mellinConvergent_cutoffB",
+        "measurable_signedV",
+        "mellinConvergent_signedV",
+        "mellin_signedV",
+        "integral_signedV_mul_cpow"
       ],
       [
         "Dirichlet series positivity",

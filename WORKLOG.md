@@ -3,6 +3,39 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · B9 · Mellin identity
+
+- Item: B9 · Mellin identity was next in checklist order (needs B7 and B8, both verified).
+- Done: appended to `Farey/Mellin.lean` (new imports: `ImproperIntegrals`,
+  `MeasureTheory.Function.Floor`, `Integral.DominatedConvergence`). New definition `signedV`
+  (V(X) = ∑_{1 ≤ j ≤ ⌊X⌋} f(j) b(j/X)) and theorems `hasSum_signedV` (for X > 0 this is the full
+  series ∑_{j ≥ 1} f(j) b(j/X)), `signedV_eq_integral` (V(X) = ∫₁² F(⌊X/t⌋) dt for every real X),
+  `signedV_eq_zero` (X < 1), `abs_signedV_le` (|V(X)| ≤ X for X ≥ 0), `measurable_cutoffB`,
+  `mellinConvergent_cutoffB` (Re s > 0), `measurable_signedV`, `mellinConvergent_signedV`
+  (absolute convergence of ∫₀^∞ V(X) X^(−s−1) dX for Re s > 1), `mellin_signedV` and
+  `integral_signedV_mul_cpow` (equation (2.3): the integral equals W(s)ζ(s+1)/(sζ(s)) for
+  Re s > 1). Proof: termwise, ∫₀^∞ b(j/X) X^(−s−1) dX = j^(−s) W(s)/s from `mellin_cutoffB` with
+  `mellin_comp_inv` and `mellin_comp_mul_left`; the interchange uses
+  `hasSum_integral_of_summable_integral_norm`, with the norm integrals computed exactly at the
+  real point Re s and summed by `summable_norm_fareyf_div_cpow` (B8). Nothing in the paper needed
+  weakening; nothing is claimed for Re s ≤ 1.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50707630190
+  (first build, failed: a `whnf` timeout when unifying `signedV` with a composite function in
+  `measurable_signedV`, fixed by an explicit `funext`/`simp only` equation; `integral_ofReal` does
+  not match `Complex.ofReal`, use `integral_complex_ofReal`; the lemma is
+  `Complex.norm_natCast_cpow_of_pos`), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50708240856
+  (passed) and https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50708663829
+  (with the theorem names in the config, passed).
+- Next: B4 · Signed transform is first in checklist order. It asks for the poles of
+  W(s)ζ(s+1)/(sζ(s)) at zeta zeros in 0 < Re s < 1, i.e. the meromorphic continuation of (2.3)
+  past Re s = 1, which needs Mathlib's `riemannZeta` (differentiable away from 1,
+  `riemannZeta_ne_zero_of_one_le_re`) and the order of a zero. A reasonable split: (i) W(s)/s is
+  holomorphic on Re s > 0 and nonzero at every zeta zero ρ with 0 < Re ρ < 1 (`re_eq_one_of_multiplierW_eq_zero`
+  covers W; s ≠ 0), and ζ(ρ+1) ≠ 0 since Re(ρ+1) > 1; (ii) the right side is meromorphic on
+  Re s > 0 with a pole at ρ of the same order as the zero of ζ (use `meromorphicOrderAt`); (iii)
+  the statement in the form used by Theorem 4.3: if V(X) ≤ C X^θ then ζ has no zero with
+  Re ρ > θ, which also needs B12. If over ~250 lines, split B4 accordingly.
+
 ## 2026-12-21 · B8 · Dirichlet series
 
 - Item: B8 · Dirichlet series was next in checklist order (needs only B3).
