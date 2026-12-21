@@ -1,5 +1,7 @@
 import Farey.Mellin
 import Farey.Strip
+import Farey.Poles
+import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -40,8 +42,9 @@ Together these give the paper's statement for the new line: the normalized line 
 I_{X;H,T} up to an error of at most 20 H e^(−T²/2)/T. The paper takes integer H ≥ 1 and T ≥ 1;
 here H is any natural number (D_0 = 0) and T > 0 suffices.
 
-Not proved here: the contour shift from Re s = c > 1 to Re s = 1/2 itself, the residue
-C_* X D_H(1)² at s = 1 and the vanishing of the horizontal sides (items C12–C14 and C7).
+Not proved here: the contour shift from Re s = c > 1 to Re s = 1/2 itself and the vanishing of
+the horizontal sides (items C13, C14 and C7). The residue C_* X D_H(1)² at s = 1 and the decay of
+the integrand in the strip (item C12) are proved in the last section of this file.
 -/
 
 namespace Farey
@@ -312,6 +315,259 @@ theorem abs_criticalTail_le {X T : ℝ} (hX : 0 < X) (hT : 0 < T) (H : ℕ) :
     _ = 48 * Real.exp (1 / 8) / π * ((H : ℝ) * Real.exp (-(1 / 2) * T ^ 2) / T) := by ring
     _ ≤ 20 * ((H : ℝ) * Real.exp (-(1 / 2) * T ^ 2) / T) := mul_le_mul_of_nonneg_right hc hY
     _ = 20 * H * Real.exp (-(1 / 2) * T ^ 2) / T := by ring
+
+/-! ## C12 · The residue at one and decay in the strip
+
+Source: arXiv:2612.25953v1, Section 3, definition (3.2) (where C_* = e^(1/2) ζ(2) log 2 and the
+second term of J_{H,T}(X) is "the residue at s = 1 in the contour reconstruction") and the
+paragraph "The quadratic term" in the proof of Theorem 3.1: the only pole crossed when the
+quadratic contour moves to Re s = 1/2 is s = 1, with residue C_* X D_H(1)², and the horizontal
+sides vanish by Gaussian decay.
+
+Notation: `residueConst` is C_* = e^(1/2) (π²/6) log 2 (real; `residueConst_eq` identifies π²/6
+with Mathlib's `riemannZeta 2`); `quadNumerator X H s` is
+g(s) = e^(s²/2) W(s)/s · ζ(s+1) · `regularZeta`(s) · D_H(s)² X^s, where `regularZeta` (B4,
+`Farey/Poles.lean`) is (s−1)ζ(s) with its removable singularity at s = 1 filled by 1;
+`poleTerm X H s` is C_* X D_H(1)² e^((s−1)²/2)/(s−1); and `quadRegular X H` is the `dslope` at 1
+of s ↦ g(s) − g(1) e^((s−1)²/2), i.e. (g(s) − g(1)e^((s−1)²/2))/(s−1) away from 1.
+
+Proved here:
+
+* `differentiableAt_quadIntegrand`: for X > 0 the quadratic integrand q(s) of C11 is complex
+  differentiable at every s with Re s > 0 and s ≠ 1. On the way, W is shown to be entire (it is
+  −`dslope` of s ↦ 2^(1−s) at 1).
+* `residueConst_eq`, `residueConst_pos`: C_* = e^(1/2) ζ(2) log 2 > 0.
+* `quadNumerator_one`: g(1) = C_* X D_H(1)², the residue of q at 1.
+* `differentiableOn_quadRegular`: for X > 0 the remainder is complex differentiable on the whole
+  half-plane Re s > 0 (including s = 1).
+* `quadIntegrand_eq_poleTerm_add`: q(s) = C_* X D_H(1)² e^((s−1)²/2)/(s−1) + remainder(s) for
+  every s ≠ 1 (any X, H), and `quadIntegrand_residue` packages the two statements as the
+  existence of a holomorphic extension across s = 1 of q(s) minus the Gaussian pole term.
+* `norm_quadIntegrand_le`: for X ≥ 1, 1/2 ≤ Re s ≤ c and |Im s| ≥ 1,
+  |q(s)| ≤ 36 H X^c e^(c²/2) e^(−(Im s)²/2), from |W| ≤ 1, |ζ(s)/s| ≤ |s−1|⁻¹ + 1/Re s ≤ 3,
+  |ζ(s+1)| ≤ 3, |D_H(s)| ≤ 2√H and |X^s| ≤ X^c.
+* `norm_poleTerm_le`: for X > 0 and |Im s| ≥ 1,
+  |C_* X D_H(1)² e^((s−1)²/2)/(s−1)| ≤ C_* X |D_H(1)|² e^((Re s−1)²/2) e^(−(Im s)²/2), the
+  Gaussian decay of the pole term needed with the previous bound for the horizontal sides.
+
+Nothing in the paper needed weakening; H may be any natural number. Not proved here: the Cauchy
+integral argument on the strip (C13), the line integrals of the Gaussian pole (C14) and their
+combination into the contour shift (C7).
+-/
+
+private lemma hasDerivAt_twoPow (s : ℂ) :
+    HasDerivAt (fun z : ℂ => Complex.exp (Complex.log 2 * (1 - z)))
+      (-(Complex.log 2) * Complex.exp (Complex.log 2 * (1 - s))) s := by
+  have h : HasDerivAt (fun z : ℂ => Complex.log 2 * (1 - z)) (Complex.log 2 * (-1)) s :=
+    ((hasDerivAt_id' s).const_sub 1).const_mul (Complex.log 2)
+  exact h.cexp.congr_deriv (by ring)
+
+private lemma multiplierW_eq_neg_dslope :
+    multiplierW = fun s => -dslope (fun z : ℂ => Complex.exp (Complex.log 2 * (1 - z))) 1 s := by
+  funext s
+  rcases eq_or_ne s 1 with rfl | hs
+  · rw [dslope_same, (hasDerivAt_twoPow 1).deriv, multiplierW_one,
+      Complex.ofReal_log (by norm_num : (0 : ℝ) ≤ 2)]
+    simp
+  · have e : Complex.exp (Complex.log 2 * (1 - 1)) = 1 := by simp
+    have h1 : (1 : ℂ) - s = -(s - 1) := by ring
+    rw [dslope_of_ne _ hs, slope_def_field, multiplierW_eq hs,
+      Complex.cpow_def_of_ne_zero (by norm_num : (2 : ℂ) ≠ 0), e, h1, div_neg]
+
+private lemma differentiable_multiplierW : Differentiable ℂ multiplierW := by
+  have hd : DifferentiableOn ℂ
+      (dslope (fun z : ℂ => Complex.exp (Complex.log 2 * (1 - z))) 1) univ :=
+    (Complex.differentiableOn_dslope Filter.univ_mem).mpr
+      fun z _ => (hasDerivAt_twoPow z).differentiableAt.differentiableWithinAt
+  rw [multiplierW_eq_neg_dslope]
+  intro s
+  exact (hd.differentiableAt Filter.univ_mem).fun_neg
+
+private lemma differentiableAt_mobiusPoly (H : ℕ) (s : ℂ) :
+    DifferentiableAt ℂ (mobiusPoly H) s := by
+  have h : mobiusPoly H = fun z => ∑ a ∈ Finset.Icc 1 H,
+      (ArithmeticFunction.moebius a : ℂ) * (a : ℂ) ^ (-z) := rfl
+  rw [h]
+  refine DifferentiableAt.fun_sum fun a ha => ?_
+  have ha0 : (a : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by have := (Finset.mem_Icc.mp ha).1; omega)
+  exact (differentiableAt_const _).fun_mul
+    ((by fun_prop : DifferentiableAt ℂ (fun z : ℂ => -z) s).const_cpow (Or.inl ha0))
+
+private lemma differentiableAt_quadFactor {s : ℂ} (hs : 0 < s.re) :
+    DifferentiableAt ℂ (fun z : ℂ => Complex.exp (z ^ 2 / 2) * (multiplierW z / z) *
+      riemannZeta (z + 1)) s := by
+  have hs0 : s ≠ 0 := fun h => by simp [h] at hs
+  have h2 : s + 1 ≠ 1 := fun h => hs0 (by simpa using h)
+  have he : DifferentiableAt ℂ (fun z : ℂ => Complex.exp (z ^ 2 / 2)) s := by fun_prop
+  have hw : DifferentiableAt ℂ (fun z : ℂ => multiplierW z / z) s :=
+    (differentiable_multiplierW s).fun_div differentiableAt_id hs0
+  have hz : DifferentiableAt ℂ (fun z : ℂ => riemannZeta (z + 1)) s :=
+    DifferentiableAt.fun_comp' (f := fun z : ℂ => z + 1) s (differentiableAt_riemannZeta h2)
+      (by fun_prop)
+  exact (he.fun_mul hw).fun_mul hz
+
+private lemma differentiableAt_cpow_ofReal {X : ℝ} (hX : 0 < X) (s : ℂ) :
+    DifferentiableAt ℂ (fun z : ℂ => (X : ℂ) ^ z) s :=
+  (by fun_prop : DifferentiableAt ℂ (fun z : ℂ => z) s).const_cpow
+    (Or.inl (Complex.ofReal_ne_zero.mpr hX.ne'))
+
+/-- C12. The quadratic integrand is holomorphic on Re s > 0 away from s = 1. -/
+theorem differentiableAt_quadIntegrand {X : ℝ} (hX : 0 < X) (H : ℕ) {s : ℂ} (hs : 0 < s.re)
+    (hs1 : s ≠ 1) : DifferentiableAt ℂ (quadIntegrand X H) s := by
+  have hq : DifferentiableAt ℂ (quadWeight H) s :=
+    ((differentiableAt_quadFactor hs).fun_mul (differentiableAt_riemannZeta hs1)).fun_mul
+      ((differentiableAt_mobiusPoly H s).fun_pow 2)
+  exact hq.fun_mul (differentiableAt_cpow_ofReal hX s)
+
+/-- C12. The constant C_* = e^(1/2) ζ(2) log 2 of (3.2), with ζ(2) = π²/6. -/
+def residueConst : ℝ := Real.exp (1 / 2) * (π ^ 2 / 6) * Real.log 2
+
+/-- C12. C_* = e^(1/2) ζ(2) log 2 with Mathlib's ζ(2). -/
+theorem residueConst_eq :
+    (residueConst : ℂ) = Complex.exp (1 / 2) * riemannZeta 2 * (Real.log 2 : ℂ) := by
+  rw [riemannZeta_two, residueConst]
+  push_cast
+  ring
+
+/-- C12. C_* > 0. -/
+theorem residueConst_pos : 0 < residueConst := by
+  unfold residueConst
+  exact mul_pos (mul_pos (Real.exp_pos _) (by positivity)) (Real.log_pos one_lt_two)
+
+/-- C12. The numerator g(s) = e^(s²/2) W(s)/s · ζ(s+1) · (s−1)ζ(s) · D_H(s)² X^s, with the
+removable singularity of (s−1)ζ(s) at s = 1 filled by `regularZeta`. -/
+def quadNumerator (X : ℝ) (H : ℕ) (s : ℂ) : ℂ :=
+  Complex.exp (s ^ 2 / 2) * (multiplierW s / s) * riemannZeta (s + 1) * regularZeta s *
+    mobiusPoly H s ^ 2 * (X : ℂ) ^ s
+
+/-- C12. The Gaussian pole term C_* X D_H(1)² e^((s−1)²/2)/(s−1). -/
+def poleTerm (X : ℝ) (H : ℕ) (s : ℂ) : ℂ :=
+  (residueConst : ℂ) * X * mobiusPoly H 1 ^ 2 * Complex.exp ((s - 1) ^ 2 / 2) / (s - 1)
+
+/-- C12. The remainder q(s) − (pole term), as the `dslope` at 1 of g(s) − g(1) e^((s−1)²/2). -/
+def quadRegular (X : ℝ) (H : ℕ) : ℂ → ℂ :=
+  dslope (fun s => quadNumerator X H s - quadNumerator X H 1 * Complex.exp ((s - 1) ^ 2 / 2)) 1
+
+private lemma differentiableAt_quadNumerator {X : ℝ} (hX : 0 < X) (H : ℕ) {s : ℂ}
+    (hs : 0 < s.re) : DifferentiableAt ℂ (quadNumerator X H) s :=
+  ((((differentiableAt_quadFactor hs).fun_mul (analyticAt_regularZeta s).differentiableAt).fun_mul
+    ((differentiableAt_mobiusPoly H s).fun_pow 2)).fun_mul (differentiableAt_cpow_ofReal hX s))
+
+/-- C12. The value g(1) = C_* X D_H(1)² is the residue of the quadratic integrand at 1. -/
+theorem quadNumerator_one (X : ℝ) (H : ℕ) :
+    quadNumerator X H 1 = residueConst * X * mobiusPoly H 1 ^ 2 := by
+  have hr : regularZeta 1 = 1 := by simp [regularZeta]
+  rw [quadNumerator, hr, multiplierW_one, one_add_one_eq_two, residueConst_eq,
+    Complex.cpow_one, one_pow, div_one]
+  ring
+
+/-- C12. The remainder is holomorphic on the half-plane Re s > 0, across s = 1. -/
+theorem differentiableOn_quadRegular {X : ℝ} (hX : 0 < X) (H : ℕ) :
+    DifferentiableOn ℂ (quadRegular X H) {s : ℂ | 0 < s.re} := by
+  have hU : {s : ℂ | 0 < s.re} ∈ nhds (1 : ℂ) :=
+    (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by simp)
+  unfold quadRegular
+  refine (Complex.differentiableOn_dslope hU).mpr fun s hs => ?_
+  have h : DifferentiableAt ℂ (fun z : ℂ => quadNumerator X H z -
+      quadNumerator X H 1 * Complex.exp ((z - 1) ^ 2 / 2)) s :=
+    (differentiableAt_quadNumerator hX H hs).fun_sub (by fun_prop)
+  exact h.differentiableWithinAt
+
+/-- C12. Away from s = 1 the quadratic integrand is the Gaussian pole term plus the remainder. -/
+theorem quadIntegrand_eq_poleTerm_add {s : ℂ} (hs : s ≠ 1) (X : ℝ) (H : ℕ) :
+    quadIntegrand X H s = poleTerm X H s + quadRegular X H s := by
+  have h1 : s - 1 ≠ 0 := sub_ne_zero.mpr hs
+  have hr : regularZeta s = (s - 1) * riemannZeta s := by
+    rw [regularZeta, Function.update_of_ne hs]
+  have key : quadNumerator X H s = (s - 1) * quadIntegrand X H s := by
+    rw [quadNumerator, quadIntegrand, quadWeight, hr]
+    ring
+  have hz : Complex.exp (((1 : ℂ) - 1) ^ 2 / 2) = 1 := by norm_num
+  rw [quadRegular, dslope_of_ne _ hs, slope_def_field, poleTerm, ← quadNumerator_one, key, hz,
+    ← add_div, eq_div_iff h1]
+  ring
+
+/-- C12. The residue statement: q(s) minus the Gaussian pole term C_* X D_H(1)² e^((s−1)²/2)/(s−1)
+extends holomorphically to the half-plane Re s > 0. -/
+theorem quadIntegrand_residue {X : ℝ} (hX : 0 < X) (H : ℕ) :
+    ∃ g : ℂ → ℂ, DifferentiableOn ℂ g {s : ℂ | 0 < s.re} ∧ ∀ s : ℂ, s ≠ 1 →
+      quadIntegrand X H s = (residueConst : ℂ) * X * mobiusPoly H 1 ^ 2 *
+        Complex.exp ((s - 1) ^ 2 / 2) / (s - 1) + g s :=
+  ⟨quadRegular X H, differentiableOn_quadRegular hX H,
+    fun _ hs => quadIntegrand_eq_poleTerm_add hs X H⟩
+
+private lemma one_le_norm_sub_one {s : ℂ} (ht : 1 ≤ |s.im|) : 1 ≤ ‖s - 1‖ := by
+  have h := Complex.abs_im_le_norm (s - 1)
+  rw [Complex.sub_im, Complex.one_im, sub_zero] at h
+  linarith
+
+/-- C12. Gaussian decay of the quadratic integrand in the strip 1/2 ≤ Re s ≤ c, |Im s| ≥ 1. -/
+theorem norm_quadIntegrand_le {X c : ℝ} (hX : 1 ≤ X) (H : ℕ) {s : ℂ} (hσ : 1 / 2 ≤ s.re)
+    (hσc : s.re ≤ c) (ht : 1 ≤ |s.im|) :
+    ‖quadIntegrand X H s‖ ≤
+      36 * H * X ^ c * Real.exp (c ^ 2 / 2) * Real.exp (-(1 / 2) * s.im ^ 2) := by
+  have hX0 : 0 < X := lt_of_lt_of_le one_pos hX
+  have hre0 : 0 < s.re := by linarith
+  have hs1 : s ≠ 1 := by
+    rintro rfl
+    norm_num at ht
+  have hsub := one_le_norm_sub_one ht
+  have hZ : ‖riemannZeta s / s‖ ≤ 3 := by
+    have h := norm_zeta_div_le hre0 hs1
+    have h1 : ‖s - 1‖⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hsub
+    have h2 : 1 / s.re ≤ 2 := by
+      rw [div_le_iff₀ hre0]
+      linarith
+    linarith
+  have hW : ‖multiplierW s‖ ≤ 1 := norm_multiplierW_le hre0.le
+  have hZ1 : ‖riemannZeta (s + 1)‖ ≤ 3 := norm_zeta_add_one_le_three hσ
+  have hD : ‖mobiusPoly H s‖ ≤ 2 * Real.sqrt H := norm_mobiusPoly_le H hσ
+  have hE : ‖Complex.exp (s ^ 2 / 2)‖ ≤
+      Real.exp (c ^ 2 / 2) * Real.exp (-(1 / 2) * s.im ^ 2) := by
+    rw [Complex.norm_exp, ← Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    have hre : (s ^ 2 / 2).re = (s.re ^ 2 - s.im ^ 2) / 2 := by
+      simp only [pow_two, Complex.div_ofNat_re, Complex.mul_re]
+    rw [hre]
+    nlinarith [mul_le_mul hσc hσc hre0.le (by linarith : (0 : ℝ) ≤ c)]
+  have hXs : ‖(X : ℂ) ^ s‖ ≤ X ^ c := by
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos hX0]
+    exact Real.rpow_le_rpow_of_exponent_le hX hσc
+  have heq : ‖quadIntegrand X H s‖ = ‖Complex.exp (s ^ 2 / 2)‖ * ‖multiplierW s‖ *
+      ‖riemannZeta s / s‖ * ‖riemannZeta (s + 1)‖ * ‖mobiusPoly H s‖ ^ 2 * ‖(X : ℂ) ^ s‖ := by
+    simp only [quadIntegrand, quadWeight, norm_mul, norm_div, norm_pow]
+    ring
+  rw [heq]
+  calc _ ≤ (Real.exp (c ^ 2 / 2) * Real.exp (-(1 / 2) * s.im ^ 2)) * 1 * 3 * 3 *
+        (2 * Real.sqrt H) ^ 2 * X ^ c := by gcongr
+    _ = 36 * H * X ^ c * Real.exp (c ^ 2 / 2) * Real.exp (-(1 / 2) * s.im ^ 2) := by
+        rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg H)]
+        ring
+
+/-- C12. Gaussian decay of the pole term for |Im s| ≥ 1. -/
+theorem norm_poleTerm_le {X : ℝ} (hX : 0 < X) (H : ℕ) {s : ℂ} (ht : 1 ≤ |s.im|) :
+    ‖poleTerm X H s‖ ≤ residueConst * X * ‖mobiusPoly H 1‖ ^ 2 *
+      Real.exp ((s.re - 1) ^ 2 / 2) * Real.exp (-(1 / 2) * s.im ^ 2) := by
+  have hsub := one_le_norm_sub_one ht
+  have hE : ‖Complex.exp ((s - 1) ^ 2 / 2)‖ =
+      Real.exp ((s.re - 1) ^ 2 / 2) * Real.exp (-(1 / 2) * s.im ^ 2) := by
+    rw [Complex.norm_exp, ← Real.exp_add]
+    congr 1
+    simp only [pow_two, Complex.div_ofNat_re, Complex.mul_re, Complex.sub_re, Complex.sub_im,
+      Complex.one_re, Complex.one_im]
+    ring
+  have hA : ‖(residueConst : ℂ) * X * mobiusPoly H 1 ^ 2 * Complex.exp ((s - 1) ^ 2 / 2)‖ =
+      residueConst * X * ‖mobiusPoly H 1‖ ^ 2 *
+        Real.exp ((s.re - 1) ^ 2 / 2) * Real.exp (-(1 / 2) * s.im ^ 2) := by
+    rw [norm_mul, norm_mul, norm_mul, norm_pow, hE, Complex.norm_of_nonneg residueConst_pos.le,
+      Complex.norm_of_nonneg hX.le]
+    ring
+  have h0 : 0 ≤ residueConst * X * ‖mobiusPoly H 1‖ ^ 2 *
+      Real.exp ((s.re - 1) ^ 2 / 2) * Real.exp (-(1 / 2) * s.im ^ 2) :=
+    mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg residueConst_pos.le hX.le) (sq_nonneg _))
+      (Real.exp_pos _).le) (Real.exp_pos _).le
+  rw [poleTerm, norm_div, hA]
+  exact div_le_self h0 hsub
 
 end
 

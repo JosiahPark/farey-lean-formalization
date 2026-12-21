@@ -358,7 +358,16 @@
         "Residue at one",
         "For X > 0 the quadratic integrand q(s) = e^(s²/2) W(s)/s · ζ(s+1)ζ(s)D_H(s)² X^s is holomorphic on Re s > 0 except at s = 1, and q(s) − C_* X D_H(1)² e^((s−1)²/2)/(s−1) extends holomorphically across s = 1, where C_* = e^(1/2) ζ(2) log 2. For X ≥ 1, c ≥ 1/2, 1/2 ≤ Re s ≤ c and |Im s| ≥ 1, |q(s)| ≤ 36 H X^c e^(c²/2) e^(−(Im s)²/2).",
         "B4 B7 C6 C11",
-        "Contour"
+        "Contour",
+        "differentiableAt_quadIntegrand",
+        "residueConst_eq",
+        "residueConst_pos",
+        "quadNumerator_one",
+        "differentiableOn_quadRegular",
+        "quadIntegrand_eq_poleTerm_add",
+        "quadIntegrand_residue",
+        "norm_quadIntegrand_le",
+        "norm_poleTerm_le"
       ],
       [
         "Holomorphic strip shift",

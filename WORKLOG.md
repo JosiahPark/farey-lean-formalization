@@ -3,6 +3,41 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C12 · Residue at one
+
+- Item: C12 was next in checklist order (deps B4, B7, C6, C11 verified). Proved in
+  `Farey/Contour.lean` (about 260 added lines, of which about 40 are the docstring), no split.
+  Contour.lean now imports `Farey.Poles` (for `regularZeta`) and
+  `Mathlib.NumberTheory.LSeries.HurwitzZetaValues` (for `riemannZeta_two`); Gaussian.lean,
+  which imports Contour, was unaffected.
+- Done: definitions `residueConst` (C_* = e^(1/2)(π²/6) log 2), `quadNumerator`
+  (g(s) = e^(s²/2) W(s)/s · ζ(s+1) · regularZeta(s) · D_H(s)² X^s), `poleTerm`
+  (C_* X D_H(1)² e^((s−1)²/2)/(s−1)) and `quadRegular` (`dslope` at 1 of g(s) − g(1)e^((s−1)²/2));
+  theorems `differentiableAt_quadIntegrand` (q holomorphic at Re s > 0, s ≠ 1, for X > 0; W is
+  shown entire as −`dslope` of 2^(1−s) at 1), `residueConst_eq` (C_* = e^(1/2) ζ(2) log 2),
+  `residueConst_pos`, `quadNumerator_one` (g(1) = C_* X D_H(1)²), `differentiableOn_quadRegular`
+  (remainder holomorphic on all of Re s > 0, via `Complex.differentiableOn_dslope`),
+  `quadIntegrand_eq_poleTerm_add` (q = pole term + remainder for s ≠ 1), `quadIntegrand_residue`
+  (existence form), `norm_quadIntegrand_le` (|q(s)| ≤ 36 H X^c e^(c²/2) e^(−(Im s)²/2) for X ≥ 1,
+  1/2 ≤ Re s ≤ c, |Im s| ≥ 1) and `norm_poleTerm_le` (|pole term| ≤
+  C_* X |D_H(1)|² e^((Re s−1)²/2) e^(−(Im s)²/2) for |Im s| ≥ 1). Nothing in the paper needed
+  weakening; H may be any natural number.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50809824494
+  (failed: `riemannZeta_two` needs `Mathlib.NumberTheory.LSeries.HurwitzZetaValues`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50810458380 (build passed;
+  audit failed because a docstring line began with the word "theorem", which audit.sh reads as a
+  declaration) and
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50811130646 (with the theorem
+  names in the config, passed).
+- Next: C13 (holomorphic strip shift) is now first in checklist order, then C14. For C13, apply
+  `Complex.integral_boundary_rect_eq_zero_of_differentiableOn` on [a, b] × [−U, U], let U → ∞ along
+  the vertical sides with `MeasureTheory.intervalIntegral_tendsto_integral`, and bound each
+  horizontal side by (b − a) sup_{a≤σ≤b} |f(σ ± iU)|. For C7, apply C13 to `quadRegular X H` on
+  1/2 ≤ Re s ≤ c (holomorphic on Re s > 0); its horizontal decay follows from
+  `quadIntegrand_eq_poleTerm_add`, `norm_quadIntegrand_le` and `norm_poleTerm_le` (|Im s| ≥ 1
+  forces s ≠ 1); its integrability on the two lines from `integrable_quadIntegrand`,
+  `integrable_criticalIntegrand` and the pole-term integrals of C14.
+
 ## 2026-12-21 · C5 · Omitted square and linear term
 
 - Item: C5 was next in checklist order (deps C4, C8, C9, C10 verified). It is the composite of
