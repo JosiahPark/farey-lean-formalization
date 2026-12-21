@@ -163,4 +163,38 @@ theorem farey_reflection_sum (n : ℕ) (hn : 0 < n) :
   exact reflection_sum _ _ (node_sum n hn)
     (grid_sum _ (positiveNodes_card_pos n hn))
 
+/-- A5. The reduced-fraction enumeration used by the roadmap, including both endpoints. -/
+theorem mem_closedNodes_iff_reduced (n : ℕ) (q : ℚ) :
+    q ∈ closedNodes n ↔ ∃ a d : ℕ, 0 < d ∧ d ≤ n ∧ a ≤ d ∧
+      Nat.Coprime a d ∧ q = (a : ℚ) / d := by
+  rw [mem_closedNodes]
+  constructor
+  · rintro ⟨h0,h1,hd⟩
+    have hnum : 0 ≤ q.num := Rat.num_nonneg.mpr h0
+    have he : (q.num.natAbs : ℚ) / q.den = q := by
+      rw [show (q.num.natAbs : ℚ) = (q.num : ℚ) by
+        have h : (q.num.natAbs : ℤ) = q.num := by omega
+        simpa only [Int.cast_natCast] using congrArg (fun z : ℤ => (z : ℚ)) h,
+        Rat.num_div_den]
+    have hden : (0 : ℚ) < q.den := by exact_mod_cast q.den_pos
+    refine ⟨q.num.natAbs,q.den,q.den_pos,hd,?_,q.reduced,he.symm⟩
+    have hb := (div_le_one hden).mp (he.le.trans h1)
+    exact_mod_cast hb
+  · rintro ⟨a,d,hd,hdn,ha,_,rfl⟩
+    have hd' : (0 : ℚ) < d := by exact_mod_cast hd
+    have hdiv : ((a : ℚ) / d).den ∣ d := by
+      have hh := Rat.den_dvd (a : ℤ) (d : ℤ)
+      rw [Rat.divInt_eq_div, Int.cast_natCast, Int.cast_natCast] at hh
+      exact_mod_cast hh
+    exact ⟨by positivity, (div_le_one hd').mpr (by exact_mod_cast ha),
+      (Nat.le_of_dvd hd hdiv).trans hdn⟩
+
+/-- A5. Removing the first endpoint decreases the order-n sequence length by one. -/
+theorem closedNodes_card_eq (n : ℕ) (hn : 0 < n) :
+    (closedNodes n).card = (positiveNodes n).card + 1 := by
+  have h0 : (0 : ℚ) ∈ closedNodes n := by
+    rw [mem_closedNodes, Rat.den_zero]
+    exact ⟨le_rfl, zero_le_one, hn⟩
+  exact (Finset.card_erase_add_one h0).symm
+
 end Farey

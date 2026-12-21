@@ -34,9 +34,12 @@
       ],
       [
         "Farey reflection",
-        "Construct the ordered reduced nodes of order n, omit zero and retain one. Prove the two sum hypotheses of A4 from reflection and the arithmetic series.",
+        "The order-n Farey sequence lists reduced fractions a/d in [0,1] with 1 ≤ d ≤ n. Removing 0/1 leaves m positive nodes. Reflection and the arithmetic series give the two sums needed for cancellation.",
         "",
         "Nodes",
+        "mem_closedNodes_iff_reduced",
+        "closedNodes_card_eq",
+        "mem_positiveNodes",
         "positiveNodes_sum",
         "node_sum",
         "grid_sum",
@@ -245,7 +248,8 @@
         "omitted_square_exponent",
         "smoothV_add_quadJ_eq",
         "norm_smoothV_add_quadJ_le",
-        "abs_quadJ_add_smoothV_div_le"
+        "abs_quadJ_add_smoothV_div_le",
+        "abs_quadJ_add_smoothV_div_le_max"
       ],
       [
         "Theorem 3.1",
@@ -300,7 +304,8 @@
         "integral_quadIntegrand_shift",
         "quad_contour_shift",
         "norm_quad_contour_sub_le",
-        "abs_quad_contour_sub_le"
+        "abs_quad_contour_sub_le",
+        "criticalI_le_quadJ"
       ],
       [
         "Linear term",
@@ -417,7 +422,8 @@
         "Gaussian",
         "abs_reconstruction_le",
         "abs_mertens_le",
-        "abs_reconstruction_le_trivial"
+        "abs_reconstruction_le_trivial",
+        "abs_reconstruction_le_max"
       ],
       [
         "Linear term at the cutoffs",

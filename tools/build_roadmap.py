@@ -125,9 +125,14 @@ if len(sys.argv)>1: save('verification/STATUS.json',audit)
 save('verification/STATUS.md','\n'.join(status)+'\n')
 
 md=[
-    '# Farey verification roadmap', '',
+    '# Farey sequences · Lean formalization roadmap', '',
     f'[Map](docs/roadmap.svg) · [Interactive dependency graph]({SITE}?view=graph) · [Full SVG](docs/dependencies.svg) · '
     '[Paper · arXiv:2612.25953v1](https://arxiv.org/abs/2612.25953v1)', '',
+    'The Farey sequence of order n lists the reduced fractions in [0, 1] with denominator at most n. '
+    'The discrepancy uses the positive nodes, including 1 and omitting 0.', '',
+    f'Follow [the ordered nodes]({SITE}#A5) to [the quadratic identity]({SITE}#L21), then explore '
+    f'[Gaussian reconstruction]({SITE}#T31), [sparse sampling]({SITE}#T43) or '
+    f'[the weak Mertens equivalence]({SITE}#T71).', '',
     f'{audit_summary} · [Axiom report](verification/STATUS.md)', '', items_summary, '',
     f'{results_summary} · [Paper results](#paper-results)', '']
 if ready:
@@ -147,14 +152,14 @@ save('ROADMAP.md','\n'.join(md)+'\n')
 
 height=106+sum(58+68*((len(r)+3)//4) for _,_,_,r in groups)
 coverage=f"{len(audit)} audited theorems · {result_states['Verified']} of {len(results)} paper results verified"
-svg=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {height}" width="960" height="{height}" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Farey roadmap. {headline}. {coverage}. {len(ready)} ready, {waiting} waiting.">']
+svg=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {height}" width="960" height="{height}" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Farey sequences formalization. {headline}. {coverage}. {len(ready)} ready, {waiting} waiting.">']
 def rect(x,y,w,h,color,r=8):
     svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{color}"/>')
 def txt(x,y,s,size=15,c='#1d2935',weight=500):
     font='font-family="ui-monospace, Menlo, Consolas, monospace"' if size in (12,14) else ''
     svg.append(f'<text {font} x="{x}" y="{y}" fill="{c}" font-size="{size}" font-weight="{weight}">{esc(s)}</text>')
 rect(0,0,960,height,'#f6f7f4')
-txt(24,35,'Farey discrepancy',24,weight=600)
+txt(24,35,'Farey sequences · Lean formalization',20,weight=600)
 txt(24,64,headline,16,'#156044',600)
 txt(460,35,coverage,16,weight=600)
 txt(460,64,f'{count} VERIFIED',13,'#156044',700)
