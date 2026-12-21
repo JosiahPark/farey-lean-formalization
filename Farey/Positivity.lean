@@ -34,11 +34,8 @@ Proved here:
   real point `y > θ`, then the abscissa is at most `θ`. A meromorphic continuation to `Re s > θ`
   that is regular at the real points is the case where `U` is the half-plane minus the poles.
 
-Not proved here (items B11 and B12 of the roadmap): the same principle for generalized Dirichlet
-series `∑ wₙ e^(-s uₙ)` with `wₙ, uₙ ≥ 0` (the sampled transform in the proof of Theorem 4.3) and
-for Mellin transforms `∫₁^∞ g(X) X^(-s-1) dX` of nonnegative functions (applied to
-`C X^θ - V(X)` after (2.3)). The general statement for nonnegative measures is therefore not yet
-formalized.
+See Farey.Landau for the positive-measure theorem (B5), the sampled series (B11)
+and the Mellin transform on [1, ∞) (B12).
 -/
 
 namespace Farey
