@@ -1,5 +1,6 @@
 import Farey.Mellin
 import Mathlib.Probability.Distributions.Gaussian.Real
+import Mathlib.NumberTheory.Harmonic.Bounds
 
 /-!
 # Gaussian smoothing of the signed Farey sum
@@ -524,6 +525,288 @@ theorem smoothB_series_eq_contour {a : ℕ → ℂ} {X c : ℝ} (hX : 0 < X) (hc
     simp only [perronTerm_eq hX hn]
     rw [integral_const_mul]
     ring
+
+/-!
+## C8 · Linear term
+
+arXiv:2612.25953v1, Section 3, proof of Theorem 3.1, paragraph "The linear term". After the
+three-term identity for ζ(s+1)/ζ(s), the linear term is 2∑_{a≤H} μ(a) B_X(a) with
+B_X(a) = ∑_{j≥1} b*(aj/X)/j, where b*(v) = 𝔼[b(v e^{−Z})] is `smoothB`. This section proves the
+properties of B_X stated in the paper and the Abel-summation bound.
+
+* `cutoffB_anti`, `smoothB_nonneg`, `smoothB_anti`: b is decreasing on ℝ, and b* is nonnegative
+  and decreasing on ℝ;
+* `summable_linearB`: for X > 0 and a ≥ 1 the series B_X(a) converges, since b*(v) ≤ e^{1/2}/v;
+* `linearB_nonneg`, `linearB_anti`: B_X(a) ≥ 0, and B_X(a') ≤ B_X(a) for 1 ≤ a ≤ a' (X > 0);
+* `linearB_le`: B_X(a) ≤ L + 2 for X ≥ 1 and a ≥ 1, where L = log X;
+* `abs_linear_term_le`: for X ≥ 1, if |M(n)| ≤ K for every n ≤ H, then
+  |2∑_{a≤H} μ(a) B_X(a)| ≤ 2(L + 2)K.
+
+`linearB X a` sums over all j : ℕ; its j = 0 term is b*(0)/0 = 0 in Lean, so it is the paper's
+sum over j ≥ 1. The bound L + 2 averages the harmonic bound: for Y = Xe^z,
+∑_{j≥1} b(j/Y)/j ≤ ∑_{j≤Y} 1/j ≤ 1 + log Y (Mathlib's `harmonic_le_one_add_log`), and
+log Y = L + z ≤ L + e^{z−1}, so B_X(1) ≤ 1 + L + 𝔼[e^{Z−1}] = 1 + L + e^{−1/2} ≤ L + 2. Abel
+summation gives |∑_{a≤H} μ(a)B(a)| ≤ B(1) max_{n≤H} |M(n)| for every B that is nonnegative and
+decreasing on [1, H]; the maximum is the hypothesis K.
+
+Not proved here: that the linear term of the three-term splitting of V*(X) equals
+2∑_{a≤H} μ(a) B_X(a) (item C9), and the Vinogradov–Korobov bound for M(t), which the paper cites
+from the literature and which enters only in Theorem 3.1 (C3).
+-/
+
+/-- C8. The cutoff b is decreasing on ℝ. -/
+theorem cutoffB_anti {v w : ℝ} (h : v ≤ w) : cutoffB w ≤ cutoffB v := by
+  rcases le_or_gt 1 w with hw | hw
+  · rw [cutoffB_eq_zero hw]
+    exact cutoffB_nonneg v
+  rcases le_or_gt v (1 / 2) with hv | hv
+  · rw [cutoffB_eq_one hv]
+    exact cutoffB_le_one w
+  rw [cutoffB_eq_of_mem hv.le (h.trans hw.le), cutoffB_eq_of_mem (hv.le.trans h) hw.le]
+  have : w⁻¹ ≤ v⁻¹ := inv_anti₀ (by linarith) h
+  linarith
+
+/-- C8. The smoothed cutoff b* is nonnegative. -/
+theorem smoothB_nonneg (v : ℝ) : 0 ≤ smoothB v :=
+  integral_nonneg fun _ => cutoffB_nonneg _
+
+private lemma integrable_cutoffGauss (v : ℝ) :
+    Integrable (fun z => cutoffB (v * Real.exp (-z))) (gaussianReal 0 1) := by
+  refine (integrable_const (1 : ℝ)).mono' ?_ (ae_of_all _ fun z => ?_)
+  · apply Measurable.aestronglyMeasurable
+    have hb := measurable_cutoffB
+    fun_prop
+  · show ‖cutoffB (v * Real.exp (-z))‖ ≤ 1
+    rw [Real.norm_eq_abs, abs_of_nonneg (cutoffB_nonneg _)]
+    exact cutoffB_le_one _
+
+/-- C8. The smoothed cutoff b* is decreasing on ℝ. -/
+theorem smoothB_anti {v w : ℝ} (h : v ≤ w) : smoothB w ≤ smoothB v :=
+  integral_mono (integrable_cutoffGauss w) (integrable_cutoffGauss v)
+    fun z => cutoffB_anti (mul_le_mul_of_nonneg_right h (Real.exp_pos _).le)
+
+/-- C8. B_X(a) = ∑_{j ≥ 1} b*(aj/X)/j; the term j = 0 is b*(0)/0 = 0 in Lean. -/
+def linearB (X : ℝ) (a : ℕ) : ℝ := ∑' j : ℕ, smoothB ((a : ℝ) * j / X) / j
+
+/-- C8. The series B_X(a) converges for X > 0 and a ≥ 1, because b*(v) ≤ e^{1/2}/v. -/
+theorem summable_linearB {X : ℝ} (hX : 0 < X) {a : ℕ} (ha : 1 ≤ a) :
+    Summable (fun j : ℕ => smoothB ((a : ℝ) * j / X) / j) := by
+  have ha' : (1 : ℝ) ≤ a := by exact_mod_cast ha
+  refine Summable.of_nonneg_of_le (fun j => div_nonneg (smoothB_nonneg _) (Nat.cast_nonneg j))
+    (fun j => ?_) ((Real.summable_one_div_nat_pow.mpr one_lt_two).mul_left
+      (Real.exp (1 / 2) * X))
+  rcases Nat.eq_zero_or_pos j with rfl | hj
+  · simp
+  have hj' : (0 : ℝ) < j := Nat.cast_pos.mpr hj
+  have hv : 0 < (a : ℝ) * j / X := div_pos (mul_pos (by linarith) hj') hX
+  have h1 : smoothB ((a : ℝ) * j / X) ≤ ((a : ℝ) * j / X)⁻¹ * Real.exp (1 / 2) := by
+    have h := smoothB_majorant hv zero_le_one
+    rw [Real.rpow_neg_one, one_pow] at h
+    exact (le_abs_self _).trans h
+  have ha0 : (a : ℝ) ≠ 0 := (by linarith : (0 : ℝ) < a).ne'
+  have hj0 : (j : ℝ) ≠ 0 := hj'.ne'
+  have hX0 : X ≠ 0 := hX.ne'
+  calc smoothB ((a : ℝ) * j / X) / j ≤ ((a : ℝ) * j / X)⁻¹ * Real.exp (1 / 2) / j :=
+        div_le_div_of_nonneg_right h1 hj'.le
+    _ = Real.exp (1 / 2) * X * (1 / (j : ℝ) ^ 2) / a := by
+        field_simp <;> ring
+    _ ≤ Real.exp (1 / 2) * X * (1 / (j : ℝ) ^ 2) := div_le_self (by positivity) ha'
+
+/-- C8. B_X(a) is nonnegative. -/
+theorem linearB_nonneg (X : ℝ) (a : ℕ) : 0 ≤ linearB X a :=
+  tsum_nonneg fun j => div_nonneg (smoothB_nonneg _) (Nat.cast_nonneg j)
+
+/-- C8. B_X is decreasing on a ≥ 1 for X > 0. -/
+theorem linearB_anti {X : ℝ} (hX : 0 < X) {a a' : ℕ} (ha : 1 ≤ a) (haa : a ≤ a') :
+    linearB X a' ≤ linearB X a := by
+  unfold linearB
+  refine Summable.tsum_le_tsum (fun j => ?_) (summable_linearB hX (ha.trans haa))
+    (summable_linearB hX ha)
+  refine div_le_div_of_nonneg_right (smoothB_anti ?_) (Nat.cast_nonneg j)
+  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr haa)
+    (Nat.cast_nonneg j)) hX.le
+
+/-- The summand of B_X(1) before the Gaussian average, as a function of z. -/
+private def lterm (X : ℝ) (j : ℕ) (z : ℝ) : ℝ := cutoffB ((j : ℝ) / X * Real.exp (-z)) / j
+
+private lemma lterm_nonneg (X : ℝ) (j : ℕ) (z : ℝ) : 0 ≤ lterm X j z :=
+  div_nonneg (cutoffB_nonneg _) (Nat.cast_nonneg j)
+
+private lemma lterm_le_inv (X : ℝ) (j : ℕ) (z : ℝ) : lterm X j z ≤ (j : ℝ)⁻¹ := by
+  rw [lterm, div_eq_mul_inv]
+  exact mul_le_of_le_one_left (inv_nonneg.mpr (Nat.cast_nonneg j)) (cutoffB_le_one _)
+
+private lemma integrable_lterm (X : ℝ) (j : ℕ) : Integrable (lterm X j) (gaussianReal 0 1) := by
+  refine (integrable_const ((j : ℝ)⁻¹)).mono' ?_ (ae_of_all _ fun z => ?_)
+  · apply Measurable.aestronglyMeasurable
+    unfold lterm
+    have hb := measurable_cutoffB
+    fun_prop
+  · show ‖lterm X j z‖ ≤ (j : ℝ)⁻¹
+    rw [Real.norm_eq_abs, abs_of_nonneg (lterm_nonneg X j z)]
+    exact lterm_le_inv X j z
+
+private lemma integral_lterm (X : ℝ) (j : ℕ) :
+    ∫ z, lterm X j z ∂gaussianReal 0 1 = smoothB ((j : ℝ) / X) / j := by
+  unfold lterm
+  rw [integral_div, smoothB]
+
+/-- Harmonic bound before averaging: ∑_{j≥1} b(j/Y)/j ≤ 1 + log Y with Y = Xe^z, and
+log Y ≤ log X + e^{z−1}. -/
+private lemma tsum_lterm_le {X : ℝ} (hX : 1 ≤ X) (z : ℝ) :
+    ∑' j, lterm X j z ≤ (1 + Real.log X) + Real.exp (-1) * Real.exp (1 * z) := by
+  have hX0 : 0 < X := lt_of_lt_of_le zero_lt_one hX
+  have hY0 : 0 < X * Real.exp z := mul_pos hX0 (Real.exp_pos z)
+  have hsupp : ∀ j ∉ Finset.Icc 1 ⌊X * Real.exp z⌋₊, lterm X j z = 0 := by
+    intro j hj
+    rcases Nat.eq_zero_or_pos j with rfl | hj0
+    · rw [lterm, Nat.cast_zero, div_zero]
+    have hjN : ⌊X * Real.exp z⌋₊ + 1 ≤ j := by
+      by_contra h
+      exact hj (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)
+    have hYj : X * Real.exp z ≤ j := by
+      have h1 := Nat.lt_floor_add_one (X * Real.exp z)
+      have h2 : ((⌊X * Real.exp z⌋₊ + 1 : ℕ) : ℝ) ≤ j := by exact_mod_cast hjN
+      push_cast at h2
+      linarith
+    have h1 : 1 ≤ (j : ℝ) / X * Real.exp (-z) := by
+      rw [Real.exp_neg, ← div_eq_mul_inv, div_div, one_le_div hY0]
+      exact hYj
+    rw [lterm, cutoffB_eq_zero h1, zero_div]
+  rw [tsum_eq_sum hsupp]
+  have hle : ∑ j ∈ Finset.Icc 1 ⌊X * Real.exp z⌋₊, lterm X j z ≤
+      ∑ j ∈ Finset.Icc 1 ⌊X * Real.exp z⌋₊, (j : ℝ)⁻¹ :=
+    Finset.sum_le_sum fun j _ => lterm_le_inv X j z
+  have hH : ∑ j ∈ Finset.Icc 1 ⌊X * Real.exp z⌋₊, (j : ℝ)⁻¹ ≤
+      1 + Real.log ⌊X * Real.exp z⌋₊ := by
+    have h := harmonic_le_one_add_log ⌊X * Real.exp z⌋₊
+    rw [harmonic_eq_sum_Icc] at h
+    simpa only [Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] using h
+  have hexp : z ≤ Real.exp (-1) * Real.exp (1 * z) := by
+    rw [← Real.exp_add]
+    have := Real.add_one_le_exp (-1 + 1 * z)
+    linarith
+  have hlog : Real.log ⌊X * Real.exp z⌋₊ ≤ Real.log X + Real.exp (-1) * Real.exp (1 * z) := by
+    rcases Nat.eq_zero_or_pos ⌊X * Real.exp z⌋₊ with h0 | hpos
+    · rw [h0, Nat.cast_zero, Real.log_zero]
+      exact add_nonneg (Real.log_nonneg hX) (by positivity)
+    · have hN1 : (1 : ℝ) ≤ ⌊X * Real.exp z⌋₊ := by exact_mod_cast hpos
+      have h := Real.log_le_log (by linarith) (Nat.floor_le hY0.le)
+      rw [Real.log_mul hX0.ne' (Real.exp_pos z).ne', Real.log_exp] at h
+      linarith
+  linarith
+
+private lemma linearB_one_le {X : ℝ} (hX : 1 ≤ X) : linearB X 1 ≤ Real.log X + 2 := by
+  have hX0 : 0 < X := lt_of_lt_of_le zero_lt_one hX
+  have hnorm (j : ℕ) : ∫ z, ‖lterm X j z‖ ∂gaussianReal 0 1 = ∫ z, lterm X j z ∂gaussianReal 0 1 :=
+    integral_congr_ae (ae_of_all _ fun z => Real.norm_of_nonneg (lterm_nonneg X j z))
+  have hsum : Summable (fun j => ∫ z, ‖lterm X j z‖ ∂gaussianReal 0 1) := by
+    refine (summable_linearB hX0 le_rfl).congr fun j => ?_
+    rw [hnorm, integral_lterm, Nat.cast_one, one_mul]
+  have hS := hasSum_integral_of_summable_integral_norm (integrable_lterm X) hsum
+  have hB : linearB X 1 = ∫ z, ∑' j, lterm X j z ∂gaussianReal 0 1 := by
+    rw [← hS.tsum_eq, linearB]
+    refine tsum_congr fun j => ?_
+    rw [integral_lterm, Nat.cast_one, one_mul]
+  have hg : Integrable (fun z => (1 + Real.log X) + Real.exp (-1) * Real.exp (1 * z))
+      (gaussianReal 0 1) :=
+    (integrable_const (1 + Real.log X)).add
+      ((integrable_exp_mul_gaussianReal 1).const_mul (Real.exp (-1)))
+  have hm : ∫ z, Real.exp (1 * z) ∂gaussianReal 0 1 = Real.exp (1 / 2) := by
+    change mgf id (gaussianReal 0 1) 1 = _
+    simp [mgf_id_gaussianReal]
+  have hc : ∫ _z, (1 + Real.log X) ∂gaussianReal 0 1 = 1 + Real.log X := by simp
+  rw [hB]
+  calc ∫ z, ∑' j, lterm X j z ∂gaussianReal 0 1
+      ≤ ∫ z, ((1 + Real.log X) + Real.exp (-1) * Real.exp (1 * z)) ∂gaussianReal 0 1 :=
+        integral_mono_of_nonneg (ae_of_all _ fun z => tsum_nonneg fun j => lterm_nonneg X j z)
+          hg (ae_of_all _ (tsum_lterm_le hX))
+    _ = 1 + Real.log X + Real.exp (-1 + 1 / 2) := by
+        rw [integral_add (integrable_const (1 + Real.log X))
+          ((integrable_exp_mul_gaussianReal 1).const_mul (Real.exp (-1))), hc,
+          integral_const_mul, hm, ← Real.exp_add]
+    _ ≤ Real.log X + 2 := by
+        have : Real.exp (-1 + 1 / 2) ≤ 1 := Real.exp_le_one_iff.mpr (by norm_num)
+        linarith
+
+/-- C8. B_X(a) ≤ L + 2 for X ≥ 1 and a ≥ 1, where L = log X. -/
+theorem linearB_le {X : ℝ} (hX : 1 ≤ X) {a : ℕ} (ha : 1 ≤ a) :
+    linearB X a ≤ Real.log X + 2 :=
+  (linearB_anti (lt_of_lt_of_le zero_lt_one hX) le_rfl ha).trans (linearB_one_le hX)
+
+/-- Abel summation, inductive step: the remainder after the boundary term. -/
+private lemma abel_step (x B : ℕ → ℝ) {K : ℝ} {H : ℕ}
+    (hS : ∀ n ≤ H, |∑ a ∈ Finset.Icc 1 n, x a| ≤ K)
+    (hB : ∀ n, 1 ≤ n → n + 1 ≤ H → B (n + 1) ≤ B n) (n : ℕ) (hn : 1 ≤ n) :
+    n ≤ H → |∑ a ∈ Finset.Icc 1 n, x a * B a - (∑ a ∈ Finset.Icc 1 n, x a) * B n| ≤
+      K * (B 1 - B n) := by
+  induction n, hn using Nat.le_induction with
+  | base =>
+    intro _
+    simp
+  | succ n hn ih =>
+    intro hnH
+    have h1 := ih (by omega)
+    have h2 := hS n (by omega)
+    have h3 := hB n hn hnH
+    rw [Finset.sum_Icc_succ_top (by omega), Finset.sum_Icc_succ_top (by omega)]
+    have e : ∑ a ∈ Finset.Icc 1 n, x a * B a + x (n + 1) * B (n + 1) -
+        (∑ a ∈ Finset.Icc 1 n, x a + x (n + 1)) * B (n + 1) =
+        (∑ a ∈ Finset.Icc 1 n, x a * B a - (∑ a ∈ Finset.Icc 1 n, x a) * B n) +
+          (∑ a ∈ Finset.Icc 1 n, x a) * (B n - B (n + 1)) := by ring
+    rw [e]
+    calc _ ≤ |∑ a ∈ Finset.Icc 1 n, x a * B a - (∑ a ∈ Finset.Icc 1 n, x a) * B n| +
+          |(∑ a ∈ Finset.Icc 1 n, x a) * (B n - B (n + 1))| := abs_add_le _ _
+      _ ≤ K * (B 1 - B n) + K * (B n - B (n + 1)) := by
+          refine add_le_add h1 ?_
+          rw [abs_mul, abs_of_nonneg (sub_nonneg.mpr h3)]
+          exact mul_le_mul_of_nonneg_right h2 (sub_nonneg.mpr h3)
+      _ = K * (B 1 - B (n + 1)) := by ring
+
+/-- Abel summation: |∑_{a≤H} x(a)B(a)| ≤ K B(1) when every partial sum of x up to H is at most
+K in absolute value and B is nonnegative and decreasing on [1, H]. -/
+private lemma abel_bound (x B : ℕ → ℝ) {K : ℝ} {H : ℕ}
+    (hS : ∀ n ≤ H, |∑ a ∈ Finset.Icc 1 n, x a| ≤ K)
+    (hB : ∀ n, 1 ≤ n → n + 1 ≤ H → B (n + 1) ≤ B n) (hBH : 0 ≤ B H) (hB1 : 0 ≤ B 1) :
+    |∑ a ∈ Finset.Icc 1 H, x a * B a| ≤ K * B 1 := by
+  rcases Nat.eq_zero_or_pos H with rfl | hH
+  · rw [Finset.Icc_eq_empty_of_lt Nat.zero_lt_one, Finset.sum_empty, abs_zero]
+    exact mul_nonneg ((abs_nonneg _).trans (hS 0 le_rfl)) hB1
+  have h1 := abel_step x B hS hB H (by omega) le_rfl
+  have h2 := hS H le_rfl
+  calc |∑ a ∈ Finset.Icc 1 H, x a * B a|
+      = |(∑ a ∈ Finset.Icc 1 H, x a * B a - (∑ a ∈ Finset.Icc 1 H, x a) * B H) +
+          (∑ a ∈ Finset.Icc 1 H, x a) * B H| := by rw [sub_add_cancel]
+    _ ≤ K * (B 1 - B H) + K * B H := by
+        refine (abs_add_le _ _).trans (add_le_add h1 ?_)
+        rw [abs_mul, abs_of_nonneg hBH]
+        exact mul_le_mul_of_nonneg_right h2 hBH
+    _ = K * B 1 := by ring
+
+/-- C8. Abel summation for the linear term: for X ≥ 1, if |M(n)| ≤ K for every n ≤ H, then
+|2∑_{a≤H} μ(a) B_X(a)| ≤ 2(L + 2)K with L = log X. -/
+theorem abs_linear_term_le {X K : ℝ} (hX : 1 ≤ X) {H : ℕ}
+    (hM : ∀ n ≤ H, |(mertens n : ℝ)| ≤ K) :
+    |2 * ∑ a ∈ Finset.Icc 1 H, ((ArithmeticFunction.moebius a : ℤ) : ℝ) * linearB X a| ≤
+      2 * (Real.log X + 2) * K := by
+  have hX0 : 0 < X := lt_of_lt_of_le zero_lt_one hX
+  have hK : 0 ≤ K := (abs_nonneg _).trans (hM 0 (Nat.zero_le H))
+  have hS : ∀ n ≤ H, |∑ a ∈ Finset.Icc 1 n, ((ArithmeticFunction.moebius a : ℤ) : ℝ)| ≤ K := by
+    intro n hn
+    have he : ((mertens n : ℤ) : ℝ) = ∑ a ∈ Finset.Icc 1 n, ((ArithmeticFunction.moebius a : ℤ) : ℝ) := by
+      rw [mertens, Int.cast_sum]
+    rw [← he]
+    exact hM n hn
+  have h := abel_bound (fun a => ((ArithmeticFunction.moebius a : ℤ) : ℝ)) (linearB X) hS
+    (fun n hn _ => linearB_anti hX0 hn (Nat.le_succ n)) (linearB_nonneg X H)
+    (linearB_nonneg X 1)
+  rw [abs_mul, abs_two]
+  calc 2 * |∑ a ∈ Finset.Icc 1 H, ((ArithmeticFunction.moebius a : ℤ) : ℝ) * linearB X a|
+      ≤ 2 * (K * linearB X 1) := mul_le_mul_of_nonneg_left h (by norm_num)
+    _ ≤ 2 * (K * (Real.log X + 2)) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (linearB_le hX le_rfl) hK)
+          (by norm_num)
+    _ = 2 * (Real.log X + 2) * K := by ring
 
 end
 end Farey

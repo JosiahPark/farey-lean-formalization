@@ -3,6 +3,36 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C8 · Linear term (split from C5)
+
+- Item: C5 · Omitted square and linear term was next in checklist order. It bundles the
+  three-term splitting of V*(X), the omitted-square bound (3.6) and the linear-term bound, well
+  over 250 Lean lines, so it was split: C8 (linear term), C9 (three-term splitting, deps C4 C8)
+  and C10 (omitted-square bound (3.6), dep C9) were appended to group C, added to C5's deps and
+  to the Theorem 3.1 and Corollary 5.3 rows of tools/results.json.
+- Done: C8 appended to `Farey/Gaussian.lean` (new import `Mathlib.NumberTheory.Harmonic.Bounds`):
+  definition `linearB X a` (B_X(a) = ∑_j b*(aj/X)/j over all j : ℕ; the j = 0 term is 0) and
+  theorems `cutoffB_anti`, `smoothB_nonneg`, `smoothB_anti`, `summable_linearB` (X > 0, a ≥ 1,
+  from b*(v) ≤ e^{1/2}/v), `linearB_nonneg`, `linearB_anti` (decreasing on a ≥ 1),
+  `linearB_le` (B_X(a) ≤ log X + 2 for X ≥ 1, a ≥ 1) and `abs_linear_term_le` (for X ≥ 1 and
+  |M(n)| ≤ K for all n ≤ H: |2∑_{a≤H} μ(a)B_X(a)| ≤ 2(log X + 2)K). Proof of the L + 2 bound:
+  exchange sum and Gaussian expectation (`hasSum_integral_of_summable_integral_norm`), bound
+  ∑_j b(j/Y)/j ≤ harmonic ⌊Y⌋ ≤ 1 + log Y with log Y = log X + z ≤ log X + e^{z−1}, and
+  𝔼[e^{Z−1}] = e^{−1/2} by `mgf_id_gaussianReal`. Abel summation is proved by induction on the
+  remainder ∑ x(a)B(a) − S(n)B(n). Nothing in the paper needed weakening; the Vinogradov–Korobov
+  bound for M(t) is not formalized (it enters only in C3).
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50734695669
+  (first build, passed) and https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50735218300
+  (with the theorem names in the config, passed).
+- Next: C6 is first in checklist order, then C9. For C9, let D_H = μ·1_{a≤H} and
+  E_H = μ·1_{a>H} as sequences; apply `smoothB_series_eq_contour` to the coefficients of
+  ζ(s+1)D_H(s) (D_H ⍟ (1/j); show its series equals ∑_{a≤H} μ(a)B_X(a) by splitting the finite
+  sum over a, i.e. ∑_n (D_H ⍟ 1/j)(n) b*(n/X) = ∑_{a≤H} μ(a) ∑_j b*(aj/X)/j) and of
+  ζ(s+1)ζ(s)E_H(s)² (1/j ⍟ 1 ⍟ E_H ⍟ E_H, summable on Re s = c > 1), use `LSeries_convolution'`
+  for the L-series products, then subtract from `smoothV_eq_contour` with `zeta_reciprocal_split`
+  (D = LSeries D_H s). Define R_H(X) as that series so that C10 bounds it with
+  `smoothB_majorant`.
+
 ## 2026-12-21 · C4 · Smoothed Perron formula (split from C2)
 
 - Item: C2 · Truncation error was next in checklist order. It needs the three-term splitting of
