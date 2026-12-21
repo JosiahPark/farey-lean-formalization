@@ -3,6 +3,43 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-21 · C22 split; C26 · Logarithmic derivative in a zero-free disc
+
+- Item: C22 (Vinogradov–Korobov zero-free region) was next in checklist order. It needs the
+  Vinogradov–Korobov growth bound for ζ and Landau's zero-free-region argument, far beyond
+  250 lines, so it was split by rule (b) into C26 (logarithmic derivative in a zero-free disc),
+  C27 (Landau's lemma with zeros, Titchmarsh Lemma 3.9 α), C28 (region and 1/ζ bound from a
+  growth bound by Landau's method, Titchmarsh §§3.10–3.11, with C29 as an explicit hypothesis)
+  and C29 (Vinogradov–Korobov growth bound |ζ(σ+it)| ≤ A|t|^(B max(0,1−σ)^(3/2))(log|t|)^(2/3)).
+  C22's deps are now C26 C27 C28 C29; C26–C29 were added after C25 in the T31, T43, T51 and T52
+  rows of tools/results.json. Scheduled run (23:09 UTC).
+- Done: C26 in the new module `Farey/ZeroFree.lean` (about 250 lines, of which about 45 are
+  docstrings), using Mathlib's `Complex.borelCaratheodory_zero`, `DifferentiableOn.isExactOn_ball`
+  and Cauchy's estimate: `norm_le_of_re_le` (Borel–Carathéodory at a centre c, M ≥ 0 allowed),
+  `norm_deriv_le_of_re_le` (|g′(c)| ≤ 2M/R), `norm_deriv_le_of_re_le_of_mem_ball`
+  (|g′(s)| ≤ 4M(R+ρ)/(R−ρ)²), `exists_log_of_zeroFree` (f = f(s₀) exp L, L(s₀) = 0, L′ = f′/f),
+  `norm_logDeriv_le_of_zeroFree` (|f′(s₀)/f(s₀)| ≤ 2M/R when |f| ≤ e^M|f(s₀)|),
+  `norm_logDeriv_le_of_zeroFree_of_mem_ball` and `norm_ge_of_zeroFree`
+  (|f(s)| ≥ |f(s₀)| exp(−2Mρ/(R−ρ))). These concern arbitrary holomorphic functions; nothing
+  about ζ is proved, and nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50924359950
+  (failed: implicit point not determined in two calls of the Cauchy-estimate helper;
+  `HasDerivAt.neg` produces the Pi negation `(-L) w`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50924744210 (failed, same
+  errors), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50924952364
+  (passed), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50925842537
+  (theorem names in the config; 291 theorems audited, 45 of 62 items).
+- Next: C27 (Landau's lemma with zeros) is first in checklist order. Mathlib v4.35 has the tools:
+  `MeromorphicOn.exists_canonicalDecomp` / `exists_ecanonicalDecomp` in
+  `Mathlib/Analysis/Complex/CanonicalDecomposition.lean` (f = Blaschke product of the zeros in
+  the disc times a zero-free g, with |canonical factor| = 1 on the circle), Jensen's formula and
+  `AnalyticOnNhd.sum_divisor_le` in `JensenFormula.lean` (zero count ≤ M/log 2), and C26 for g.
+  For a Blaschke factor b with zero w (centred at 0), b′/b(z) = 1/(z − w) + w̄/(R² − w̄z), so
+  Re b′/b(0) = Re(−w)(1/|w|² − 1/R²) ≥ 0 when Re w ≤ 0. If the full two-sided estimate is too
+  long, first prove the one-sided form −Re f′/f(s₀) ≤ 2M/R − ∑_ρ Re(s₀−ρ)(|s₀−ρ|⁻² − R⁻²)
+  (all zeros in the open disc with Re ρ ≤ Re s₀), which suffices for the 3–4–1 step of C28.
+  C29 is also ready but needs Vinogradov's mean value theorem and should stay last.
+
 ## 2026-12-21 · C21 · Mertens bound from a zero-free region
 
 - Item: at the start of this scheduled run (22:09 UTC), C21 was being split and proved on
