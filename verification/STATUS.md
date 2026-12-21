@@ -1,8 +1,8 @@
 # Lean verification report
 
-**284 public theorems audited** across 19 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**291 public theorems audited** across 20 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**44 of 58 work items verified** · 5 ready · 9 waiting · [Checklist](../ROADMAP.md)
+**45 of 62 work items verified** · 6 ready · 11 waiting · [Checklist](../ROADMAP.md)
 
 **5 of 17 paper results verified** · 8 partial · 4 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -31,6 +31,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Strip.lean](../Farey/Strip.lean) | 11 |
 | [Subpower.lean](../Farey/Subpower.lean) | 6 |
 | [Transport.lean](../Farey/Transport.lean) | 9 |
+| [ZeroFree.lean](../Farey/ZeroFree.lean) | 7 |
 
 ## Axiom dependencies
 
@@ -320,3 +321,10 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.diagonal_admissible](../Farey/Transport.lean#L131) | Classical.choice, Quot.sound, propext |
 | [Farey.monotone_optimal](../Farey/Transport.lean#L141) | Classical.choice, Quot.sound, propext |
 | [Farey.transport_formula](../Farey/Transport.lean#L163) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_le_of_re_le](../Farey/ZeroFree.lean#L76) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_deriv_le_of_re_le](../Farey/ZeroFree.lean#L129) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_deriv_le_of_re_le_of_mem_ball](../Farey/ZeroFree.lean#L150) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_log_of_zeroFree](../Farey/ZeroFree.lean#L169) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_logDeriv_le_of_zeroFree](../Farey/ZeroFree.lean#L214) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_logDeriv_le_of_zeroFree_of_mem_ball](../Farey/ZeroFree.lean#L226) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_ge_of_zeroFree](../Farey/ZeroFree.lean#L238) | Classical.choice, Quot.sound, propext |

@@ -2270,5 +2270,61 @@
       "Quot.sound",
       "propext"
     ]
+  },
+  "norm_le_of_re_le": {
+    "source": "Farey/ZeroFree.lean#L76",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_deriv_le_of_re_le": {
+    "source": "Farey/ZeroFree.lean#L129",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_deriv_le_of_re_le_of_mem_ball": {
+    "source": "Farey/ZeroFree.lean#L150",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_log_of_zeroFree": {
+    "source": "Farey/ZeroFree.lean#L169",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_logDeriv_le_of_zeroFree": {
+    "source": "Farey/ZeroFree.lean#L214",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_logDeriv_le_of_zeroFree_of_mem_ball": {
+    "source": "Farey/ZeroFree.lean#L226",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_ge_of_zeroFree": {
+    "source": "Farey/ZeroFree.lean#L238",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
   }
 }
