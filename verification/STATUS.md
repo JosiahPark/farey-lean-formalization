@@ -1,8 +1,8 @@
 # Lean verification report
 
-**168 public theorems audited** across 16 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**176 public theorems audited** across 17 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**25 of 43 work items verified** · 7 ready · 11 waiting · [Checklist](../ROADMAP.md)
+**26 of 47 work items verified** · 9 ready · 12 waiting · [Checklist](../ROADMAP.md)
 
 **4 of 17 paper results verified** · 8 partial · 5 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -12,6 +12,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 
 | Module | Audited theorems |
 | --- | ---: |
+| [Contour.lean](../Farey/Contour.lean) | 8 |
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
@@ -33,6 +34,14 @@ A paper result requires every work item listed for it. Several theorems can supp
 
 | Declaration | Kernel dependencies |
 |---|---|
+| [Farey.norm_mobiusPoly_le](../Farey/Contour.lean#L109) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_quadWeight_half_le](../Farey/Contour.lean#L132) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_criticalIntegrand_le](../Farey/Contour.lean#L152) | Classical.choice, Quot.sound, propext |
+| [Farey.quadIntegrand_halfPoint](../Farey/Contour.lean#L161) | Classical.choice, Quot.sound, propext |
+| [Farey.criticalIntegrand_neg](../Farey/Contour.lean#L201) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_criticalIntegrand](../Farey/Contour.lean#L248) | Classical.choice, Quot.sound, propext |
+| [Farey.critical_line_pairing](../Farey/Contour.lean#L267) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_criticalTail_le](../Farey/Contour.lean#L280) | Classical.choice, Quot.sound, propext |
 | [Farey.reflect_zero_left](../Farey/Criterion.lean#L23) | Classical.choice, Quot.sound, propext |
 | [Farey.rh_iff_zero_upper_bound](../Farey/Criterion.lean#L48) | Classical.choice, Quot.sound, propext |
 | [Farey.sampleScale_eq](../Farey/Criterion.lean#L65) | Classical.choice, Quot.sound, propext |

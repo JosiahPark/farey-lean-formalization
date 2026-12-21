@@ -1,4 +1,68 @@
 {
+  "norm_mobiusPoly_le": {
+    "source": "Farey/Contour.lean#L109",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_quadWeight_half_le": {
+    "source": "Farey/Contour.lean#L132",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_criticalIntegrand_le": {
+    "source": "Farey/Contour.lean#L152",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "quadIntegrand_halfPoint": {
+    "source": "Farey/Contour.lean#L161",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "criticalIntegrand_neg": {
+    "source": "Farey/Contour.lean#L201",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrable_criticalIntegrand": {
+    "source": "Farey/Contour.lean#L248",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "critical_line_pairing": {
+    "source": "Farey/Contour.lean#L267",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_criticalTail_le": {
+    "source": "Farey/Contour.lean#L280",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "reflect_zero_left": {
     "source": "Farey/Criterion.lean#L23",
     "axioms": [
