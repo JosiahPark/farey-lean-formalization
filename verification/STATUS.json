@@ -623,6 +623,78 @@
       "propext"
     ]
   },
+  "analyticAt_regularZeta": {
+    "source": "Farey/Poles.lean#L33",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "signedTransform_eq": {
+    "source": "Farey/Poles.lean#L65",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "signedTransform_one": {
+    "source": "Farey/Poles.lean#L76",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "meromorphicAt_signedTransform": {
+    "source": "Farey/Poles.lean#L79",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "analyticAt_signedTransform": {
+    "source": "Farey/Poles.lean#L83",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "signedTransform_order": {
+    "source": "Farey/Poles.lean#L92",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "signedTransform_pole_iff": {
+    "source": "Farey/Poles.lean#L110",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "zeta_ne_zero_of_signedTransform_extension": {
+    "source": "Farey/Poles.lean#L134",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "signedTransform_eq_mellin": {
+    "source": "Farey/Poles.lean#L142",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "lseries_singular_at_abscissa": {
     "source": "Farey/Positivity.lean#L80",
     "axioms": [

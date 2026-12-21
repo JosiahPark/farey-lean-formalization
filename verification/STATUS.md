@@ -1,8 +1,8 @@
 # Lean verification report
 
-**123 public theorems audited** across 12 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**132 public theorems audited** across 13 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**17 of 36 work items verified** · 8 ready · 11 waiting · [Checklist](../ROADMAP.md)
+**18 of 36 work items verified** · 8 ready · 10 waiting · [Checklist](../ROADMAP.md)
 
 **3 of 17 paper results verified** · 7 partial · 7 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -18,6 +18,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Mellin.lean](../Farey/Mellin.lean) | 27 |
 | [Nodes.lean](../Farey/Nodes.lean) | 11 |
 | [Parseval.lean](../Farey/Parseval.lean) | 18 |
+| [Poles.lean](../Farey/Poles.lean) | 9 |
 | [Positivity.lean](../Farey/Positivity.lean) | 2 |
 | [Quadratic.lean](../Farey/Quadratic.lean) | 11 |
 | [Sampling.lean](../Farey/Sampling.lean) | 2 |
@@ -107,6 +108,15 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.integral_discrepancy_sq](../Farey/Parseval.lean#L473) | Classical.choice, Quot.sound, propext |
 | [Farey.parseval_step](../Farey/Parseval.lean#L533) | Classical.choice, Quot.sound, propext |
 | [Farey.lemma_2_1](../Farey/Parseval.lean#L541) | Classical.choice, Quot.sound, propext |
+| [Farey.analyticAt_regularZeta](../Farey/Poles.lean#L33) | Classical.choice, Quot.sound, propext |
+| [Farey.signedTransform_eq](../Farey/Poles.lean#L65) | Classical.choice, Quot.sound, propext |
+| [Farey.signedTransform_one](../Farey/Poles.lean#L76) | Classical.choice, Quot.sound, propext |
+| [Farey.meromorphicAt_signedTransform](../Farey/Poles.lean#L79) | Classical.choice, Quot.sound, propext |
+| [Farey.analyticAt_signedTransform](../Farey/Poles.lean#L83) | Classical.choice, Quot.sound, propext |
+| [Farey.signedTransform_order](../Farey/Poles.lean#L92) | Classical.choice, Quot.sound, propext |
+| [Farey.signedTransform_pole_iff](../Farey/Poles.lean#L110) | Classical.choice, Quot.sound, propext |
+| [Farey.zeta_ne_zero_of_signedTransform_extension](../Farey/Poles.lean#L134) | Classical.choice, Quot.sound, propext |
+| [Farey.signedTransform_eq_mellin](../Farey/Poles.lean#L142) | Classical.choice, Quot.sound, propext |
 | [Farey.lseries_singular_at_abscissa](../Farey/Positivity.lean#L80) | Classical.choice, Quot.sound, propext |
 | [Farey.lseries_abscissa_le_of_regular](../Farey/Positivity.lean#L199) | Classical.choice, Quot.sound, propext |
 | [Farey.sum_multiples](../Farey/Quadratic.lean#L12) | Classical.choice, Quot.sound, propext |
