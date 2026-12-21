@@ -7,7 +7,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.NumberTheory.LSeries.Dirichlet
 
 /-!
-# The smoothed Mertens function M₁: logarithmic smoothing (C19) and Perron formula (C20)
+# The smoothed Mertens function M₁: smoothing, Perron inversion and finite bounds
 
 Reference: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of the
 zeta-zero boundary*, arXiv:2612.25953v1 [math.NT]. The proof of Theorem 3.1 cites the
@@ -16,7 +16,8 @@ function M(t) = ∑_{n ≤ t} μ(n). In this repository that bound is item C18, 
 
 * C19 (this file): logarithmic smoothing, an elementary inequality;
 * C20 (this file): the absolutely convergent Perron formula for the smoothed function M₁;
-* C21: the contour shift into a zero-free region, taken as an explicit hypothesis;
+* C21 takes the C22 region as input and must choose the height and remove the smoothing.
+* C23–C25 (this file) give truncation, the finite rectangle and a decay estimate.
 * C22: the Vinogradov–Korobov zero-free region with the bound for 1/ζ there.
 
 ## Proved here (C19)
@@ -54,11 +55,14 @@ Write s = c + it (`contourPoint c t`) and let `logCut u = max(0, −log u)`, so 
   is dominated by x^c |μ(n)| n^(−c)/(c² + t²), so sum and integral may be exchanged, and
   ∑ μ(n) n^(−s) = 1/ζ(s) for Re s > 1 (Mathlib's `LSeries_one_mul_Lseries_moebius`).
 
-## Not proved here
+## Finite bounds (C23–C25)
 
-The contour shift and the deduction of `VinogradovKorobovMertens` from a zero-free region
-(C21), the zero-free region itself (C22) and the Vinogradov–Korobov bound for M (C18) remain
-open. No bound for the integral in `mertensLog_eq_contour` is proved here.
+The two tails cost at most 2 x^c |ζ(c)|/T before normalization. On a zero-free rectangle
+with reciprocal bounded by B away from 1, the regularized kernel is holomorphic even
+at 1. The left and horizontal edges cost at most π x^a B/a and 2(c−a)x^c B/T².
+For T = exp u, the conditions in `abs_mertensLog_le_of_perron_height` give exponential
+saving. The choice of u from the Vinogradov–Korobov region and the deduction for M
+(C21), the region itself (C22) and the unconditional Mertens estimate (C18) remain open.
 -/
 
 namespace Farey
@@ -629,7 +633,7 @@ theorem norm_perron_left_le {x a c T B : ℝ} (hx : 0 < x) (ha : 0 < a) (hac : a
   calc
     _ ≤ ∫ t in -T..T, x ^ a * B * (a ^ 2 + t ^ 2)⁻¹ := by
       refine intervalIntegral.norm_integral_le_of_norm_le ht (ae_of_all _ fun t hy => ?_)
-        (((integrable_inv_sq_add_sq ha).const_mul _).intervalIntegrable _ _)
+        (((integrable_inv_sq_add_sq ha).const_mul _).intervalIntegrable)
       exact norm_perronKernel_le hx hB (fun hn =>
         (hz a ⟨le_rfl, hac⟩ t ⟨hy.1.le, hy.2⟩ hn).2)
     _ ≤ _ := by
@@ -666,6 +670,70 @@ theorem abs_mertensLog_le_rectangle {x a c T B : ℝ} (hx : 1 ≤ x) (ha : 0 < a
   exact (htri W (V c)).trans (add_le_add ((htri (V c) (V a)).trans
     (add_le_add (norm_perron_left_le hx0 ha hac hT hB hz)
       (norm_perron_shift_le hx ha hac hT hB hz))) (norm_perron_truncation_le hx0 hc hT))
+
+/-! ### Choosing the Perron line and height (C25) -/
+
+/-- Put c = 1 + 1/log x and T = exp u. If the width of the rectangle saves exp u
+and the two zeta majorants cost at most exp (u/2), the net saving is exp (u/2). -/
+theorem abs_mertensLog_le_of_perron_height {x a u : ℝ} (hx1 : 1 ≤ x)
+    (hx : 1 ≤ Real.log x)
+    (ha : 1 / 2 ≤ a) (hu : 0 ≤ u) (hw : u ≤ (1 - a) * Real.log x)
+    (hlog : Real.log x + 1 ≤ Real.exp (u / 2))
+    (hz : PerronRectangle a (1 + 1 / Real.log x) (Real.exp u) (Real.exp (u / 2))) :
+    |mertensLog x| ≤ (2 * Real.pi)⁻¹ * (2 * Real.pi + 6 * Real.exp 1) *
+      x * Real.exp (-(u / 2)) := by
+  let c := 1 + 1 / Real.log x
+  have hl : 0 < Real.log x := by linarith
+  have hx0 := zero_lt_one.trans_le hx1
+  have ha0 : 0 < a := by linarith
+  have ha1 : a ≤ 1 := by
+    by_contra! hn
+    exact (not_lt_of_ge (hu.trans hw)) (mul_neg_of_neg_of_pos (by linarith) hl)
+  have hc : 1 < c := lt_add_of_pos_right _ (by positivity)
+  have hc2 : c ≤ 2 := by
+    have h := (div_le_one hl).mpr hx
+    unfold c
+    linarith
+  have hζ : ‖riemannZeta c‖ ≤ Real.exp (u / 2) := by
+    have h := norm_zeta_le_of_one_lt_re (s := (c : ℂ)) (by rwa [Complex.ofReal_re])
+    rw [Complex.ofReal_re] at h
+    refine h.trans (le_trans (le_of_eq ?_) hlog)
+    unfold c
+    rw [add_sub_cancel_left]
+    field_simp <;> ring
+  have hxc : x ^ c = x * Real.exp 1 := by
+    rw [Real.rpow_def_of_pos hx0, show Real.log x * c = Real.log x + 1 by
+      unfold c; rw [mul_add, mul_one, mul_one_div, div_self hl.ne'], Real.exp_add, Real.exp_log hx0]
+  have hxa : x ^ a ≤ x / Real.exp u := by
+    rw [Real.rpow_def_of_pos hx0, show x / Real.exp u = Real.exp (Real.log x - u) by
+      rw [Real.exp_sub, Real.exp_log hx0]]
+    exact Real.exp_le_exp.mpr (by linarith)
+  have hπ : Real.pi / a ≤ 2 * Real.pi := by
+    rw [div_le_iff₀ ha0]
+    nlinarith [Real.pi_pos]
+  have ht : Real.exp u ≤ Real.exp u ^ 2 := by
+    simpa only [sq] using le_mul_of_one_le_right (Real.exp_pos u).le (Real.one_le_exp hu)
+  have h := abs_mertensLog_le_rectangle hx1 ha0 (ha1.trans hc.le) hc (Real.exp_pos u)
+    (Real.exp_pos _).le hz
+  rw [hxc] at h
+  refine h.trans ?_
+  have hm : 2 * (c - a) * (x * Real.exp 1) * Real.exp (u / 2) / Real.exp u ^ 2 ≤
+      2 * 2 * (x * Real.exp 1) * Real.exp (u / 2) / Real.exp u := by
+    apply div_le_div₀ (by positivity) _ (Real.exp_pos u) ht
+    have : c - a ≤ 2 := by linarith
+    gcongr
+  have hratio : Real.exp (-(u / 2)) = Real.exp (u / 2) / Real.exp u := by
+    rw [← Real.exp_sub, show u / 2 - u = -(u / 2) by ring]
+  calc
+    _ ≤ (2 * Real.pi)⁻¹ *
+        (x / Real.exp u * Real.exp (u / 2) * (2 * Real.pi) +
+         2 * 2 * (x * Real.exp 1) * Real.exp (u / 2) / Real.exp u +
+         2 * (x * Real.exp 1 * Real.exp (u / 2)) / Real.exp u) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      refine add_le_add (add_le_add ?_ hm) ?_
+      · gcongr
+      · gcongr
+    _ = _ := by rw [hratio]; ring
 
 end Perron
 
