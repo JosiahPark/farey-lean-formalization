@@ -38,6 +38,65 @@ theorem smoothV_majorant {X A : ℝ} (hX : 0 < X) (hA : 1 ≤ A) :
   change X ^ A * mgf id (gaussianReal 0 1) A ≤ _
   simp [mgf_id_gaussianReal]
 
+
+/-- Gaussian smoothing of the cutoff in the sum over j. -/
+def smoothB (v : ℝ) : ℝ := ∫ z, cutoffB (v * Real.exp (-z)) ∂gaussianReal 0 1
+
+private def term (X : ℝ) (j : ℕ) (z : ℝ) : ℝ :=
+  fareyf j * cutoffB ((j : ℝ) / X * Real.exp (-z))
+
+private lemma term_bound {X : ℝ} (hX : 0 < X) (j : ℕ) (z : ℝ) :
+    ‖term X j z‖ ≤ ‖(fareyf j : ℂ) / (j : ℂ) ^ (2 : ℂ)‖ * (X ^ 2 * Real.exp (2 * z)) := by
+  by_cases hj : j = 0
+  · subst j
+    simp [term, fareyf]
+  have hj' : 0 < (j : ℝ) := by positivity
+  have he : (j : ℝ) / X * Real.exp (-z) = (j : ℝ) / (X * Real.exp z) := by
+    simp only [Real.exp_neg, div_eq_mul_inv, mul_inv_rev]
+    ring
+  rw [term, he, norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (cutoffB_nonneg _)]
+  by_cases h : X * Real.exp z ≤ (j : ℝ)
+  · rw [cutoffB_eq_zero ((one_le_div (show 0 < X * Real.exp z by positivity)).mpr h), mul_zero]
+    positivity
+  have hh : 1 ≤ ((X * Real.exp z) / (j : ℝ)) ^ 2 :=
+    one_le_pow₀ ((one_le_div hj').mpr (le_of_not_ge h))
+  refine (mul_le_mul_of_nonneg_left ((cutoffB_le_one _).trans hh) (abs_nonneg _)).trans ?_
+  rw [norm_div, Complex.norm_real, Real.norm_eq_abs, show (j : ℂ) ^ (2 : ℂ) = (j : ℂ) ^ (2 : ℕ) by
+    simpa using Complex.cpow_natCast (j : ℂ) 2]
+  simp only [norm_pow, Complex.norm_natCast]
+  rw [two_mul, Real.exp_add]
+  exact le_of_eq (by ring)
+
+/-- The smoothed cutoff series converges absolutely to the Gaussian expectation. -/
+theorem smoothV_hasSum {X : ℝ} (hX : 0 < X) :
+    HasSum (fun j : ℕ => fareyf j * smoothB ((j : ℝ) / X)) (smoothV X) := by
+  let μ := gaussianReal 0 1
+  let m := fun z : ℝ => X ^ 2 * Real.exp (2 * z)
+  have hm : Integrable m μ := (integrable_exp_mul_gaussianReal 2).const_mul _
+  have hi (j : ℕ) : Integrable (term X j) μ := by
+    refine (hm.const_mul ‖(fareyf j : ℂ) / (j : ℂ) ^ (2 : ℂ)‖).mono' ?_
+      (ae_of_all _ (term_bound hX j))
+    apply Measurable.aestronglyMeasurable
+    unfold term
+    have hb := measurable_cutoffB
+    fun_prop
+  have hs : Summable (fun j => ∫ z, ‖term X j z‖ ∂μ) := by
+    refine Summable.of_nonneg_of_le (fun j => integral_nonneg (fun _ => norm_nonneg _)) ?_
+      ((summable_norm_fareyf_div_cpow (s := 2) (by norm_num)).mul_right (∫ z, m z ∂μ))
+    intro j
+    rw [← integral_const_mul]
+    exact integral_mono (hi j).norm (hm.const_mul _) (term_bound hX j)
+  have ha := hasSum_integral_of_summable_integral_norm hi hs
+  have he (z : ℝ) : ∑' j, term X j z = signedV (X * Real.exp z) := by
+    rw [← (hasSum_signedV (show 0 < X * Real.exp z by positivity)).tsum_eq]
+    refine tsum_congr fun j => ?_
+    unfold term
+    congr 2
+    simp only [Real.exp_neg, div_eq_mul_inv, mul_inv_rev]
+    ring
+  simp_rw [he, term, integral_const_mul] at ha
+  exact ha
+
 /-- Parameterization of the vertical line. -/
 def contourPoint (c t : ℝ) : ℂ := c + t * Complex.I
 
@@ -82,7 +141,7 @@ private lemma log_mellin {s : ℂ} (hs : 1 < s.re) :
     (∫ v : ℝ, Complex.exp (-s * v) * signedV (Real.exp v)) =
       multiplierW s * riemannZeta (s + 1) / (s * riemannZeta s) := by
   rw [← integral_signedV_mul_cpow hs, ← Real.range_exp, ← image_univ,
-    integral_image_eq_integral_abs_deriv_smul measurableSet_univ
+    integral_image_eq_integral_abs_deriv_smul MeasurableSet.univ
       (fun v _ => (Real.hasDerivAt_exp v).hasDerivWithinAt) Real.exp_injective.injOn,
     setIntegral_univ]
   refine integral_congr_ae (ae_of_all _ fun v => ?_)
