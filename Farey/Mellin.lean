@@ -37,8 +37,8 @@ The section on item B8 proves that the Dirichlet series of `f = μ * (1/j)` (`fa
 Lemma 2.1) converges absolutely for `Re s > 1` and equals `ζ(s+1)/ζ(s)` there. The last section
 (item B9) defines the signed sum `V` and proves the Mellin identity (2.3) for `Re s > 1`.
 
-Not proved here: the statement about poles at zeta zeros, which needs the continuation of
-`ζ(s+1)/ζ(s)` to `Re s ≤ 1`. This is item B4 of the roadmap.
+The continuation of (2.3) to Re s > 0 and the orders of the poles are proved
+in `Farey/Poles.lean` (B4).
 -/
 
 namespace Farey

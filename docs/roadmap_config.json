@@ -116,9 +116,18 @@
       ],
       [
         "Signed transform",
-        "Construct the signed arithmetic sum and identify its Mellin transform and the poles relevant to zero detection.",
+        "Continue the signed Mellin transform (2.3) meromorphically to Re s > 0. Its value at one is zero. Its poles are exactly the zeta zeros in this half-plane, with matching multiplicities. A holomorphic extension through a point excludes a zero there.",
         "B3 B7 B8 B9",
-        "Mellin"
+        "Poles",
+        "analyticAt_regularZeta",
+        "signedTransform_eq",
+        "signedTransform_one",
+        "meromorphicAt_signedTransform",
+        "analyticAt_signedTransform",
+        "signedTransform_order",
+        "signedTransform_pole_iff",
+        "zeta_ne_zero_of_signedTransform_extension",
+        "signedTransform_eq_mellin"
       ],
       [
         "Positivity",
