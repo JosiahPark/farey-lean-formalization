@@ -2080,7 +2080,7 @@
     ]
   },
   "norm_gaussConv_le": {
-    "source": "Farey/Quadrature.lean#L108",
+    "source": "Farey/Quadrature.lean#L110",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2088,7 +2088,7 @@
     ]
   },
   "integrable_gaussIntegrand": {
-    "source": "Farey/Quadrature.lean#L123",
+    "source": "Farey/Quadrature.lean#L125",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2096,7 +2096,7 @@
     ]
   },
   "differentiable_gaussConv": {
-    "source": "Farey/Quadrature.lean#L208",
+    "source": "Farey/Quadrature.lean#L210",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2104,7 +2104,7 @@
     ]
   },
   "gaussConv_ofReal": {
-    "source": "Farey/Quadrature.lean#L230",
+    "source": "Farey/Quadrature.lean#L232",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2112,7 +2112,7 @@
     ]
   },
   "norm_signedV_exp_le": {
-    "source": "Farey/Quadrature.lean#L243",
+    "source": "Farey/Quadrature.lean#L245",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2120,7 +2120,7 @@
     ]
   },
   "measurable_signedV_exp": {
-    "source": "Farey/Quadrature.lean#L249",
+    "source": "Farey/Quadrature.lean#L251",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2128,7 +2128,7 @@
     ]
   },
   "gaussConv_signedV": {
-    "source": "Farey/Quadrature.lean#L254",
+    "source": "Farey/Quadrature.lean#L256",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2136,7 +2136,7 @@
     ]
   },
   "cotKernel_add_one": {
-    "source": "Farey/Quadrature.lean#L342",
+    "source": "Farey/Quadrature.lean#L344",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2144,7 +2144,7 @@
     ]
   },
   "cotKernel_of_im_pos": {
-    "source": "Farey/Quadrature.lean#L349",
+    "source": "Farey/Quadrature.lean#L351",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2152,7 +2152,7 @@
     ]
   },
   "cotKernel_of_im_neg": {
-    "source": "Farey/Quadrature.lean#L360",
+    "source": "Farey/Quadrature.lean#L362",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2160,7 +2160,7 @@
     ]
   },
   "norm_cotKernel_le": {
-    "source": "Farey/Quadrature.lean#L402",
+    "source": "Farey/Quadrature.lean#L404",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2168,7 +2168,7 @@
     ]
   },
   "norm_cotKernel_half_le": {
-    "source": "Farey/Quadrature.lean#L461",
+    "source": "Farey/Quadrature.lean#L463",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2176,7 +2176,7 @@
     ]
   },
   "integral_cotKernel_upper": {
-    "source": "Farey/Quadrature.lean#L521",
+    "source": "Farey/Quadrature.lean#L523",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2184,7 +2184,7 @@
     ]
   },
   "integral_cotKernel_lower": {
-    "source": "Farey/Quadrature.lean#L544",
+    "source": "Farey/Quadrature.lean#L546",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2192,7 +2192,7 @@
     ]
   },
   "rectBoundary_cotKernel": {
-    "source": "Farey/Quadrature.lean#L568",
+    "source": "Farey/Quadrature.lean#L570",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2200,7 +2200,7 @@
     ]
   },
   "rectBoundary_congr": {
-    "source": "Farey/Quadrature.lean#L616",
+    "source": "Farey/Quadrature.lean#L618",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2208,7 +2208,7 @@
     ]
   },
   "intervalIntegrable_sign_mul": {
-    "source": "Farey/Quadrature.lean#L636",
+    "source": "Farey/Quadrature.lean#L638",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2216,7 +2216,7 @@
     ]
   },
   "integral_sign_mul": {
-    "source": "Farey/Quadrature.lean#L649",
+    "source": "Farey/Quadrature.lean#L651",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2224,7 +2224,7 @@
     ]
   },
   "rectBoundary_sign_mul": {
-    "source": "Farey/Quadrature.lean#L672",
+    "source": "Farey/Quadrature.lean#L674",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2232,7 +2232,7 @@
     ]
   },
   "rectBoundary_cot_sub": {
-    "source": "Farey/Quadrature.lean#L767",
+    "source": "Farey/Quadrature.lean#L769",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2240,7 +2240,7 @@
     ]
   },
   "rectBoundary_cotKernel_mul": {
-    "source": "Farey/Quadrature.lean#L995",
+    "source": "Farey/Quadrature.lean#L997",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2248,7 +2248,7 @@
     ]
   },
   "cotKernel_cell_quadrature": {
-    "source": "Farey/Quadrature.lean#L1086",
+    "source": "Farey/Quadrature.lean#L1088",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2256,7 +2256,7 @@
     ]
   },
   "hasDerivAt_samplePhase": {
-    "source": "Farey/Quadrature.lean#L1147",
+    "source": "Farey/Quadrature.lean#L1149",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2264,7 +2264,7 @@
     ]
   },
   "samplePhase_ofReal": {
-    "source": "Farey/Quadrature.lean#L1170",
+    "source": "Farey/Quadrature.lean#L1172",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2272,7 +2272,7 @@
     ]
   },
   "samplePhaseDeriv_ofReal": {
-    "source": "Farey/Quadrature.lean#L1176",
+    "source": "Farey/Quadrature.lean#L1178",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2280,7 +2280,7 @@
     ]
   },
   "norm_samplePhaseDeriv_le": {
-    "source": "Farey/Quadrature.lean#L1192",
+    "source": "Farey/Quadrature.lean#L1194",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2288,7 +2288,7 @@
     ]
   },
   "abs_im_samplePhase_le": {
-    "source": "Farey/Quadrature.lean#L1236",
+    "source": "Farey/Quadrature.lean#L1238",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2296,7 +2296,7 @@
     ]
   },
   "abs_re_samplePhase_sub_le": {
-    "source": "Farey/Quadrature.lean#L1258",
+    "source": "Farey/Quadrature.lean#L1260",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2304,7 +2304,7 @@
     ]
   },
   "abs_re_samplePhase_sub_le_of_stair": {
-    "source": "Farey/Quadrature.lean#L1308",
+    "source": "Farey/Quadrature.lean#L1310",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2312,7 +2312,7 @@
     ]
   },
   "sq_im_samplePhase_le_of_stair": {
-    "source": "Farey/Quadrature.lean#L1325",
+    "source": "Farey/Quadrature.lean#L1327",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2320,7 +2320,7 @@
     ]
   },
   "stairConst_pos": {
-    "source": "Farey/Quadrature.lean#L1402",
+    "source": "Farey/Quadrature.lean#L1404",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2328,7 +2328,7 @@
     ]
   },
   "stairConst_eq_pi": {
-    "source": "Farey/Quadrature.lean#L1407",
+    "source": "Farey/Quadrature.lean#L1409",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2336,7 +2336,7 @@
     ]
   },
   "differentiableAt_stairIntegrand": {
-    "source": "Farey/Quadrature.lean#L1414",
+    "source": "Farey/Quadrature.lean#L1416",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2344,7 +2344,7 @@
     ]
   },
   "differentiableOn_stairIntegrand": {
-    "source": "Farey/Quadrature.lean#L1432",
+    "source": "Farey/Quadrature.lean#L1434",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2352,7 +2352,7 @@
     ]
   },
   "norm_stairIntegrand_le": {
-    "source": "Farey/Quadrature.lean#L1513",
+    "source": "Farey/Quadrature.lean#L1515",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2360,7 +2360,7 @@
     ]
   },
   "norm_cotKernel_mul_stairIntegrand_le": {
-    "source": "Farey/Quadrature.lean#L1568",
+    "source": "Farey/Quadrature.lean#L1570",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2368,7 +2368,7 @@
     ]
   },
   "norm_cotKernel_mul_stairIntegrand_half_le": {
-    "source": "Farey/Quadrature.lean#L1596",
+    "source": "Farey/Quadrature.lean#L1598",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2376,7 +2376,7 @@
     ]
   },
   "stairHeight_pos": {
-    "source": "Farey/Quadrature.lean#L1670",
+    "source": "Farey/Quadrature.lean#L1672",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2384,7 +2384,7 @@
     ]
   },
   "stairHeight_mono": {
-    "source": "Farey/Quadrature.lean#L1676",
+    "source": "Farey/Quadrature.lean#L1678",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2392,7 +2392,7 @@
     ]
   },
   "stairHeight_succ": {
-    "source": "Farey/Quadrature.lean#L1685",
+    "source": "Farey/Quadrature.lean#L1687",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2400,7 +2400,7 @@
     ]
   },
   "stairHeight_le_rpow": {
-    "source": "Farey/Quadrature.lean#L1691",
+    "source": "Farey/Quadrature.lean#L1693",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2408,7 +2408,7 @@
     ]
   },
   "stairHeight_succ_sub_le": {
-    "source": "Farey/Quadrature.lean#L1699",
+    "source": "Farey/Quadrature.lean#L1701",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2416,7 +2416,7 @@
     ]
   },
   "stairMajorant_nonneg": {
-    "source": "Farey/Quadrature.lean#L1718",
+    "source": "Farey/Quadrature.lean#L1720",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2424,7 +2424,7 @@
     ]
   },
   "stairMajorant_box_le": {
-    "source": "Farey/Quadrature.lean#L1798",
+    "source": "Farey/Quadrature.lean#L1800",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2432,7 +2432,7 @@
     ]
   },
   "norm_stair_horizontal_le": {
-    "source": "Farey/Quadrature.lean#L1851",
+    "source": "Farey/Quadrature.lean#L1853",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2440,7 +2440,7 @@
     ]
   },
   "norm_stair_vertical_le": {
-    "source": "Farey/Quadrature.lean#L1871",
+    "source": "Farey/Quadrature.lean#L1873",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2448,7 +2448,7 @@
     ]
   },
   "stair_edge_majorant": {
-    "source": "Farey/Quadrature.lean#L1927",
+    "source": "Farey/Quadrature.lean#L1929",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2456,7 +2456,7 @@
     ]
   },
   "stairMajorant_le_exp_of_one_lt": {
-    "source": "Farey/Quadrature.lean#L2043",
+    "source": "Farey/Quadrature.lean#L2045",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2464,7 +2464,7 @@
     ]
   },
   "norm_stair_right_edge_le": {
-    "source": "Farey/Quadrature.lean#L2072",
+    "source": "Farey/Quadrature.lean#L2074",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2472,7 +2472,7 @@
     ]
   },
   "tendsto_stair_right_edge": {
-    "source": "Farey/Quadrature.lean#L2100",
+    "source": "Farey/Quadrature.lean#L2102",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2480,7 +2480,7 @@
     ]
   },
   "stair_integrand_majorant": {
-    "source": "Farey/Quadrature.lean#L2173",
+    "source": "Farey/Quadrature.lean#L2175",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2488,7 +2488,7 @@
     ]
   },
   "stair_integrand_compact_majorant": {
-    "source": "Farey/Quadrature.lean#L2223",
+    "source": "Farey/Quadrature.lean#L2225",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2496,7 +2496,47 @@
     ]
   },
   "stair_edge_compact_majorant": {
-    "source": "Farey/Quadrature.lean#L2242",
+    "source": "Farey/Quadrature.lean#L2244",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "stair_cell_identity": {
+    "source": "Farey/Quadrature.lean#L2336",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "stairEdge_succ": {
+    "source": "Farey/Quadrature.lean#L2393",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "stair_telescope": {
+    "source": "Farey/Quadrature.lean#L2414",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "stair_telescope_residual": {
+    "source": "Farey/Quadrature.lean#L2454",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "stairIntegrand_telescope": {
+    "source": "Farey/Quadrature.lean#L2470",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
