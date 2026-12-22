@@ -3,6 +3,28 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C28 · Region from a growth bound
+
+- Item: scheduled run, 08:09 UTC. Main CI was green; the scratch branch's last commit (07:39)
+  was already on main as 9334063. C28 was first in checklist order and ready (C41 and C42 landed
+  in the two previous runs).
+- Done: C28 in `Farey/ZetaRegion.lean` (about 95 added lines, of which about 25 are
+  docstrings): `vinogradovKorobovRegion_of_growth` (`VinogradovKorobovGrowth A B` with A > 0,
+  B ≥ 0 implies `VinogradovKorobovRegion`, the statement of C22). T₀, c₀′, A₀′ come from C42
+  and δ, A₁ from C41 with T = T₀; since λ = log(|t| + 3) ≥ log 3 and log λ ≥ m = log log 3 > 0
+  at every height, c₀ = min(c₀′, δ m^(1/3)) and A₀ = max(A₀′, max(A₁, 0) m^(−1/3)) cover both
+  ranges. The constants are not explicit. C28's row now lists `vinogradovKorobovRegion_of_growth`
+  with its former supporting lemmas `zeta_gap_of_nearby_discs` and `zeta_local_region_of_growth`.
+  Nothing in the paper was contradicted or weakened. C22 now waits only on C29.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51008002434
+  (passed on the first attempt),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51008680106 (theorem name
+  in the config; 342 theorems audited, 58 of 76 items, paper-result statuses unchanged).
+- Next: C36 (Vinogradov's mean value theorem) is now first in checklist order but still waits on
+  Josiah's numbering decision for new group C items (see the C43 entry). C39 (long range by
+  partial summation) is ready and needs no new ids; the C38 entry has the plan. E3, E4, F2 and
+  F3 belong to his other session.
+
 ## 2026-12-22 · C42 · Large heights
 
 - Item: scheduled run, 07:09 UTC. Main CI was green; the scratch branch's last commit (06:16)

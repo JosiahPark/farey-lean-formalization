@@ -12,6 +12,7 @@ The growth bound on each closed disc is an explicit hypothesis.
 C40 derives such disc bounds from the C29 growth bound, itself an explicit hypothesis.
 C41 gives nonvanishing and a bounded reciprocal at bounded heights, unconditionally.
 C42 gives the region and the reciprocal bound at large heights under the C29 growth hypothesis.
+C28 combines C41 and C42 into `VinogradovKorobovRegion` under the C29 growth hypothesis.
 -/
 
 namespace Farey
@@ -493,8 +494,8 @@ log ℓ ≤ ℓ/2 and log(2/η) ≤ log(3200K) + ℓ, each exponent is at most
 ℓ ≥ |log A| + B + 1 + log(3200K). The height T₀ = exp(exp ℓ₀) + 4 is not explicit, because
 ℓ₀ also involves the constant of C31 that `zeta_local_region_of_growth` uses.
 
-Not proved here: the combination of C41 and C42 into `VinogradovKorobovRegion` (C28) and the
-growth bound itself (C29), so C22 remains open.
+The combination of C41 and C42 into `VinogradovKorobovRegion` is C28, below. Not proved here:
+the growth bound itself (C29), so C22 remains open.
 -/
 
 private lemma log_le_half_self {x : ℝ} (hx : 0 < x) : Real.log x ≤ x / 2 := by
@@ -701,6 +702,92 @@ theorem zeta_large_heights {A B : ℝ} (hA : 0 < A) (hB : 0 ≤ B)
   rw [h2η, Real.rpow_def_of_pos hL0, Real.rpow_def_of_pos hℓpos, ← hℓdef, ← hpdef,
     show p / 3 + 2 / 3 * ℓ = ℓ * (2 / 3) + p * (1 / 3) by ring, Real.exp_add]
   ring
+
+/-! ## C28. The region from the growth bound
+
+Landau's step C28 toward the zero-free region C22 used for Theorem 3.1 of arXiv:2612.25953v1.
+The C29 growth bound enters only through the explicit hypothesis `VinogradovKorobovGrowth A B`;
+C29 itself is not proved.
+
+* `vinogradovKorobovRegion_of_growth`: if `VinogradovKorobovGrowth A B` holds with A > 0 and
+  B ≥ 0, then `VinogradovKorobovRegion` (the statement of C22, from Mertens.lean) holds.
+
+Proof: take T₀, c₀ and A₀ from C42 (`zeta_large_heights`) and δ, A₁ from C41
+(`zeta_bounded_heights`) with T = T₀. With λ = log(|t| + 3) ≥ log 3 > 1 and
+m = log log 3 > 0 one has λ^(−2/3)(log λ)^(−1/3) ≤ m^(−1/3) and λ^(2/3)(log λ)^(1/3) ≥ m^(1/3)
+at every height, so c = min(c₀, δ m^(1/3)) and A = max(A₀, max(A₁, 0) m^(−1/3)) work for
+|t| < T₀ as well as for |t| ≥ T₀.
+
+The constants are not explicit, because δ and A₁ come from compactness. Not proved here: the
+growth bound C29, so C22, and everything in Mertens.lean and Gaussian.lean that takes
+`VinogradovKorobovRegion` as a hypothesis, stay conditional on `VinogradovKorobovGrowth A B`.
+-/
+
+/-- C28. Landau's method under the C29 growth hypothesis: if
+|ζ(σ + it)| ≤ A |t|^(B·max(0, 1 − σ)^(3/2)) (log |t|)^(2/3) for σ ≥ 1/2 and |t| ≥ 3, with A > 0
+and B ≥ 0, then there are c₀ > 0 and A₀ such that, with λ = log(|t| + 3), ζ(σ + it) ≠ 0 and
+|1/ζ(σ + it)| ≤ A₀ λ^(2/3) (log λ)^(1/3) whenever σ + it ≠ 1 and
+σ ≥ 1 − c₀ λ^(−2/3) (log λ)^(−1/3). -/
+theorem vinogradovKorobovRegion_of_growth {A B : ℝ} (hA : 0 < A) (hB : 0 ≤ B)
+    (hG : VinogradovKorobovGrowth A B) : VinogradovKorobovRegion := by
+  obtain ⟨T₀, c₀, A₀, hc₀, hA₀, hlarge⟩ := zeta_large_heights hA hB hG
+  obtain ⟨δ, A₁, hδ, hsmall⟩ := zeta_bounded_heights T₀
+  have hl3 : 1 < Real.log 3 := by
+    rw [Real.lt_log_iff_exp_lt (by norm_num)]
+    exact Real.exp_one_lt_three
+  obtain ⟨m, hmdef⟩ : ∃ m : ℝ, m = Real.log (Real.log 3) := ⟨_, rfl⟩
+  have hm0 : 0 < m := by rw [hmdef]; exact Real.log_pos hl3
+  obtain ⟨μ, hμdef⟩ : ∃ μ : ℝ, μ = m ^ (1 / 3 : ℝ) := ⟨_, rfl⟩
+  have hμ0 : 0 < μ := by rw [hμdef]; exact Real.rpow_pos_of_pos hm0 _
+  have hδμ : 0 < δ * μ := mul_pos hδ hμ0
+  refine ⟨min c₀ (δ * μ), lt_min hc₀ hδμ, max A₀ (max A₁ 0 / μ), ?_⟩
+  intro σ t hne hσ
+  obtain ⟨L, hLdef⟩ : ∃ L, L = Real.log (|t| + 3) := ⟨_, rfl⟩
+  rw [← hLdef] at hσ ⊢
+  have hL3 : Real.log 3 ≤ L := by
+    rw [hLdef]; exact Real.log_le_log (by norm_num) (by linarith [abs_nonneg t])
+  have hL1 : 1 ≤ L := by linarith
+  have hL0 : 0 < L := by linarith
+  have hmℓ : m ≤ Real.log L := by rw [hmdef]; exact Real.log_le_log (by linarith) hL3
+  have hℓ0 : 0 < Real.log L := hm0.trans_le hmℓ
+  have hX : 0 ≤ L ^ (-(2 / 3 : ℝ)) := Real.rpow_nonneg hL0.le _
+  have hY : 0 ≤ Real.log L ^ (-(1 / 3 : ℝ)) := Real.rpow_nonneg hℓ0.le _
+  have hX' : 1 ≤ L ^ (2 / 3 : ℝ) := Real.one_le_rpow hL1 (by norm_num)
+  have hY' : μ ≤ Real.log L ^ (1 / 3 : ℝ) := by
+    rw [hμdef]; exact Real.rpow_le_rpow hm0.le hmℓ (by norm_num)
+  have hY'0 : 0 ≤ Real.log L ^ (1 / 3 : ℝ) := Real.rpow_nonneg hℓ0.le _
+  rcases le_or_gt T₀ |t| with ht | ht
+  · -- large heights: C42
+    have hc : min c₀ (δ * μ) * L ^ (-(2 / 3 : ℝ)) * Real.log L ^ (-(1 / 3 : ℝ)) ≤
+        c₀ * L ^ (-(2 / 3 : ℝ)) * Real.log L ^ (-(1 / 3 : ℝ)) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (min_le_left _ _) hX) hY
+    obtain ⟨h0, hb⟩ := hlarge σ t ht (by rw [← hLdef]; linarith)
+    rw [← hLdef] at hb
+    refine ⟨h0, hb.trans ?_⟩
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith)) hY'0
+  · -- bounded heights: C41
+    have hXle : L ^ (-(2 / 3 : ℝ)) ≤ 1 :=
+      Real.rpow_le_one_of_one_le_of_nonpos hL1 (by norm_num)
+    have hYle : Real.log L ^ (-(1 / 3 : ℝ)) ≤ μ⁻¹ := by
+      rw [hμdef, ← Real.rpow_neg hm0.le]
+      exact Real.rpow_le_rpow_of_nonpos hm0 hmℓ (by norm_num)
+    have hw : min c₀ (δ * μ) * L ^ (-(2 / 3 : ℝ)) * Real.log L ^ (-(1 / 3 : ℝ)) ≤ δ := by
+      calc min c₀ (δ * μ) * L ^ (-(2 / 3 : ℝ)) * Real.log L ^ (-(1 / 3 : ℝ))
+          ≤ δ * μ * 1 * μ⁻¹ :=
+            mul_le_mul (mul_le_mul (min_le_right _ _) hXle hX hδμ.le) hYle hY
+              (by rw [mul_one]; exact hδμ.le)
+        _ = δ := by rw [mul_one, mul_assoc, mul_inv_cancel₀ hμ0.ne', mul_one]
+    obtain ⟨h0, hb⟩ := hsmall σ t ht.le (by linarith) hne
+    refine ⟨h0, hb.trans ?_⟩
+    have hprod : μ ≤ L ^ (2 / 3 : ℝ) * Real.log L ^ (1 / 3 : ℝ) := by
+      calc μ = 1 * μ := (one_mul μ).symm
+        _ ≤ L ^ (2 / 3 : ℝ) * Real.log L ^ (1 / 3 : ℝ) := mul_le_mul hX' hY' hμ0.le (by linarith)
+    calc A₁ ≤ max A₁ 0 := le_max_left _ _
+      _ = max A₁ 0 / μ * μ := (div_mul_cancel₀ (max A₁ 0) hμ0.ne').symm
+      _ ≤ max A₀ (max A₁ 0 / μ) * (L ^ (2 / 3 : ℝ) * Real.log L ^ (1 / 3 : ℝ)) :=
+          mul_le_mul (le_max_right _ _) hprod hμ0.le (le_max_of_le_left hA₀.le)
+      _ = max A₀ (max A₁ 0 / μ) * L ^ (2 / 3 : ℝ) * Real.log L ^ (1 / 3 : ℝ) := by ring
 
 end
 end Farey

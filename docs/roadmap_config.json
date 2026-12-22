@@ -559,12 +559,9 @@
         "Landau's method (Titchmarsh, Theorems 3.10–3.11), with the C29 bound as an explicit hypothesis. With λ = log(|t| + 3), |ζ| ≤ λ^(O(1)) on discs of radius ≍ (log λ/λ)^(2/3) about 1 + δ + it and 1 + δ + 2it. C27 there, the 3–4–1 inequality for −ζ′/ζ = ∑ Λ(n) n^(−s) and −ζ′/ζ(σ) ≤ 1/(σ − 1) + O(1) for 1 < σ ≤ 2 give ζ(σ + it) ≠ 0 for σ ≥ 1 − c₀ λ^(−2/3)(log λ)^(−1/3). Then |ζ′/ζ| ≪ λ^(2/3)(log λ)^(1/3) in a smaller region of the same shape, and integrating from σ₁ = 1 + λ^(−2/3)(log λ)^(−1/3) gives |1/ζ| ≤ A₀ λ^(2/3)(log λ)^(1/3) there. Bounded |t| follows from ζ ≠ 0 on Re s ≥ 1 and compactness. The conclusion is VinogradovKorobovRegion under the C29 hypothesis. C30–C33 give the local estimates. A shift of 4η and growth control at all nearby heights give the zero exclusion needed by C33 if 20η ≤ r < |t| and η(3A + 40M/r) < 1/20. For 0 < η ≤ 1/4 and M ≥ 0, the stated disc hypotheses in zeta_local_region_of_growth give |1/ζ(σ+it)| ≤ 2 exp(7)/η on σ ≥ 1−η/2. C28 still needs to choose r ≍ (log λ/λ)^(2/3), M ≍ log λ, σ₀ − 1 and η of order r/M. Split into C40–C42: disc bounds from the growth hypothesis (C40), bounded heights by compactness (C41) and the parameter choice at large heights (C42); C28 then combines C41 and C42 into VinogradovKorobovRegion under VinogradovKorobovGrowth A B.",
         "B4 C6 C23 C26 C27 C30 C31 C32 C33 C40 C41 C42",
         "ZetaRegion",
-        {
-          "support": [
-            "zeta_gap_of_nearby_discs",
-            "zeta_local_region_of_growth"
-          ]
-        }
+        "vinogradovKorobovRegion_of_growth",
+        "zeta_gap_of_nearby_discs",
+        "zeta_local_region_of_growth"
       ],
       [
         "Vinogradov–Korobov growth bound",
