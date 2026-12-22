@@ -1,8 +1,8 @@
 # Lean verification report
 
-**311 public theorems audited** across 21 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**314 public theorems audited** across 22 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**47 of 62 work items verified** · 5 ready · 10 waiting · [Checklist](../ROADMAP.md)
+**48 of 66 work items verified** · 7 ready · 11 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 8 partial · 3 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -33,6 +33,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Subpower.lean](../Farey/Subpower.lean) | 6 |
 | [Transport.lean](../Farey/Transport.lean) | 9 |
 | [ZeroFree.lean](../Farey/ZeroFree.lean) | 14 |
+| [ZetaLogDeriv.lean](../Farey/ZetaLogDeriv.lean) | 3 |
 
 ## Axiom dependencies
 
@@ -349,3 +350,6 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.norm_logDeriv_sub_sum_le_center](../Farey/ZeroFree.lean#L575) | Classical.choice, Quot.sound, propext |
 | [Farey.landau_zeros](../Farey/ZeroFree.lean#L596) | Classical.choice, Quot.sound, propext |
 | [Farey.landau_zeros_re](../Farey/ZeroFree.lean#L629) | Classical.choice, Quot.sound, propext |
+| [Farey.three_four_one_logDeriv_zeta](../Farey/ZetaLogDeriv.lean#L106) | Classical.choice, Quot.sound, propext |
+| [Farey.neg_logDeriv_zeta_ofReal](../Farey/ZetaLogDeriv.lean#L119) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_logDeriv_zeta_le](../Farey/ZetaLogDeriv.lean#L140) | Classical.choice, Quot.sound, propext |

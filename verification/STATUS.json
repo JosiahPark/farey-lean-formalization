@@ -2486,5 +2486,29 @@
       "Quot.sound",
       "propext"
     ]
+  },
+  "three_four_one_logDeriv_zeta": {
+    "source": "Farey/ZetaLogDeriv.lean#L106",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "neg_logDeriv_zeta_ofReal": {
+    "source": "Farey/ZetaLogDeriv.lean#L119",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_logDeriv_zeta_le": {
+    "source": "Farey/ZetaLogDeriv.lean#L140",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
   }
 }
