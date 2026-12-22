@@ -2543,6 +2543,102 @@
       "propext"
     ]
   },
+  "hasDerivAt_integral_mul_exp": {
+    "source": "Farey/Quadrature.lean#L2535",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiable_integral_mul_exp": {
+    "source": "Farey/Quadrature.lean#L2581",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "stairIntegrand_eq_mul_exp": {
+    "source": "Farey/Quadrature.lean#L2587",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiable_stairEdge": {
+    "source": "Farey/Quadrature.lean#L2662",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiable_stairEdge_left": {
+    "source": "Farey/Quadrature.lean#L2669",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiable_stairHorizontal": {
+    "source": "Farey/Quadrature.lean#L2678",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiable_stairResidual": {
+    "source": "Farey/Quadrature.lean#L2702",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiable_integral_gaussConv_mul_exp": {
+    "source": "Farey/Quadrature.lean#L2713",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "stairResidual_compact_majorant": {
+    "source": "Farey/Quadrature.lean#L2735",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "summable_stairResidual": {
+    "source": "Farey/Quadrature.lean#L2752",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendstoUniformlyOn_stairResidual": {
+    "source": "Farey/Quadrature.lean#L2764",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiableOn_tsum_stairResidual": {
+    "source": "Farey/Quadrature.lean#L2779",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "disc_reciprocal_bound": {
     "source": "Farey/Reciprocal.lean#L154",
     "axioms": [
