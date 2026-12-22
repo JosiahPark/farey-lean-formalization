@@ -3,6 +3,37 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C42 · Large heights
+
+- Item: scheduled run, 07:09 UTC. Main CI was green; the scratch branch's last commit (06:16)
+  was already on main as 836ac43, and the codex branches had been quiet since 05:36. C36 is
+  still first in checklist order but still waits on the numbering decision (see the C43 entry),
+  so this run took C42, the last input of C28, as the C41 entry suggested.
+- Done: C42 in `Farey/ZetaRegion.lean` (about 230 added lines, of which about 40 are
+  docstrings): `zeta_large_heights` (under `VinogradovKorobovGrowth A B` with A > 0, B ≥ 0 there
+  are T₀, c₀ > 0 and A₀ > 0 with ζ(σ + it) ≠ 0 and |1/ζ(σ + it)| ≤ A₀ λ^(2/3)(log λ)^(1/3)
+  for |t| ≥ T₀ and σ ≥ 1 − c₀ λ^(−2/3)(log λ)^(−1/3), λ = log(|t| + 3); c₀ = 1/(3200K),
+  A₀ = 3200e⁷K, K = B + 4), with private lemmas `log_le_half_self`, `vk_disc_of_growth`,
+  `vk_params`, `vk_main_disc` and `vk_side_disc`. The parameters follow the item: ℓ = log λ,
+  r = (ℓ/λ)^(2/3) = exp((2/3)(log ℓ − ℓ)), M = Kℓ, η = r/(1600M), and T₀ = exp(exp ℓ₀) + 4
+  with ℓ₀ = max(3, a + 1, |log A| + B + 1 + log(3200K)), a the constant of
+  `zeta_local_region_of_growth`. The statement has the shape of `VinogradovKorobovRegionWith`
+  restricted to |t| ≥ T₀, so C28 only has to merge it with C41. Nothing in the paper was
+  contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50999551015
+  (failed: the single 150-line proof hit the 200000-heartbeat limit, mostly through `nlinarith`
+  and `linarith` over a context of about 40 hypotheses; fixed by splitting it into the private
+  lemmas above and using `linarith only` in the main proof, not by raising the limit),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51000908688 (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51001592710 (theorem name
+  in the config; 341 theorems audited, 57 of 76 items).
+- Next: C28 is now first in checklist order and ready. Take δ, A₁ from `zeta_bounded_heights`
+  with T = T₀ of `zeta_large_heights`; for |t| ≤ T₀ use λ ≥ log 3 > 1 and
+  log λ ≥ log log 3 > 0, so (log λ)^(−1/3) and λ^(−2/3) are bounded and c = min(c₀, δ·κ) works for
+  a suitable explicit κ > 0, and A = max(A₀, A₁/m) with m a lower bound of
+  λ^(2/3)(log λ)^(1/3) on |t| ≥ 0 (for example (log 3)^(2/3)(log log 3)^(1/3)). C36 still waits
+  on the numbering decision; C39 is also ready.
+
 ## 2026-12-22 · C41 · Bounded heights
 
 - Item: scheduled run, 06:09 UTC. Main CI was green; the scratch branch's last commit was 32

@@ -670,7 +670,8 @@
         "Large heights",
         "Under VinogradovKorobovGrowth A B with A > 0 and B ≥ 0 there are T₀, c₀ > 0 and A₀ such that ζ(σ + it) ≠ 0 and |1/ζ(σ + it)| ≤ A₀ λ^(2/3)(log λ)^(1/3) whenever |t| ≥ T₀ and σ ≥ 1 − c₀ λ^(−2/3)(log λ)^(−1/3), with λ = log(|t| + 3). Apply zeta_local_region_of_growth with r = (log λ/λ)^(2/3), M = K log λ for K = B + 4 and η = r/(1600M), so that η/2 = λ^(−2/3)(log λ)^(−1/3)/(3200K) and 2e⁷/η = 3200e⁷K λ^(2/3)(log λ)^(1/3). C40 gives the three families of disc bounds (radius r about 1 + η + it; radius r/2 about 1 + 4η + iγ and 1 + 4η + 2iγ for |γ − t| ≤ r/2) once log λ is large in terms of A, B and the constant of zeta_local_region_of_growth.",
         "C31 C32 C33 C40",
-        "ZetaRegion"
+        "ZetaRegion",
+        "zeta_large_heights"
       ],
       [
         "Vinogradov systems",

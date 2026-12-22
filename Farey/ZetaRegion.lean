@@ -11,6 +11,7 @@ C33 controls the logarithmic derivative and reciprocal on a smaller disc.
 The growth bound on each closed disc is an explicit hypothesis.
 C40 derives such disc bounds from the C29 growth bound, itself an explicit hypothesis.
 C41 gives nonvanishing and a bounded reciprocal at bounded heights, unconditionally.
+C42 gives the region and the reciprocal bound at large heights under the C29 growth hypothesis.
 -/
 
 namespace Farey
@@ -471,6 +472,235 @@ theorem zeta_bounded_heights (T : ℝ) :
         mul_le_mul hn (hb.trans (le_max_left _ _)) (norm_nonneg _) (by positivity)
     _ = max C 0 * (1 + |T|) := mul_comm _ _
     _ ≤ max C 0 * (1 + |T|) + 2 := le_add_of_nonneg_right (by norm_num)
+
+/-! ## C42. Large heights
+
+Part of the Landau step C28 toward the zero-free region C22 used for Theorem 3.1 of
+arXiv:2612.25953v1. The C29 growth bound enters only through the explicit hypothesis
+`VinogradovKorobovGrowth A B`; C29 itself is not proved.
+
+* `zeta_large_heights`: under `VinogradovKorobovGrowth A B` with A > 0 and B ≥ 0 there are T₀,
+  c₀ > 0 and A₀ > 0 such that ζ(σ + it) ≠ 0 and |1/ζ(σ + it)| ≤ A₀ λ^(2/3) (log λ)^(1/3)
+  whenever |t| ≥ T₀ and σ ≥ 1 − c₀ λ^(−2/3) (log λ)^(−1/3), with λ = log(|t| + 3).
+  The proof gives c₀ = 1/(3200K) and A₀ = 3200 e⁷ K with K = B + 4.
+
+Proof: put ℓ = log λ and apply `zeta_local_region_of_growth` with r = (ℓ/λ)^(2/3), M = Kℓ and
+η = r/(1600M), so that η/2 = λ^(−2/3) ℓ^(−1/3)/(3200K) and 2/η = 3200K λ^(2/3) ℓ^(1/3).
+C40 (`zetaDiscBound_of_growth`) gives the disc bounds of radius r about 1 + η + it and of
+radius r/2 about 1 + 4η + iγ and 1 + 4η + 2iγ for |γ − t| ≤ r/2. Using r^(3/2) = ℓ/λ,
+log ℓ ≤ ℓ/2 and log(2/η) ≤ log(3200K) + ℓ, each exponent is at most
+(B + 5/3)ℓ + |log A| + B + 1 + log(3200K), which is at most Kℓ once
+ℓ ≥ |log A| + B + 1 + log(3200K). The height T₀ = exp(exp ℓ₀) + 4 is not explicit, because
+ℓ₀ also involves the constant of C31 that `zeta_local_region_of_growth` uses.
+
+Not proved here: the combination of C41 and C42 into `VinogradovKorobovRegion` (C28) and the
+growth bound itself (C29), so C22 remains open.
+-/
+
+private lemma log_le_half_self {x : ℝ} (hx : 0 < x) : Real.log x ≤ x / 2 := by
+  have h := Real.log_le_sub_one_of_pos (show 0 < x / 2 by positivity)
+  rw [Real.log_div hx.ne' two_ne_zero] at h
+  have h2 : Real.log 2 < 1 := Real.log_two_lt_d9.trans (by norm_num)
+  linarith
+
+/-- C40 with the exponent bounded by M = Bℓ + 4ℓ, given the three estimates for its terms. -/
+private lemma vk_disc_of_growth {A B K ℓ M σ₀ τ ρ : ℝ} (hA : 0 < A) (hB : 0 ≤ B)
+    (hG : VinogradovKorobovGrowth A B) (hσ₀ : 1 < σ₀) (hρ : 0 < ρ) (hρσ : ρ ≤ σ₀ - 1 / 2)
+    (hτ : 3 + ρ ≤ |τ|) (hℓ0 : 0 ≤ ℓ) (hℓ : |Real.log A| + B + 1 + Real.log (3200 * K) ≤ ℓ)
+    (hM : M = B * ℓ + 4 * ℓ) (h1 : ρ ^ (3 / 2 : ℝ) * Real.log (|τ| + ρ) ≤ ℓ + 1)
+    (h2 : Real.log (Real.log (|τ| + ρ)) ≤ ℓ + 1)
+    (h3 : Real.log (σ₀ / (σ₀ - 1)) ≤ Real.log (3200 * K) + ℓ) :
+    ZetaDiscBound (↑σ₀ + ↑τ * I) ρ M :=
+  zetaDiscBound_mono le_rfl
+    (by linarith [mul_le_mul_of_nonneg_left h1 hB, le_abs_self (Real.log A)])
+    (zetaDiscBound_of_growth hA hB hG hσ₀ hρ hρσ hτ)
+
+/-- The parameters of C42: r = (ℓ/λ)^(2/3) written as exp((2/3)(p − ℓ)) with p = log ℓ and
+λ = e^ℓ, M = Kℓ and η = r/(1600M). -/
+private lemma vk_params {a B K L ℓ p r M η : ℝ} (hK : K = B + 4) (hB : 0 ≤ B)
+    (hLexp : Real.exp ℓ = L) (hpexp : Real.exp p = ℓ) (hℓ3 : 3 ≤ ℓ) (hpℓ : p ≤ ℓ / 2)
+    (ha0 : 0 ≤ a) (haℓ : a + 1 ≤ ℓ) (hr : r = Real.exp (2 / 3 * (p - ℓ))) (hM : M = K * ℓ)
+    (hη : η = r / (1600 * M)) :
+    0 < r ∧ r ≤ 1 / 2 ∧ r ^ (3 / 2 : ℝ) = ℓ / L ∧ 0 < M ∧ M = B * ℓ + 4 * ℓ ∧ 0 < η ∧
+      20 * η ≤ r ∧ η ≤ 1 / 4 ∧ 2 / η = 3200 * K * Real.exp (p / 3 + 2 / 3 * ℓ) ∧
+      η * (3 * a + 40 * M / r) < 1 / 20 := by
+  have hK4 : 4 ≤ K := by linarith
+  have hK0 : 0 < K := by linarith
+  have hℓpos : 0 < ℓ := by linarith
+  have hr0 : 0 < r := by rw [hr]; exact Real.exp_pos _
+  have hM0 : 0 < M := by rw [hM]; exact mul_pos hK0 hℓpos
+  have hMB : M = B * ℓ + 4 * ℓ := by rw [hM, hK]; ring
+  have hM12 : 12 ≤ M := by
+    rw [hM]; linarith [mul_le_mul hK4 hℓ3 (by norm_num : (0 : ℝ) ≤ 3) hK0.le]
+  have hrpow : r ^ (3 / 2 : ℝ) = ℓ / L := by
+    rw [Real.rpow_def_of_pos hr0, hr, Real.log_exp,
+      show 2 / 3 * (p - ℓ) * (3 / 2) = p - ℓ by ring, Real.exp_sub, hpexp, hLexp]
+  have hr_half : r ≤ 1 / 2 := by
+    have he : 2 ≤ Real.exp 1 := by linarith [Real.add_one_le_exp 1]
+    have h1 : r * Real.exp 1 ≤ 1 := by
+      rw [hr, ← Real.exp_add]
+      exact (Real.exp_le_exp.mpr (by linarith)).trans_eq Real.exp_zero
+    linarith [mul_le_mul_of_nonneg_left he hr0.le]
+  have hηr : η * (1600 * M) = r := by
+    rw [hη]; exact div_mul_cancel₀ r (by positivity)
+  have hη0 : 0 < η := by rw [hη]; positivity
+  have hη20 : 20 * η ≤ r := by
+    linarith [mul_le_mul_of_nonneg_left (show (20 : ℝ) ≤ 1600 * M by linarith) hη0.le]
+  have h2η : 2 / η = 3200 * K * Real.exp (p / 3 + 2 / 3 * ℓ) := by
+    rw [hη, hM, hr, show p / 3 + 2 / 3 * ℓ = p - 2 / 3 * (p - ℓ) by ring,
+      Real.exp_sub, hpexp, div_div_eq_mul_div]
+    ring
+  have hsmall : η * (3 * a + 40 * M / r) < 1 / 20 := by
+    have e : η * (40 * M / r) = 1 / 40 := by
+      rw [hη, div_mul_div_comm, div_eq_iff (by positivity)]
+      ring
+    have h6400 : 6400 * (a + 1) ≤ 1600 * M := by
+      rw [hM]; linarith [mul_le_mul_of_nonneg_right hK4 hℓpos.le]
+    have h := mul_le_mul_of_nonneg_left h6400 hη0.le
+    rw [show η * (3 * a + 40 * M / r) = 3 * a * η + η * (40 * M / r) by ring, e]
+    linarith
+  exact ⟨hr0, hr_half, hrpow, hM0, hMB, hη0, hη20, by linarith, h2η, hsmall⟩
+
+/-- C42, the disc of radius r about 1 + η + it. -/
+private lemma vk_main_disc {A B K L ℓ η r M t : ℝ} (hA : 0 < A) (hB : 0 ≤ B)
+    (hG : VinogradovKorobovGrowth A B) (ht4 : 4 ≤ |t|) (hL : L = Real.log (|t| + 3))
+    (hℓ : ℓ = Real.log L) (hL0 : 0 < L) (hℓ0 : 0 ≤ ℓ)
+    (hC : |Real.log A| + B + 1 + Real.log (3200 * K) ≤ ℓ) (hMB : M = B * ℓ + 4 * ℓ)
+    (hr0 : 0 < r) (hr : r ≤ 1 / 2) (hrpow : r ^ (3 / 2 : ℝ) = ℓ / L) (hη0 : 0 < η)
+    (hη4 : η ≤ 1 / 4) (hlog2η : Real.log (2 / η) ≤ Real.log (3200 * K) + ℓ) :
+    ZetaDiscBound (↑(1 + η : ℝ) + ↑t * I) r M := by
+  have hlogt : Real.log (|t| + r) ≤ L := by
+    rw [hL]; exact Real.log_le_log (by linarith) (by linarith)
+  have hlogt0 : 0 < Real.log (|t| + r) := Real.log_pos (by linarith)
+  refine vk_disc_of_growth (σ₀ := 1 + η) (τ := t) (ρ := r) hA hB hG (by linarith) hr0
+    (by linarith) (by linarith) hℓ0 hC hMB ?_ ?_ ?_
+  · rw [hrpow]
+    calc ℓ / L * Real.log (|t| + r) ≤ ℓ / L * L :=
+          mul_le_mul_of_nonneg_left hlogt (div_nonneg hℓ0 hL0.le)
+      _ = ℓ := div_mul_cancel₀ ℓ hL0.ne'
+      _ ≤ ℓ + 1 := by linarith
+  · have h := Real.log_le_log hlogt0 hlogt
+    rw [← hℓ] at h
+    linarith
+  · rw [add_sub_cancel_left]
+    exact (Real.log_le_log (div_pos (by linarith) hη0)
+      (div_le_div_of_nonneg_right (by linarith) hη0.le)).trans hlog2η
+
+/-- C42, the discs of radius r/2 about 1 + 4η + iτ for the heights τ that C28 needs. -/
+private lemma vk_side_disc {A B K L ℓ η r M t τ : ℝ} (hA : 0 < A) (hB : 0 ≤ B)
+    (hG : VinogradovKorobovGrowth A B) (hL : L = Real.log (|t| + 3))
+    (hℓ : ℓ = Real.log L) (hL0 : 0 < L) (hℓ0 : 0 ≤ ℓ) (hℓL : ℓ ≤ L - 1)
+    (hC : |Real.log A| + B + 1 + Real.log (3200 * K) ≤ ℓ) (hMB : M = B * ℓ + 4 * ℓ)
+    (hr0 : 0 < r) (hr : r ≤ 1 / 2) (hrpow : r ^ (3 / 2 : ℝ) = ℓ / L) (hη0 : 0 < η)
+    (hη4 : η ≤ 1 / 4) (hlog2η : Real.log (2 / η) ≤ Real.log (3200 * K) + ℓ)
+    (hτ1 : 3 + r / 2 ≤ |τ|) (hτ2 : |τ| + r / 2 ≤ 2 * (|t| + 3)) :
+    ZetaDiscBound (↑(1 + 4 * η : ℝ) + ↑τ * I) (r / 2) M := by
+  have hlog2 : Real.log 2 ≤ 1 := (Real.log_two_lt_d9.trans (by norm_num)).le
+  have hlogτ0 : 0 < Real.log (|τ| + r / 2) := Real.log_pos (by linarith)
+  have hlogτ : Real.log (|τ| + r / 2) ≤ Real.log 2 + L := by
+    rw [hL, ← Real.log_mul two_ne_zero (by positivity)]
+    exact Real.log_le_log (by linarith) hτ2
+  refine vk_disc_of_growth (σ₀ := 1 + 4 * η) (τ := τ) (ρ := r / 2) hA hB hG (by linarith)
+    (by linarith) (by linarith) hτ1 hℓ0 hC hMB ?_ ?_ ?_
+  · have hrp : (r / 2) ^ (3 / 2 : ℝ) ≤ ℓ / L := by
+      rw [← hrpow]; exact Real.rpow_le_rpow (by linarith) (by linarith) (by norm_num)
+    calc (r / 2) ^ (3 / 2 : ℝ) * Real.log (|τ| + r / 2)
+        ≤ ℓ / L * (Real.log 2 + L) :=
+          mul_le_mul hrp hlogτ hlogτ0.le (div_nonneg hℓ0 hL0.le)
+      _ = ℓ / L * Real.log 2 + ℓ := by rw [mul_add, div_mul_cancel₀ ℓ hL0.ne']
+      _ ≤ 1 * 1 + ℓ := add_le_add (mul_le_mul ((div_le_one hL0).mpr (by linarith))
+          hlog2 (Real.log_nonneg one_le_two) zero_le_one) le_rfl
+      _ = ℓ + 1 := by ring
+  · calc Real.log (Real.log (|τ| + r / 2)) ≤ Real.log (2 * L) :=
+          Real.log_le_log hlogτ0 (by linarith)
+      _ = Real.log 2 + ℓ := by rw [Real.log_mul two_ne_zero hL0.ne', hℓ]
+      _ ≤ ℓ + 1 := by linarith
+  · rw [add_sub_cancel_left]
+    refine (Real.log_le_log (div_pos (by linarith) (by linarith)) ?_).trans hlog2η
+    rw [div_le_div_iff₀ (by linarith) hη0]
+    linarith [mul_le_mul_of_nonneg_left hη4 hη0.le]
+
+/-- C42. Large heights under the C29 growth hypothesis: with λ = log(|t| + 3), ζ(σ + it) ≠ 0 and
+|1/ζ(σ + it)| ≤ A₀ λ^(2/3) (log λ)^(1/3) for |t| ≥ T₀ and σ ≥ 1 − c₀ λ^(−2/3) (log λ)^(−1/3). -/
+theorem zeta_large_heights {A B : ℝ} (hA : 0 < A) (hB : 0 ≤ B)
+    (hG : VinogradovKorobovGrowth A B) :
+    ∃ T₀ c₀ A₀ : ℝ, 0 < c₀ ∧ 0 < A₀ ∧ ∀ σ t : ℝ, T₀ ≤ |t| →
+      1 - c₀ * Real.log (|t| + 3) ^ (-(2 / 3 : ℝ)) *
+          Real.log (Real.log (|t| + 3)) ^ (-(1 / 3 : ℝ)) ≤ σ →
+        riemannZeta (↑σ + ↑t * I) ≠ 0 ∧
+          ‖(riemannZeta (↑σ + ↑t * I))⁻¹‖ ≤
+            A₀ * Real.log (|t| + 3) ^ (2 / 3 : ℝ) *
+              Real.log (Real.log (|t| + 3)) ^ (1 / 3 : ℝ) := by
+  obtain ⟨a, ha0, hloc⟩ := zeta_local_region_of_growth
+  obtain ⟨K, hKdef⟩ : ∃ K : ℝ, K = B + 4 := ⟨_, rfl⟩
+  have hK0 : 0 < K := by linarith only [hKdef, hB]
+  obtain ⟨ℓ₀, hℓ₀⟩ : ∃ ℓ₀ : ℝ,
+      ℓ₀ = max 3 (max (a + 1) (|Real.log A| + B + 1 + Real.log (3200 * K))) := ⟨_, rfl⟩
+  have h3ℓ₀ : 3 ≤ ℓ₀ := by rw [hℓ₀]; exact le_max_left _ _
+  have haℓ₀ : a + 1 ≤ ℓ₀ := by
+    rw [hℓ₀]; exact (le_max_left _ _).trans (le_max_right _ _)
+  have hCℓ₀ : |Real.log A| + B + 1 + Real.log (3200 * K) ≤ ℓ₀ := by
+    rw [hℓ₀]; exact (le_max_right _ _).trans (le_max_right _ _)
+  refine ⟨Real.exp (Real.exp ℓ₀) + 4, 1 / (3200 * K), 3200 * K * Real.exp 7,
+    div_pos one_pos (by positivity), mul_pos (by positivity) (Real.exp_pos 7), ?_⟩
+  intro σ t ht hσ
+  have ht4 : 4 ≤ |t| := by linarith only [ht, Real.exp_pos (Real.exp ℓ₀)]
+  -- L = λ = log(|t| + 3), ℓ = log λ and p = log ℓ
+  obtain ⟨L, hLdef⟩ : ∃ L, L = Real.log (|t| + 3) := ⟨_, rfl⟩
+  rw [← hLdef] at hσ ⊢
+  obtain ⟨ℓ, hℓdef⟩ : ∃ ℓ, ℓ = Real.log L := ⟨_, rfl⟩
+  rw [← hℓdef] at hσ ⊢
+  have hLge : Real.exp ℓ₀ ≤ L := by
+    rw [hLdef, Real.le_log_iff_exp_le (by positivity)]
+    linarith only [ht]
+  have hL0 : 0 < L := (Real.exp_pos _).trans_le hLge
+  have hℓge : ℓ₀ ≤ ℓ := by rw [hℓdef, Real.le_log_iff_exp_le hL0]; exact hLge
+  have hℓpos : 0 < ℓ := by linarith only [hℓge, h3ℓ₀]
+  have hLexp : Real.exp ℓ = L := by rw [hℓdef, Real.exp_log hL0]
+  have hℓL : ℓ ≤ L - 1 := by rw [hℓdef]; exact Real.log_le_sub_one_of_pos hL0
+  obtain ⟨p, hpdef⟩ : ∃ p, p = Real.log ℓ := ⟨_, rfl⟩
+  have hpexp : Real.exp p = ℓ := by rw [hpdef, Real.exp_log hℓpos]
+  have hpℓ : p ≤ ℓ / 2 := by rw [hpdef]; exact log_le_half_self hℓpos
+  have hC : |Real.log A| + B + 1 + Real.log (3200 * K) ≤ ℓ := hCℓ₀.trans hℓge
+  -- the parameters r = (ℓ/λ)^(2/3), M = Kℓ and η = r/(1600M)
+  obtain ⟨r, hrdef⟩ : ∃ r, r = Real.exp (2 / 3 * (p - ℓ)) := ⟨_, rfl⟩
+  obtain ⟨M, hMdef⟩ : ∃ M, M = K * ℓ := ⟨_, rfl⟩
+  obtain ⟨η, hηdef⟩ : ∃ η, η = r / (1600 * M) := ⟨_, rfl⟩
+  obtain ⟨hr0, hr, hrpow, hM0, hMB, hη0, hη20, hη4, h2η, hsmall⟩ :=
+    vk_params hKdef hB hLexp hpexp (h3ℓ₀.trans hℓge) hpℓ ha0 (haℓ₀.trans hℓge) hrdef hMdef
+      hηdef
+  have hlog2η : Real.log (2 / η) ≤ Real.log (3200 * K) + ℓ := by
+    rw [h2η, Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_exp]
+    linarith only [hpℓ, hℓpos]
+  have hb := vk_main_disc hA hB hG ht4 hLdef hℓdef hL0 hℓpos.le hC hMB hr0 hr hrpow hη0 hη4
+    hlog2η
+  have hdiscs : ∀ γ : ℝ, |γ - t| ≤ r / 2 →
+      ZetaDiscBound (↑(1 + 4 * η : ℝ) + γ * I) (r / 2) M ∧
+      ZetaDiscBound (↑(1 + 4 * η : ℝ) + 2 * γ * I) (r / 2) M := by
+    intro γ hγ
+    have h1 := abs_sub_abs_le_abs_sub γ t
+    have h2 := abs_sub_abs_le_abs_sub t γ
+    rw [abs_sub_comm t γ] at h2
+    have h2γ : |2 * γ| = 2 * |γ| := by rw [abs_mul, abs_two]
+    refine ⟨vk_side_disc (τ := γ) hA hB hG hLdef hℓdef hL0 hℓpos.le hℓL hC hMB hr0 hr hrpow
+      hη0 hη4 hlog2η (by linarith only [h2, hγ, ht4, hr])
+      (by linarith only [h1, hγ, hr, abs_nonneg t]), ?_⟩
+    have h := vk_side_disc (τ := 2 * γ) hA hB hG hLdef hℓdef hL0 hℓpos.le hℓL hC hMB hr0 hr
+      hrpow hη0 hη4 hlog2η (by rw [h2γ]; linarith only [h2, hγ, ht4, hr])
+      (by rw [h2γ]; linarith only [h1, hγ, hr, abs_nonneg t])
+    rwa [Complex.ofReal_mul, Complex.ofReal_ofNat] at h
+  -- apply the local region and translate η back into λ and ℓ
+  have hηhalf : 1 / (3200 * K) * L ^ (-(2 / 3 : ℝ)) * ℓ ^ (-(1 / 3 : ℝ)) = η / 2 := by
+    rw [Real.rpow_def_of_pos hL0, Real.rpow_def_of_pos hℓpos, ← hℓdef, ← hpdef, mul_assoc,
+      ← Real.exp_add, show η / 2 = (2 / η)⁻¹ by rw [inv_div], h2η, mul_inv, ← Real.exp_neg,
+      one_div, show ℓ * -(2 / 3) + p * -(1 / 3) = -(p / 3 + 2 / 3 * ℓ) by ring]
+  rw [hηhalf] at hσ
+  obtain ⟨hne, hbd⟩ :=
+    hloc hη0 hη4 hη20 (by linarith only [hr, ht4]) hM0.le hsmall hb hdiscs σ hσ
+  refine ⟨hne, hbd.trans_eq ?_⟩
+  rw [h2η, Real.rpow_def_of_pos hL0, Real.rpow_def_of_pos hℓpos, ← hℓdef, ← hpdef,
+    show p / 3 + 2 / 3 * ℓ = ℓ * (2 / 3) + p * (1 / 3) by ring, Real.exp_add]
+  ring
 
 end
 end Farey
