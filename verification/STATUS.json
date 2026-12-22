@@ -1,4 +1,12 @@
 {
+  "gaussian_power_bound": {
+    "source": "Farey/Bounds.lean#L19",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "norm_mobiusPoly_le": {
     "source": "Farey/Contour.lean#L120",
     "axioms": [

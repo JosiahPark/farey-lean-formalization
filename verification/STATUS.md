@@ -1,8 +1,8 @@
 # Lean verification report
 
-**337 public theorems audited** across 25 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**338 public theorems audited** across 26 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**55 of 76 work items verified** · 2 partly proved · 7 ready · 12 waiting · [Checklist](../ROADMAP.md)
+**55 of 76 work items verified** · 3 partly proved · 7 ready · 11 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 8 partial · 3 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -12,6 +12,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 
 | Module | Audited theorems |
 | --- | ---: |
+| [Bounds.lean](../Farey/Bounds.lean) | 1 |
 | [Contour.lean](../Farey/Contour.lean) | 29 |
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
@@ -42,6 +43,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 
 | Declaration | Kernel dependencies |
 |---|---|
+| [Farey.gaussian_power_bound](../Farey/Bounds.lean#L19) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_mobiusPoly_le](../Farey/Contour.lean#L120) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_quadWeight_half_le](../Farey/Contour.lean#L143) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_criticalIntegrand_le](../Farey/Contour.lean#L163) | Classical.choice, Quot.sound, propext |

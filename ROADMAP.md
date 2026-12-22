@@ -6,9 +6,9 @@ The Farey sequence of order n lists the reduced fractions in [0, 1] with denomin
 
 Follow [the ordered nodes](https://josiahpark.github.io/farey-lean-formalization/#A5) to [the quadratic identity](https://josiahpark.github.io/farey-lean-formalization/#L21), then explore [Gaussian reconstruction](https://josiahpark.github.io/farey-lean-formalization/#T31), [sparse sampling](https://josiahpark.github.io/farey-lean-formalization/#T43) or [the weak Mertens equivalence](https://josiahpark.github.io/farey-lean-formalization/#T71).
 
-**337 public theorems audited** across 25 modules · [Axiom report](verification/STATUS.md)
+**338 public theorems audited** across 26 modules · [Axiom report](verification/STATUS.md)
 
-**55 of 76 work items verified** · 2 partly proved · 7 ready · 12 waiting
+**55 of 76 work items verified** · 3 partly proved · 7 ready · 11 waiting
 
 **6 of 17 paper results verified** · 8 partial · 3 open · [Paper results](#paper-results)
 
@@ -169,7 +169,7 @@ Follow [the ordered nodes](https://josiahpark.github.io/farey-lean-formalization
 - [x] **E2 · Local reciprocal** — Lemma 4.2. For L ≥ 1, β ≥ 1/2 and β + 1/L ≤ σ ≤ 2, exclude zeros to the right of β in the disc of radius 1.7 about 2+it. With P = log(20(|t|+5)²), the continued reciprocal satisfies |1/ζ(σ+it)| ≤ (|t|+5) exp(16P) (4L)^(9P). This includes a zero-free half-plane and β = 1/2 under RH. The unconditional boundary uses max(1/2, Θ), equal to Θ when the zero set is nonempty.
   - Needs B4 C6 C23 C26 · [disc_reciprocal_bound](Farey/Reciprocal.lean#L154), [zetaReciprocal_one](Farey/Reciprocal.lean#L187), [zetaReciprocal_eq](Farey/Reciprocal.lean#L190), [analyticAt_zetaReciprocal_one](Farey/Reciprocal.lean#L196), [regularZeta_center_lower](Farey/Reciprocal.lean#L209), [regularZeta_disc_upper](Farey/Reciprocal.lean#L233), [local_reciprocal_disc](Farey/Reciprocal.lean#L266), [local_reciprocal](Farey/Reciprocal.lean#L327), [local_reciprocal_of_upperBound](Farey/Reciprocal.lean#L335), [local_reciprocal_of_rh](Farey/Reciprocal.lean#L350), [local_reciprocal_boundary](Farey/Reciprocal.lean#L358), [local_reciprocal_theta](Farey/Reciprocal.lean#L368), [local_reciprocal_polynomial](Farey/Reciprocal.lean#L381)
 - [ ] **E3 · Smoothed bound** — Theorem 5.2. Under RH and for log X ≥ 1, prove the explicit bound (5.5) for V*(X)/√X and deduce (5.6) for J_K.
-  - Needs E2 C3 · Target `Farey/Bounds.lean`
+  - Needs E2 C3 · Supporting lemmas only · [gaussian_power_bound](Farey/Bounds.lean#L19)
 - [ ] **E4 · Explicit cutoff** — Corollary 5.3. Under RH, for L = log X ≥ 2 × 10⁷ with H = ⌈√X e^(2√L)⌉ and T = 4√L, verify (5.7): |J_{H,T}(X)| ≤ e^(3√L).
   - Needs E3 C2 · Target `Farey/Bounds.lean`
 - [ ] **E5 · Inert primes** — Theorem 6.1. Assuming Dirichlet GRH, prove (6.4) and (6.5), including removal of higher prime powers.
