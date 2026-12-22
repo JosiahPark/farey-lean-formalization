@@ -1,8 +1,8 @@
 # Lean verification report
 
-**341 public theorems audited** across 26 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**342 public theorems audited** across 26 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**57 of 76 work items verified** · 3 partly proved · 5 ready · 11 waiting · [Checklist](../ROADMAP.md)
+**58 of 76 work items verified** · 2 partly proved · 5 ready · 11 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 8 partial · 3 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -37,7 +37,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [ZeroFree.lean](../Farey/ZeroFree.lean) | 16 |
 | [ZetaGrowth.lean](../Farey/ZetaGrowth.lean) | 6 |
 | [ZetaLogDeriv.lean](../Farey/ZetaLogDeriv.lean) | 5 |
-| [ZetaRegion.lean](../Farey/ZetaRegion.lean) | 12 |
+| [ZetaRegion.lean](../Farey/ZetaRegion.lean) | 13 |
 
 ## Axiom dependencies
 
@@ -372,15 +372,16 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.norm_logDeriv_zeta_le](../Farey/ZetaLogDeriv.lean#L154) | Classical.choice, Quot.sound, propext |
 | [Farey.logDeriv_zeta_eq_regularZeta](../Farey/ZetaLogDeriv.lean#L174) | Classical.choice, Quot.sound, propext |
 | [Farey.neg_logDeriv_zeta_le_inv_sub_one](../Farey/ZetaLogDeriv.lean#L193) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_sub_pole_le_three_re](../Farey/ZetaRegion.lean#L42) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_logDeriv_zeta_near](../Farey/ZetaRegion.lean#L84) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_inv_le_of_logDeriv_disc](../Farey/ZetaRegion.lean#L125) | Classical.choice, Quot.sound, propext |
-| [Farey.zeta_reciprocal_near](../Farey/ZetaRegion.lean#L148) | Classical.choice, Quot.sound, propext |
-| [Farey.zeta_gap_of_nearby_discs](../Farey/ZetaRegion.lean#L185) | Classical.choice, Quot.sound, propext |
-| [Farey.zeta_local_region_of_growth](../Farey/ZetaRegion.lean#L235) | Classical.choice, Quot.sound, propext |
-| [Farey.zetaDiscBound_mono](../Farey/ZetaRegion.lean#L304) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_zeta_ge_of_one_lt_re](../Farey/ZetaRegion.lean#L311) | Classical.choice, Quot.sound, propext |
-| [Farey.zetaDiscBound_of_growth](../Farey/ZetaRegion.lean#L326) | Classical.choice, Quot.sound, propext |
-| [Farey.regularZeta_ne_zero_of_one_le_re](../Farey/ZetaRegion.lean#L405) | Classical.choice, Quot.sound, propext |
-| [Farey.zeta_bounded_heights](../Farey/ZetaRegion.lean#L413) | Classical.choice, Quot.sound, propext |
-| [Farey.zeta_large_heights](../Farey/ZetaRegion.lean#L625) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_sub_pole_le_three_re](../Farey/ZetaRegion.lean#L43) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_logDeriv_zeta_near](../Farey/ZetaRegion.lean#L85) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_inv_le_of_logDeriv_disc](../Farey/ZetaRegion.lean#L126) | Classical.choice, Quot.sound, propext |
+| [Farey.zeta_reciprocal_near](../Farey/ZetaRegion.lean#L149) | Classical.choice, Quot.sound, propext |
+| [Farey.zeta_gap_of_nearby_discs](../Farey/ZetaRegion.lean#L186) | Classical.choice, Quot.sound, propext |
+| [Farey.zeta_local_region_of_growth](../Farey/ZetaRegion.lean#L236) | Classical.choice, Quot.sound, propext |
+| [Farey.zetaDiscBound_mono](../Farey/ZetaRegion.lean#L305) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_zeta_ge_of_one_lt_re](../Farey/ZetaRegion.lean#L312) | Classical.choice, Quot.sound, propext |
+| [Farey.zetaDiscBound_of_growth](../Farey/ZetaRegion.lean#L327) | Classical.choice, Quot.sound, propext |
+| [Farey.regularZeta_ne_zero_of_one_le_re](../Farey/ZetaRegion.lean#L406) | Classical.choice, Quot.sound, propext |
+| [Farey.zeta_bounded_heights](../Farey/ZetaRegion.lean#L414) | Classical.choice, Quot.sound, propext |
+| [Farey.zeta_large_heights](../Farey/ZetaRegion.lean#L626) | Classical.choice, Quot.sound, propext |
+| [Farey.vinogradovKorobovRegion_of_growth](../Farey/ZetaRegion.lean#L731) | Classical.choice, Quot.sound, propext |
