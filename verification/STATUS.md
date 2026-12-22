@@ -1,8 +1,8 @@
 # Lean verification report
 
-**370 public theorems audited** across 27 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**372 public theorems audited** across 27 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**65 of 85 work items verified** · 2 partly proved · 4 ready · 14 waiting · [Checklist](../ROADMAP.md)
+**66 of 85 work items verified** · 2 partly proved · 4 ready · 13 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 9 partial · 2 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -27,7 +27,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Poles.lean](../Farey/Poles.lean) | 9 |
 | [Positivity.lean](../Farey/Positivity.lean) | 2 |
 | [Quadratic.lean](../Farey/Quadratic.lean) | 11 |
-| [Quadrature.lean](../Farey/Quadrature.lean) | 20 |
+| [Quadrature.lean](../Farey/Quadrature.lean) | 22 |
 | [Reciprocal.lean](../Farey/Reciprocal.lean) | 13 |
 | [Sampling.lean](../Farey/Sampling.lean) | 2 |
 | [Sobolev.lean](../Farey/Sobolev.lean) | 15 |
@@ -306,6 +306,8 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.integral_sign_mul](../Farey/Quadrature.lean#L644) | Classical.choice, Quot.sound, propext |
 | [Farey.rectBoundary_sign_mul](../Farey/Quadrature.lean#L667) | Classical.choice, Quot.sound, propext |
 | [Farey.rectBoundary_cot_sub](../Farey/Quadrature.lean#L762) | Classical.choice, Quot.sound, propext |
+| [Farey.rectBoundary_cotKernel_mul](../Farey/Quadrature.lean#L990) | Classical.choice, Quot.sound, propext |
+| [Farey.cotKernel_cell_quadrature](../Farey/Quadrature.lean#L1081) | Classical.choice, Quot.sound, propext |
 | [Farey.disc_reciprocal_bound](../Farey/Reciprocal.lean#L154) | Classical.choice, Quot.sound, propext |
 | [Farey.zetaReciprocal_one](../Farey/Reciprocal.lean#L187) | Classical.choice, Quot.sound, propext |
 | [Farey.zetaReciprocal_eq](../Farey/Reciprocal.lean#L190) | Classical.choice, Quot.sound, propext |

@@ -2095,6 +2095,22 @@
       "propext"
     ]
   },
+  "rectBoundary_cotKernel_mul": {
+    "source": "Farey/Quadrature.lean#L990",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "cotKernel_cell_quadrature": {
+    "source": "Farey/Quadrature.lean#L1081",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "disc_reciprocal_bound": {
     "source": "Farey/Reciprocal.lean#L154",
     "axioms": [
