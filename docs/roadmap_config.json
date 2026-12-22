@@ -972,13 +972,18 @@
         "Orthogonality",
         "For finite sets A and B, maps v and w into ℤ^k and an integer M > 0 with |v(a)_j − w(b)_j| < M for all a ∈ A, b ∈ B and j: M^k · #{(a, b) ∈ A × B : v(a) = w(b)} = ∑_{θ ∈ (ℤ/M)^k} F_A(θ) F_B(−θ), where F_A(θ) = ∑_{a ∈ A} e((θ₁ v(a)₁ + … + θ_k v(a)_k)/M) and e is the standard additive character of ℤ/M; F_B(−θ) is the complex conjugate of F_B(θ). The finite group (ℤ/M)^k replaces the torus integral J_{s,k}(P) = ∫ |f|^(2s), so no measure theory is needed.",
         "",
-        "VinogradovFourier"
+        "VinogradovFourier",
+        "card_eq_sum_vinoExpSum",
+        "vinoExpSum_neg",
+        "card_mul_pow_eq_sum_norm_sq"
       ],
       [
         "Hölder over residue classes",
         "For a finite set Z of tuples, finite sets T₁, …, T_m ⊆ ℤ with m ≥ 1, and k ≥ 1, let N(Z; T₁, …, T_m) count the (z, u, z′, u′) with z, z′ ∈ Z, u, u′ ∈ T₁ × ⋯ × T_m and ∑ zᵢ^j + ∑ uᵢ^j = ∑ z′ᵢ^j + ∑ u′ᵢ^j for 1 ≤ j ≤ k. Then N(Z; T₁, …, T_m) ≤ max_i N(Z; T_i, …, T_i), by G4 and ∏ᵢ |F_{T_i}|² ≤ (1/m) ∑ᵢ |F_{T_i}|^(2m). If T is the disjoint union of T_c over r classes, then N(Z; T, …, T) ≤ r^(2m−1) ∑_c N(Z; T_c, …, T_c), by |∑_c F_{T_c}|^(2m) ≤ r^(2m−1) ∑_c |F_{T_c}|^(2m).",
         "G4",
-        "VinogradovFourier"
+        "VinogradovFourier",
+        "mul_vinoCount_le_sum",
+        "vinoCount_biUnion_le"
       ],
       [
         "Distinct residues",
