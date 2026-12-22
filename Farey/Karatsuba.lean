@@ -505,10 +505,14 @@ theorem vinoCount_distinct_le {p k P : ℕ} (s : ℕ) (hp : p.Prime) (hk : k < p
         have e2 : z₂ = y₂ := congrArg Prod.snd hz
         have h1 : ∀ i, ψ (u i) = ψ (w i) := fun i => congrFun (congrArg Prod.fst hab) i
         have h2 : ∀ i, ψ (u' i) = ψ (w' i) := fun i => congrFun (congrArg Prod.snd hab) i
-        have e3 : u = w := funext fun i =>
-          (hψ _ (hu i)).2.trans ((by rw [h1 i]).trans (hψ _ (hw i)).2.symm)
-        have e4 : u' = w' := funext fun i =>
-          (hψ _ (hu' i)).2.trans ((by rw [h2 i]).trans (hψ _ (hw' i)).2.symm)
+        have e3 : u = w := funext fun i => by
+          calc u i = c₀ + (p : ℤ) * ψ (u i) := (hψ _ (hu i)).2
+            _ = c₀ + (p : ℤ) * ψ (w i) := by rw [h1 i]
+            _ = w i := (hψ _ (hw i)).2.symm
+        have e4 : u' = w' := funext fun i => by
+          calc u' i = c₀ + (p : ℤ) * ψ (u' i) := (hψ _ (hu' i)).2
+            _ = c₀ + (p : ℤ) * ψ (w' i) := by rw [h2 i]
+            _ = w' i := (hψ _ (hw' i)).2.symm
         rw [e1, e2, e3, e4]
   calc vinoCount k (distinctTuples p P k) (fun _ : Fin s => residueClass p P c) ≤ _ := hmain
     _ = _ * vinogradovJ s k ((P + p - 1) / p) := mul_comm _ _
@@ -574,10 +578,14 @@ private lemma vinoCount_class_le {p : ℕ} (hp : 0 < p) (n k P : ℕ) (c : ℤ) 
     have e2 : z₂ = y₂ := Subsingleton.elim _ _
     have h1 : ∀ i, ψ (u i) = ψ (w i) := fun i => congrFun (congrArg Prod.fst hab) i
     have h2 : ∀ i, ψ (u' i) = ψ (w' i) := fun i => congrFun (congrArg Prod.snd hab) i
-    have e3 : u = w := funext fun i =>
-      (hψ _ (hu i)).2.trans ((by rw [h1 i]).trans (hψ _ (hw i)).2.symm)
-    have e4 : u' = w' := funext fun i =>
-      (hψ _ (hu' i)).2.trans ((by rw [h2 i]).trans (hψ _ (hw' i)).2.symm)
+    have e3 : u = w := funext fun i => by
+      calc u i = c₀ + (p : ℤ) * ψ (u i) := (hψ _ (hu i)).2
+        _ = c₀ + (p : ℤ) * ψ (w i) := by rw [h1 i]
+        _ = w i := (hψ _ (hw i)).2.symm
+    have e4 : u' = w' := funext fun i => by
+      calc u' i = c₀ + (p : ℤ) * ψ (u' i) := (hψ _ (hu' i)).2
+        _ = c₀ + (p : ℤ) * ψ (w' i) := by rw [h2 i]
+        _ = w' i := (hψ _ (hw' i)).2.symm
     rw [e1, e2, e3, e4]
 
 /-- A product T₁ × ⋯ × T_n is the case of `vinoCount` with an empty first block. -/
