@@ -1,8 +1,8 @@
 # Lean verification report
 
-**351 public theorems audited** across 27 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**355 public theorems audited** across 27 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**61 of 80 work items verified** · 2 partly proved · 4 ready · 13 waiting · [Checklist](../ROADMAP.md)
+**62 of 83 work items verified** · 2 partly proved · 4 ready · 15 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 9 partial · 2 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -34,7 +34,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Strip.lean](../Farey/Strip.lean) | 11 |
 | [Subpower.lean](../Farey/Subpower.lean) | 6 |
 | [Transport.lean](../Farey/Transport.lean) | 9 |
-| [Vinogradov.lean](../Farey/Vinogradov.lean) | 4 |
+| [Vinogradov.lean](../Farey/Vinogradov.lean) | 8 |
 | [ZeroFree.lean](../Farey/ZeroFree.lean) | 16 |
 | [ZetaGrowth.lean](../Farey/ZetaGrowth.lean) | 8 |
 | [ZetaLogDeriv.lean](../Farey/ZetaLogDeriv.lean) | 5 |
@@ -349,10 +349,14 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.diagonal_admissible](../Farey/Transport.lean#L131) | Classical.choice, Quot.sound, propext |
 | [Farey.monotone_optimal](../Farey/Transport.lean#L141) | Classical.choice, Quot.sound, propext |
 | [Farey.transport_formula](../Farey/Transport.lean#L163) | Classical.choice, Quot.sound, propext |
-| [Farey.vinogradovJ_le](../Farey/Vinogradov.lean#L58) | Classical.choice, Quot.sound, propext |
-| [Farey.pow_le_vinogradovJ](../Farey/Vinogradov.lean#L67) | Classical.choice, Quot.sound, propext |
-| [Farey.vinogradov_system_shift](../Farey/Vinogradov.lean#L87) | Classical.choice, Quot.sound, propext |
-| [Farey.vinogradov_system_shift_iff](../Farey/Vinogradov.lean#L100) | Classical.choice, Quot.sound, propext |
+| [Farey.vinogradovJ_le](../Farey/Vinogradov.lean#L79) | Classical.choice, Quot.sound, propext |
+| [Farey.pow_le_vinogradovJ](../Farey/Vinogradov.lean#L88) | Classical.choice, Quot.sound, propext |
+| [Farey.vinogradov_system_shift](../Farey/Vinogradov.lean#L108) | Classical.choice, Quot.sound, propext |
+| [Farey.vinogradov_system_shift_iff](../Farey/Vinogradov.lean#L121) | Classical.choice, Quot.sound, propext |
+| [Farey.prod_X_sub_C_eq_of_powerSum_eq](../Farey/Vinogradov.lean#L165) | Classical.choice, Quot.sound, propext |
+| [Farey.map_univ_eq_of_powerSum_eq](../Farey/Vinogradov.lean#L180) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_perm_of_map_univ_eq](../Farey/Vinogradov.lean#L189) | Classical.choice, Quot.sound, propext |
+| [Farey.vinogradovJ_self_le](../Farey/Vinogradov.lean#L222) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_le_of_re_le](../Farey/ZeroFree.lean#L119) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_deriv_le_of_re_le](../Farey/ZeroFree.lean#L172) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_deriv_le_of_re_le_of_mem_ball](../Farey/ZeroFree.lean#L193) | Classical.choice, Quot.sound, propext |

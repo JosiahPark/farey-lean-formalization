@@ -2440,7 +2440,7 @@
     ]
   },
   "vinogradovJ_le": {
-    "source": "Farey/Vinogradov.lean#L58",
+    "source": "Farey/Vinogradov.lean#L79",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2448,7 +2448,7 @@
     ]
   },
   "pow_le_vinogradovJ": {
-    "source": "Farey/Vinogradov.lean#L67",
+    "source": "Farey/Vinogradov.lean#L88",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2456,7 +2456,7 @@
     ]
   },
   "vinogradov_system_shift": {
-    "source": "Farey/Vinogradov.lean#L87",
+    "source": "Farey/Vinogradov.lean#L108",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2464,7 +2464,39 @@
     ]
   },
   "vinogradov_system_shift_iff": {
-    "source": "Farey/Vinogradov.lean#L100",
+    "source": "Farey/Vinogradov.lean#L121",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "prod_X_sub_C_eq_of_powerSum_eq": {
+    "source": "Farey/Vinogradov.lean#L165",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "map_univ_eq_of_powerSum_eq": {
+    "source": "Farey/Vinogradov.lean#L180",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_perm_of_map_univ_eq": {
+    "source": "Farey/Vinogradov.lean#L189",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinogradovJ_self_le": {
+    "source": "Farey/Vinogradov.lean#L222",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
