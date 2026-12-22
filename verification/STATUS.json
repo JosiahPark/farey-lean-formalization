@@ -1936,7 +1936,7 @@
     ]
   },
   "norm_gaussConv_le": {
-    "source": "Farey/Quadrature.lean#L101",
+    "source": "Farey/Quadrature.lean#L103",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1944,7 +1944,7 @@
     ]
   },
   "integrable_gaussIntegrand": {
-    "source": "Farey/Quadrature.lean#L116",
+    "source": "Farey/Quadrature.lean#L118",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1952,7 +1952,7 @@
     ]
   },
   "differentiable_gaussConv": {
-    "source": "Farey/Quadrature.lean#L201",
+    "source": "Farey/Quadrature.lean#L203",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1960,7 +1960,7 @@
     ]
   },
   "gaussConv_ofReal": {
-    "source": "Farey/Quadrature.lean#L223",
+    "source": "Farey/Quadrature.lean#L225",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1968,7 +1968,7 @@
     ]
   },
   "norm_signedV_exp_le": {
-    "source": "Farey/Quadrature.lean#L236",
+    "source": "Farey/Quadrature.lean#L238",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1976,7 +1976,7 @@
     ]
   },
   "measurable_signedV_exp": {
-    "source": "Farey/Quadrature.lean#L242",
+    "source": "Farey/Quadrature.lean#L244",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1984,7 +1984,7 @@
     ]
   },
   "gaussConv_signedV": {
-    "source": "Farey/Quadrature.lean#L247",
+    "source": "Farey/Quadrature.lean#L249",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1992,7 +1992,7 @@
     ]
   },
   "cotKernel_add_one": {
-    "source": "Farey/Quadrature.lean#L335",
+    "source": "Farey/Quadrature.lean#L337",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2000,7 +2000,7 @@
     ]
   },
   "cotKernel_of_im_pos": {
-    "source": "Farey/Quadrature.lean#L342",
+    "source": "Farey/Quadrature.lean#L344",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2008,7 +2008,7 @@
     ]
   },
   "cotKernel_of_im_neg": {
-    "source": "Farey/Quadrature.lean#L353",
+    "source": "Farey/Quadrature.lean#L355",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2016,7 +2016,7 @@
     ]
   },
   "norm_cotKernel_le": {
-    "source": "Farey/Quadrature.lean#L395",
+    "source": "Farey/Quadrature.lean#L397",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2024,7 +2024,7 @@
     ]
   },
   "norm_cotKernel_half_le": {
-    "source": "Farey/Quadrature.lean#L454",
+    "source": "Farey/Quadrature.lean#L456",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2032,7 +2032,7 @@
     ]
   },
   "integral_cotKernel_upper": {
-    "source": "Farey/Quadrature.lean#L514",
+    "source": "Farey/Quadrature.lean#L516",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2040,7 +2040,7 @@
     ]
   },
   "integral_cotKernel_lower": {
-    "source": "Farey/Quadrature.lean#L537",
+    "source": "Farey/Quadrature.lean#L539",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2048,7 +2048,47 @@
     ]
   },
   "rectBoundary_cotKernel": {
-    "source": "Farey/Quadrature.lean#L561",
+    "source": "Farey/Quadrature.lean#L563",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rectBoundary_congr": {
+    "source": "Farey/Quadrature.lean#L611",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "intervalIntegrable_sign_mul": {
+    "source": "Farey/Quadrature.lean#L631",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_sign_mul": {
+    "source": "Farey/Quadrature.lean#L644",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rectBoundary_sign_mul": {
+    "source": "Farey/Quadrature.lean#L667",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rectBoundary_cot_sub": {
+    "source": "Farey/Quadrature.lean#L762",
     "axioms": [
       "Classical.choice",
       "Quot.sound",

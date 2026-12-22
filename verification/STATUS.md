@@ -1,8 +1,8 @@
 # Lean verification report
 
-**365 public theorems audited** across 27 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**370 public theorems audited** across 27 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**64 of 85 work items verified** · 2 partly proved · 4 ready · 15 waiting · [Checklist](../ROADMAP.md)
+**65 of 85 work items verified** · 2 partly proved · 4 ready · 14 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 9 partial · 2 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -27,7 +27,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Poles.lean](../Farey/Poles.lean) | 9 |
 | [Positivity.lean](../Farey/Positivity.lean) | 2 |
 | [Quadratic.lean](../Farey/Quadratic.lean) | 11 |
-| [Quadrature.lean](../Farey/Quadrature.lean) | 15 |
+| [Quadrature.lean](../Farey/Quadrature.lean) | 20 |
 | [Reciprocal.lean](../Farey/Reciprocal.lean) | 13 |
 | [Sampling.lean](../Farey/Sampling.lean) | 2 |
 | [Sobolev.lean](../Farey/Sobolev.lean) | 15 |
@@ -286,21 +286,26 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.full_grid_sum](../Farey/Quadratic.lean#L157) | Classical.choice, Quot.sound, propext |
 | [Farey.ramanujan_sum](../Farey/Quadratic.lean#L182) | Classical.choice, Quot.sound, propext |
 | [Farey.node_ramanujan_sum](../Farey/Quadratic.lean#L204) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_gaussConv_le](../Farey/Quadrature.lean#L101) | Classical.choice, Quot.sound, propext |
-| [Farey.integrable_gaussIntegrand](../Farey/Quadrature.lean#L116) | Classical.choice, Quot.sound, propext |
-| [Farey.differentiable_gaussConv](../Farey/Quadrature.lean#L201) | Classical.choice, Quot.sound, propext |
-| [Farey.gaussConv_ofReal](../Farey/Quadrature.lean#L223) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_signedV_exp_le](../Farey/Quadrature.lean#L236) | Classical.choice, Quot.sound, propext |
-| [Farey.measurable_signedV_exp](../Farey/Quadrature.lean#L242) | Classical.choice, Quot.sound, propext |
-| [Farey.gaussConv_signedV](../Farey/Quadrature.lean#L247) | Classical.choice, Quot.sound, propext |
-| [Farey.cotKernel_add_one](../Farey/Quadrature.lean#L335) | Classical.choice, Quot.sound, propext |
-| [Farey.cotKernel_of_im_pos](../Farey/Quadrature.lean#L342) | Classical.choice, Quot.sound, propext |
-| [Farey.cotKernel_of_im_neg](../Farey/Quadrature.lean#L353) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_cotKernel_le](../Farey/Quadrature.lean#L395) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_cotKernel_half_le](../Farey/Quadrature.lean#L454) | Classical.choice, Quot.sound, propext |
-| [Farey.integral_cotKernel_upper](../Farey/Quadrature.lean#L514) | Classical.choice, Quot.sound, propext |
-| [Farey.integral_cotKernel_lower](../Farey/Quadrature.lean#L537) | Classical.choice, Quot.sound, propext |
-| [Farey.rectBoundary_cotKernel](../Farey/Quadrature.lean#L561) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_gaussConv_le](../Farey/Quadrature.lean#L103) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_gaussIntegrand](../Farey/Quadrature.lean#L118) | Classical.choice, Quot.sound, propext |
+| [Farey.differentiable_gaussConv](../Farey/Quadrature.lean#L203) | Classical.choice, Quot.sound, propext |
+| [Farey.gaussConv_ofReal](../Farey/Quadrature.lean#L225) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_signedV_exp_le](../Farey/Quadrature.lean#L238) | Classical.choice, Quot.sound, propext |
+| [Farey.measurable_signedV_exp](../Farey/Quadrature.lean#L244) | Classical.choice, Quot.sound, propext |
+| [Farey.gaussConv_signedV](../Farey/Quadrature.lean#L249) | Classical.choice, Quot.sound, propext |
+| [Farey.cotKernel_add_one](../Farey/Quadrature.lean#L337) | Classical.choice, Quot.sound, propext |
+| [Farey.cotKernel_of_im_pos](../Farey/Quadrature.lean#L344) | Classical.choice, Quot.sound, propext |
+| [Farey.cotKernel_of_im_neg](../Farey/Quadrature.lean#L355) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_cotKernel_le](../Farey/Quadrature.lean#L397) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_cotKernel_half_le](../Farey/Quadrature.lean#L456) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_cotKernel_upper](../Farey/Quadrature.lean#L516) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_cotKernel_lower](../Farey/Quadrature.lean#L539) | Classical.choice, Quot.sound, propext |
+| [Farey.rectBoundary_cotKernel](../Farey/Quadrature.lean#L563) | Classical.choice, Quot.sound, propext |
+| [Farey.rectBoundary_congr](../Farey/Quadrature.lean#L611) | Classical.choice, Quot.sound, propext |
+| [Farey.intervalIntegrable_sign_mul](../Farey/Quadrature.lean#L631) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_sign_mul](../Farey/Quadrature.lean#L644) | Classical.choice, Quot.sound, propext |
+| [Farey.rectBoundary_sign_mul](../Farey/Quadrature.lean#L667) | Classical.choice, Quot.sound, propext |
+| [Farey.rectBoundary_cot_sub](../Farey/Quadrature.lean#L762) | Classical.choice, Quot.sound, propext |
 | [Farey.disc_reciprocal_bound](../Farey/Reciprocal.lean#L154) | Classical.choice, Quot.sound, propext |
 | [Farey.zetaReciprocal_one](../Farey/Reciprocal.lean#L187) | Classical.choice, Quot.sound, propext |
 | [Farey.zetaReciprocal_eq](../Farey/Reciprocal.lean#L190) | Classical.choice, Quot.sound, propext |
