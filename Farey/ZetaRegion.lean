@@ -1,4 +1,5 @@
 import Farey.ZeroFree
+import Farey.Mertens
 import Farey.ZetaLogDeriv
 import Mathlib.Analysis.Calculus.MeanValue
 
@@ -6,6 +7,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 # Local estimates toward the Vinogradov–Korobov region
 
 C32 combines Landau's lemma with the 3–4–1 inequality at two heights.
+C33 controls the logarithmic derivative and reciprocal on a smaller disc.
 The growth bound on each closed disc is an explicit hypothesis.
 -/
 
@@ -282,6 +284,66 @@ theorem zeta_gap_of_nearby_discs {η r t M A : ℝ} (hη : 0 < η)
   rw [mul_add, mul_add, show η * (4 / (5 * η)) = 4 / 5 by field_simp,
     show η * (3 / (4 * η)) = 3 / 4 by field_simp] at he
   linarith
+
+private lemma right_reciprocal_bound {η σ t : ℝ} (hη : 0 < η) (hu : η ≤ 1)
+    (hσ : 1 + η ≤ σ) :
+    ‖(riemannZeta (↑σ + t * I))⁻¹‖ ≤ 2 / η := by
+  have hs : 1 < σ := by linarith
+  have h := norm_inv_zeta_le_of_one_lt_re (s := ↑σ + t * I) (by simpa using hs)
+  have hb := norm_zeta_le_of_one_lt_re (s := ↑σ) (by simpa using hs)
+  have he : (↑σ + t * I : ℂ).re = σ := by simp
+  rw [he] at h
+  rw [Complex.ofReal_re] at hb
+  refine h.trans (hb.trans ?_)
+  rw [div_le_div_iff₀ (by linarith) hη]
+  nlinarith [mul_le_mul_of_nonneg_right hσ (by linarith : 0 ≤ 2 - η)]
+
+/-- C28, local part. The constant A is uniform in the height. Relative growth
+on the indicated discs alone gives nonvanishing and a reciprocal bound on the
+entire horizontal ray. Choosing the parameters from the growth theorem is separate. -/
+theorem zeta_local_region_of_growth :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ {η r t M : ℝ}, 0 < η → η ≤ 1 / 4 → 20 * η ≤ r →
+      r < |t| → 0 ≤ M → η * (3 * A + 40 * M / r) < 1 / 20 →
+      ZetaDiscBound (↑(1 + η : ℝ) + t * I) r M →
+      (∀ γ : ℝ, |γ - t| ≤ r / 2 →
+        ZetaDiscBound (↑(1 + 4 * η : ℝ) + γ * I) (r / 2) M ∧
+        ZetaDiscBound (↑(1 + 4 * η : ℝ) + 2 * γ * I) (r / 2) M) →
+      ∀ σ : ℝ, 1 - η / 2 ≤ σ → riemannZeta (↑σ + t * I) ≠ 0 ∧
+        ‖(riemannZeta (↑σ + t * I))⁻¹‖ ≤ 2 / η * Real.exp 7 := by
+  obtain ⟨a, ha⟩ := neg_logDeriv_zeta_le_inv_sub_one
+  let A := max a 0
+  have hA : 0 ≤ A := le_max_right _ _
+  have hreal (δ : ℝ) (hd : 0 < δ) (hd' : δ ≤ 1) :
+      (-deriv riemannZeta (↑(1 + δ : ℝ)) / riemannZeta (↑(1 + δ : ℝ))).re ≤
+        1 / δ + A := by
+    have h := ha (1 + δ) (by linarith) (by linarith)
+    rw [add_sub_cancel_left] at h
+    exact h.trans (add_le_add le_rfl (le_max_left _ _))
+  refine ⟨A, hA, ?_⟩
+  intro η r t M hη hu hr ht hM hsmall hb hdiscs σ hl
+  have hr0 : 0 < r := by linarith
+  rcases le_total σ (1 + η) with hs | hs
+  · have hgap := zeta_gap_of_nearby_discs hη hr ht (hreal (4 * η) (by positivity)
+      (by linarith)) hsmall hdiscs
+    obtain ⟨hne, _, hrec⟩ :=
+      zeta_reciprocal_near hη (by linarith) ht hb hgap hl hs
+    refine ⟨hne, hrec.trans (mul_le_mul (right_reciprocal_bound hη (by linarith) le_rfl)
+      (Real.exp_le_exp.mpr ?_) (Real.exp_pos _).le (by positivity))⟩
+    have hlog := hreal η hη (by linarith)
+    calc
+      _ ≤ 3 * η / 2 * (4 * (1 / η + A) + 64 * M / r) := by gcongr
+      _ = 6 + 6 * (η * A) + 96 * (η * (M / r)) := by field_simp; ring
+      _ ≤ 7 := by
+        have hm : 0 ≤ η * (M / r) := by positivity
+        have ha' : 0 ≤ η * A := by positivity
+        have hsm : 3 * (η * A) + 40 * (η * (M / r)) < 1 / 20 := by
+          convert hsmall using 1
+          ring
+        linarith
+  · have hσ : 1 < (↑σ + t * I : ℂ).re := by simpa using (show 1 < σ by linarith)
+    exact ⟨riemannZeta_ne_zero_of_one_lt_re hσ,
+      (right_reciprocal_bound hη (by linarith) hs).trans
+        (le_mul_of_one_le_right (by positivity) (Real.one_le_exp (by norm_num)))⟩
 
 end
 end Farey
