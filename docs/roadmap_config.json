@@ -623,8 +623,8 @@
       ],
       [
         "Vinogradov's mean value theorem",
-        "Let J_{s,k}(P) be the number of solutions of x₁^j + … + x_s^j = y₁^j + … + y_s^j (1 ≤ j ≤ k) in integers 1 ≤ xᵢ, yᵢ ≤ P. In Stechkin's form (as cited in Ford 2002, (1.6)): there is an absolute constant C with J_{rk,k}(P) ≤ exp(C min(r, k) k² log k) P^(2rk − k(k+1)/2 + η) and η = k²(1 − 1/k)^r/2, for integers k ≥ 2, r ≥ 1 and P ≥ 1. The constant must be explicit in k, because C37 takes k of order log|t|/log N. Neither Vinogradov's method nor efficient congruencing is in Mathlib v4.35. Karatsuba's p-adic argument (see Cook, Hughes, Li, Mudgal, Robert and Yung, arXiv:2207.01097, §3): C43 gives the counting function, its trivial bounds and translation invariance. Still to do here: Newton–Girard (J_{k,k}(P) ≤ k! P^k); Linnik's lemma (for a prime p > k, at most k! p^(k(k−1)/2) solutions modulo p^k of ∑ xᵢ^j ≡ H_j (mod p^j), 1 ≤ j ≤ k, with the xᵢ pairwise distinct modulo p); the iteration step J_{s,k}(P) ≤ C(k) p^(2s−2k+k(k−1)/2) P^k J_{s−k,k}(P/p) for a prime p > k with p ≍ P^(1/k); and the iteration from J_{k,k}.",
-        "C43",
+        "Let J_{s,k}(P) be the number of solutions of x₁^j + … + x_s^j = y₁^j + … + y_s^j (1 ≤ j ≤ k) in integers 1 ≤ xᵢ, yᵢ ≤ P. In Stechkin's form (as cited in Ford 2002, (1.6)): there is an absolute constant C with J_{rk,k}(P) ≤ exp(C min(r, k) k² log k) P^(2rk − k(k+1)/2 + η) and η = k²(1 − 1/k)^r/2, for integers k ≥ 2, r ≥ 1 and P ≥ 1. The constant must be explicit in k, because C37 takes k of order log|t|/log N. Neither Vinogradov's method nor efficient congruencing is in Mathlib v4.35. Karatsuba's p-adic argument (see Cook, Hughes, Li, Mudgal, Robert and Yung, arXiv:2207.01097, §3): C43 gives the counting function, its trivial bounds and translation invariance; G1 Newton–Girard (J_{k,k}(P) ≤ k! P^k, so η = k(k−1)/2 at r = 1); G2 Linnik's lemma; G3 the iteration step. This item is the iteration: r − 1 steps with p ≍ P^(1/k) multiply the excess η by (1 − 1/k) each time, giving η = k(k−1)/2 · (1 − 1/k)^(r−1) = k²(1 − 1/k)^r/2.",
+        "C43 G1 G2 G3",
         "Vinogradov"
       ],
       [
@@ -877,6 +877,35 @@
         "Corollary 7.4. Prove the pointwise estimate and track the resulting transport, quadrature, rank and counting bounds.",
         "F3 A2 A6 B6 B3",
         "Applications"
+      ]
+    ]
+  ],
+  [
+    "G",
+    "Vinogradov's method",
+    "§3",
+    [
+      [
+        "Newton–Girard",
+        "If 1, …, n are invertible in a commutative ring and ∑ aᵢ^j = ∑ bᵢ^j for 1 ≤ j ≤ n, then ∏ (X − aᵢ) = ∏ (X − bᵢ): Newton's identities m e_m = (−1)^(m+1) ∑_{i+j=m, i<m} (−1)^i e_i p_j give equal elementary symmetric functions e_m for m ≤ n, which are the coefficients up to sign. Over a field the roots agree, so the two n-tuples are rearrangements of each other. Hence every solution of the Vinogradov system with s = k is (x, x∘σ) for a permutation σ, and J_{k,k}(P) ≤ k! P^k.",
+        "C43",
+        "Vinogradov",
+        "prod_X_sub_C_eq_of_powerSum_eq",
+        "map_univ_eq_of_powerSum_eq",
+        "exists_perm_of_map_univ_eq",
+        "vinogradovJ_self_le"
+      ],
+      [
+        "Linnik's lemma",
+        "For a prime p > k and integers H₁, …, H_k, at most k! p^(k(k−1)/2) k-tuples x modulo p^k have entries pairwise distinct modulo p and satisfy ∑ᵢ xᵢ^j ≡ H_j (mod p^j) for 1 ≤ j ≤ k. There are p^(k(k−1)/2) ways to lift (H_j mod p^j) to residues h_j modulo p^k. For fixed h there are at most k! solutions modulo p^k: for two of them, x and y, G1 over ℤ/p^k gives ∏ (X − xᵢ) = ∏ (X − yᵢ), so p^k divides ∏_l (yᵢ − x_l) for each i; at most one factor is divisible by p, so yᵢ ≡ x_l (mod p^k) for some l, and y is a rearrangement of x.",
+        "G1",
+        "Vinogradov"
+      ],
+      [
+        "Karatsuba's iteration step",
+        "For k ≥ 2, s ≥ 2k and a prime p > k with p ≍ P^(1/k): J_{s,k}(P) ≤ C(k) p^(2s−2k+k(k−1)/2) P^k J_{s−k,k}(⌈P/p⌉), up to the contribution of tuples with fewer than k distinct residues modulo p. Sort solutions by the residues of their entries modulo p; Hölder's inequality isolates k entries with distinct residues, G2 counts their lifts, and the substitution x = a + p y with C43's translation invariance puts the remaining entries in [1, ⌈P/p⌉]. The precise form, including the tuples with repeated residues, follows Vaughan, The Hardy–Littlewood Method, Chapter 5 (refining Karatsuba 1973); split further if needed.",
+        "C43 G2",
+        "Vinogradov"
       ]
     ]
   ]

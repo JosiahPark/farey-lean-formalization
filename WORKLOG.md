@@ -3,6 +3,34 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C36 split into group G; G1 · Newton–Girard
+
+- Item: live session with Josiah, about 10:10 UTC. C36 was first in checklist order but could not
+  be split inside group C: ids are positional and C44, C53 and C74 are paper-result ids. Josiah
+  answered "go AHEAD" to the numbering question, so the remaining steps are in a new group G
+  (Vinogradov's method, §3), appended after F: G1 (Newton–Girard), G2 (Linnik's lemma) and G3
+  (Karatsuba's iteration step). C36 keeps the iteration itself and now needs C43 G1 G2 G3; G1–G3
+  were added after C43 in the T31, T43, T51 and T52 rows of tools/results.json. No builder or
+  page change was needed. A scheduled run was using `claude/farey-work` for D7 at the same time,
+  so this work used the branch `claude/farey-g1`.
+- Done: G1 in `Farey/Vinogradov.lean` (about 125 added lines, of which about 25 are docstrings):
+  `prod_X_sub_C_eq_of_powerSum_eq` (over a commutative ring with 1, …, n invertible, equal power
+  sums for 1 ≤ j ≤ n give ∏ (X − aᵢ) = ∏ (X − bᵢ); `MvPolynomial.mul_esymm_eq_sum` at a point,
+  strong induction, `Multiset.prod_X_sub_X_eq_sum_esymm`), `map_univ_eq_of_powerSum_eq` (over a
+  field, equal multisets of values, by `Polynomial.roots_multiset_prod_X_sub_C`),
+  `exists_perm_of_map_univ_eq` (equal multisets give y = x ∘ σ, by `Tuple.sort`) and
+  `vinogradovJ_self_le` (J_{k,k}(P) ≤ k! P^k). The ring version is for G2,
+  which uses ℤ/p^k with p > k. Unconditional; nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51034429118
+  (failed: `simpa` leaves ↑v = ↑w for `Fin`; wrap it in `Fin.ext`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51035527878 (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51036900751 (ring version,
+  merged with D7; 355 theorems audited, 62 of 83 items).
+- Next: G2, by G1 over ℤ/p^k instead of a Hensel lift. There are p^(k(k−1)/2) ways to lift
+  (H_j mod p^j) to residues h_j mod p^k. For fixed h, two solutions x, y satisfy
+  ∏_l (y_i − x_l) ≡ 0 (mod p^k); at most one factor is divisible by p, so y_i = x_l for some l
+  and y is a rearrangement of x, leaving at most k! solutions.
+
 ## 2026-12-22 · D3 split; D7 · Entire Gaussian convolution
 
 - Item: scheduled run, 10:09 UTC. Main CI was green; the scratch branch's last commit (09:53) was
