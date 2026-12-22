@@ -199,7 +199,7 @@ private lemma map_univ_eq_of_vinogradovSystem {k P : ℕ} {x y : Fin k → Fin P
     Finset.univ.val.map x = Finset.univ.val.map y := by
   unfold vinogradovSystem at h
   let g : Fin P → ℚ := fun v => ((v : ℕ) : ℚ) + 1
-  have hg : Function.Injective g := fun v w hvw => by simpa [g] using hvw
+  have hg : Function.Injective g := fun v w hvw => Fin.ext (by simpa [g] using hvw)
   apply Multiset.map_injective hg
   rw [Multiset.map_map, Multiset.map_map]
   refine map_univ_eq_of_powerSum_eq (g ∘ x) (g ∘ y) (fun m hm => ?_) (fun j hj => ?_)
