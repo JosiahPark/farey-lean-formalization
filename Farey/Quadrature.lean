@@ -2805,5 +2805,285 @@ theorem differentiableOn_tsum_stairResidual {a C : ℝ} (ha : 0 < a) {g : ℝ �
       (fun n s hs => hM s (Metric.ball_subset_closedBall hs) (n + 1) (by omega))
   exact (hD.differentiableAt (Metric.ball_mem_nhds s₀ hr0)).differentiableWithinAt
 
+/-!
+# D20 · Real-axis identification (Lemma 4.1, assembly)
+
+Source: arXiv:2612.25953v1, Section 4, proof of Lemma 4.1. For Re s > 1 the sampled sum
+∑ wₙ A(uₙ) e^(−s uₙ), with uₙ = a n^(2/3) and wₙ = (2a/3) n^(−1/3), and the integral
+∫₀^∞ A(u) e^(−su) du both converge. The paper identifies their difference with the contour
+expression: on the real axis F_s(x) = p′(x) A(p(x)) e^(−s p(x)), so the substitution u = p(x)
+turns ∫ F_s along [1/2, N + 1/2] into ∫ A(u) e^(−su) du along [p(1/2), p(N + 1/2)], and the
+contour terms are controlled as N → ∞.
+
+Notation as in D14, D15, D18 and D19: F_s(z) = p′(z) A(p(z)) e^(−s p(z)) is
+`stairIntegrand a g s`, A is `gaussConv g`, p(z) = a z^(2/3), h_n = c(n − 1/2)^(2/3) is
+`stairHeight a n`, E(x, h) is `stairEdge` and R_n is `stairResidual`; the residual series
+∑_{n ≥ 1} R_n(s) is written ∑' n, R_(n+1)(s) over n : ℕ, and ∫₀^∞ is the Lebesgue integral over
+(0, ∞) (`Set.Ioi 0`).
+
+Proved here (unconditional; g a.e.-strongly measurable with ‖g(v)‖ ≤ C eᵛ where it occurs):
+
+* `stairIntegrand_ofReal`, `stairIntegrand_natCast`: for real x ≥ 0,
+  F_s(x) = (2a/3) x^(−1/3) A(a x^(2/3)) e^(−s a x^(2/3)); at x = n this is wₙ A(uₙ) e^(−s uₙ).
+* `integral_stairIntegrand_eq`: for α, β > 0 and every complex s, the substitution u = a x^(2/3)
+  gives ∫ from α to β of F_s(x) dx = ∫ from a α^(2/3) to a β^(2/3) of A(u) e^(−su) du.
+* `integrableOn_gaussConv_mul_exp`: for Re s > 1 and every real α, u ↦ A(u) e^(−su) is integrable
+  on (α, ∞), since ‖A(u) e^(−su)‖ ≤ C e^(1/2) e^(−(Re s − 1)u) by D7.
+* `summable_norm_stairIntegrand_nat`: for a > 0 and Re s > 1, ∑_{n ≥ 1} ‖F_s(n)‖ < ∞ (the D14
+  bound on the real axis and the decay of D16).
+* `tendsto_sum_stairIntegrand`: for a > 0 and Re s > 1 the partial sums ∑_{n=1}^N F_s(n) converge
+  to ∫₀^∞ A(u) e^(−su) du + (2πi)⁻¹ (∑_{n ≥ 1} R_n(s) − i E(1/2, h₁)(s)) − ∫ from 0 to p(1/2) of
+  A(u) e^(−su) du, with p(1/2) = a (1/2)^(2/3). This is D18 (`stair_telescope_residual`) with
+  N → ∞: the residual series converges (D19, `summable_stairResidual`), the right edge
+  E(N + 1/2, h_N) tends to 0 (D16, `tendsto_stair_right_edge`), the two vertical pieces between
+  h_N and h_(N+1) tend to 0 (their summable majorant from D9, `stair_edge_compact_majorant`) and
+  ∫ from 0 to p(N + 1/2) of A(u) e^(−su) du tends to ∫₀^∞.
+* `hasSum_quadrature_stair`: the series ∑_{n ≥ 1} wₙ A(uₙ) e^(−s uₙ) converges absolutely, with
+  that sum.
+* `quadrature_error_eq_stair`: hence for a > 0 and Re s > 1
+  ∑ wₙ A(uₙ) e^(−s uₙ) − ∫₀^∞ A(u) e^(−su) du
+    = (2πi)⁻¹ (∑_{n ≥ 1} R_n(s) − i E(1/2, h₁)(s)) − ∫ from 0 to p(1/2) of A(u) e^(−su) du.
+
+The paper lets the horizontal edge of the last cell go to 0; Lean uses the equivalent form of D18
+with every residual R_1, …, R_N and the right edge of height h_(N+1), so only the vertical pieces
+and the right edge of height h_N need to vanish. Nothing in the paper was contradicted or weakened.
+
+Not proved here: the telescoped continuation itself (D10: the right-hand side above is holomorphic
+on Re s > 1 − 9π²/(2a³), which follows from D19) and Lemma 4.1 (D3).
+-/
+
+/-- ∑_{n=1}^N f(n) = ∑_{n<N} f(n + 1) for complex-valued f. -/
+private lemma stair_sum_Icc_eq_range (f : ℕ → ℂ) (N : ℕ) :
+    ∑ n ∈ Finset.Icc 1 N, f n = ∑ n ∈ Finset.range N, f (n + 1) := by
+  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+  exact Finset.sum_congr rfl fun n _ => by rw [add_comm]
+
+/-- u ↦ A(u) e^(−su) is continuous on the real line. -/
+private lemma continuous_gaussConv_mul_exp {g : ℝ → ℂ} {C : ℝ} (hg : AEStronglyMeasurable g)
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (s : ℂ) :
+    Continuous fun u : ℝ => gaussConv g u * Complex.exp (-(s * u)) := by
+  have hA : Continuous fun u : ℝ => gaussConv g (u : ℂ) :=
+    (differentiable_gaussConv hg hC).continuous.comp Complex.continuous_ofReal
+  have hE : Continuous fun u : ℝ => Complex.exp (-(s * (u : ℂ))) := by fun_prop
+  exact hA.mul hE
+
+/-- D20. On the real axis, for x ≥ 0: F_s(x) = (2a/3) x^(−1/3) A(a x^(2/3)) e^(−s a x^(2/3)). -/
+theorem stairIntegrand_ofReal (a : ℝ) (g : ℝ → ℂ) (s : ℂ) {x : ℝ} (hx : 0 ≤ x) :
+    stairIntegrand a g s x =
+      ((2 * a / 3 * x ^ (-(1 / 3) : ℝ) : ℝ) : ℂ) * gaussConv g ((a * x ^ (2 / 3 : ℝ) : ℝ) : ℂ) *
+        Complex.exp (-(s * ((a * x ^ (2 / 3 : ℝ) : ℝ) : ℂ))) := by
+  rw [stairIntegrand, samplePhase_ofReal a hx, samplePhaseDeriv_ofReal a hx]
+
+/-- D20. At a natural number n, F_s(n) = wₙ A(uₙ) e^(−s uₙ) with uₙ = a n^(2/3) and
+wₙ = (2a/3) n^(−1/3). -/
+theorem stairIntegrand_natCast (a : ℝ) (g : ℝ → ℂ) (s : ℂ) (n : ℕ) :
+    stairIntegrand a g s n =
+      ((2 * a / 3 * (n : ℝ) ^ (-(1 / 3) : ℝ) : ℝ) : ℂ) *
+        gaussConv g ((a * (n : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ) *
+        Complex.exp (-(s * ((a * (n : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ))) := by
+  rw [← stairIntegrand_ofReal a g s (Nat.cast_nonneg n), Complex.ofReal_natCast]
+
+/-- D20. The substitution u = p(x) = a x^(2/3) on the real axis: for α, β > 0 and every complex s,
+∫ from α to β of F_s(x) dx = ∫ from a α^(2/3) to a β^(2/3) of A(u) e^(−su) du. -/
+theorem integral_stairIntegrand_eq (a : ℝ) {g : ℝ → ℂ} {C : ℝ} (hg : AEStronglyMeasurable g)
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (s : ℂ) {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
+    ∫ x in α..β, stairIntegrand a g s x =
+      ∫ u in (a * α ^ (2 / 3 : ℝ))..(a * β ^ (2 / 3 : ℝ)),
+        gaussConv g u * Complex.exp (-(s * u)) := by
+  have hpos : ∀ x ∈ Set.uIcc α β, 0 < x := by
+    intro x hx
+    rcases Set.mem_uIcc.1 hx with h | h
+    · linarith [h.1]
+    · linarith [h.1]
+  have hderiv : ∀ x ∈ Set.uIcc α β, HasDerivAt (fun x : ℝ => a * x ^ (2 / 3 : ℝ))
+      (2 * a / 3 * x ^ (-(1 / 3) : ℝ)) x := by
+    intro x hx
+    have h := (Real.hasDerivAt_rpow_const (p := (2 / 3 : ℝ)) (Or.inl (hpos x hx).ne')).const_mul a
+    rw [show (2 / 3 : ℝ) - 1 = -(1 / 3) by norm_num] at h
+    convert h using 1
+    ring
+  have hcont : ContinuousOn (fun x : ℝ => 2 * a / 3 * x ^ (-(1 / 3) : ℝ)) (Set.uIcc α β) :=
+    continuousOn_const.mul (continuousOn_id.rpow_const fun x hx => Or.inl (hpos x hx).ne')
+  have key := intervalIntegral.integral_deriv_smul_comp
+    (f := fun x : ℝ => a * x ^ (2 / 3 : ℝ)) (f' := fun x : ℝ => 2 * a / 3 * x ^ (-(1 / 3) : ℝ))
+    (g := fun u : ℝ => gaussConv g u * Complex.exp (-(s * u))) hderiv hcont
+    (continuous_gaussConv_mul_exp hg hC s)
+  refine (intervalIntegral.integral_congr fun x hx => ?_).trans key
+  dsimp only [Function.comp_apply]
+  rw [stairIntegrand_ofReal a g s (hpos x hx).le]
+  simp only [Complex.real_smul]
+  ring
+
+/-- D20. For Re s > 1 and every real α, u ↦ A(u) e^(−su) is integrable on (α, ∞):
+‖A(u) e^(−su)‖ ≤ C e^(1/2) e^(−(Re s − 1)u) by D7. -/
+theorem integrableOn_gaussConv_mul_exp {g : ℝ → ℂ} {C : ℝ} (hg : AEStronglyMeasurable g)
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) {s : ℂ} (hs : 1 < s.re) (α : ℝ) :
+    IntegrableOn (fun u : ℝ => gaussConv g u * Complex.exp (-(s * u))) (Set.Ioi α) := by
+  have hb : 0 < s.re - 1 := sub_pos.2 hs
+  refine Integrable.mono' (Integrable.const_mul (exp_neg_integrableOn_Ioi α hb)
+    (C * Real.exp (1 / 2))) (continuous_gaussConv_mul_exp hg hC s).aestronglyMeasurable
+    (ae_of_all _ fun u => ?_)
+  show ‖gaussConv g u * Complex.exp (-(s * u))‖ ≤
+    C * Real.exp (1 / 2) * Real.exp (-(s.re - 1) * u)
+  have h1 := norm_gaussConv_le hC (u : ℂ)
+  rw [Complex.ofReal_re, Complex.ofReal_im] at h1
+  have hre : (-(s * (u : ℂ))).re = -(s.re * u) := by simp
+  rw [norm_mul, Complex.norm_exp, hre]
+  calc ‖gaussConv g u‖ * Real.exp (-(s.re * u))
+      ≤ C * Real.exp (u + 1 / 2 + 0 ^ 2 / 2) * Real.exp (-(s.re * u)) :=
+        mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
+    _ = C * Real.exp (1 / 2) * Real.exp (-(s.re - 1) * u) := by
+        rw [mul_assoc, mul_assoc, ← Real.exp_add, ← Real.exp_add]
+        congr 2
+        ring
+
+/-- D20. For a > 0 and Re s > 1 the samples converge absolutely: ∑_{n ≥ 1} ‖F_s(n)‖ < ∞. -/
+theorem summable_norm_stairIntegrand_nat {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) {s : ℂ} (hs : 1 < s.re) :
+    Summable fun n : ℕ => ‖stairIntegrand a g s ((n + 1 : ℕ) : ℂ)‖ := by
+  have hC0 : 0 ≤ C := nonneg_of_bound hC
+  obtain ⟨K, hK, hbound⟩ := stairMajorant_le_exp_of_one_lt ha hC0 hs
+  have hμ : 0 < a * (s.re - 1) / 2 := half_pos (mul_pos ha (sub_pos.2 hs))
+  refine Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_)
+    (((summable_nat_add_iff 1).2 (summable_exp_neg_stair hμ)).mul_left K)
+  have hx1 : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by
+    rw [Nat.cast_add, Nat.cast_one]
+    linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  have hx : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by linarith
+  have hy : |(0 : ℝ)| ≤ stairConst a * ((n + 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) := by
+    rw [abs_zero]
+    exact mul_nonneg (stairConst_pos ha).le (Real.rpow_nonneg hx.le _)
+  have h1 := norm_stairIntegrand_le ha hC s hx hy
+  simp only [Complex.ofReal_zero, zero_mul, add_zero, abs_zero, mul_zero, Real.exp_zero,
+    mul_one, Complex.ofReal_natCast] at h1
+  have h2 := hbound ((n + 1 : ℕ) : ℝ) (by linarith)
+  have h3 : (((n + 1 : ℕ) : ℝ) - 1 / 2) ^ (2 / 3 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) :=
+    Real.rpow_le_rpow (by linarith) (by linarith) (by norm_num)
+  have h4 : Real.exp (-(a * (s.re - 1) / 2 * ((n + 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ))) ≤
+      Real.exp (-(a * (s.re - 1) / 2 * (((n + 1 : ℕ) : ℝ) - 1 / 2) ^ (2 / 3 : ℝ))) :=
+    Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left h3 hμ.le))
+  show ‖stairIntegrand a g s ((n + 1 : ℕ) : ℂ)‖ ≤
+    K * Real.exp (-(a * (s.re - 1) / 2 * (((n + 1 : ℕ) : ℝ) - 1 / 2) ^ (2 / 3 : ℝ)))
+  exact h1.trans (h2.trans (mul_le_mul_of_nonneg_left h4 hK))
+
+/-- D20. For a > 0 and Re s > 1 the partial sums ∑_{n=1}^N F_s(n) converge to
+∫₀^∞ A(u) e^(−su) du + (2πi)⁻¹ (∑_{n ≥ 1} R_n(s) − i E(1/2, h₁)(s)) − ∫ from 0 to p(1/2) of
+A(u) e^(−su) du, with p(1/2) = a (1/2)^(2/3): the telescoped cell sum of D18 with N → ∞. -/
+theorem tendsto_sum_stairIntegrand {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hg : AEStronglyMeasurable g) (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) {s : ℂ} (hs : 1 < s.re) :
+    Filter.Tendsto (fun N : ℕ => ∑ n ∈ Finset.Icc 1 N, stairIntegrand a g s n) Filter.atTop
+      (nhds ((∫ u in Set.Ioi (0 : ℝ), gaussConv g u * Complex.exp (-(s * u))) +
+        ((2 * Real.pi * Complex.I)⁻¹ *
+            (∑' n : ℕ, stairResidual (stairHeight a) (stairIntegrand a g s) (n + 1) -
+              Complex.I * stairEdge (stairIntegrand a g s) (1 / 2) (stairHeight a 1)) -
+          ∫ u in (0 : ℝ)..(a * (1 / 2 : ℝ) ^ (2 / 3 : ℝ)),
+            gaussConv g u * Complex.exp (-(s * u))))) := by
+  have hF := differentiableOn_stairIntegrand a hg hC s
+  have hs' : 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re := by
+    have : 0 < 9 * Real.pi ^ 2 / (2 * a ^ 3) := by positivity
+    linarith
+  have hGc := continuous_gaussConv_mul_exp hg hC s
+  -- the integral of A(u) e^(−su) from 0 to p(N + 1/2)
+  have hint : Filter.Tendsto (fun N : ℕ =>
+      ∫ u in (0 : ℝ)..(a * ((N : ℝ) + 1 / 2) ^ (2 / 3 : ℝ)),
+        gaussConv g u * Complex.exp (-(s * u))) Filter.atTop
+      (nhds (∫ u in Set.Ioi (0 : ℝ), gaussConv g u * Complex.exp (-(s * u)))) := by
+    refine intervalIntegral_tendsto_integral_Ioi 0 (integrableOn_gaussConv_mul_exp hg hC hs 0) ?_
+    exact Filter.Tendsto.const_mul_atTop ha
+      ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 2 / 3)).comp
+        (Filter.tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop))
+  -- the residual series
+  have hres : Filter.Tendsto (fun N : ℕ => ∑ n ∈ Finset.range N,
+      stairResidual (stairHeight a) (stairIntegrand a g s) (n + 1)) Filter.atTop
+      (nhds (∑' n : ℕ, stairResidual (stairHeight a) (stairIntegrand a g s) (n + 1))) :=
+    (summable_stairResidual ha hC hs').of_norm.hasSum.tendsto_sum_nat
+  -- the right edge of height h_N
+  have hedge : Filter.Tendsto (fun N : ℕ =>
+      stairEdge (stairIntegrand a g s) ((N : ℝ) + 1 / 2) (stairHeight a N)) Filter.atTop
+      (nhds 0) :=
+    tendsto_stair_right_edge ha hC hs
+  -- the vertical pieces between h_N and h_(N+1)
+  obtain ⟨M, -, hMs, hM⟩ := stair_edge_compact_majorant ha hC (isCompact_singleton (x := s))
+    (fun t ht => by rw [Set.mem_singleton_iff.1 ht]; exact hs')
+  have hvert : Filter.Tendsto (fun N : ℕ =>
+      (∫ y in (stairHeight a N)..(stairHeight a (N + 1)),
+          cotKernel ((((N : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+            stairIntegrand a g s ((((N : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)) +
+        ∫ y in (-stairHeight a (N + 1))..(-stairHeight a N),
+          cotKernel ((((N : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+            stairIntegrand a g s ((((N : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I))
+      Filter.atTop (nhds 0) := by
+    have h2M : Filter.Tendsto (fun N : ℕ => 2 * M N) Filter.atTop (nhds 0) := by
+      have h := hMs.tendsto_atTop_zero.const_mul 2
+      rwa [mul_zero] at h
+    refine squeeze_zero_norm' ?_ h2M
+    filter_upwards [Filter.eventually_ge_atTop 1] with N hN
+    obtain ⟨-, h1, h2⟩ := hM s (Set.mem_singleton s) N hN
+    exact (norm_add_le _ _).trans (by linarith)
+  -- the right edge of height h_(N+1)
+  have hedge' : Filter.Tendsto (fun N : ℕ =>
+      stairEdge (stairIntegrand a g s) ((N : ℝ) + 1 / 2) (stairHeight a (N + 1))) Filter.atTop
+      (nhds 0) := by
+    have h := hedge.add hvert
+    rw [add_zero] at h
+    exact h.congr fun N => (stairEdge_succ hF.continuousOn (stairHeight a) N).symm
+  have hlim := hint.add ((((hres.add (hedge'.const_mul Complex.I)).sub_const
+      (Complex.I * stairEdge (stairIntegrand a g s) (1 / 2) (stairHeight a 1))).const_mul
+      (2 * Real.pi * Complex.I)⁻¹).sub_const
+    (∫ u in (0 : ℝ)..(a * (1 / 2 : ℝ) ^ (2 / 3 : ℝ)), gaussConv g u * Complex.exp (-(s * u))))
+  rw [mul_zero, add_zero] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [Filter.eventually_ge_atTop 1] with N hN
+  rw [stair_telescope_residual (h := stairHeight a) hF (fun n hn => stairHeight_pos ha hn) hN,
+    stair_sum_Icc_eq_range,
+    integral_stairIntegrand_eq (α := 1 / 2) (β := (N : ℝ) + 1 / 2) a hg hC s (by norm_num)
+      (by positivity),
+    ← intervalIntegral.integral_interval_sub_left
+      (hGc.intervalIntegrable 0 (a * ((N : ℝ) + 1 / 2) ^ (2 / 3 : ℝ)))
+      (hGc.intervalIntegrable 0 (a * (1 / 2 : ℝ) ^ (2 / 3 : ℝ)))]
+  ring
+
+/-- D20. For a > 0 and Re s > 1 the series ∑_{n ≥ 1} wₙ A(uₙ) e^(−s uₙ), with uₙ = a n^(2/3) and
+wₙ = (2a/3) n^(−1/3), converges absolutely, with sum ∫₀^∞ A(u) e^(−su) du
++ (2πi)⁻¹ (∑_{n ≥ 1} R_n(s) − i E(1/2, h₁)(s)) − ∫ from 0 to p(1/2) of A(u) e^(−su) du. -/
+theorem hasSum_quadrature_stair {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hg : AEStronglyMeasurable g) (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) {s : ℂ} (hs : 1 < s.re) :
+    HasSum (fun n : ℕ => ((2 * a / 3 * ((n + 1 : ℕ) : ℝ) ^ (-(1 / 3) : ℝ) : ℝ) : ℂ) *
+        gaussConv g ((a * ((n + 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ) *
+        Complex.exp (-(s * ((a * ((n + 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ))))
+      ((∫ u in Set.Ioi (0 : ℝ), gaussConv g u * Complex.exp (-(s * u))) +
+        ((2 * Real.pi * Complex.I)⁻¹ *
+            (∑' n : ℕ, stairResidual (stairHeight a) (stairIntegrand a g s) (n + 1) -
+              Complex.I * stairEdge (stairIntegrand a g s) (1 / 2) (stairHeight a 1)) -
+          ∫ u in (0 : ℝ)..(a * (1 / 2 : ℝ) ^ (2 / 3 : ℝ)),
+            gaussConv g u * Complex.exp (-(s * u)))) := by
+  have hsum : Summable fun n : ℕ => stairIntegrand a g s ((n + 1 : ℕ) : ℂ) :=
+    (summable_norm_stairIntegrand_nat ha hC hs).of_norm
+  have ht := (tendsto_sum_stairIntegrand ha hg hC hs).congr
+    fun N => stair_sum_Icc_eq_range (fun n : ℕ => stairIntegrand a g s n) N
+  have e := tendsto_nhds_unique hsum.hasSum.tendsto_sum_nat ht
+  have h := hsum.hasSum
+  rw [e] at h
+  convert h using 1
+  funext n
+  exact (stairIntegrand_natCast a g s (n + 1)).symm
+
+/-- D20. The real-axis identification of Lemma 4.1: for a > 0 and Re s > 1,
+∑_{n ≥ 1} wₙ A(uₙ) e^(−s uₙ) − ∫₀^∞ A(u) e^(−su) du
+= (2πi)⁻¹ (∑_{n ≥ 1} R_n(s) − i E(1/2, h₁)(s)) − ∫ from 0 to p(1/2) of A(u) e^(−su) du,
+with uₙ = a n^(2/3), wₙ = (2a/3) n^(−1/3) and p(1/2) = a (1/2)^(2/3). -/
+theorem quadrature_error_eq_stair {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hg : AEStronglyMeasurable g) (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) {s : ℂ} (hs : 1 < s.re) :
+    (∑' n : ℕ, ((2 * a / 3 * ((n + 1 : ℕ) : ℝ) ^ (-(1 / 3) : ℝ) : ℝ) : ℂ) *
+        gaussConv g ((a * ((n + 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ) *
+        Complex.exp (-(s * ((a * ((n + 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ)))) -
+      ∫ u in Set.Ioi (0 : ℝ), gaussConv g u * Complex.exp (-(s * u)) =
+    (2 * Real.pi * Complex.I)⁻¹ *
+        (∑' n : ℕ, stairResidual (stairHeight a) (stairIntegrand a g s) (n + 1) -
+          Complex.I * stairEdge (stairIntegrand a g s) (1 / 2) (stairHeight a 1)) -
+      ∫ u in (0 : ℝ)..(a * (1 / 2 : ℝ) ^ (2 / 3 : ℝ)), gaussConv g u * Complex.exp (-(s * u)) := by
+  rw [(hasSum_quadrature_stair ha hg hC hs).tsum_eq]
+  ring
+
 end
 end Farey

@@ -3,6 +3,27 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · D20 · Real-axis identification (landed by the live session)
+
+- Item: the 21:09 scheduled run proved D20 on `claude/farey-work` (commits ddc31b6, 9ac7326) and
+  both branch CI runs passed, but it did not land on main or write this log. Josiah asked live
+  (about 23:00 UTC) to "update and try to finish any remaining items", so the live session
+  reviewed that work and landed it unchanged, adding D19 to D20's deps (the proof uses
+  `summable_stairResidual`).
+- Done (appended to `Farey/Quadrature.lean`, 280 lines): `stairIntegrand_ofReal`,
+  `stairIntegrand_natCast` (F_s(n) = wₙ A(uₙ) e^(−s uₙ)), `integral_stairIntegrand_eq` (the
+  substitution u = a x^(2/3)), `integrableOn_gaussConv_mul_exp` (Re s > 1),
+  `summable_norm_stairIntegrand_nat`, `tendsto_sum_stairIntegrand` (D18 with N → ∞),
+  `hasSum_quadrature_stair` and `quadrature_error_eq_stair` (for a > 0 and Re s > 1,
+  ∑ wₙ A(uₙ) e^(−s uₙ) − ∫₀^∞ A(u) e^(−su) du = (2πi)⁻¹ (∑_{n ≥ 1} R_n(s) − i E(1/2, h₁)(s)) −
+  ∫ from 0 to p(1/2) of A(u) e^(−su) du). Unconditional; nothing in the paper was contradicted or
+  weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51173050002 and
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51176234333 (both passed,
+  the second with the theorem names in the config). 457 theorems audited, 84 of 103 items.
+- Next: D10 (holomorphy of the right-hand side from D19, equality from D20) and then D3.
+  The live session continues on `claude/farey-work`.
+
 ## 2026-12-22 · D19 · Holomorphic residual
 
 - Item: scheduled run, 20:09 UTC. Main CI was green (run 51152043020 for a5c1d0c, B13) and the
