@@ -3,11 +3,12 @@ import Farey.VinogradovFourier
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Data.Fintype.Sort
 import Mathlib.Data.Int.Interval
 import Mathlib.Tactic.Linarith
 
 /-!
-# G8, G6, G7 · Counts for Karatsuba's iteration
+# G8, G6, G7, G9, G3 · Karatsuba's iteration step
 
 Reference: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of the
 zeta-zero boundary*, arXiv:2612.25953v1 [math.NT]. Vinogradov's mean value theorem (C36) rests on
@@ -38,7 +39,18 @@ J_{s,k}(⌈P/p⌉) for a prime p > k with P ≤ p^k. Write v(x) = (∑ xᵢ, …
 * `fibreEnergy_fewPatterns_le`: the pairs (x, y) of n-tuples in [1, P] with v(x) = v(y) and both
   residue patterns in B = `fewPatterns p n k` number at most |B|² J_{n,k}(⌈P/p⌉).
 
-Not proved here: the iteration step (G3), the mean value theorem (C36), C37 and C29.
+## Proved here (G9, choosing k coordinates)
+
+* `fibreEnergy_manyPatterns_le`: the pairs whose residue patterns have at least k distinct values
+  number at most C(k + s, k)² N(D; [1, P], …, [1, P]) with D = `distinctTuples p P k`.
+
+## Proved here (G3, the iteration step)
+
+* `karatsuba_step`: for a prime p > k, s ≥ 1 and P ≤ p^k,
+  J_{k+s,k}(P) ≤ 2|B|² J_{k+s,k}(⌈P/p⌉) + 2 C(k + s, k)² p^(2s) k! p^(k(k−1)/2) P^k J_{s,k}(⌈P/p⌉).
+
+Not proved here: the iteration down to J_{k,k} and the mean value theorem itself (C36), Korobov's
+bound (C37) and the growth bound C29, so C22 and C18 remain open.
 -/
 
 namespace Farey
@@ -638,5 +650,213 @@ theorem fibreEnergy_fewPatterns_le {p : ℕ} [NeZero p] {n : ℕ} (hn : 0 < n) (
     rw [Int.cast_natCast, ZMod.natCast_zmod_val]
   · refine (Nat.mul_le_mul_left _ (Finset.sum_le_sum fun b _ => hS b)).trans ?_
     rw [Finset.sum_const, smul_eq_mul, sq, mul_assoc]
+
+
+/-! ## G9 · Choosing k coordinates -/
+
+/-- A map with at least k distinct values is injective on some k-element set of indices. -/
+private lemma exists_injOn_card_eq {n k : ℕ} {β : Type*} [DecidableEq β] (b : Fin n → β)
+    (hb : k ≤ (Finset.univ.image b).card) :
+    ∃ I : Finset (Fin n), I.card = k ∧ Set.InjOn b I := by
+  obtain ⟨T, hT, hTc⟩ := Finset.exists_subset_card_eq hb
+  have hpre : ∀ t ∈ T, ∃ i, b i = t := fun t ht => by
+    obtain ⟨i, -, hi⟩ := Finset.mem_image.mp (hT ht)
+    exact ⟨i, hi⟩
+  rcases n.eq_zero_or_pos with rfl | hn
+  · have hk0 : k = 0 := by simpa using hb
+    exact ⟨∅, by simp [hk0], by simp⟩
+  haveI : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  choose! g hg using hpre
+  have hginj : Set.InjOn g T := fun t ht t' ht' h => by
+    rw [← hg t ht, ← hg t' ht', h]
+  refine ⟨T.image g, by rw [Finset.card_image_of_injOn hginj, hTc], ?_⟩
+  intro i hi l hl hil
+  obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hi)
+  obtain ⟨t', ht', rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hl)
+  have h1 : t = t' := by rw [← hg t ht, ← hg t' ht']; exact hil
+  rw [h1]
+
+/-- Reindexing an n-tuple by Fin a ⊕ Fin b ≃ Fin n splits its power sums into two blocks. -/
+private lemma powVec_eq_vinoVec_equiv (k : ℕ) {n a b : ℕ} (e : Fin a ⊕ Fin b ≃ Fin n)
+    (x : Fin n → ℤ) :
+    powVec k x = vinoVec k ((fun i => x (e (Sum.inl i))), (fun i => x (e (Sum.inr i)))) := by
+  funext j
+  change ∑ i, x i ^ ((j : ℕ) + 1) =
+    ∑ i, x (e (Sum.inl i)) ^ ((j : ℕ) + 1) + ∑ i, x (e (Sum.inr i)) ^ ((j : ℕ) + 1)
+  have h1 : ∑ t, x (e t) ^ ((j : ℕ) + 1) =
+      ∑ i, x (e (Sum.inl i)) ^ ((j : ℕ) + 1) + ∑ i, x (e (Sum.inr i)) ^ ((j : ℕ) + 1) :=
+    Fintype.sum_sum_type _
+  have h2 : ∑ t, x (e t) ^ ((j : ℕ) + 1) = ∑ i, x i ^ ((j : ℕ) + 1) :=
+    Equiv.sum_comp e (fun i => x i ^ ((j : ℕ) + 1))
+  rw [← h2, h1]
+
+/-- G9. The pairs (x, y) of (k + s)-tuples of integers in [1, P] with ∑ xᵢ^j = ∑ yᵢ^j for
+1 ≤ j ≤ k, in which neither residue pattern lies in B = `fewPatterns p (k + s) k`, number at most
+C(k + s, k)² N(D; [1, P], …, [1, P]) (s copies), where D = `distinctTuples p P k`. Each such tuple
+has k coordinates with distinct residues (C(k + s, k) choices of the set; Cauchy–Schwarz by G8),
+and moving them to the front maps the solutions for one choice injectively into those counted by
+N(D; [1, P], …, [1, P]). -/
+theorem fibreEnergy_manyPatterns_le {p : ℕ} [NeZero p] (k s P : ℕ) :
+    fibreEnergy (powVec k)
+        ((Fintype.piFinset fun _ : Fin (k + s) => Finset.Icc (1 : ℤ) P).filter
+          fun x => (fun i => ((x i : ℤ) : ZMod p)) ∉ fewPatterns p (k + s) k) ≤
+      (k + s).choose k ^ 2 *
+        vinoCount k (distinctTuples p P k) (fun _ : Fin s => Finset.Icc (1 : ℤ) P) := by
+  classical
+  let X : Finset (Fin (k + s)) → Finset (Fin (k + s) → ℤ) := fun I =>
+    (Fintype.piFinset fun _ : Fin (k + s) => Finset.Icc (1 : ℤ) P).filter
+      fun x => Set.InjOn (fun i => ((x i : ℤ) : ZMod p)) I
+  have hX : ∀ I ∈ (Finset.univ : Finset (Fin (k + s))).powersetCard k,
+      fibreEnergy (powVec k) (X I) ≤
+        vinoCount k (distinctTuples p P k) (fun _ : Fin s => Finset.Icc (1 : ℤ) P) := by
+    intro I hI
+    have hIk : I.card = k := (Finset.mem_powersetCard.mp hI).2
+    have hIc : Iᶜ.card = s := by
+      rw [Finset.card_compl, Fintype.card_fin, hIk]
+      omega
+    let e := finSumEquivOfFinset hIk hIc
+    have heI : ∀ i, e (Sum.inl i) ∈ I := fun i => by
+      change finSumEquivOfFinset hIk hIc (Sum.inl i) ∈ I
+      rw [finSumEquivOfFinset_inl]
+      exact Finset.orderEmbOfFin_mem I hIk i
+    let f : (Fin (k + s) → ℤ) → (Fin k → ℤ) × (Fin s → ℤ) := fun x =>
+      ((fun i => x (e (Sum.inl i))), (fun i => x (e (Sum.inr i))))
+    have hf : Function.Injective f := by
+      intro x y h
+      funext i
+      obtain ⟨t, rfl⟩ := e.surjective i
+      cases t with
+      | inl t => exact congrFun (congrArg Prod.fst h) t
+      | inr t => exact congrFun (congrArg Prod.snd h) t
+    have hmem : ∀ x ∈ X I, f x ∈ distinctTuples p P k ×ˢ
+        Fintype.piFinset (fun _ : Fin s => Finset.Icc (1 : ℤ) P) := by
+      intro x hx
+      obtain ⟨hx1, hx2⟩ := Finset.mem_filter.mp hx
+      have hx1' := Fintype.mem_piFinset.mp hx1
+      refine Finset.mem_product.mpr ⟨Finset.mem_filter.mpr
+        ⟨Fintype.mem_piFinset.mpr fun i => hx1' _, fun i l hil => ?_⟩,
+        Fintype.mem_piFinset.mpr fun i => hx1' _⟩
+      have h1 : ((x (e (Sum.inl i)) : ℤ) : ZMod p) = ((x (e (Sum.inl l)) : ℤ) : ZMod p) :=
+        (ZMod.intCast_eq_intCast_iff _ _ _).mpr hil
+      have h2 := hx2 (Finset.mem_coe.mpr (heI i)) (Finset.mem_coe.mpr (heI l)) h1
+      exact Sum.inl_injective (e.injective h2)
+    unfold fibreEnergy vinoCount
+    refine Finset.card_le_card_of_injOn (fun xy => (f xy.1, f xy.2)) ?_ ?_
+    · rintro ⟨x, y⟩ hxy
+      obtain ⟨h1, he⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp hxy)
+      obtain ⟨hx, hy⟩ := Finset.mem_product.mp h1
+      refine Finset.mem_coe.mpr (Finset.mem_filter.mpr
+        ⟨Finset.mem_product.mpr ⟨hmem x hx, hmem y hy⟩, ?_⟩)
+      change vinoVec k (f x) = vinoVec k (f y)
+      rw [← powVec_eq_vinoVec_equiv, ← powVec_eq_vinoVec_equiv]
+      exact he
+    · rintro ⟨x, y⟩ _ ⟨x', y'⟩ _ h
+      have h1 : f x = f x' := congrArg Prod.fst h
+      have h2 : f y = f y' := congrArg Prod.snd h
+      rw [hf h1, hf h2]
+  have hcover : ∀ x ∈ (Fintype.piFinset fun _ : Fin (k + s) => Finset.Icc (1 : ℤ) P).filter
+      (fun x => (fun i => ((x i : ℤ) : ZMod p)) ∉ fewPatterns p (k + s) k),
+      ∃ I ∈ (Finset.univ : Finset (Fin (k + s))).powersetCard k, x ∈ X I := by
+    intro x hx
+    obtain ⟨hx1, hx2⟩ := Finset.mem_filter.mp hx
+    have hk : k ≤ (Finset.univ.image fun i => ((x i : ℤ) : ZMod p)).card := by
+      by_contra h
+      exact hx2 (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩)
+    obtain ⟨I, hIk, hI⟩ := exists_injOn_card_eq _ hk
+    exact ⟨I, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hIk⟩,
+      Finset.mem_filter.mpr ⟨hx1, hI⟩⟩
+  refine (fibreEnergy_le_of_cover (powVec k) _ _ X hcover).trans ?_
+  refine (Nat.mul_le_mul_left _ (Finset.sum_le_sum hX)).trans (le_of_eq ?_)
+  rw [Finset.sum_const, smul_eq_mul, Finset.card_powersetCard, Finset.card_univ,
+    Fintype.card_fin, sq, mul_assoc]
+
+/-! ## G3 · Karatsuba's iteration step -/
+
+private lemma Icc_eq_biUnion_residueClass {p : ℕ} (hp : 0 < p) (P : ℕ) :
+    (Finset.range p).biUnion (fun c : ℕ => residueClass p P (c : ℤ)) =
+      Finset.Icc (1 : ℤ) P := by
+  ext t
+  simp only [Finset.mem_biUnion, Finset.mem_range, residueClass, Finset.mem_filter]
+  constructor
+  · rintro ⟨c, -, ht, -⟩
+    exact ht
+  · intro ht
+    have hpZ : (0 : ℤ) < p := by exact_mod_cast hp
+    have h0 := Int.emod_nonneg t hpZ.ne'
+    have h1 := Int.emod_lt_of_pos t hpZ
+    refine ⟨(t % p).toNat, ?_, ht, ?_⟩
+    · have h2 : ((t % (p : ℤ)).toNat : ℤ) < p := by rw [Int.toNat_of_nonneg h0]; exact h1
+      exact_mod_cast h2
+    · rw [Int.toNat_of_nonneg h0]
+      exact (Int.mod_modEq t p).symm
+
+private lemma residueClass_pairwiseDisjoint (p P : ℕ) :
+    ((Finset.range p : Finset ℕ) : Set ℕ).PairwiseDisjoint
+      (fun c : ℕ => residueClass p P (c : ℤ)) := by
+  intro c hc c' hc' hne
+  change Disjoint (residueClass p P (c : ℤ)) (residueClass p P (c' : ℤ))
+  rw [Finset.disjoint_left]
+  intro t ht ht'
+  apply hne
+  have h1 := (Finset.mem_filter.mp ht).2
+  have h2 := (Finset.mem_filter.mp ht').2
+  have h3 : (c : ℤ) ≡ (c' : ℤ) [ZMOD p] := h1.symm.trans h2
+  exact (Int.natCast_modEq_iff.mp h3).eq_of_lt_of_lt
+    (Finset.mem_range.mp (Finset.mem_coe.mp hc)) (Finset.mem_range.mp (Finset.mem_coe.mp hc'))
+
+/-- G3. Karatsuba's iteration step. For a prime p > k, s ≥ 1 and P ≤ p^k, with
+Q = ⌈P/p⌉ = (P + p − 1)/p and B = `fewPatterns p (k + s) k`:
+J_{k+s,k}(P) ≤ 2|B|² J_{k+s,k}(Q) + 2 C(k + s, k)² p^(2s) · k! p^(k(k−1)/2) P^k J_{s,k}(Q).
+Split the tuples by their residue patterns (G8): those with fewer than k residue classes give the
+first term (G7); the others have k coordinates with distinct residues (G9), G5 puts the other s
+coordinates into one class, and G6 counts the rest. This is Ford's Lemma 6.6 up to constants:
+C(k + s, k)² k! ≤ (k + s)^(2k)/k!. -/
+theorem karatsuba_step {p k s P : ℕ} [NeZero p] (hp : p.Prime) (hk : k < p) (hs : 0 < s)
+    (hP : P ≤ p ^ k) :
+    vinogradovJ (k + s) k P ≤
+      2 * (fewPatterns p (k + s) k).card ^ 2 * vinogradovJ (k + s) k ((P + p - 1) / p) +
+        2 * (k + s).choose k ^ 2 * p ^ (2 * s) *
+          (k.factorial * p ^ (k * (k - 1) / 2) * P ^ k * vinogradovJ s k ((P + p - 1) / p)) := by
+  classical
+  have hn : 0 < k + s := by omega
+  let X := Fintype.piFinset fun _ : Fin (k + s) => Finset.Icc (1 : ℤ) P
+  let Bad := X.filter fun x => (fun i => ((x i : ℤ) : ZMod p)) ∈ fewPatterns p (k + s) k
+  let Good := X.filter fun x => (fun i => ((x i : ℤ) : ZMod p)) ∉ fewPatterns p (k + s) k
+  have h1 : vinogradovJ (k + s) k P ≤
+      2 * (fibreEnergy (powVec k) Bad + fibreEnergy (powVec k) Good) := by
+    rw [vinogradovJ_eq_fibreEnergy]
+    refine le_trans (fibreEnergy_le_of_cover (powVec k) X (Finset.univ : Finset Bool)
+      (fun b => if b then Bad else Good) ?_) (le_of_eq ?_)
+    · intro x hx
+      by_cases h : (fun i => ((x i : ℤ) : ZMod p)) ∈ fewPatterns p (k + s) k
+      · exact ⟨true, Finset.mem_univ _, Finset.mem_filter.mpr ⟨hx, h⟩⟩
+      · exact ⟨false, Finset.mem_univ _, Finset.mem_filter.mpr ⟨hx, h⟩⟩
+    · rw [Finset.card_univ, Fintype.card_bool, Fintype.sum_bool]
+      rfl
+  have h2 : fibreEnergy (powVec k) Bad ≤
+      (fewPatterns p (k + s) k).card ^ 2 * vinogradovJ (k + s) k ((P + p - 1) / p) :=
+    fibreEnergy_fewPatterns_le hn k P
+  have h3 : fibreEnergy (powVec k) Good ≤ (k + s).choose k ^ 2 *
+      vinoCount k (distinctTuples p P k) (fun _ : Fin s => Finset.Icc (1 : ℤ) P) :=
+    fibreEnergy_manyPatterns_le k s P
+  have h4 : vinoCount k (distinctTuples p P k) (fun _ : Fin s => Finset.Icc (1 : ℤ) P) ≤
+      p ^ (2 * s) * (k.factorial * p ^ (k * (k - 1) / 2) * P ^ k *
+        vinogradovJ s k ((P + p - 1) / p)) := by
+    have hb := vinoCount_biUnion_le k hs (distinctTuples p P k) (Finset.range p)
+      (fun c : ℕ => residueClass p P (c : ℤ)) (residueClass_pairwiseDisjoint p P)
+    rw [Icc_eq_biUnion_residueClass hp.pos P, Finset.card_range] at hb
+    refine hb.trans ?_
+    refine (Nat.mul_le_mul_left _ (Finset.sum_le_sum fun c _ =>
+      vinoCount_distinct_le s hp hk hP (c : ℤ))).trans (le_of_eq ?_)
+    rw [Finset.sum_const, Finset.card_range, smul_eq_mul, ← mul_assoc, ← pow_succ,
+      show 2 * s - 1 + 1 = 2 * s by omega]
+  have h5 := h3.trans (Nat.mul_le_mul_left ((k + s).choose k ^ 2) h4)
+  calc vinogradovJ (k + s) k P
+      ≤ 2 * (fibreEnergy (powVec k) Bad + fibreEnergy (powVec k) Good) := h1
+    _ ≤ 2 * ((fewPatterns p (k + s) k).card ^ 2 * vinogradovJ (k + s) k ((P + p - 1) / p) +
+          (k + s).choose k ^ 2 * (p ^ (2 * s) * (k.factorial * p ^ (k * (k - 1) / 2) * P ^ k *
+            vinogradovJ s k ((P + p - 1) / p)))) :=
+        Nat.mul_le_mul_left 2 (Nat.add_le_add h2 h5)
+    _ = _ := by ring
 
 end Farey

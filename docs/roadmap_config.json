@@ -971,9 +971,10 @@
       ],
       [
         "Karatsuba's iteration step",
-        "For k ≥ 1, s ≥ 1, P ≥ 1 and a prime p > k with P ≤ p^k: J_{s+k,k}(P) ≤ 2|B|² J_{s+k,k}(⌈P/p⌉) + 2 C(s+k, k)² k! p^(2s + k(k−1)/2) P^k J_{s,k}(⌈P/p⌉), where B is the set of residue patterns modulo p with at most k − 1 distinct values, |B| ≤ C(p, k−1)(k−1)^(s+k) (G7). Split each tuple by whether its entries have at least k distinct residues modulo p (Cauchy–Schwarz, factor 2). A tuple with k distinct residues has them at some k coordinates: C(s+k, k) choices, Cauchy–Schwarz again, and by symmetry the first k. G5 moves the other s coordinates into a single residue class (factor p^(2s−1), over p classes), and G6 counts what is left. This is Ford's Lemma 6.6 (arXiv:1910.08209) up to constants: his c₂ = (32/k!)(s+k)^(2k) matches C(s+k, k)² k! ≤ (s+k)^(2k)/k!, so the 1/k! there is genuine. With p a prime in [P^(1/k), 2P^(1/k)] (Bertrand's postulate suffices) the first term is removed by induction on P, as in Ford's Lemma 6.7, inside C36.",
-        "G5 G6 G7",
-        "Karatsuba"
+        "For s ≥ 1, P ≥ 0 and a prime p > k with P ≤ p^k: J_{k+s,k}(P) ≤ 2|B|² J_{k+s,k}(⌈P/p⌉) + 2 C(k+s, k)² p^(2s) k! p^(k(k−1)/2) P^k J_{s,k}(⌈P/p⌉), where B is the set of residue patterns modulo p with at most k − 1 distinct values, |B| ≤ C(p, k−1)(k−1)^(k+s) (G7). Split each tuple by whether its entries have at least k distinct residues modulo p (Cauchy–Schwarz, factor 2). A tuple with k distinct residues has them at some k coordinates (G9). G5 moves the other s coordinates into a single residue class (factor p^(2s−1), over p classes), and G6 counts what is left. This is Ford's Lemma 6.6 (arXiv:1910.08209) up to constants: his c₂ = (32/k!)(s+k)^(2k) matches C(s+k, k)² k! ≤ (s+k)^(2k)/k!, so the 1/k! there is genuine. With p a prime in [P^(1/k), 2P^(1/k)] (Bertrand's postulate suffices) the first term is removed by induction on P, as in Ford's Lemma 6.7, inside C36.",
+        "G5 G6 G7 G9",
+        "Karatsuba",
+        "karatsuba_step"
       ],
       [
         "Orthogonality",
@@ -1016,6 +1017,13 @@
         "fibreEnergy_le_of_cover",
         "vinogradovJ_eq_fibreEnergy",
         "vinoVec_shift_iff"
+      ],
+      [
+        "Choosing k coordinates",
+        "Let B be the residue patterns in (ℤ/p)^(k+s) with fewer than k distinct values and D the k-tuples in [1, P] with entries pairwise distinct modulo p. The pairs (x, y) of (k+s)-tuples in [1, P] with ∑ xᵢ^j = ∑ yᵢ^j for 1 ≤ j ≤ k and neither residue pattern in B number at most C(k+s, k)² N(D; [1, P], …, [1, P]) (s copies, notation of G5). Such a tuple has a set I of k coordinates with distinct residues; covering by the C(k+s, k) sets I costs a factor C(k+s, k) (G8), and listing the coordinates of I first (an equivalence Fin k ⊕ Fin s ≃ Fin (k+s)) maps the solutions for each I injectively into those counted by N(D; [1, P], …, [1, P]).",
+        "G7 G8",
+        "Karatsuba",
+        "fibreEnergy_manyPatterns_le"
       ]
     ]
   ]
