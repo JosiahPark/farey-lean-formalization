@@ -2487,6 +2487,38 @@
       "propext"
     ]
   },
+  "norm_integral_fract_Ioi_le": {
+    "source": "Farey/ZetaGrowth.lean#L58",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "zeta_eq_partialSum_add": {
+    "source": "Farey/ZetaGrowth.lean#L121",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_zeta_sub_partialSum_le": {
+    "source": "Farey/ZetaGrowth.lean#L166",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_norm_zeta_sub_partialSum_le": {
+    "source": "Farey/ZetaGrowth.lean#L227",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "three_four_one_logDeriv_zeta": {
     "source": "Farey/ZetaLogDeriv.lean#L106",
     "axioms": [
