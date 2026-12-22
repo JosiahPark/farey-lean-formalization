@@ -1,8 +1,8 @@
 # Lean verification report
 
-**328 public theorems audited** across 24 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**330 public theorems audited** across 24 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**52 of 70 work items verified** · 6 ready · 12 waiting · [Checklist](../ROADMAP.md)
+**53 of 72 work items verified** · 6 ready · 13 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 8 partial · 3 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -33,7 +33,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Subpower.lean](../Farey/Subpower.lean) | 6 |
 | [Transport.lean](../Farey/Transport.lean) | 9 |
 | [ZeroFree.lean](../Farey/ZeroFree.lean) | 16 |
-| [ZetaGrowth.lean](../Farey/ZetaGrowth.lean) | 4 |
+| [ZetaGrowth.lean](../Farey/ZetaGrowth.lean) | 6 |
 | [ZetaLogDeriv.lean](../Farey/ZetaLogDeriv.lean) | 5 |
 | [ZetaRegion.lean](../Farey/ZetaRegion.lean) | 6 |
 
@@ -354,10 +354,12 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.landau_zeros_re](../Farey/ZeroFree.lean#L647) | Classical.choice, Quot.sound, propext |
 | [Farey.neg_re_logDeriv_zeta_le_of_zero](../Farey/ZeroFree.lean#L668) | Classical.choice, Quot.sound, propext |
 | [Farey.zero_exclusion_at_height](../Farey/ZeroFree.lean#L715) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_integral_fract_Ioi_le](../Farey/ZetaGrowth.lean#L58) | Classical.choice, Quot.sound, propext |
-| [Farey.zeta_eq_partialSum_add](../Farey/ZetaGrowth.lean#L121) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_zeta_sub_partialSum_le](../Farey/ZetaGrowth.lean#L166) | Classical.choice, Quot.sound, propext |
-| [Farey.exists_norm_zeta_sub_partialSum_le](../Farey/ZetaGrowth.lean#L227) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_integral_fract_Ioi_le](../Farey/ZetaGrowth.lean#L76) | Classical.choice, Quot.sound, propext |
+| [Farey.zeta_eq_partialSum_add](../Farey/ZetaGrowth.lean#L139) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_zeta_sub_partialSum_le](../Farey/ZetaGrowth.lean#L184) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_norm_zeta_sub_partialSum_le](../Farey/ZetaGrowth.lean#L245) | Classical.choice, Quot.sound, propext |
+| [Farey.kusmin_landau](../Farey/ZetaGrowth.lean#L437) | Classical.choice, Quot.sound, propext |
+| [Farey.kusmin_landau_antitone](../Farey/ZetaGrowth.lean#L461) | Classical.choice, Quot.sound, propext |
 | [Farey.three_four_one_logDeriv_zeta](../Farey/ZetaLogDeriv.lean#L120) | Classical.choice, Quot.sound, propext |
 | [Farey.neg_logDeriv_zeta_ofReal](../Farey/ZetaLogDeriv.lean#L133) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_logDeriv_zeta_le](../Farey/ZetaLogDeriv.lean#L154) | Classical.choice, Quot.sound, propext |

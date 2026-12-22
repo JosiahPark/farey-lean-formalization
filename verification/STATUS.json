@@ -2504,7 +2504,7 @@
     ]
   },
   "norm_integral_fract_Ioi_le": {
-    "source": "Farey/ZetaGrowth.lean#L58",
+    "source": "Farey/ZetaGrowth.lean#L76",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2512,7 +2512,7 @@
     ]
   },
   "zeta_eq_partialSum_add": {
-    "source": "Farey/ZetaGrowth.lean#L121",
+    "source": "Farey/ZetaGrowth.lean#L139",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2520,7 +2520,7 @@
     ]
   },
   "norm_zeta_sub_partialSum_le": {
-    "source": "Farey/ZetaGrowth.lean#L166",
+    "source": "Farey/ZetaGrowth.lean#L184",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2528,7 +2528,23 @@
     ]
   },
   "exists_norm_zeta_sub_partialSum_le": {
-    "source": "Farey/ZetaGrowth.lean#L227",
+    "source": "Farey/ZetaGrowth.lean#L245",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "kusmin_landau": {
+    "source": "Farey/ZetaGrowth.lean#L437",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "kusmin_landau_antitone": {
+    "source": "Farey/ZetaGrowth.lean#L461",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
