@@ -2,7 +2,7 @@
 
 **337 public theorems audited** across 25 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**55 of 76 work items verified** · 7 ready · 14 waiting · [Checklist](../ROADMAP.md)
+**55 of 76 work items verified** · 2 partly proved · 7 ready · 12 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 8 partial · 3 open · [Remaining steps](../ROADMAP.md#paper-results)
 
