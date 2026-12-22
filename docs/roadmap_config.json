@@ -904,8 +904,55 @@
       ],
       [
         "Inert primes",
-        "Theorem 6.1. Assuming Dirichlet GRH, prove (6.4) and (6.5), including removal of higher prime powers.",
+        "Theorem 6.1. Let q = 18480, D ≡ 9239 (mod q) prime, S_D(y) = ∑_{m ≤ y, m ≡ 1 (q)} Λ(m)(1 − χ_D(m))(1/m − 1/y) with χ_D the Legendre symbol, R_D(y) = S_D(y) − (log y)/φ(q) − c_D and A_D(u) = (2π)^(−1/2) ∫₀^∞ e^v R_D(e^v) e^(−(v−u)²/2) dv. Assuming GRH for Dirichlet L-functions, c_D = lim (S_D(y) − (log y)/φ(q)) exists and (6.4) R_D(y) = O(y^(−1/2)) for y ≥ 1 and A_D(u) = O(e^(u/2)) for u ≥ 0; (6.5) the same for averages over a fixed finite family of D; both also with ordinary primes only. Split into E6–E12: E6 reduces S_D to the sums P_χ, E11 gives P_χ(y) = c_χ + [χ principal] log y + O(y^(−1/2)), and |A_D(u)| ≤ C e^(u/2 + 1/8) follows from |e^v R_D(e^v)| ≤ C e^(v/2). The paper sums over the zeros of L(s, χ); E9 and E10 replace this by a one-sided bound for Re L′/L and a positivity estimate, so no zero counting is needed.",
+        "E6 E11 E12",
+        "InertPrimes"
+      ],
+      [
+        "Character sums",
+        "For q ≥ 1 and a prime D, S_D(y) = ∑_{m ≤ y, m ≡ 1 (q)} Λ(m)(1 − χ_D(m))(1/m − 1/y), equation (6.1), equals φ(q)⁻¹ ∑_{ψ mod q} (P_ψ(y) − P_{ψχ_D}(y)) with P_χ(y) = ∑_{m ≤ y} Λ(m)χ(m)(1/m − 1/y). Here ψχ_D is a character modulo qD with value ψ(m)χ_D(m) at every m, and the identity is the orthogonality of characters.",
         "",
+        "InertPrimes",
+        "legendreChar_natCast",
+        "inertTwist_natCast",
+        "inertSum_eq_characterSum"
+      ],
+      [
+        "Perron formula for P_χ",
+        "For a Dirichlet character χ, y ≥ 1 and c > 1, P_χ(y) = −(2π)⁻¹ ∫ L′/L(c + it, χ) y^(s−1)/(s(s−1)) dt on s = c + it, equation (6.7). The kernel is the inverse Mellin transform of (x − 1)₊: (2π)⁻¹ ∫ v^s/(s(s−1)) dt = max(0, v − 1) for v > 0, which follows from the kernel 1/s² of C20 or by the same method.",
+        "C20 E6",
+        "InertPrimes"
+      ],
+      [
+        "Growth of L(s, χ)",
+        "For a nonprincipal character χ modulo N there is C with |L(s, χ)| ≤ C(1 + |s|) for Re s ≥ 1/10, from L(s, χ) = s ∫₁^∞ (∑_{n ≤ x} χ(n)) x^(−s−1) dx, where the inner sum is at most N in absolute value; continue it from Re s > 1 by the identity theorem as in C6. For the principal character, (s − 1)L(s, χ₀) = (s − 1)ζ(s) ∏_{p∣N}(1 − p^(−s)) satisfies |(s − 1)L(s, χ₀)| ≤ C(1 + |s|)² by C6.",
+        "C6",
+        "DirichletGrowth"
+      ],
+      [
+        "One-sided bound under GRH",
+        "Assume that L(s, χ) has no zero with 1/2 < Re s < 1. (i) For every η > 0 there is C with |L′/L(s, χ)| ≤ C log(|t| + 2) for Re s ≥ 1/2 + η and |t| ≥ 1 (C26 on discs about 2 + it, with E8). (ii) There is C with Re L′/L(s, χ) ≥ −C log(|t| + 2) for 1/2 < Re s ≤ 3/4 and all t: C26 gives |L(s₀, χ)| ≥ (|t| + 2)^(−C) at s₀ = 0.6 + it, and Landau's lemma C27 on |s − s₀| ≤ 1/2 bounds −Re L′/L by O(log(|t| + 2)) minus a sum of Re 1/(s − ρ), each nonnegative because Re ρ ≤ 1/2 < Re s. (iii) For each fixed σ > 1/2, |L′/L| ≤ C_σ log(|t| + 2) for σ ≤ Re s ≤ 2, away from s = 1 if χ is principal.",
+        "C26 C27 E8",
+        "DirichletBounds"
+      ],
+      [
+        "Positivity on a half-plane",
+        "Let 1/2 ≤ σ ≤ 5/8 and y ≥ 1, and let G be holomorphic on σ ≤ Re s ≤ 3/4 with Re G ≥ 0 on Re s = σ, |G(s)| ≤ K(1 + (Im s)²)^(1/4) in the strip and |G(3/4 + it)| ≤ B(1 + t²)^(1/4). Then |∫ G(σ + it) y^(s−1)/(s(s−1)) dt| ≤ 192 B y^(σ−1) ∫ (1 + t²)^(−3/4) dt on s = σ + it, with no dependence on K. This is the half-plane form of Carathéodory's inequality |a_n| ≤ 2 Re a₀: write G = 2 Re G − conj G, reflect the integral of conj G across the line and move it to Re s = 3/4, and compare |y^(s−1)/(s(s−1))| with the Poisson kernel for the integral of 2 Re G.",
+        "C13",
+        "HalfPlane",
+        "integrable_lineWeight",
+        "norm_integral_perronWeight_le"
+      ],
+      [
+        "Remainder for one character",
+        "Under GRH for χ there is c_χ with |P_χ(y) − c_χ − [χ principal] log y| ≤ C y^(−1/2) for y ≥ 1. Move the integral E7 from Re s = 2 to σ = 1/2 + 1/(8(1 + log y)), crossing only s = 1: a simple pole if χ is nonprincipal, a double pole if χ is principal. On Re s = σ write L′/L = G − C(log(s + 2) + 1) with Re G ≥ 0 by E9(ii); E10 bounds the integral of G by O(y^(σ−1)) = O(y^(−1/2)), and the logarithm contributes the same trivially.",
+        "E7 E9 E10",
+        "InertRemainder"
+      ],
+      [
+        "Removing prime powers",
+        "∑_{p^k ≤ y, k ≥ 2} log p ≪ √y (Chebyshev). Hence the prime powers p^k with k ≥ 2 contribute to S_D(y) an absolutely convergent constant plus O(y^(−1/2)), uniformly in D: the error is at most 2∑_{p^k > y, k ≥ 2} (log p)/p^k + (2/y)∑_{p^k ≤ y, k ≥ 2} log p.",
+        "E6",
         "InertPrimes"
       ]
     ]
