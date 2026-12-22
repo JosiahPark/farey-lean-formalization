@@ -24,5 +24,6 @@ import Farey.ZetaGrowth
 import Farey.ZetaRegion
 import Farey.Vinogradov
 import Farey.VinogradovFourier
+import Farey.Karatsuba
 import Farey.Bounds
 import Farey.Quadrature
