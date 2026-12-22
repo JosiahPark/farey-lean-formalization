@@ -618,7 +618,8 @@
         "Long range by Kusmin–Landau",
         "If the differences f(n + 1) − f(n), a ≤ n < b, are monotone and lie in [k + θ, k + 1 − θ] for an integer k and 0 < θ ≤ 1/2, then |∑_{a≤n≤b} e(f(n))| ≤ 2/θ (Kusmin–Landau: Abel summation with 1/(e(d) − 1) = −1/2 − (i/2)cot(πd)). With f(n) = −(t/2π) log n, θ ≍ |t|/u on (|t|, u] and partial summation, |∑_{|t|<n≤N} n^(−s)| ≤ A for σ ≥ 1/2, |t| ≥ 3 and |t| < N ≤ 2t², A absolute. With C34, |ζ(s) − ∑_{n≤|t|} n^(−s)| ≤ A + 5 (Titchmarsh, Theorem 4.11 with x = |t|). Split into C38–C39: the Kusmin–Landau inequality and the long range by partial summation; C35 then combines C39 with C34.",
         "C34 C38 C39",
-        "ZetaGrowth"
+        "ZetaGrowth",
+        "norm_zeta_sub_short_sum_le"
       ],
       [
         "Vinogradov's mean value theorem",

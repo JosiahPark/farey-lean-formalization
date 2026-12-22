@@ -70,9 +70,16 @@ for t > 0, and by conjugation for t < 0) bounds every partial sum ∑_{j≤k} n^
 (4π/|t|)(a (a + 1)^(−σ) + ∑ n^(−σ)), and ∑_{a<n≤N} n^(−σ) ≤ ∫_a^N x^(−1/2) dx ≤ 2√N ≤ 3|t|
 (Mathlib's `AntitoneOn.sum_le_integral`).
 
-This is unconditional. Not proved here: the combination with C34 into
-ζ(s) = ∑_{n≤|t|} n^(−s) + O(1) (C35), any cancellation in ∑ n^(−it) for n ≤ |t| (C36, C37) and
-the growth bound C29 itself, so C22 and C18 remain open.
+This is unconditional.
+
+## Proved here (C35)
+
+* `norm_zeta_sub_short_sum_le`: for σ ≥ 1/2 and |t| ≥ 3,
+  |ζ(s) − ∑_{n≤⌊|t|⌋} n^(−s)| ≤ 16π + 5 (Titchmarsh, Theorem 4.11 with x = |t|). Take
+  t² ≤ N ≤ 2t² from C34, split ∑_{n≤N} at ⌊|t|⌋ and bound the long range by C39.
+
+This is unconditional. Not proved here: any cancellation in ∑ n^(−it) for n ≤ |t| (C36, C37)
+and the growth bound C29 itself, so C22 and C18 remain open.
 -/
 
 namespace Farey
@@ -798,6 +805,37 @@ theorem norm_sum_long_range_le {s : ℂ} (hs : 1 / 2 ≤ s.re) (ht : 3 ≤ |s.im
     _ = 16 * π := by
         rw [div_mul_eq_mul_div, div_eq_iff hT0.ne']
         ring
+
+
+/-! ## C35 · ζ as a sum over n ≤ |t| -/
+
+/-- C35. For Re s ≥ 1/2 and |Im s| ≥ 3, |ζ(s) − ∑_{n≤⌊|Im s|⌋} n^(−s)| ≤ 16π + 5. -/
+theorem norm_zeta_sub_short_sum_le {s : ℂ} (hs : 1 / 2 ≤ s.re) (ht : 3 ≤ |s.im|) :
+    ‖riemannZeta s - ∑ n ∈ Finset.Icc 1 ⌊|s.im|⌋₊, (n : ℂ) ^ (-s)‖ ≤ 16 * π + 5 := by
+  obtain ⟨N, hN1, hN2, hζ⟩ := exists_norm_zeta_sub_partialSum_le hs (by linarith)
+  have hlong := norm_sum_long_range_le hs ht hN2
+  have haN : ⌊|s.im|⌋₊ ≤ N := by
+    have h1 : (⌊|s.im|⌋₊ : ℝ) ≤ |s.im| := Nat.floor_le (abs_nonneg _)
+    have h2 : |s.im| ≤ |s.im| ^ 2 := by nlinarith
+    exact_mod_cast h1.trans (h2.trans hN1)
+  have hIcc : ∀ n : ℕ, Finset.Icc 1 n = Finset.Ioc 0 n := by
+    intro n
+    ext x
+    simp only [Finset.mem_Icc, Finset.mem_Ioc]
+    omega
+  have hsplit : ∑ n ∈ Finset.Icc 1 N, (n : ℂ) ^ (-s) =
+      ∑ n ∈ Finset.Icc 1 ⌊|s.im|⌋₊, (n : ℂ) ^ (-s) +
+        ∑ n ∈ Finset.Ioc ⌊|s.im|⌋₊ N, (n : ℂ) ^ (-s) := by
+    rw [hIcc, hIcc, Finset.sum_Ioc_consecutive _ (Nat.zero_le _) haN]
+  have hdiff : riemannZeta s - ∑ n ∈ Finset.Icc 1 ⌊|s.im|⌋₊, (n : ℂ) ^ (-s) =
+      (riemannZeta s - ∑ n ∈ Finset.Icc 1 N, (n : ℂ) ^ (-s)) +
+        ∑ n ∈ Finset.Ioc ⌊|s.im|⌋₊ N, (n : ℂ) ^ (-s) := by
+    rw [hsplit]
+    ring
+  rw [hdiff]
+  calc _ ≤ ‖riemannZeta s - ∑ n ∈ Finset.Icc 1 N, (n : ℂ) ^ (-s)‖ +
+        ‖∑ n ∈ Finset.Ioc ⌊|s.im|⌋₊ N, (n : ℂ) ^ (-s)‖ := norm_add_le _ _
+    _ ≤ 16 * π + 5 := by linarith
 
 end
 

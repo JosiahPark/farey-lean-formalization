@@ -3,6 +3,23 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C35 · ζ as a sum over n ≤ |t|
+
+- Item: C35 became ready and first among the items that need no new ids once C39 landed (same
+  live session, 09:50 UTC). About 45 added lines in `Farey/ZetaGrowth.lean`.
+- Done: `norm_zeta_sub_short_sum_le` (|ζ(s) − ∑_{n≤⌊|t|⌋} n^(−s)| ≤ 16π + 5 for σ ≥ 1/2 and
+  |t| ≥ 3): N with t² ≤ N ≤ 2t² from `exists_norm_zeta_sub_partialSum_le` (C34), the split
+  Icc 1 N = Icc 1 ⌊|t|⌋ ∪ Ioc ⌊|t|⌋ N by `Finset.sum_Ioc_consecutive`, and
+  `norm_sum_long_range_le` (C39). Unconditional; nothing in the paper was contradicted or
+  weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51026417443
+  (passed on the first attempt),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51027299388 (theorem name
+  in the config; 344 theorems audited, 60 of 76 items).
+- Next: C36 is first in checklist order and still waits on the numbering decision (C43 entry).
+  The other ready items are D3, E5 and F2 (F2 belongs to Josiah's other session). C29 now waits
+  only on C36 and C37.
+
 ## 2026-12-22 · C39 · Long range by partial summation
 
 - Item: Josiah asked live (09:20 UTC) to "go ahead". C36 is first in checklist order but still
