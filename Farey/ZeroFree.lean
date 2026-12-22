@@ -2,6 +2,9 @@ import Mathlib.Analysis.Complex.BorelCaratheodory
 import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Complex.AbsMax
+import Mathlib.Analysis.Complex.RemovableSingularity
+import Mathlib.Analysis.Analytic.Order
 
 /-!
 # C26 · Logarithmic derivatives in a zero-free disc
@@ -40,15 +43,37 @@ Throughout, R > 0 and discs are open.
     ρ = |s − s₀| < R;
   - `norm_ge_of_zeroFree`: |f(s)| ≥ |f(s₀)| exp(−2Mρ/(R − ρ)).
 
+## Proved here (C27)
+
+Landau's lemma with zeros (Titchmarsh, *The theory of the Riemann zeta-function*, Lemma 3.9 α).
+Let r > 0, let f be complex differentiable on the closed disc |s − s₀| ≤ r (for instance
+holomorphic on an open set containing it), f(s₀) ≠ 0 and |f(s)| ≤ e^M |f(s₀)| there.
+
+* `exists_zeros_factor`: there are n, points z₀, …, z_{n−1} in |s − s₀| ≤ r/2 and g
+  differentiable on the closed disc with f(s) = ∏ (s − zᵢ) · g(s) there, g ≠ 0 on
+  |s − s₀| ≤ r/2 and n log 2 ≤ M. The zeros are removed one at a time with `dslope`; the
+  bound n log 2 ≤ M (`card_mul_log_two_le`, Jensen's inequality) comes from the maximum
+  modulus principle for g(s) ∏ (r² − conj(zᵢ − s₀)(s − s₀)), whose modulus on |s − s₀| = r is
+  rⁿ|f(s)|, and it stops the extraction.
+* `analyticOrderNatAt_eq_card_of_factor`: in such a factorization the number of i with zᵢ = ρ
+  is Mathlib's order of vanishing `analyticOrderNatAt f ρ` whenever g(ρ) ≠ 0. So the zᵢ are
+  exactly the zeros of f in |s − s₀| ≤ r/2, counted with multiplicity.
+* `norm_logDeriv_sub_sum_le`: |f′(s)/f(s) − ∑ 1/(s − zᵢ)| ≤ 48M/r for |s − s₀| ≤ r/4 with
+  f(s) ≠ 0, and `norm_logDeriv_sub_sum_le_center`: the same with 4M/r at s = s₀. Both apply
+  C26 to g on |s − s₀| < r/2, where |g| ≤ e^M |g(s₀)| by the maximum modulus principle.
+* `landau_zeros` bundles these (the constant A of the item is 48), and `landau_zeros_re`
+  gives the one-sided forms −Re f′(s)/f(s) ≤ 48M/r − ∑ Re 1/(s − zᵢ) and
+  −Re f′(s₀)/f(s₀) ≤ 4M/r − ∑ Re 1/(s₀ − zᵢ).
+
 These are statements about arbitrary holomorphic functions. Nothing here concerns ζ: the
-treatment of zeros inside the disc (C27), the zero-free region and the bound for 1/ζ (C28),
-and the Vinogradov–Korobov growth bound (C29) are not proved here, so C22 and C18 remain open.
+zero-free region and the bound for 1/ζ (C28) and the Vinogradov–Korobov growth bound (C29) are
+not proved here, so C22 and C18 remain open.
 -/
 
 namespace Farey
 noncomputable section
 open Complex Metric Set Filter
-open scoped Topology
+open scoped Topology ComplexConjugate
 
 /-- If `a ≤ F ε` for all small `ε > 0` and `F` is continuous, then `a ≤ F 0`. -/
 private lemma le_of_forall_small {a δ : ℝ} {F : ℝ → ℝ} (hδ : 0 < δ) (hF : Continuous F)
@@ -246,6 +271,377 @@ theorem norm_ge_of_zeroFree {f : ℂ → ℂ} {s₀ : ℂ} {R M : ℝ}
   rw [hfL s hs, norm_mul, Complex.norm_exp]
   gcongr
   linarith [neg_abs_le (L s).re, Complex.abs_re_le_norm (L s)]
+
+
+/-! ## C27 · Landau's lemma with zeros
+
+Titchmarsh, Lemma 3.9 α, for the Landau argument behind C22 in arXiv:2612.25953v1. The zeros
+of f in |s − s₀| ≤ r/2 are listed with multiplicity as z : Fin n → ℂ, f = ∏ (s − zᵢ) · g with g
+zero-free there, n log 2 ≤ M, and f′/f − ∑ 1/(s − zᵢ) = g′/g is bounded by C26. Nothing about ζ
+is proved here. -/
+
+/-- The derivative of `∏ (w − zᵢ)` at a point `s` different from every `zᵢ`. -/
+private lemma hasDerivAt_prod_sub : ∀ {n : ℕ} (z : Fin n → ℂ) {s : ℂ}, (∀ i, s ≠ z i) →
+    HasDerivAt (fun w => ∏ i, (w - z i)) ((∏ i, (s - z i)) * ∑ i, 1 / (s - z i)) s
+  | 0, z, s, _ => by simpa using hasDerivAt_const s (1 : ℂ)
+  | n + 1, z, s, hs => by
+    have ih := hasDerivAt_prod_sub (fun i => z i.succ) (fun i => hs i.succ)
+    have h0 : s - z 0 ≠ 0 := sub_ne_zero.mpr (hs 0)
+    have h1 : (s - z 0) * (1 / (s - z 0)) = 1 := mul_one_div_cancel h0
+    simp only [Fin.prod_univ_succ, Fin.sum_univ_succ]
+    refine ((hasDerivAt_id' (x := s)).sub_const (z 0)).mul ih |>.congr_deriv ?_
+    linear_combination (-(∏ i : Fin n, (s - z i.succ))) * h1
+
+/-- Points on the sphere `|s − s₀| = r` are at distance at least `r/2` from the `zᵢ`. -/
+private lemma prod_norm_sub_ge {n : ℕ} {z : Fin n → ℂ} {s₀ s : ℂ} {r : ℝ}
+    (hz : ∀ i, z i ∈ closedBall s₀ (r / 2)) (hs : ‖s - s₀‖ = r) :
+    (r / 2) ^ n ≤ ∏ i, ‖s - z i‖ := by
+  have h : ∀ i, r / 2 ≤ ‖s - z i‖ := fun i => by
+    have h1 := hz i
+    rw [mem_closedBall, dist_eq_norm] at h1
+    have h2 := norm_sub_norm_le (s - s₀) (z i - s₀)
+    rw [show s - s₀ - (z i - s₀) = s - z i by ring] at h2
+    linarith
+  have hr : 0 ≤ r / 2 := by linarith [norm_nonneg (s - s₀)]
+  calc (r / 2) ^ n = ∏ _i : Fin n, (r / 2) := by
+        rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+    _ ≤ ∏ i, ‖s - z i‖ := Finset.prod_le_prod₀ (fun _ _ => hr) (fun i _ => h i)
+
+/-- The centre is at distance at most `r/2` from the `zᵢ`. -/
+private lemma prod_norm_sub_le {n : ℕ} {z : Fin n → ℂ} {s₀ : ℂ} {r : ℝ}
+    (hz : ∀ i, z i ∈ closedBall s₀ (r / 2)) : ∏ i, ‖s₀ - z i‖ ≤ (r / 2) ^ n := by
+  calc ∏ i, ‖s₀ - z i‖ ≤ ∏ _i : Fin n, (r / 2) :=
+        Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun i _ => by
+          have h1 := hz i
+          rwa [mem_closedBall, dist_eq_norm, norm_sub_rev] at h1)
+    _ = (r / 2) ^ n := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+
+/-- Maximum modulus on a closed disc. -/
+private lemma norm_le_of_sphere {g : ℂ → ℂ} {s₀ : ℂ} {r C : ℝ} (hr : 0 < r)
+    (hg : DifferentiableOn ℂ g (closedBall s₀ r)) (hC : ∀ s ∈ sphere s₀ r, ‖g s‖ ≤ C)
+    {s : ℂ} (hs : s ∈ closedBall s₀ r) : ‖g s‖ ≤ C :=
+  Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball
+    (hg.diffContOnCl_ball subset_rfl) (by rwa [frontier_ball s₀ hr.ne'])
+    (by rwa [closure_ball s₀ hr.ne'])
+
+/-- On the circle `|u| = r`, `|r² − conj(w) u| = r |u − w|`. -/
+private lemma norm_blaschke {u w : ℂ} {r : ℝ} (hu : ‖u‖ = r) :
+    ‖(r : ℂ) ^ 2 - conj w * u‖ = r * ‖u - w‖ := by
+  have h : (r : ℂ) ^ 2 - conj w * u = u * conj (u - w) := by
+    rw [map_sub, mul_sub, Complex.mul_conj, Complex.normSq_eq_norm_sq, hu]
+    push_cast
+    ring
+  rw [h, norm_mul, Complex.norm_conj, hu]
+
+/-- C27. Jensen's inequality for a factorization `f = ∏ (s − zᵢ) · g` with all `zᵢ` in
+`|s − s₀| ≤ r/2`: if `f(s₀) ≠ 0` and `|f| ≤ e^M |f(s₀)|` on `|s − s₀| ≤ r`, then
+`n log 2 ≤ M`. -/
+theorem card_mul_log_two_le {f g : ℂ → ℂ} {s₀ : ℂ} {r M : ℝ} {n : ℕ} {z : Fin n → ℂ}
+    (hr : 0 < r) (hz : ∀ i, z i ∈ closedBall s₀ (r / 2))
+    (hg : DifferentiableOn ℂ g (closedBall s₀ r))
+    (hfg : ∀ s ∈ closedBall s₀ r, f s = (∏ i, (s - z i)) * g s) (hf0 : f s₀ ≠ 0)
+    (hM : ∀ s ∈ closedBall s₀ r, ‖f s‖ ≤ Real.exp M * ‖f s₀‖) :
+    n * Real.log 2 ≤ M := by
+  have hs₀ : s₀ ∈ closedBall s₀ r := mem_closedBall_self hr.le
+  have hd : DifferentiableOn ℂ
+      (fun s => g s * ∏ i, ((r : ℂ) ^ 2 - conj (z i - s₀) * (s - s₀))) (closedBall s₀ r) :=
+    hg.mul (DifferentiableOn.fun_finsetProd fun i _ => by fun_prop)
+  have hsph : ∀ s ∈ sphere s₀ r,
+      ‖g s * ∏ i, ((r : ℂ) ^ 2 - conj (z i - s₀) * (s - s₀))‖ ≤
+        r ^ n * (Real.exp M * ‖f s₀‖) := by
+    intro s hs
+    have hsr : ‖s - s₀‖ = r := by rwa [mem_sphere, dist_eq_norm] at hs
+    have hB : ∀ i, ‖(r : ℂ) ^ 2 - conj (z i - s₀) * (s - s₀)‖ = r * ‖s - z i‖ := fun i => by
+      rw [norm_blaschke hsr, show s - s₀ - (z i - s₀) = s - z i by ring]
+    have hfs := hM s (sphere_subset_closedBall hs)
+    rw [hfg s (sphere_subset_closedBall hs), norm_mul, norm_prod] at hfs
+    rw [norm_mul, norm_prod]
+    simp only [hB]
+    rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+    calc ‖g s‖ * (r ^ n * ∏ i, ‖s - z i‖) = r ^ n * ((∏ i, ‖s - z i‖) * ‖g s‖) := by ring
+      _ ≤ r ^ n * (Real.exp M * ‖f s₀‖) := mul_le_mul_of_nonneg_left hfs (by positivity)
+  have hmax : ‖g s₀ * ∏ i, ((r : ℂ) ^ 2 - conj (z i - s₀) * (s₀ - s₀))‖ ≤
+      r ^ n * (Real.exp M * ‖f s₀‖) := norm_le_of_sphere hr hd hsph hs₀
+  have hB0 : ‖∏ i : Fin n, ((r : ℂ) ^ 2 - conj (z i - s₀) * (s₀ - s₀))‖ = r ^ n * r ^ n := by
+    simp only [sub_self, mul_zero, sub_zero, Finset.prod_const, Finset.card_univ,
+      Fintype.card_fin, norm_pow, Complex.norm_of_nonneg hr.le]
+    ring
+  rw [norm_mul, hB0] at hmax
+  have hf0' : ‖f s₀‖ = (∏ i, ‖s₀ - z i‖) * ‖g s₀‖ := by
+    rw [hfg s₀ hs₀, norm_mul, norm_prod]
+  have hg0 : 0 < ‖g s₀‖ := by
+    refine norm_pos_iff.mpr fun h => hf0 ?_
+    rw [hfg s₀ hs₀, h, mul_zero]
+  have hP := prod_norm_sub_le hz
+  have hX : 0 < ‖g s₀‖ * (r ^ n * r ^ n) := by positivity
+  have key : ‖g s₀‖ * (r ^ n * r ^ n) * 2 ^ n ≤ ‖g s₀‖ * (r ^ n * r ^ n) * Real.exp M := by
+    calc ‖g s₀‖ * (r ^ n * r ^ n) * 2 ^ n ≤ r ^ n * (Real.exp M * ‖f s₀‖) * 2 ^ n :=
+          mul_le_mul_of_nonneg_right hmax (by positivity)
+      _ ≤ r ^ n * (Real.exp M * ((r / 2) ^ n * ‖g s₀‖)) * 2 ^ n := by
+          rw [hf0']
+          gcongr
+      _ = ‖g s₀‖ * (r ^ n * r ^ n) * Real.exp M := by
+          rw [div_pow]
+          field_simp
+  have h2 : (2 : ℝ) ^ n ≤ Real.exp M := le_of_mul_le_mul_left key hX
+  calc (n : ℝ) * Real.log 2 = Real.log (2 ^ n) := (Real.log_pow 2 n).symm
+    _ ≤ Real.log (Real.exp M) := Real.log_le_log (by positivity) h2
+    _ = M := Real.log_exp M
+
+/-- Maximum modulus for the zero-free factor `g`: `|g| ≤ e^M |g(s₀)|` on `|s − s₀| ≤ r`. -/
+private lemma norm_le_of_factor {f g : ℂ → ℂ} {s₀ : ℂ} {r M : ℝ} {n : ℕ} {z : Fin n → ℂ}
+    (hr : 0 < r) (hz : ∀ i, z i ∈ closedBall s₀ (r / 2))
+    (hg : DifferentiableOn ℂ g (closedBall s₀ r))
+    (hfg : ∀ s ∈ closedBall s₀ r, f s = (∏ i, (s - z i)) * g s)
+    (hM : ∀ s ∈ closedBall s₀ r, ‖f s‖ ≤ Real.exp M * ‖f s₀‖) :
+    ∀ s ∈ closedBall s₀ r, ‖g s‖ ≤ Real.exp M * ‖g s₀‖ := by
+  intro s hs
+  refine norm_le_of_sphere hr hg (fun s hs => ?_) hs
+  have hsr : ‖s - s₀‖ = r := by rwa [mem_sphere, dist_eq_norm] at hs
+  have h1 := prod_norm_sub_ge hz hsr
+  have h2 := prod_norm_sub_le hz
+  have hfs : ‖f s‖ = (∏ i, ‖s - z i‖) * ‖g s‖ := by
+    rw [hfg s (sphere_subset_closedBall hs), norm_mul, norm_prod]
+  have hf0 : ‖f s₀‖ = (∏ i, ‖s₀ - z i‖) * ‖g s₀‖ := by
+    rw [hfg s₀ (mem_closedBall_self hr.le), norm_mul, norm_prod]
+  have hpos : 0 < (r / 2) ^ n := by positivity
+  refine le_of_mul_le_mul_left ?_ hpos
+  calc (r / 2) ^ n * ‖g s‖ ≤ (∏ i, ‖s - z i‖) * ‖g s‖ :=
+        mul_le_mul_of_nonneg_right h1 (norm_nonneg _)
+    _ = ‖f s‖ := hfs.symm
+    _ ≤ Real.exp M * ‖f s₀‖ := hM s (sphere_subset_closedBall hs)
+    _ = Real.exp M * ((∏ i, ‖s₀ - z i‖) * ‖g s₀‖) := by rw [hf0]
+    _ ≤ Real.exp M * ((r / 2) ^ n * ‖g s₀‖) := by gcongr
+    _ = (r / 2) ^ n * (Real.exp M * ‖g s₀‖) := by ring
+
+/-- Removing one zero `c` of `g` in `|s − s₀| ≤ r/2` with `dslope`. -/
+private lemma factor_step {f g : ℂ → ℂ} {s₀ c : ℂ} {r : ℝ} {n : ℕ} {z : Fin n → ℂ}
+    (hz : ∀ i, z i ∈ closedBall s₀ (r / 2)) (hg : DifferentiableOn ℂ g (closedBall s₀ r))
+    (hfg : ∀ s ∈ closedBall s₀ r, f s = (∏ i, (s - z i)) * g s)
+    (hc : c ∈ closedBall s₀ (r / 2)) (hgc : g c = 0) (hr : 0 < r) :
+    (∀ i, (Fin.cons c z : Fin (n + 1) → ℂ) i ∈ closedBall s₀ (r / 2)) ∧
+      DifferentiableOn ℂ (dslope g c) (closedBall s₀ r) ∧
+      ∀ s ∈ closedBall s₀ r,
+        f s = (∏ i, (s - (Fin.cons c z : Fin (n + 1) → ℂ) i)) * dslope g c s := by
+  have hcb : c ∈ ball s₀ r := by
+    rw [mem_closedBall] at hc
+    rw [mem_ball]
+    linarith
+  refine ⟨Fin.forall_fin_succ.mpr ⟨by simpa using hc, fun j => by simpa using hz j⟩,
+    (Complex.differentiableOn_dslope (closedBall_mem_nhds_of_mem hcb)).mpr hg, fun s hs => ?_⟩
+  rw [Fin.prod_univ_succ, hfg s hs]
+  simp only [Fin.cons_zero, Fin.cons_succ]
+  have h := sub_smul_dslope g c s
+  rw [hgc, sub_zero, smul_eq_mul] at h
+  rw [← h]
+  ring
+
+/-- C27. Removing the zeros in `|s − s₀| ≤ r/2`: if `f` is differentiable on `|s − s₀| ≤ r`,
+`f(s₀) ≠ 0` and `|f| ≤ e^M |f(s₀)|` there, then `f = ∏ (s − zᵢ) · g` on that disc with all
+`zᵢ` in `|s − s₀| ≤ r/2`, `g` differentiable and zero-free on `|s − s₀| ≤ r/2`, and
+`n log 2 ≤ M`. -/
+theorem exists_zeros_factor {f : ℂ → ℂ} {s₀ : ℂ} {r M : ℝ} (hr : 0 < r)
+    (hf : DifferentiableOn ℂ f (closedBall s₀ r)) (hf0 : f s₀ ≠ 0)
+    (hM : ∀ s ∈ closedBall s₀ r, ‖f s‖ ≤ Real.exp M * ‖f s₀‖) :
+    ∃ (n : ℕ) (z : Fin n → ℂ) (g : ℂ → ℂ), (∀ i, z i ∈ closedBall s₀ (r / 2)) ∧
+      DifferentiableOn ℂ g (closedBall s₀ r) ∧
+      (∀ s ∈ closedBall s₀ r, f s = (∏ i, (s - z i)) * g s) ∧
+      (∀ s ∈ closedBall s₀ (r / 2), g s ≠ 0) ∧ n * Real.log 2 ≤ M := by
+  by_contra hne
+  have step : ∀ n : ℕ, ∃ (z : Fin n → ℂ) (g : ℂ → ℂ), (∀ i, z i ∈ closedBall s₀ (r / 2)) ∧
+      DifferentiableOn ℂ g (closedBall s₀ r) ∧
+      ∀ s ∈ closedBall s₀ r, f s = (∏ i, (s - z i)) * g s := by
+    intro n
+    induction n with
+    | zero => exact ⟨Fin.elim0, f, fun i => i.elim0, hf, fun s _ => by simp⟩
+    | succ k ih =>
+      obtain ⟨z, g, hz, hg, hfg⟩ := ih
+      have hzero : ∃ c ∈ closedBall s₀ (r / 2), g c = 0 := by
+        by_contra h0
+        exact hne ⟨k, z, g, hz, hg, hfg, fun s hs hgs => h0 ⟨s, hs, hgs⟩,
+          card_mul_log_two_le hr hz hg hfg hf0 hM⟩
+      obtain ⟨c, hc, hgc⟩ := hzero
+      obtain ⟨h1, h2, h3⟩ := factor_step hz hg hfg hc hgc hr
+      exact ⟨_, _, h1, h2, h3⟩
+  obtain ⟨z, g, hz, hg, hfg⟩ := step (⌊M / Real.log 2⌋₊ + 1)
+  have hb := card_mul_log_two_le hr hz hg hfg hf0 hM
+  have hl : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hlt := Nat.lt_floor_add_one (M / Real.log 2)
+  rw [div_lt_iff₀ hl] at hlt
+  push_cast at hb
+  linarith
+
+/-- C27. Multiplicities: if `f = ∏ (s − zᵢ) · g` near `ρ` with `g` analytic at `ρ` and
+`g(ρ) ≠ 0`, then the order of vanishing of `f` at `ρ` is the number of `i` with `zᵢ = ρ`. -/
+theorem analyticOrderNatAt_eq_card_of_factor {f g : ℂ → ℂ} {n : ℕ} {z : Fin n → ℂ} {ρ : ℂ}
+    (hg : AnalyticAt ℂ g ρ) (hgρ : g ρ ≠ 0)
+    (hfg : f =ᶠ[𝓝 ρ] fun s => (∏ i, (s - z i)) * g s) :
+    analyticOrderNatAt f ρ = (Finset.univ.filter fun i => z i = ρ).card := by
+  have hP : ∀ s, ∏ i, (s - z i) = (s - ρ) ^ (Finset.univ.filter fun i => z i = ρ).card *
+      ∏ i ∈ Finset.univ.filter (fun i => ¬ z i = ρ), (s - z i) := by
+    intro s
+    rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ (fun i => z i = ρ)]
+    congr 1
+    exact Finset.prod_eq_pow_card fun i hi => by rw [(Finset.mem_filter.mp hi).2]
+  have hQ : AnalyticAt ℂ
+      (fun s => (∏ i ∈ Finset.univ.filter (fun i => ¬ z i = ρ), (s - z i)) * g s) ρ :=
+    (Finset.analyticAt_fun_prod _ fun i _ => by fun_prop).mul hg
+  have hfA : AnalyticAt ℂ f ρ := by
+    rw [analyticAt_congr hfg]
+    exact (Finset.analyticAt_fun_prod _ fun i _ => by fun_prop).mul hg
+  have hord : analyticOrderAt f ρ = ((Finset.univ.filter fun i => z i = ρ).card : ℕ∞) := by
+    rw [hfA.analyticOrderAt_eq_natCast]
+    refine ⟨_, hQ, ?_, ?_⟩
+    · exact mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i hi =>
+        sub_ne_zero.mpr (Ne.symm (Finset.mem_filter.mp hi).2)) hgρ
+    · filter_upwards [hfg] with s hs
+      rw [hs, hP, smul_eq_mul, mul_assoc]
+  simp [analyticOrderNatAt, hord]
+
+/-- `f′/f − ∑ 1/(s − zᵢ) = g′/g` for `f = ∏ (s − zᵢ) · g` at an interior point with
+`f(s) ≠ 0`. -/
+private lemma logDeriv_factor {f g : ℂ → ℂ} {s₀ : ℂ} {r : ℝ} {n : ℕ} {z : Fin n → ℂ}
+    (hg : DifferentiableOn ℂ g (closedBall s₀ r))
+    (hfg : ∀ s ∈ closedBall s₀ r, f s = (∏ i, (s - z i)) * g s)
+    {s : ℂ} (hs : s ∈ ball s₀ r) (hfs : f s ≠ 0) :
+    deriv f s / f s - ∑ i, 1 / (s - z i) = deriv g s / g s := by
+  have hU : closedBall s₀ r ∈ 𝓝 s := closedBall_mem_nhds_of_mem hs
+  have hsU : s ∈ closedBall s₀ r := ball_subset_closedBall hs
+  have hP0 : ∏ i, (s - z i) ≠ 0 := by
+    intro h
+    apply hfs
+    rw [hfg s hsU, h, zero_mul]
+  have hg0 : g s ≠ 0 := by
+    intro h
+    apply hfs
+    rw [hfg s hsU, h, mul_zero]
+  have hzs : ∀ i, s ≠ z i := fun i h =>
+    hP0 (Finset.prod_eq_zero (Finset.mem_univ i) (by rw [h, sub_self]))
+  have hd : HasDerivAt (fun w => (∏ i, (w - z i)) * g w)
+      ((∏ i, (s - z i)) * (∑ i, 1 / (s - z i)) * g s + (∏ i, (s - z i)) * deriv g s) s :=
+    (hasDerivAt_prod_sub z hzs).mul (hg.differentiableAt hU).hasDerivAt
+  have hfeq : f =ᶠ[𝓝 s] fun w => (∏ i, (w - z i)) * g w := Filter.eventually_of_mem hU hfg
+  rw [hfeq.deriv_eq, hd.deriv, hfg s hsU]
+  have h1 : ((∏ i, (s - z i)) * (∑ i, 1 / (s - z i)) * g s + (∏ i, (s - z i)) * deriv g s) /
+      ((∏ i, (s - z i)) * g s) = (∑ i, 1 / (s - z i)) + deriv g s / g s := by
+    rw [show (∏ i, (s - z i)) * (∑ i, 1 / (s - z i)) * g s + (∏ i, (s - z i)) * deriv g s =
+        (∏ i, (s - z i)) * ((∑ i, 1 / (s - z i)) * g s + deriv g s) by ring,
+      mul_div_mul_left _ _ hP0, add_div, mul_div_assoc, div_self hg0, mul_one]
+  rw [h1]
+  ring
+
+/-- `M ≥ 0` is forced by `|g(s₀)| ≤ e^M |g(s₀)|` with `g(s₀) ≠ 0`. -/
+private lemma nonneg_of_norm_le_exp {a M : ℝ} (ha : 0 < a) (h : a ≤ Real.exp M * a) :
+    0 ≤ M := by
+  by_contra hneg
+  have h1 : Real.exp M < Real.exp 0 := Real.exp_lt_exp.mpr (not_le.mp hneg)
+  rw [Real.exp_zero] at h1
+  nlinarith
+
+/-- C27. Landau's lemma inside the quarter disc: for `f = ∏ (s − zᵢ) · g` as in
+`exists_zeros_factor`, `|f′(s)/f(s) − ∑ 1/(s − zᵢ)| ≤ 48M/r` for `|s − s₀| ≤ r/4` with
+`f(s) ≠ 0`. -/
+theorem norm_logDeriv_sub_sum_le {f g : ℂ → ℂ} {s₀ : ℂ} {r M : ℝ} {n : ℕ} {z : Fin n → ℂ}
+    (hr : 0 < r) (hz : ∀ i, z i ∈ closedBall s₀ (r / 2))
+    (hg : DifferentiableOn ℂ g (closedBall s₀ r))
+    (hfg : ∀ s ∈ closedBall s₀ r, f s = (∏ i, (s - z i)) * g s)
+    (hg0 : ∀ s ∈ closedBall s₀ (r / 2), g s ≠ 0)
+    (hM : ∀ s ∈ closedBall s₀ r, ‖f s‖ ≤ Real.exp M * ‖f s₀‖)
+    {s : ℂ} (hs : s ∈ closedBall s₀ (r / 4)) (hfs : f s ≠ 0) :
+    ‖deriv f s / f s - ∑ i, 1 / (s - z i)‖ ≤ 48 * M / r := by
+  have hρ : ‖s - s₀‖ ≤ r / 4 := by rwa [mem_closedBall, dist_eq_norm] at hs
+  have hρ0 := norm_nonneg (s - s₀)
+  have hsb : s ∈ ball s₀ (r / 2) := by
+    rw [mem_ball, dist_eq_norm]
+    linarith
+  have hsr : s ∈ ball s₀ r := ball_subset_ball (by linarith) hsb
+  have hsub : ball s₀ (r / 2) ⊆ closedBall s₀ r :=
+    ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith))
+  rw [logDeriv_factor hg hfg hsr hfs]
+  have hgb := norm_le_of_factor hr hz hg hfg hM
+  have hM0 : 0 ≤ M := nonneg_of_norm_le_exp
+    (norm_pos_iff.mpr (hg0 s₀ (mem_closedBall_self (by linarith))))
+    (hgb s₀ (mem_closedBall_self hr.le))
+  have hh := norm_logDeriv_le_of_zeroFree_of_mem_ball (hg.mono hsub)
+    (fun w hw => hg0 w (ball_subset_closedBall hw)) (fun w hw => hgb w (hsub hw)) hsb
+  refine hh.trans ?_
+  have hpos : 0 < (r / 2 - ‖s - s₀‖) ^ 2 := pow_pos (by linarith) 2
+  rw [div_le_div_iff₀ hpos hr]
+  nlinarith [mul_nonneg hM0 (mul_nonneg (by linarith : (0 : ℝ) ≤ r / 4 - ‖s - s₀‖)
+    (by linarith : (0 : ℝ) ≤ 5 * r / 6 - ‖s - s₀‖))]
+
+/-- C27. Landau's lemma at the centre: under the hypotheses of `norm_logDeriv_sub_sum_le` and
+`f(s₀) ≠ 0`, `|f′(s₀)/f(s₀) − ∑ 1/(s₀ − zᵢ)| ≤ 4M/r`. -/
+theorem norm_logDeriv_sub_sum_le_center {f g : ℂ → ℂ} {s₀ : ℂ} {r M : ℝ} {n : ℕ}
+    {z : Fin n → ℂ} (hr : 0 < r) (hz : ∀ i, z i ∈ closedBall s₀ (r / 2))
+    (hg : DifferentiableOn ℂ g (closedBall s₀ r))
+    (hfg : ∀ s ∈ closedBall s₀ r, f s = (∏ i, (s - z i)) * g s)
+    (hg0 : ∀ s ∈ closedBall s₀ (r / 2), g s ≠ 0) (hf0 : f s₀ ≠ 0)
+    (hM : ∀ s ∈ closedBall s₀ r, ‖f s‖ ≤ Real.exp M * ‖f s₀‖) :
+    ‖deriv f s₀ / f s₀ - ∑ i, 1 / (s₀ - z i)‖ ≤ 4 * M / r := by
+  have hsub : ball s₀ (r / 2) ⊆ closedBall s₀ r :=
+    ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith))
+  rw [logDeriv_factor hg hfg (mem_ball_self hr) hf0]
+  have hgb := norm_le_of_factor hr hz hg hfg hM
+  have hh := norm_logDeriv_le_of_zeroFree (R := r / 2) (by linarith) (hg.mono hsub)
+    (fun w hw => hg0 w (ball_subset_closedBall hw)) (fun w hw => hgb w (hsub hw))
+  calc ‖deriv g s₀ / g s₀‖ ≤ 2 * M / (r / 2) := hh
+    _ = 4 * M / r := by rw [div_div_eq_mul_div]; ring
+
+/-- C27. Landau's lemma with zeros (Titchmarsh, Lemma 3.9 α). Let `f` be differentiable on
+`|s − s₀| ≤ r`, `f(s₀) ≠ 0` and `|f| ≤ e^M |f(s₀)|` there. Then `z : Fin n → ℂ` lists the
+zeros of `f` in `|s − s₀| ≤ r/2` with multiplicity, `n log 2 ≤ M`,
+`|f′(s₀)/f(s₀) − ∑ 1/(s₀ − zᵢ)| ≤ 4M/r` and `|f′(s)/f(s) − ∑ 1/(s − zᵢ)| ≤ 48M/r` for
+`|s − s₀| ≤ r/4` with `f(s) ≠ 0`. -/
+theorem landau_zeros {f : ℂ → ℂ} {s₀ : ℂ} {r M : ℝ} (hr : 0 < r)
+    (hf : DifferentiableOn ℂ f (closedBall s₀ r)) (hf0 : f s₀ ≠ 0)
+    (hM : ∀ s ∈ closedBall s₀ r, ‖f s‖ ≤ Real.exp M * ‖f s₀‖) :
+    ∃ (n : ℕ) (z : Fin n → ℂ), (∀ i, z i ∈ closedBall s₀ (r / 2)) ∧
+      (∀ ρ ∈ closedBall s₀ (r / 2),
+        analyticOrderNatAt f ρ = (Finset.univ.filter fun i => z i = ρ).card) ∧
+      n * Real.log 2 ≤ M ∧
+      ‖deriv f s₀ / f s₀ - ∑ i, 1 / (s₀ - z i)‖ ≤ 4 * M / r ∧
+      ∀ s ∈ closedBall s₀ (r / 4), f s ≠ 0 →
+        ‖deriv f s / f s - ∑ i, 1 / (s - z i)‖ ≤ 48 * M / r := by
+  obtain ⟨n, z, g, hz, hg, hfg, hg0, hn⟩ := exists_zeros_factor hr hf hf0 hM
+  refine ⟨n, z, hz, fun ρ hρ => ?_, hn,
+    norm_logDeriv_sub_sum_le_center hr hz hg hfg hg0 hf0 hM,
+    fun s hs hfs => norm_logDeriv_sub_sum_le hr hz hg hfg hg0 hM hs hfs⟩
+  have hρb : ρ ∈ ball s₀ r := by
+    rw [mem_closedBall] at hρ
+    rw [mem_ball]
+    linarith
+  have hU : closedBall s₀ r ∈ 𝓝 ρ := closedBall_mem_nhds_of_mem hρb
+  exact analyticOrderNatAt_eq_card_of_factor (hg.analyticAt hU) (hg0 ρ hρ)
+    (Filter.eventually_of_mem hU hfg)
+
+/-- `−Re a ≤ C − Re b` when `|a − b| ≤ C`. -/
+private lemma neg_re_le_of_norm_sub_le {a b : ℂ} {C : ℝ} (h : ‖a - b‖ ≤ C) :
+    -a.re ≤ C - b.re := by
+  have h1 := Complex.abs_re_le_norm (a - b)
+  rw [Complex.sub_re] at h1
+  linarith [neg_abs_le (a.re - b.re)]
+
+/-- C27. The one-sided form of Landau's lemma used in the 3–4–1 argument:
+`−Re f′(s₀)/f(s₀) ≤ 4M/r − ∑ Re 1/(s₀ − zᵢ)` and `−Re f′(s)/f(s) ≤ 48M/r − ∑ Re 1/(s − zᵢ)` for
+`|s − s₀| ≤ r/4` with `f(s) ≠ 0`, where `z` lists the zeros of `f` in `|s − s₀| ≤ r/2` with
+multiplicity. -/
+theorem landau_zeros_re {f : ℂ → ℂ} {s₀ : ℂ} {r M : ℝ} (hr : 0 < r)
+    (hf : DifferentiableOn ℂ f (closedBall s₀ r)) (hf0 : f s₀ ≠ 0)
+    (hM : ∀ s ∈ closedBall s₀ r, ‖f s‖ ≤ Real.exp M * ‖f s₀‖) :
+    ∃ (n : ℕ) (z : Fin n → ℂ), (∀ i, z i ∈ closedBall s₀ (r / 2)) ∧
+      (∀ ρ ∈ closedBall s₀ (r / 2),
+        analyticOrderNatAt f ρ = (Finset.univ.filter fun i => z i = ρ).card) ∧
+      n * Real.log 2 ≤ M ∧
+      -(deriv f s₀ / f s₀).re ≤ 4 * M / r - ∑ i, (1 / (s₀ - z i)).re ∧
+      ∀ s ∈ closedBall s₀ (r / 4), f s ≠ 0 →
+        -(deriv f s / f s).re ≤ 48 * M / r - ∑ i, (1 / (s - z i)).re := by
+  obtain ⟨n, z, hz, hmult, hn, h0, h1⟩ := landau_zeros hr hf hf0 hM
+  refine ⟨n, z, hz, hmult, hn, ?_, fun s hs hfs => ?_⟩
+  · rw [← Complex.re_sum]
+    exact neg_re_le_of_norm_sub_le h0
+  · rw [← Complex.re_sum]
+    exact neg_re_le_of_norm_sub_le (h1 s hs hfs)
 
 end
 end Farey

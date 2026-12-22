@@ -3,6 +3,38 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C27 · Landau's lemma with zeros
+
+- Item: C27 was first in checklist order (scheduled run, 00:09 UTC; the previous run's branch
+  commits were 38 minutes old and already squashed into main). About 390 added lines in
+  `Farey/ZeroFree.lean`, of which about 70 are docstrings; it now also imports
+  `Mathlib.Analysis.Complex.AbsMax`, `Mathlib.Analysis.Complex.RemovableSingularity` and
+  `Mathlib.Analysis.Analytic.Order`. No split: Mathlib's canonical decomposition was not needed,
+  because zeros are removed one at a time with `dslope` and Jensen's bound stops the extraction.
+- Done: for f differentiable on the closed disc |s − s₀| ≤ r with f(s₀) ≠ 0 and
+  |f| ≤ e^M |f(s₀)| there: `card_mul_log_two_le` (n log 2 ≤ M for any factorization
+  f = ∏ (s − zᵢ) g with zᵢ in the half disc, by maximum modulus for
+  g ∏ (r² − conj(zᵢ − s₀)(s − s₀))), `exists_zeros_factor` (such a factorization with g zero-free
+  on |s − s₀| ≤ r/2), `analyticOrderNatAt_eq_card_of_factor` (#{i : zᵢ = ρ} is Mathlib's order
+  of vanishing), `norm_logDeriv_sub_sum_le` (|f′/f(s) − ∑ 1/(s − zᵢ)| ≤ 48M/r on
+  |s − s₀| ≤ r/4, f(s) ≠ 0), `norm_logDeriv_sub_sum_le_center` (4M/r at s₀), `landau_zeros`
+  (bundled) and `landau_zeros_re` (one-sided real-part forms). The constant A of the item is 48.
+  Nothing about ζ is proved, and nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50934093648
+  (failed: `Finset.prod_le_prod` is the monoid version here, use `prod_le_prod₀`;
+  `HasDerivAt.mul` states the product as a Pi product, so `.deriv` needs an explicit function),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50934688060 (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50935434747 (theorem names
+  in the config; 311 theorems audited, 47 of 62 items).
+- Next: C28 (region from a growth bound) is first in checklist order. It is long (3–4–1
+  inequality for −ζ′/ζ, −ζ′/ζ(σ) ≤ 1/(σ − 1) + O(1), C27 at 1 + δ + it and 1 + δ + 2it, then
+  the bound for 1/ζ), so it should probably be split by rule (b): e.g. (i) the 3–4–1 inequality
+  Re(−3ζ′/ζ(σ) − 4ζ′/ζ(σ+it) − ζ′/ζ(σ+2it)) ≥ 0 for σ > 1 from the von Mangoldt series
+  (Mathlib has `LSeries_vonMangoldt_eq_deriv_riemannZeta_div` and the 3–4–1 trigonometric
+  inequality appears as `norm_LSeries_product_ge_one` in `Mathlib/NumberTheory/LSeries/Nonvanishing.lean`); (ii) −Re ζ′/ζ(σ) ≤ 1/(σ − 1) + A
+  for 1 < σ ≤ 2; (iii) the zero-free region from (i), (ii), `landau_zeros_re` and the C29
+  growth bound as an explicit hypothesis; (iv) the bound for 1/ζ in the region.
+
 ## 2026-12-21 · C22 split; C26 · Logarithmic derivative in a zero-free disc
 
 - Item: C22 (Vinogradov–Korobov zero-free region) was next in checklist order. It needs the

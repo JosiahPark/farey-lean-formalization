@@ -522,9 +522,16 @@
       ],
       [
         "Landau's lemma with zeros",
-        "Titchmarsh, Lemma 3.9 α. Let f be holomorphic on an open set containing |s − s₀| ≤ r, with f(s₀) ≠ 0 and |f(s)| ≤ e^M |f(s₀)| there. Then f has at most M/log 2 zeros in |s − s₀| ≤ r/2 counted with multiplicity (Jensen's formula), and |f′(s)/f(s) − ∑_ρ 1/(s − ρ)| ≤ A M/r for |s − s₀| ≤ r/4 with f(s) ≠ 0, the sum over those zeros and A an explicit absolute constant. In particular −Re f′(s₀)/f(s₀) ≤ A M/r − ∑_ρ Re 1/(s₀ − ρ). Divide f by the Blaschke product of its zeros in a disc (Mathlib's canonical decomposition) and apply C26 to the quotient.",
+        "Titchmarsh, Lemma 3.9 α. Let f be holomorphic on an open set containing |s − s₀| ≤ r, with f(s₀) ≠ 0 and |f(s)| ≤ e^M |f(s₀)| there. Then f has at most M/log 2 zeros in |s − s₀| ≤ r/2 counted with multiplicity (Jensen's formula), and |f′(s)/f(s) − ∑_ρ 1/(s − ρ)| ≤ A M/r for |s − s₀| ≤ r/4 with f(s) ≠ 0, the sum over those zeros and A an explicit absolute constant (A = 48, and 4M/r at s₀). In particular −Re f′(s₀)/f(s₀) ≤ A M/r − ∑_ρ Re 1/(s₀ − ρ). Divide f by the product of (s − ρ) over its zeros in the half disc and apply C26 to the quotient.",
         "C26",
-        "ZeroFree"
+        "ZeroFree",
+        "card_mul_log_two_le",
+        "exists_zeros_factor",
+        "analyticOrderNatAt_eq_card_of_factor",
+        "norm_logDeriv_sub_sum_le",
+        "norm_logDeriv_sub_sum_le_center",
+        "landau_zeros",
+        "landau_zeros_re"
       ],
       [
         "Region from a growth bound",
