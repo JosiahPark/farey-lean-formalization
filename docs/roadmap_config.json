@@ -780,7 +780,12 @@
         "Smoothed bound",
         "Theorem 5.2. Under RH and for log X ≥ 1, prove the explicit bound (5.5) for V*(X)/√X and deduce (5.6) for J_K.",
         "E2 C3",
-        "Bounds"
+        "Bounds",
+        {
+          "support": [
+            "gaussian_power_bound"
+          ]
+        }
       ],
       [
         "Explicit cutoff",

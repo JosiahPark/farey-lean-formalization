@@ -3,6 +3,22 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · Merged codex/farey-explicit-spectrum (first E3 lemma)
+
+- Josiah asked live (05:45 UTC) to "retrieve session and update": the other session working on
+  E3, E4, F2 and F3 had pushed commit 2376a25 to codex/farey-explicit-spectrum ("Bound the
+  shifted smooth Farey integrand under RH for Theorem 5.2"), which passed CI
+  (https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50982569242). It was
+  merged into main with a merge commit, so the branch can keep going from 2376a25 and later
+  merge or rebase without duplicating it.
+- It adds the module `Farey/Bounds.lean` (definitions `smoothBexp`, `smoothMexp`,
+  `smoothMajor`; the public theorem `gaussian_power_bound`:
+  e^(−t²/2)(|t| + 5)^m ≤ (5 + √(2m))^m e^(−t²/4) for m ≥ 0; private lemmas on the shifted
+  integrand e^(s²/2)·signedTransform(s)·X^s under RH, which are work in progress for (5.5)).
+  `gaussian_power_bound` is listed as a supporting lemma of E3, so E3 shows as partly proved;
+  E3 itself is not claimed. 338 theorems audited, 55 of 76 items verified, 3 partly proved.
+- The coordination note below still holds: E3, E4, F2 and F3 belong to the other session.
+
 ## 2026-12-22 · Roadmap display: completed theorems shown in green
 
 - Josiah asked live (05:30 UTC) to "adjust roadmap so that any theorems done are marked green".

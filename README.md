@@ -9,7 +9,7 @@ Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the
 [![Verify Farey on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 **[Interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/)** · [Paper results](ROADMAP.md#paper-results) · [Axiom audit](verification/STATUS.md)
 
-The [Lean audit](verification/STATUS.md) covers **337 public theorems** across twenty-five modules using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **55 of 76 work items verified**. Of 17 paper results, six have all their mapped items verified, eight have partial support and three remain open.
+The [Lean audit](verification/STATUS.md) covers **338 public theorems** across twenty-six modules using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **55 of 76 work items verified**. Of 17 paper results, six have all their mapped items verified, eight have partial support and three remain open.
 
 ### From Farey discrepancy to Theorem 3.1
 
@@ -47,7 +47,7 @@ The [checklist by result](ROADMAP.md#paper-results) traces each unfinished resul
 
 **[Dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph#D4)** · [Full SVG](docs/dependencies.svg) · [Work items](https://josiahpark.github.io/farey-lean-formalization/explorer.html) · [Ordered proof checklist](ROADMAP.md) · [Theorems and axioms](verification/STATUS.md) · [Verification runs](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml)
 
-Solid lines connect prerequisites and dashed lines connect work items to paper results. The dependency graph traces prerequisites in teal and consequences in purple. Green indicates a verified work item. Green with a dashed border marks an unfinished item whose supporting lemmas are already audited (currently C28 and D6). Amber means all listed prerequisites are verified, and white means at least one is missing. Every audited theorem is listed under a green item. The counts describe coverage of the roadmap. The remaining items vary in difficulty.
+Solid lines connect prerequisites and dashed lines connect work items to paper results. The dependency graph traces prerequisites in teal and consequences in purple. Green indicates a verified work item. Green with a dashed border marks an unfinished item whose supporting lemmas are already audited (currently C28, D6 and E3). Amber means all listed prerequisites are verified, and white means at least one is missing. Every audited theorem is listed under a green item. The counts describe coverage of the roadmap. The remaining items vary in difficulty.
 
 ## Scope of the proofs
 
