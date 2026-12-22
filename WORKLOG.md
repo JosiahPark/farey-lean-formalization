@@ -3,6 +3,32 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · D19 · Holomorphic residual
+
+- Item: scheduled run, 20:09 UTC. Main CI was green (run 51152043020 for a5c1d0c, B13) and the
+  scratch branch had no commit outside main. D19 was first in checklist order and fitted in one
+  run (325 lines appended to `Farey/Quadrature.lean`, of which about 90 are docstrings).
+- Done: `hasDerivAt_integral_mul_exp` and `differentiable_integral_mul_exp` (s ↦ ∫ from α to β of
+  k(y) e^(−s q(y)) dy is entire for k interval integrable and q continuous on [α, β], by
+  `intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le` on the unit ball),
+  `stairIntegrand_eq_mul_exp` (F_s = F_0 e^(−s p)), `differentiable_stairEdge` (E(n + 1/2, h)),
+  `differentiable_stairEdge_left` (E(1/2, h)), `differentiable_stairHorizontal` and
+  `differentiable_stairResidual` (n ≥ 1, h_n ≠ 0), `differentiable_integral_gaussConv_mul_exp`
+  (∫ from α to β of A(u) e^(−su) du), `stairResidual_compact_majorant` (‖R_n(s)‖ ≤ 4 M_n from
+  `stair_edge_compact_majorant`), `summable_stairResidual`, `tendstoUniformlyOn_stairResidual`
+  and `differentiableOn_tsum_stairResidual` (s ↦ ∑' n, R_(n+1)(s) holomorphic on
+  Re s > 1 − 9π²/(2a³)). The residual series is indexed from n = 1 as ∑' n : ℕ, R_(n+1).
+  Unconditional; nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51160246913
+  (passed on the first push; two unused-variable warnings in a private helper, removed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51163292958 (with the
+  theorem names in the config). 449 theorems audited, 83 of 103 items.
+- Next: D20 (real-axis identification) is first in checklist order. For F_s(n) use
+  `samplePhase_ofReal` and `samplePhaseDeriv_ofReal`; for the substitution u = p(x) on [1/2, N + 1/2]
+  use `intervalIntegral.integral_comp_mul_deriv` (or `integral_comp_smul_deriv`) with p real and
+  increasing there; relate ∑_{n ∈ Icc 1 N} to ∑' via `stair_telescope_residual`, the D19 summability
+  (`summable_stairResidual`, Re s > 1 implies Re s > 1 − 9π²/(2a³)) and `tendsto_stair_right_edge`.
+
 ## 2026-12-22 · B13 · A nontrivial zero (first outside dependency)
 
 - Item: Josiah answered "yes. update main" (about 19:14 UTC) to the question whether outside Lean

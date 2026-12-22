@@ -2480,5 +2480,330 @@ theorem stairIntegrand_telescope {a : ℝ} (ha : 0 < a) {g : ℝ → ℂ} {C : �
   stair_telescope (differentiableOn_stairIntegrand a hg hC s)
     (fun _ hn => stairHeight_pos ha hn) hN
 
+/-!
+# D19 · Holomorphic residual (Lemma 4.1, assembly)
+
+Source: arXiv:2612.25953v1, Section 4, proof of Lemma 4.1. After the cells are summed (D18), the
+continuation of the quadrature error is built from the residual integrals R_n(s), the left edge
+E(1/2, h₁)(s) and the integral of A(u) e^(−su) over [0, p(1/2)]. The paper uses that these are
+holomorphic in s and that the residual series converges locally uniformly on
+Re s > 1 − 9π²/(2a³) (the summable majorant of D9), so its sum is holomorphic there.
+
+Notation as in D14, D15 and D18: F_s(z) = p′(z) A(p(z)) e^(−s p(z)) is `stairIntegrand a g s`,
+h_n = c(n − 1/2)^(2/3) is `stairHeight a n`, E(x, h) is `stairEdge`, H_n is `stairHorizontal` and
+R_n is `stairResidual`; ρ is `cotKernel`. The residual series is ∑_{n ≥ 1} R_n(s), written
+∑' n, R_(n+1)(s) over n : ℕ.
+
+Proved here (unconditional; g a.e.-strongly measurable with ‖g(v)‖ ≤ C eᵛ where it occurs):
+
+* `hasDerivAt_integral_mul_exp`, `differentiable_integral_mul_exp`: if k is interval integrable on
+  [α, β] and q is continuous on [α, β], then s ↦ ∫ from α to β of k(y) e^(−s q(y)) dy is entire,
+  with derivative ∫ from α to β of k(y) e^(−s q(y)) (−q(y)) dy. On the unit ball about s₀ the
+  derivative of the integrand is at most ‖k(y)‖ e^((‖s₀‖ + 1) B) B, with B a bound for |q| on
+  [α, β], so the integral may be differentiated under the integral sign.
+* `stairIntegrand_eq_mul_exp`: F_s(z) = F_0(z) e^(−s p(z)), so on every edge
+  ρ(z)F_s(z) = [ρ(z)F_0(z)] e^(−s p(z)) has the form above, with q = p along the edge.
+* `differentiable_stairEdge`: for every natural n and real h, s ↦ E(n + 1/2, h)(s) is entire
+  (any real a); `differentiable_stairEdge_left`: the left edge s ↦ E(1/2, h)(s) is entire, in
+  particular for h = h₁. The jump of sgn(Im z) at y = 0 is harmless, since only interval
+  integrability of ρF_0 along the edge is used.
+* `differentiable_stairHorizontal`, `differentiable_stairResidual`: for n ≥ 1 and h_n ≠ 0 (any
+  heights h and any real a), s ↦ H_n(s) and s ↦ R_n(s) are entire; for h = `stairHeight a` with
+  a > 0 the condition h_n ≠ 0 holds for every n ≥ 1.
+* `differentiable_integral_gaussConv_mul_exp`: for all real α, β, s ↦ ∫ from α to β of
+  A(u) e^(−su) du is entire; with α = 0 and β = a (1/2)^(2/3) = p(1/2) this is the third term.
+* `stairResidual_compact_majorant`: for a > 0 and a compact set S in Re s > 1 − 9π²/(2a³) there
+  are M_n ≥ 0 with ∑ M_n < ∞ and ‖R_n(s)‖ ≤ M_n for s ∈ S and n ≥ 1 (four times the edge majorant
+  of D9, `stair_edge_compact_majorant`).
+* `summable_stairResidual`: for Re s > 1 − 9π²/(2a³), ∑_{n ≥ 1} ‖R_n(s)‖ converges.
+* `tendstoUniformlyOn_stairResidual`: the partial sums ∑_{n < N} R_(n+1)(s) converge to
+  ∑_{n ≥ 1} R_n(s) uniformly on every such compact set S (Weierstrass M-test), that is, locally
+  uniformly on the half-plane.
+* `differentiableOn_tsum_stairResidual`: s ↦ ∑_{n ≥ 1} R_n(s) is holomorphic on
+  Re s > 1 − 9π²/(2a³) (`Complex.differentiableOn_tsum_of_summable_norm` on the open disc of radius
+  (Re s₀ − 1 + 9π²/(2a³))/2 about each s₀, whose closure lies in the half-plane).
+
+Nothing in the paper was contradicted or weakened.
+
+Not proved here: the identification on Re s > 1 by the substitution u = p(x) and the limit
+N → ∞ (D20), the telescoped continuation itself (D10) and Lemma 4.1 (D3).
+-/
+
+/-- D19. Differentiation under the integral sign for an exponential factor: if k is interval
+integrable on [α, β] and q is continuous on [α, β], then s ↦ ∫ from α to β of k(y) e^(−s q(y)) dy
+has complex derivative ∫ from α to β of k(y) (e^(−s₀ q(y)) · (−q(y))) dy at every s₀. -/
+theorem hasDerivAt_integral_mul_exp {k q : ℝ → ℂ} {α β : ℝ}
+    (hk : IntervalIntegrable k volume α β) (hq : ContinuousOn q (Set.uIcc α β)) (s₀ : ℂ) :
+    HasDerivAt (fun s : ℂ => ∫ y in α..β, k y * Complex.exp (-(s * q y)))
+      (∫ y in α..β, k y * (Complex.exp (-(s₀ * q y)) * -q y)) s₀ := by
+  obtain ⟨B, hB⟩ := isCompact_uIcc.exists_bound_of_continuousOn hq
+  have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB α Set.left_mem_uIcc)
+  have hexp : ∀ s : ℂ, ContinuousOn (fun y => Complex.exp (-(s * q y))) (Set.uIcc α β) :=
+    fun s => (continuousOn_const.fun_mul hq).fun_neg.cexp
+  have hmeas : ∀ s : ℂ, AEStronglyMeasurable (fun y => Complex.exp (-(s * q y)))
+      (volume.restrict (Set.uIoc α β)) := fun s =>
+    ((hexp s).mono Set.uIoc_subset_uIcc).aestronglyMeasurable measurableSet_uIoc
+  have hkm : AEStronglyMeasurable k (volume.restrict (Set.uIoc α β)) :=
+    (intervalIntegrable_iff.1 hk).aestronglyMeasurable
+  have hderiv : ContinuousOn (fun y => Complex.exp (-(s₀ * q y)) * -q y) (Set.uIcc α β) :=
+    (hexp s₀).fun_mul hq.fun_neg
+  have hbound : ∀ y ∈ Set.uIcc α β, ∀ s ∈ Metric.ball s₀ 1,
+      ‖k y * (Complex.exp (-(s * q y)) * -q y)‖ ≤
+        ‖k y‖ * (Real.exp ((‖s₀‖ + 1) * B) * B) := by
+    intro y hy s hs
+    have hqy := hB y hy
+    have hs' : ‖s‖ ≤ ‖s₀‖ + 1 := by
+      have h1 := norm_sub_norm_le s s₀
+      rw [Metric.mem_ball, dist_eq_norm] at hs
+      linarith
+    have hre : (-(s * q y)).re ≤ (‖s₀‖ + 1) * B := by
+      calc (-(s * q y)).re ≤ ‖-(s * q y)‖ := Complex.re_le_norm _
+        _ = ‖s‖ * ‖q y‖ := by rw [norm_neg, norm_mul]
+        _ ≤ (‖s₀‖ + 1) * B := mul_le_mul hs' hqy (norm_nonneg _) (by positivity)
+    rw [norm_mul, norm_mul, norm_neg, Complex.norm_exp]
+    exact mul_le_mul_of_nonneg_left
+      (mul_le_mul (Real.exp_le_exp.2 hre) hqy (norm_nonneg _) (Real.exp_pos _).le) (norm_nonneg _)
+  have key := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume)
+    (F := fun (s : ℂ) (y : ℝ) => k y * Complex.exp (-(s * q y)))
+    (F' := fun (s : ℂ) (y : ℝ) => k y * (Complex.exp (-(s * q y)) * -q y))
+    (x₀ := s₀) (bound := fun y : ℝ => ‖k y‖ * (Real.exp ((‖s₀‖ + 1) * B) * B))
+    (s := Metric.ball s₀ 1) (Metric.ball_mem_nhds s₀ one_pos)
+    (Filter.Eventually.of_forall fun s => hkm.fun_mul (hmeas s))
+    (hk.mul_continuousOn (hexp s₀))
+    (hkm.fun_mul ((hderiv.mono Set.uIoc_subset_uIcc).aestronglyMeasurable measurableSet_uIoc))
+    (ae_of_all _ fun y hy s hs => hbound y (Set.uIoc_subset_uIcc hy) s hs)
+    (hk.norm.mul_const _)
+    (ae_of_all _ fun y _ s _ => ((hasDerivAt_mul_const (q y)).fun_neg.cexp).const_mul (k y))
+  exact key.2
+
+/-- D19. If k is interval integrable on [α, β] and q is continuous on [α, β], then
+s ↦ ∫ from α to β of k(y) e^(−s q(y)) dy is entire. -/
+theorem differentiable_integral_mul_exp {k q : ℝ → ℂ} {α β : ℝ}
+    (hk : IntervalIntegrable k volume α β) (hq : ContinuousOn q (Set.uIcc α β)) :
+    Differentiable ℂ (fun s : ℂ => ∫ y in α..β, k y * Complex.exp (-(s * q y))) := fun s₀ =>
+  (hasDerivAt_integral_mul_exp hk hq s₀).differentiableAt
+
+/-- D19. The dependence of F_s on s is the factor e^(−s p(z)): F_s(z) = F_0(z) e^(−s p(z)). -/
+theorem stairIntegrand_eq_mul_exp (a : ℝ) (g : ℝ → ℂ) (s z : ℂ) :
+    stairIntegrand a g s z =
+      stairIntegrand a g 0 z * Complex.exp (-(s * samplePhase a z)) := by
+  simp only [stairIntegrand, zero_mul, neg_zero, Complex.exp_zero, mul_one]
+
+/-- Along a continuous path γ in Re z > 0 on which ρF_0 is interval integrable,
+s ↦ ∫ ρ(γ(y)) F_s(γ(y)) dy is entire. -/
+private lemma differentiable_integral_cotKernel_stair (a : ℝ) {g : ℝ → ℂ} {γ : ℝ → ℂ}
+    (hγ : Continuous γ) {α β : ℝ} (hre : ∀ y ∈ Set.uIcc α β, 0 < (γ y).re)
+    (hk : IntervalIntegrable (fun y => cotKernel (γ y) * stairIntegrand a g 0 (γ y)) volume α β) :
+    Differentiable ℂ (fun s : ℂ => ∫ y in α..β, cotKernel (γ y) * stairIntegrand a g s (γ y)) := by
+  have hp : ContinuousOn (fun y => samplePhase a (γ y)) (Set.uIcc α β) := by
+    have hc : ContinuousOn (samplePhase a) {z : ℂ | 0 < z.re} := fun z hz =>
+      (hasDerivAt_samplePhase a (mem_slitPlane_of_re_pos hz)).continuousAt.continuousWithinAt
+    exact hc.comp hγ.continuousOn (fun y hy => hre y hy)
+  have h := differentiable_integral_mul_exp hk hp
+  have e : (fun s : ℂ => ∫ y in α..β, cotKernel (γ y) * stairIntegrand a g s (γ y)) =
+      fun s : ℂ => ∫ y in α..β, cotKernel (γ y) * stairIntegrand a g 0 (γ y) *
+        Complex.exp (-(s * samplePhase a (γ y))) := by
+    funext s
+    refine intervalIntegral.integral_congr fun y _ => ?_
+    simp only [stairIntegrand_eq_mul_exp a g s (γ y), mul_assoc]
+  rw [e]
+  exact h
+
+/-- On the line x = n + 1/2, s ↦ ∫ from α to β of ρF_s(n + 1/2 + iy) dy is entire. -/
+private lemma differentiable_stair_vertical (a : ℝ) {g : ℝ → ℂ} {C : ℝ}
+    (hg : AEStronglyMeasurable g) (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (n : ℕ) (α β : ℝ) :
+    Differentiable ℂ (fun s : ℂ => ∫ y in α..β,
+      cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+        stairIntegrand a g s ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)) := by
+  refine differentiable_integral_cotKernel_stair a (g := g)
+    (γ := fun y : ℝ => ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)) (by fun_prop)
+    (fun y _ => ?_)
+    (intervalIntegrable_stair_vertical (differentiableOn_stairIntegrand a hg hC 0).continuousOn
+      n α β)
+  show 0 < ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I).re
+  have hre : ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I).re = (n : ℝ) + 1 / 2 := by
+    simp
+  rw [hre]
+  positivity
+
+/-- On a horizontal line Im z = c ≠ 0, ρF is interval integrable in x over [n − 1/2, n + 1/2]
+for n ≥ 1 and F continuous on Re z > 0. -/
+private lemma intervalIntegrable_stair_horizontal {F : ℂ → ℂ}
+    (hF : ContinuousOn F {z : ℂ | 0 < z.re}) {n : ℕ} (hn : 1 ≤ n) {c : ℝ} (hc : c ≠ 0) :
+    IntervalIntegrable (fun x : ℝ => cotKernel ((x : ℂ) + (c : ℂ) * Complex.I) *
+        F ((x : ℂ) + (c : ℂ) * Complex.I)) volume ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hle : (n : ℝ) - 1 / 2 ≤ (n : ℝ) + 1 / 2 := by linarith
+  have hγ : Continuous fun x : ℝ => (x : ℂ) + (c : ℂ) * Complex.I := by fun_prop
+  have hre : ∀ x : ℝ, ((x : ℂ) + (c : ℂ) * Complex.I).re = x := fun x => by simp
+  have him : ∀ x : ℝ, ((x : ℂ) + (c : ℂ) * Complex.I).im = c := fun x => by simp
+  have hk : IntervalIntegrable (fun x : ℝ => cotKernel ((x : ℂ) + (c : ℂ) * Complex.I)) volume
+      ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) := by
+    refine intervalIntegrable_cotKernel_path (n := (n : ℤ)) hγ (fun x hx => ?_) (fun x _ => ?_)
+      (intervalIntegrable_sign_horizontal c _ _)
+    · show ((x : ℂ) + (c : ℂ) * Complex.I).re ∈
+        Set.uIcc (((n : ℤ) : ℝ) - 1 / 2) (((n : ℤ) : ℝ) + 1 / 2)
+      rw [hre, Int.cast_natCast]
+      exact hx
+    · intro e
+      have e' : ((x : ℂ) + (c : ℂ) * Complex.I).im = ((n : ℤ) : ℂ).im := congrArg Complex.im e
+      rw [him] at e'
+      exact hc (by simpa using e')
+  have hmaps : Set.MapsTo (fun x : ℝ => (x : ℂ) + (c : ℂ) * Complex.I)
+      (Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2)) {z : ℂ | 0 < z.re} := fun x hx => by
+    show 0 < ((x : ℂ) + (c : ℂ) * Complex.I).re
+    rw [hre]
+    rw [Set.uIcc_of_le hle] at hx
+    linarith [hx.1]
+  exact hk.mul_continuousOn (hF.comp hγ.continuousOn hmaps)
+
+/-- D19. For every natural n and real h, the vertical side E(n + 1/2, h)(s) =
+∫ from −h to h of ρF_s(n + 1/2 + iy) dy is an entire function of s. -/
+theorem differentiable_stairEdge (a : ℝ) {g : ℝ → ℂ} {C : ℝ} (hg : AEStronglyMeasurable g)
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (n : ℕ) (h : ℝ) :
+    Differentiable ℂ (fun s : ℂ => stairEdge (stairIntegrand a g s) ((n : ℝ) + 1 / 2) h) :=
+  differentiable_stair_vertical a hg hC n (-h) h
+
+/-- D19. The left edge E(1/2, h)(s) = ∫ from −h to h of ρF_s(1/2 + iy) dy is an entire function
+of s, for every real h (in Lemma 4.1, h = h₁). -/
+theorem differentiable_stairEdge_left (a : ℝ) {g : ℝ → ℂ} {C : ℝ} (hg : AEStronglyMeasurable g)
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (h : ℝ) :
+    Differentiable ℂ (fun s : ℂ => stairEdge (stairIntegrand a g s) (1 / 2) h) := by
+  have e : ((0 : ℕ) : ℝ) + 1 / 2 = 1 / 2 := by norm_num
+  have key := differentiable_stairEdge a hg hC 0 h
+  rwa [e] at key
+
+/-- D19. For n ≥ 1 and h_n ≠ 0, the horizontal edges H_n(s) of the n-th stair cell form an entire
+function of s. -/
+theorem differentiable_stairHorizontal (a : ℝ) {g : ℝ → ℂ} {C : ℝ}
+    (hg : AEStronglyMeasurable g) (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (h : ℕ → ℝ) {n : ℕ}
+    (hn : 1 ≤ n) (hh : h n ≠ 0) :
+    Differentiable ℂ (fun s : ℂ => stairHorizontal h (stairIntegrand a g s) n) := by
+  have hF0 := (differentiableOn_stairIntegrand a hg hC 0).continuousOn
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hle : (n : ℝ) - 1 / 2 ≤ (n : ℝ) + 1 / 2 := by linarith
+  have edge : ∀ c : ℝ, c ≠ 0 → Differentiable ℂ (fun s : ℂ =>
+      ∫ x in ((n : ℝ) - 1 / 2)..((n : ℝ) + 1 / 2),
+        cotKernel ((x : ℂ) + (c : ℂ) * Complex.I) *
+          stairIntegrand a g s ((x : ℂ) + (c : ℂ) * Complex.I)) := by
+    intro c hc
+    refine differentiable_integral_cotKernel_stair a (g := g)
+      (γ := fun x : ℝ => (x : ℂ) + (c : ℂ) * Complex.I) (by fun_prop) (fun x hx => ?_)
+      (intervalIntegrable_stair_horizontal hF0 hn hc)
+    show 0 < ((x : ℂ) + (c : ℂ) * Complex.I).re
+    have hre : ((x : ℂ) + (c : ℂ) * Complex.I).re = x := by simp
+    rw [hre]
+    rw [Set.uIcc_of_le hle] at hx
+    linarith [hx.1]
+  exact (edge (-h n) (neg_ne_zero.2 hh)).fun_sub (edge (h n) hh)
+
+/-- D19. For n ≥ 1 and h_n ≠ 0, the residual R_n(s) of the n-th stair cell (its horizontal edges
+minus i times the two vertical pieces at n + 1/2) is an entire function of s. -/
+theorem differentiable_stairResidual (a : ℝ) {g : ℝ → ℂ} {C : ℝ}
+    (hg : AEStronglyMeasurable g) (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (h : ℕ → ℝ) {n : ℕ}
+    (hn : 1 ≤ n) (hh : h n ≠ 0) :
+    Differentiable ℂ (fun s : ℂ => stairResidual h (stairIntegrand a g s) n) :=
+  (differentiable_stairHorizontal a hg hC h hn hh).fun_sub
+    (((differentiable_stair_vertical a hg hC n (h n) (h (n + 1))).fun_add
+      (differentiable_stair_vertical a hg hC n (-h (n + 1)) (-h n))).const_mul Complex.I)
+
+/-- D19. For all real α and β, s ↦ ∫ from α to β of A(u) e^(−su) du is entire, where A is the
+Gaussian convolution of g (D7). With α = 0 and β = a (1/2)^(2/3) = p(1/2) this is the integral
+over [0, p(1/2)] in Lemma 4.1. -/
+theorem differentiable_integral_gaussConv_mul_exp {g : ℝ → ℂ} {C : ℝ}
+    (hg : AEStronglyMeasurable g) (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (α β : ℝ) :
+    Differentiable ℂ (fun s : ℂ => ∫ u in α..β, gaussConv g u * Complex.exp (-(s * u))) := by
+  have hA : Continuous fun u : ℝ => gaussConv g (u : ℂ) :=
+    (differentiable_gaussConv hg hC).continuous.comp Complex.continuous_ofReal
+  exact differentiable_integral_mul_exp (k := fun u : ℝ => gaussConv g (u : ℂ))
+    (q := fun u : ℝ => (u : ℂ)) (hA.intervalIntegrable α β)
+    Complex.continuous_ofReal.continuousOn
+
+/-- ‖b − t − i(v + w)‖ ≤ 4M when each of b, t, v, w has norm at most M. -/
+private lemma norm_residual_le {b t v w : ℂ} {M : ℝ} (hb : ‖b‖ ≤ M) (ht : ‖t‖ ≤ M)
+    (hv : ‖v‖ ≤ M) (hw : ‖w‖ ≤ M) : ‖b - t - Complex.I * (v + w)‖ ≤ 4 * M := by
+  have h1 : ‖b - t‖ ≤ ‖b‖ + ‖t‖ := norm_sub_le _ _
+  have h2 : ‖Complex.I * (v + w)‖ ≤ ‖v‖ + ‖w‖ := by
+    rw [norm_mul, Complex.norm_I, one_mul]
+    exact norm_add_le _ _
+  have h3 := norm_sub_le (b - t) (Complex.I * (v + w))
+  linarith
+
+/-- D19. Summable majorant for the residuals on compact sets: for a > 0 and a compact subset S of
+the half-plane Re s > 1 − 9π²/(2a³) there are M_n ≥ 0 with ∑ M_n < ∞ such that
+‖R_n(s)‖ ≤ M_n for every s ∈ S and n ≥ 1 (heights h_n = c(n − 1/2)^(2/3)). -/
+theorem stairResidual_compact_majorant {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) {S : Set ℂ} (hS : IsCompact S)
+    (hSre : ∀ s ∈ S, 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re) :
+    ∃ M : ℕ → ℝ, (∀ n, 0 ≤ M n) ∧ Summable M ∧ ∀ s ∈ S, ∀ n : ℕ, 1 ≤ n →
+      ‖stairResidual (stairHeight a) (stairIntegrand a g s) n‖ ≤ M n := by
+  obtain ⟨M, hM0, hMs, hM⟩ := stair_edge_compact_majorant ha hC hS hSre
+  refine ⟨fun n => 4 * M n, fun n => mul_nonneg (by norm_num) (hM0 n), hMs.mul_left 4, ?_⟩
+  intro s hs n hn
+  obtain ⟨hH, hV1, hV2⟩ := hM s hs n hn
+  have hpos := stairHeight_pos ha hn
+  have hb := hH (-stairHeight a n) (by rw [abs_neg, abs_of_pos hpos])
+  have ht := hH (stairHeight a n) (abs_of_pos hpos)
+  simp only [stairResidual, stairHorizontal]
+  exact norm_residual_le hb ht hV1 hV2
+
+/-- D19. For a > 0 and Re s > 1 − 9π²/(2a³) the residual series converges absolutely:
+∑_{n ≥ 1} ‖R_n(s)‖ < ∞. -/
+theorem summable_stairResidual {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) {s : ℂ}
+    (hs : 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re) :
+    Summable fun n : ℕ => ‖stairResidual (stairHeight a) (stairIntegrand a g s) (n + 1)‖ := by
+  obtain ⟨M, -, hMs, hM⟩ := stairResidual_compact_majorant ha hC (isCompact_singleton (x := s))
+    (fun t ht => by rw [Set.mem_singleton_iff.1 ht]; exact hs)
+  exact Summable.of_nonneg_of_le (fun n => norm_nonneg _)
+    (fun n => hM s (Set.mem_singleton s) (n + 1) (by omega)) ((summable_nat_add_iff 1).2 hMs)
+
+/-- D19. Locally uniform convergence: for a > 0 and a compact subset S of the half-plane
+Re s > 1 − 9π²/(2a³), the partial sums ∑_{n < N} R_(n+1)(s) converge to ∑_{n ≥ 1} R_n(s)
+uniformly on S. -/
+theorem tendstoUniformlyOn_stairResidual {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) {S : Set ℂ} (hS : IsCompact S)
+    (hSre : ∀ s ∈ S, 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re) :
+    TendstoUniformlyOn
+      (fun (N : ℕ) (s : ℂ) => ∑ n ∈ Finset.range N,
+        stairResidual (stairHeight a) (stairIntegrand a g s) (n + 1))
+      (fun s : ℂ => ∑' n : ℕ, stairResidual (stairHeight a) (stairIntegrand a g s) (n + 1))
+      Filter.atTop S := by
+  obtain ⟨M, -, hMs, hM⟩ := stairResidual_compact_majorant ha hC hS hSre
+  exact tendstoUniformlyOn_tsum_nat
+    (f := fun (n : ℕ) (s : ℂ) => stairResidual (stairHeight a) (stairIntegrand a g s) (n + 1))
+    ((summable_nat_add_iff 1).2 hMs) (fun n s hs => hM s hs (n + 1) (by omega))
+
+/-- D19. The residual series is holomorphic: for a > 0, s ↦ ∑_{n ≥ 1} R_n(s) is complex
+differentiable on the half-plane Re s > 1 − 9π²/(2a³). -/
+theorem differentiableOn_tsum_stairResidual {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hg : AEStronglyMeasurable g) (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) :
+    DifferentiableOn ℂ
+      (fun s : ℂ => ∑' n : ℕ, stairResidual (stairHeight a) (stairIntegrand a g s) (n + 1))
+      {s : ℂ | 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re} := by
+  intro s₀ hs₀
+  have hs₀' : 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s₀.re := hs₀
+  have hr0 : 0 < (s₀.re - (1 - 9 * Real.pi ^ 2 / (2 * a ^ 3))) / 2 := by linarith
+  have hball : ∀ s ∈ Metric.closedBall s₀ ((s₀.re - (1 - 9 * Real.pi ^ 2 / (2 * a ^ 3))) / 2),
+      1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re := by
+    intro s hs
+    rw [Metric.mem_closedBall, dist_eq_norm] at hs
+    have h1 := Complex.abs_re_le_norm (s - s₀)
+    rw [Complex.sub_re] at h1
+    have h2 := (abs_le.1 (h1.trans hs)).1
+    linarith
+  obtain ⟨M, -, hMs, hM⟩ := stairResidual_compact_majorant ha hC (isCompact_closedBall _ _) hball
+  have hD : DifferentiableOn ℂ
+      (fun s : ℂ => ∑' n : ℕ, stairResidual (stairHeight a) (stairIntegrand a g s) (n + 1))
+      (Metric.ball s₀ ((s₀.re - (1 - 9 * Real.pi ^ 2 / (2 * a ^ 3))) / 2)) :=
+    Complex.differentiableOn_tsum_of_summable_norm
+      (F := fun (n : ℕ) (s : ℂ) => stairResidual (stairHeight a) (stairIntegrand a g s) (n + 1))
+      ((summable_nat_add_iff 1).2 hMs)
+      (fun n => (differentiable_stairResidual a hg hC (stairHeight a) (n := n + 1) (by omega)
+        (stairHeight_pos ha (by omega)).ne').differentiableOn)
+      Metric.isOpen_ball
+      (fun n s hs => hM s (Metric.ball_subset_closedBall hs) (n + 1) (by omega))
+  exact (hD.differentiableAt (Metric.ball_mem_nhds s₀ hr0)).differentiableWithinAt
+
 end
 end Farey

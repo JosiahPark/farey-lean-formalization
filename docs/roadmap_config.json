@@ -897,7 +897,19 @@
         "Holomorphic residual",
         "Lemma 4.1, assembly. For a > 0, measurable g with ‖g(v)‖ ≤ C eᵛ and F_s, h_n as in D9: the residuals R_n(s) and the left edge E(1/2, h₁)(s) of D18 for F_s, and ∫ from 0 to p(1/2) of A(u) e^(−su) du, are entire functions of s (s ↦ ρ(z)F_s(z) is entire with derivative −p(z)ρ(z)F_s(z), bounded on each edge uniformly for s in compact sets, so the integrals may be differentiated under the integral sign). By D9 (`stair_edge_compact_majorant`) ∑ R_n(s) converges locally uniformly on Re s > 1 − 9π²/(2a³), and its sum is holomorphic there (`Complex.differentiableOn_tsum_of_summable_norm` on discs whose closures lie in the half-plane).",
         "D9 D14 D18",
-        "Quadrature"
+        "Quadrature",
+        "differentiableOn_tsum_stairResidual",
+        "tendstoUniformlyOn_stairResidual",
+        "summable_stairResidual",
+        "stairResidual_compact_majorant",
+        "differentiable_stairResidual",
+        "differentiable_stairHorizontal",
+        "differentiable_stairEdge_left",
+        "differentiable_stairEdge",
+        "differentiable_integral_gaussConv_mul_exp",
+        "stairIntegrand_eq_mul_exp",
+        "hasDerivAt_integral_mul_exp",
+        "differentiable_integral_mul_exp"
       ],
       [
         "Real-axis identification",
