@@ -846,8 +846,11 @@ theorem karatsuba_step {p k s P : ℕ} [NeZero p] (hp : p.Prime) (hk : k < p) (h
       (fun c : ℕ => residueClass p P (c : ℤ)) (residueClass_pairwiseDisjoint p P)
     rw [Icc_eq_biUnion_residueClass hp.pos P, Finset.card_range] at hb
     refine hb.trans ?_
-    refine (Nat.mul_le_mul_left _ (Finset.sum_le_sum fun c _ =>
-      vinoCount_distinct_le s hp hk hP (c : ℤ))).trans (le_of_eq ?_)
+    have hc : ∀ c ∈ Finset.range p,
+        vinoCount k (distinctTuples p P k) (fun _ : Fin s => residueClass p P ((c : ℕ) : ℤ)) ≤
+          k.factorial * p ^ (k * (k - 1) / 2) * P ^ k * vinogradovJ s k ((P + p - 1) / p) :=
+      fun c _ => vinoCount_distinct_le s hp hk hP ((c : ℕ) : ℤ)
+    refine (Nat.mul_le_mul_left _ (Finset.sum_le_sum hc)).trans (le_of_eq ?_)
     rw [Finset.sum_const, Finset.card_range, smul_eq_mul, ← mul_assoc, ← pow_succ,
       show 2 * s - 1 + 1 = 2 * s by omega]
   have h5 := h3.trans (Nat.mul_le_mul_left ((k + s).choose k ^ 2) h4)
