@@ -415,6 +415,46 @@
       "propext"
     ]
   },
+  "norm_upperIntegrand_le": {
+    "source": "Farey/Exponent.lean#L126",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "smoothV_le_rpow_of_upperBound": {
+    "source": "Farey/Exponent.lean#L209",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "smoothV_le_rpow_of_theta": {
+    "source": "Farey/Exponent.lean#L315",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "smoothV_le_rpow_of_one_le": {
+    "source": "Farey/Exponent.lean#L327",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "smoothV_upper_exponent": {
+    "source": "Farey/Exponent.lean#L334",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "smoothV_majorant": {
     "source": "Farey/Gaussian.lean#L24",
     "axioms": [

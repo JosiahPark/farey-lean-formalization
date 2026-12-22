@@ -1,8 +1,8 @@
 # Lean verification report
 
-**421 public theorems audited** across 29 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**426 public theorems audited** across 30 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**79 of 99 work items verified** · 2 partly proved · 5 ready · 13 waiting · [Checklist](../ROADMAP.md)
+**80 of 99 work items verified** · 2 partly proved · 4 ready · 13 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 9 partial · 2 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -17,6 +17,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
+| [Exponent.lean](../Farey/Exponent.lean) | 5 |
 | [Gaussian.lean](../Farey/Gaussian.lean) | 66 |
 | [Karatsuba.lean](../Farey/Karatsuba.lean) | 13 |
 | [Landau.lean](../Farey/Landau.lean) | 6 |
@@ -98,6 +99,11 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.abs_fareyf_le](../Farey/Divisor.lean#L228) | Classical.choice, Quot.sound, propext |
 | [Farey.weight_le_one](../Farey/Divisor.lean#L245) | Classical.choice, Quot.sound, propext |
 | [Farey.inv_zeta_two_le_weight](../Farey/Divisor.lean#L263) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_upperIntegrand_le](../Farey/Exponent.lean#L126) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothV_le_rpow_of_upperBound](../Farey/Exponent.lean#L209) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothV_le_rpow_of_theta](../Farey/Exponent.lean#L315) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothV_le_rpow_of_one_le](../Farey/Exponent.lean#L327) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothV_upper_exponent](../Farey/Exponent.lean#L334) | Classical.choice, Quot.sound, propext |
 | [Farey.smoothV_majorant](../Farey/Gaussian.lean#L24) | Classical.choice, Quot.sound, propext |
 | [Farey.smoothV_hasSum](../Farey/Gaussian.lean#L73) | Classical.choice, Quot.sound, propext |
 | [Farey.integrable_smoothIntegrand](../Farey/Gaussian.lean#L206) | Classical.choice, Quot.sound, propext |
