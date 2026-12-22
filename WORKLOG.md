@@ -3,6 +3,46 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · D16, D9 landed; D17 added; outside repositories checked
+
+- Item: Josiah asked live (about 18:40 UTC) to "go ahead and update and adjust" for a pasted
+  review that suggested importing other Lean repositories and an uncompiled `CellIntegral.lean`,
+  then "go ahead with these suggestions where relevant". D16 was first in checklist order and its
+  proof was already on `claude/farey-d16` (c91e2b2, see the previous entry).
+- Done: `Farey/Quadrature.lean` from c91e2b2, unchanged (main had not touched the file since), with
+  the theorem names in the config. D16: `stairMajorant_le_exp_of_one_lt`, `norm_stair_right_edge_le`,
+  `tendsto_stair_right_edge`. D9: `stair_integrand_majorant`, `stair_integrand_compact_majorant`,
+  `stair_edge_compact_majorant` (and the private `exists_box_of_isCompact`). The right-edge rate is
+  weaker than the paper's (the y-decay is not kept inside the integral); the proof of Lemma 4.1
+  uses only the limit. Nothing in the paper was contradicted.
+- New item D17 (upper exponent, module Exponent, deps C1 C6 C13 E2; ready): for Θ < σ < 1,
+  V*(X) = O_σ(X^σ), by the paper's contour shift with Lemma 4.2. D4 now needs D17 too, and D17 was
+  added to the T43 and C44 rows of tools/results.json.
+- The pasted review, checked against the repositories themselves (shallow clones, not built):
+  * `CellIntegral.lean` imports `Farey.QuadraticAssembly` and uses `scaled_discrepancy_expand` and
+    `discrepancy_eq_of_cell_and_parseval`, none of which exist; what it aims at is already verified
+    (`integral_discrepancy_sq`, `integral_discrepancy_sq_eq_gcdForm`, `parseval_step`, `lemma_2_1`).
+    Not added.
+  * QuantQJ/palomar-powerful-numbers (v4.35.0, Apache-2.0): `Kerr.PowerfulNumbers.mertens_bound_quasi`
+    (ζ ≠ 0 on Re s > σ₀, 1/2 ≤ σ₀ < 1 ⇒ M(x) = O(x^(σ₀+ε)), stated for ∑_{n ≤ ⌊x⌋} μ(n)) is an
+    alternative route to D17, via F(x) = ∑ M(x/m)/m. Its import closure is 26 modules, 25,725 lines,
+    and uses the module system. Not imported; noted in the D17 text.
+  * QuantQJ/kerr-zeta-lean (v4.35.0): Littlewood's RH ⇒ M(x) = O(x^(1/2+ε)), Perron, the explicit
+    formula for ψ, Hadamard for ξ, Riemann–von Mangoldt. Candidates for F2 later. Its
+    `unconditional/` folder applies a claimed Lean proof of RH and must not be imported. Its README
+    says no `sorry`; the seven textual hits are in comments and docstrings.
+  * finndoolan-m/rh-lindelof (RH ⇒ Lindelöf, pinned to a PrimeNumberTheoremAnd commit) is not needed
+    by any item; EricCoronel/mertens-quadrant-lean4 is on v4.38.0-rc1.
+  * README has a new section "Outside Lean developments" with this table. Importing any of them
+    needs a lakefile change, which scheduled runs may not make; that stays Josiah's decision.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51139576754
+  (D16 and D9 with their theorem names; passed; 421 theorems audited, 79 of 98 items before D17,
+  79 of 99 with it).
+- Next: D10 (telescoped continuation) is first in checklist order. D17 is ready: shift
+  `smoothV_eq_contour` with C13 (`integral_vertical_eq_of_differentiableOn`,
+  `strip_decay_of_gaussian`), writing 1/ζ as `zetaReciprocal`/(s − 1) so that s = 1 is harmless, and
+  bound 1/ζ by `local_reciprocal_theta` with L = 1/(σ − Θ).
+
 ## 2026-12-22 · C36 split into G10–G12; G10 · Adding variables
 
 - Item: scheduled run, 18:09 UTC. Main CI was green (run 51115707939 for 432c151). C36 was first
