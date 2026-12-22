@@ -541,8 +541,8 @@
       ],
       [
         "Vinogradov–Korobov growth bound",
-        "There are A, B > 0 with |ζ(σ + it)| ≤ A |t|^(B·max(0, 1 − σ)^(3/2)) (log |t|)^(2/3) for σ ≥ 1/2 and |t| ≥ 3 (Richert 1967; Ford 2002 gives explicit constants for 1/2 ≤ σ ≤ 1, and σ ≥ 1 follows by convexity). It rests on Vinogradov's mean value theorem and Korobov's exponential-sum estimates (Titchmarsh, Ch. VI), which Mathlib v4.35 does not have.",
-        "",
+        "There are A, B > 0 with |ζ(σ + it)| ≤ A |t|^(B·max(0, 1 − σ)^(3/2)) (log |t|)^(2/3) for σ ≥ 1/2 and |t| ≥ 3 (Richert 1967; Ford 2002 gives explicit constants for 1/2 ≤ σ ≤ 1, and σ ≥ 1 follows by convexity). It rests on Vinogradov's mean value theorem and Korobov's exponential-sum estimates (Titchmarsh, Ch. VI), which Mathlib v4.35 does not have. Split into C34–C37: the Dirichlet polynomial for ζ, the long range |t| < n ≤ 2t² by Kusmin–Landau, Vinogradov's mean value theorem and Korobov's bound for ∑ n^(−it); C29 then sums dyadic blocks by partial summation, with the trivial bound for n ≤ exp((log|t|)^(2/3)), which gives the factor (log|t|)^(2/3).",
+        "C34 C35 C36 C37",
         "ZeroFree"
       ],
       [
@@ -571,6 +571,34 @@
         "Let η > 0, 6η ≤ r < |t|, s₁ = 1 + η + it and |ζ(s)| ≤ e^M |ζ(s₁)| for |s − s₁| ≤ r, and suppose no zero ρ of ζ with |ρ − s₁| ≤ r/2 has Re ρ > 1 − η. Then for 1 − η/2 ≤ σ ≤ 1 + η, ζ(σ + it) ≠ 0, |ζ′/ζ(σ + it)| ≤ K = 4(−ζ′/ζ(1 + η)) + 64M/r and |1/ζ(σ + it)| ≤ |1/ζ(s₁)| exp(3ηK/2). Compare the C27 expansions at σ + it and at s₁: each zero contributes |1/(s − ρ) − 1/(s₁ − ρ)| ≤ 3 Re 1/(s₁ − ρ), and the sum of Re 1/(s₁ − ρ) is at most |ζ′/ζ(s₁)| + 4M/r by C27 at s₁; then integrate ζ′/ζ along the horizontal segment with the logarithm of C26 on the zero-free disc |s − s₁| < 2η.",
         "C26 C27 C30",
         "ZeroFree"
+      ],
+      [
+        "Dirichlet polynomial for ζ",
+        "For s = σ + it with σ > 0, s ≠ 1 and integers N ≥ 1, ζ(s) = ∑_{n≤N} n^(−s) + N^(1−s)/(s − 1) − s∫_N^∞ {x} x^(−s−1) dx, and |∫_N^∞ {x} x^(−s−1) dx| ≤ N^(−σ)/σ. Hence |ζ(s) − ∑_{n≤N} n^(−s)| ≤ 5 when σ ≥ 1/2, |t| ≥ 1 and t² ≤ N ≤ 2t², and such an N exists. Induction on N from the integral representation of C6, with {x} = x − N on (N, N + 1).",
+        "C6",
+        "ZetaGrowth",
+        "norm_integral_fract_Ioi_le",
+        "zeta_eq_partialSum_add",
+        "norm_zeta_sub_partialSum_le",
+        "exists_norm_zeta_sub_partialSum_le"
+      ],
+      [
+        "Long range by Kusmin–Landau",
+        "If the differences f(n + 1) − f(n), a ≤ n < b, are monotone and lie in [k + θ, k + 1 − θ] for an integer k and 0 < θ ≤ 1/2, then |∑_{a≤n≤b} e(f(n))| ≤ 2/θ (Kusmin–Landau: Abel summation with 1/(e(d) − 1) = −1/2 − (i/2)cot(πd)). With f(n) = −(t/2π) log n, θ ≍ |t|/u on (|t|, u] and partial summation, |∑_{|t|<n≤N} n^(−s)| ≤ A for σ ≥ 1/2, |t| ≥ 3 and |t| < N ≤ 2t², A absolute. With C34, |ζ(s) − ∑_{n≤|t|} n^(−s)| ≤ A + 5 (Titchmarsh, Theorem 4.11 with x = |t|).",
+        "C34",
+        "ZetaGrowth"
+      ],
+      [
+        "Vinogradov's mean value theorem",
+        "Let J_{s,k}(P) be the number of solutions of x₁^j + … + x_s^j = y₁^j + … + y_s^j (1 ≤ j ≤ k) in integers 1 ≤ xᵢ, yᵢ ≤ P. In Stechkin's form (as cited in Ford 2002, (1.6)): there is an absolute constant C with J_{rk,k}(P) ≤ exp(C min(r, k) k² log k) P^(2rk − k(k+1)/2 + η) and η = k²(1 − 1/k)^r/2, for integers k ≥ 2, r ≥ 1 and P ≥ 1. The constant must be explicit in k, because C37 takes k of order log|t|/log N. Neither Vinogradov's method nor efficient congruencing is in Mathlib v4.35.",
+        "",
+        "Vinogradov"
+      ],
+      [
+        "Korobov's exponential-sum bound",
+        "There are absolute constants A, c > 0 such that for real |t| ≥ 3, integers 2 ≤ N ≤ |t| and N < R ≤ 2N, |∑_{N<n≤R} n^(−it)| ≤ A N^(1 − c/λ²) with λ = log|t|/log N (Ford 2002, Theorem 2: A = 9.463, c = 1/133.66). Vinogradov's shift n ↦ n + xy, Taylor expansion of (t/2π) log(1 + xy/n) to degree k ≍ λ, Hölder's inequality and C36.",
+        "C36",
+        "Vinogradov"
       ]
     ]
   ],

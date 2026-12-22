@@ -3,6 +3,39 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C29 split; C34 · Dirichlet polynomial for ζ
+
+- Item: C29 (Vinogradov–Korobov growth bound) was first in checklist order (scheduled run,
+  02:09 UTC; the scratch branch's last commit was 45 minutes old and already squashed into
+  main). It needs Vinogradov's mean value theorem and Korobov's exponential-sum estimates, far
+  beyond 250 lines, so it was split by rule (b) into C34 (Dirichlet polynomial for ζ, new module
+  `Farey/ZetaGrowth.lean`), C35 (Kusmin–Landau and the long range |t| < n ≤ 2t², module
+  ZetaGrowth), C36 (Vinogradov's mean value theorem in Stechkin's form, as cited in Ford 2002,
+  (1.6); module Vinogradov) and C37 (Korobov's bound |∑_{N<n≤R} n^(−it)| ≤ A N^(1 − c/λ²),
+  λ = log|t|/log N, Ford 2002, Theorem 2; module Vinogradov). C29's deps are now C34 C35 C36
+  C37; C34–C37 were added after C33 in the T31, T43, T51 and T52 rows of tools/results.json.
+  What remains in C29 itself is the dyadic decomposition with partial summation, using the
+  trivial bound for n ≤ exp((log|t|)^(2/3)).
+- Done: C34 in `Farey/ZetaGrowth.lean` (about 230 lines, of which about 35 are docstrings; it
+  imports only `Farey.Strip`): `zeta_eq_partialSum_add` (ζ(s) = ∑_{n≤N} n^(−s) +
+  N^(1−s)/(s − 1) − s∫_N^∞ {x} x^(−s−1) dx for Re s > 0, s ≠ 1, N ≥ 1, by induction on N from
+  C6), `norm_integral_fract_Ioi_le` (the integral is at most N^(−σ)/σ),
+  `norm_zeta_sub_partialSum_le` (|ζ(s) − ∑_{n≤N} n^(−s)| ≤ 5 for σ ≥ 1/2, |t| ≥ 1,
+  t² ≤ N ≤ 2t²) and `exists_norm_zeta_sub_partialSum_le` (N = ⌈t²⌉). Unconditional; nothing in
+  the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50953406696
+  (failed: the `[[a, b]]` notation needs `open scoped Interval`; `intervalIntegrable_cpow` lives
+  in the `intervalIntegral` namespace; the exponent of `integral_cpow` must be given explicitly
+  when its side condition is a tactic block; `simp` left `1 ≤ 0` open, use `norm_num`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50954051191 (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50954711856 (theorem names
+  in the config; 318 theorems audited, 49 of 70 items).
+- Next: C31 (pole of ζ′/ζ at one) is first in checklist order, then C32, C33, C35 and C36. C36
+  and C37 are large and should be split by rule (b) when reached. For C35, prove the discrete
+  Kusmin–Landau inequality by Abel summation with c_n = 1/(e(d_n) − 1) (|c_n| ≤ 1/(2 sin πθ),
+  and the differences of cot(π d_n) telescope by monotonicity), then the long range with
+  f(n) = −(t/2π) log n.
+
 ## 2026-12-22 · C28 split; C30 · 3–4–1 inequality
 
 - Item: C28 (region from a growth bound) was first in checklist order (scheduled run, 01:09 UTC;
