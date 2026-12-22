@@ -1,8 +1,8 @@
 # Lean verification report
 
-**449 public theorems audited** across 31 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**457 public theorems audited** across 31 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**83 of 103 work items verified** · 2 partly proved · 4 ready · 14 waiting · [Checklist](../ROADMAP.md)
+**84 of 103 work items verified** · 2 partly proved · 4 ready · 13 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 9 partial · 2 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -29,7 +29,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Poles.lean](../Farey/Poles.lean) | 9 |
 | [Positivity.lean](../Farey/Positivity.lean) | 2 |
 | [Quadratic.lean](../Farey/Quadratic.lean) | 11 |
-| [Quadrature.lean](../Farey/Quadrature.lean) | 70 |
+| [Quadrature.lean](../Farey/Quadrature.lean) | 78 |
 | [Reciprocal.lean](../Farey/Reciprocal.lean) | 13 |
 | [Sampling.lean](../Farey/Sampling.lean) | 2 |
 | [Sobolev.lean](../Farey/Sobolev.lean) | 15 |
@@ -378,6 +378,14 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.summable_stairResidual](../Farey/Quadrature.lean#L2752) | Classical.choice, Quot.sound, propext |
 | [Farey.tendstoUniformlyOn_stairResidual](../Farey/Quadrature.lean#L2764) | Classical.choice, Quot.sound, propext |
 | [Farey.differentiableOn_tsum_stairResidual](../Farey/Quadrature.lean#L2779) | Classical.choice, Quot.sound, propext |
+| [Farey.stairIntegrand_ofReal](../Farey/Quadrature.lean#L2871) | Classical.choice, Quot.sound, propext |
+| [Farey.stairIntegrand_natCast](../Farey/Quadrature.lean#L2879) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_stairIntegrand_eq](../Farey/Quadrature.lean#L2888) | Classical.choice, Quot.sound, propext |
+| [Farey.integrableOn_gaussConv_mul_exp](../Farey/Quadrature.lean#L2919) | Classical.choice, Quot.sound, propext |
+| [Farey.summable_norm_stairIntegrand_nat](../Farey/Quadrature.lean#L2941) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_sum_stairIntegrand](../Farey/Quadrature.lean#L2972) | Classical.choice, Quot.sound, propext |
+| [Farey.hasSum_quadrature_stair](../Farey/Quadrature.lean#L3049) | Classical.choice, Quot.sound, propext |
+| [Farey.quadrature_error_eq_stair](../Farey/Quadrature.lean#L3075) | Classical.choice, Quot.sound, propext |
 | [Farey.disc_reciprocal_bound](../Farey/Reciprocal.lean#L154) | Classical.choice, Quot.sound, propext |
 | [Farey.zetaReciprocal_one](../Farey/Reciprocal.lean#L187) | Classical.choice, Quot.sound, propext |
 | [Farey.zetaReciprocal_eq](../Farey/Reciprocal.lean#L190) | Classical.choice, Quot.sound, propext |

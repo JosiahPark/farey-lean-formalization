@@ -2639,6 +2639,70 @@
       "propext"
     ]
   },
+  "stairIntegrand_ofReal": {
+    "source": "Farey/Quadrature.lean#L2871",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "stairIntegrand_natCast": {
+    "source": "Farey/Quadrature.lean#L2879",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_stairIntegrand_eq": {
+    "source": "Farey/Quadrature.lean#L2888",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrableOn_gaussConv_mul_exp": {
+    "source": "Farey/Quadrature.lean#L2919",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "summable_norm_stairIntegrand_nat": {
+    "source": "Farey/Quadrature.lean#L2941",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendsto_sum_stairIntegrand": {
+    "source": "Farey/Quadrature.lean#L2972",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "hasSum_quadrature_stair": {
+    "source": "Farey/Quadrature.lean#L3049",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "quadrature_error_eq_stair": {
+    "source": "Farey/Quadrature.lean#L3075",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "disc_reciprocal_bound": {
     "source": "Farey/Reciprocal.lean#L154",
     "axioms": [
