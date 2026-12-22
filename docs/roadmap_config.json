@@ -795,7 +795,12 @@
         "Cauchy on the cotangent cell",
         "Lemma 4.1, contour step. Let n be an integer, h > 0 and F complex differentiable on the closed rectangle R = [n − 1/2, n + 1/2] × [−h, h]. The boundary integral of π cot(πz)(F(z) − F(n)) over R vanishes: the singularity at n is removable (π cos(πz) times the quotient of the difference quotients of F and of sin(πz) at n), sin(πz) has no other zero in R, and Mathlib's Cauchy theorem for rectangles applies off the point n. The boundary integral of sgn(Im z) F(z) over R equals −2 ∫ from n − 1/2 to n + 1/2 of F, by Cauchy's theorem on the upper and lower halves.",
         "D11",
-        "Quadrature"
+        "Quadrature",
+        "rectBoundary_cot_sub",
+        "rectBoundary_sign_mul",
+        "integral_sign_mul",
+        "intervalIntegrable_sign_mul",
+        "rectBoundary_congr"
       ]
     ]
   ],

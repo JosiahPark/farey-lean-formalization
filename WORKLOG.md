@@ -3,6 +3,41 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · D12 · Cauchy on the cotangent cell
+
+- Item: scheduled run, 12:09 UTC. Main CI was green and the scratch branch's last commit (11:33)
+  was already on main as 64c169d (D11). D12 was first in checklist order.
+- Done: D12 in `Farey/Quadrature.lean` (about 260 added lines, of which about 40 are docstrings;
+  new imports Complex.CauchyIntegral and Calculus.DSlope, both already transitive). Theorems:
+  `rectBoundary_cot_sub` (for n : ℤ, h > 0 and F differentiable on
+  [[n − 1/2, n + 1/2]] ×ℂ [[−h, h]], `rectBoundary` of π cot(πz)(F(z) − F(n)) is 0: the private
+  `cotQuot F n z = π cos(πz) · dslope F n z / dslope sin(π·) n z` equals the integrand off n, is
+  continuous on the cell by `continuousOn_dslope` and differentiable off n by
+  `differentiableAt_dslope_of_ne`, so
+  `Complex.integral_boundary_rect_eq_zero_of_differentiable_on_off_countable` applies with s = {n};
+  sin(πz) ≠ 0 elsewhere on the cell by `Complex.sin_eq_zero_iff` and an integer squeeze),
+  `rectBoundary_sign_mul` (for any a, b, h > 0 and F differentiable on [[a, b]] ×ℂ [[−h, h]],
+  `rectBoundary` of sgn(Im z) F(z) is −2 ∫ from a to b of F, by Cauchy on the two halves and
+  `linear_combination hU - hL`), `integral_sign_mul` (∫ from −h to h of sgn(y) g(y) dy =
+  ∫₀ʰ g − ∫ from −h to 0 of g, via `integral_add_adjacent_intervals`, `Measure.ae_ne` at 0),
+  `intervalIntegrable_sign_mul` (by `IntervalIntegrable.mono_fun`; `Real.sign` is measurable as a
+  nested `ite`) and `rectBoundary_congr` (boundary integrals of functions agreeing on the four
+  sides are equal). Unconditional; nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51056673790
+  (passed on the first attempt),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51057413084 (theorem names
+  in the config; 370 theorems audited, 65 of 85 items).
+- Next: D8 (now ready). Write ρF = π cot(πz)(F − F(n)) + iπ sgn(Im z)(F − F(n)) + F(n) ρ on the
+  cell [n − 1/2, n + 1/2] × [−h, h]. A `rectBoundary_add`/`rectBoundary_const_mul` pair needs
+  IntervalIntegrable of each piece on each of the four sides: the horizontal sides are continuous
+  (Im z = ±h, use `cotKernel_of_im_pos/neg` for ρ and `sin_pi_ne_zero_of_re_mem`-style
+  nonvanishing for cot); on the vertical sides Re z = n ± 1/2, π cot(πz) is continuous
+  (sin ≠ 0 there) and the sgn pieces are handled by `intervalIntegrable_sign_mul`. Then
+  `rectBoundary_cot_sub` gives 0, `rectBoundary_sign_mul` with F − F(n) gives
+  −2(∫F − F(n)) (`intervalIntegral.integral_sub`, `integral_const`, b − a = 1), and
+  `rectBoundary_cotKernel (by ring) hh` gives 0, so ∮ρF = 2πi (F(n) − ∫F). The paper's two kernel
+  bounds are already `norm_cotKernel_le` and `norm_cotKernel_half_le` (D11).
+
 ## 2026-12-22 · D8 split; D11 · Residual cotangent kernel
 
 - Item: scheduled run, 11:09 UTC. Main CI was green; the scratch branch's last commit (10:33) was

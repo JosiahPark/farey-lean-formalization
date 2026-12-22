@@ -5,6 +5,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Calculus.DSlope
 
 /-!
 # D7 · Entire Gaussian convolution (first step of Lemma 4.1)
@@ -35,9 +37,9 @@ Proved here:
 
 Not proved here: Lemma 4.1 itself (item D3), that is, the holomorphic continuation of the
 sampled quadrature error ∑ wₙ A(uₙ) e^(−s uₙ) − ∫₀^∞ A(u) e^(−su) du to
-Re s > 1 − 9π²/(2a³). That needs the cotangent cell identity (D8, split into the kernel D11
-proved below and Cauchy's theorem on the cell D12), the estimates for p(z) = a z^(2/3) on the
-staircase region (D9) and the telescoped continuation (D10).
+Re s > 1 − 9π²/(2a³). That needs the cotangent cell identity (D8, split into the kernel D11 and
+Cauchy's theorem on the cell D12, both proved below, and their assembly), the estimates for
+p(z) = a z^(2/3) on the staircase region (D9) and the telescoped continuation (D10).
 -/
 
 namespace Farey
@@ -276,8 +278,8 @@ Proved here (unconditional):
 * `rectBoundary_cotKernel`: the boundary integral of ρ over [a, a + 1] × [−h, h] vanishes for
   h > 0; the vertical sides cancel by periodicity.
 
-Not proved here: Cauchy's theorem on the cell [n − 1/2, n + 1/2] × [−h, h] for
-π cot(πz)(F(z) − F(n)) and for sgn(Im z) F(z) (item D12), the cell identity
+Not proved in this section: Cauchy's theorem on the cell [n − 1/2, n + 1/2] × [−h, h] for
+π cot(πz)(F(z) − F(n)) and for sgn(Im z) F(z) (item D12, in the next section), the cell identity
 ∮ ρF = 2πi (F(n) − ∫ F) (item D8), the staircase estimates (D9) and the continuation of
 Lemma 4.1 itself (D10, D3).
 -/
@@ -571,6 +573,269 @@ theorem rectBoundary_cotKernel {a b h : ℝ} (hab : b = a + 1) (hh : 0 < h) :
   rw [rectBoundary, hv, integral_cotKernel_lower (by linarith : -h < 0) a,
     integral_cotKernel_upper hh a]
   simp
+
+/-!
+# D12 · Cauchy's theorem on the cotangent cell (Lemma 4.1, contour step)
+
+Source: arXiv:2612.25953v1, Section 4, proof of Lemma 4.1. Around each cell
+[n − 1/2, n + 1/2] × [−h, h] the paper integrates π cot(πz) F(z) and splits off the constants ∓iπ
+on the two half-cells; the residue at n and Cauchy's theorem on the halves give the cell identity.
+This section proves the two Cauchy statements that identity needs, for F complex differentiable
+on the closed cell (in Lean: `DifferentiableOn ℂ F` on `[[n − 1/2, n + 1/2]] ×ℂ [[−h, h]]`).
+
+Proved here (unconditional):
+
+* `rectBoundary_cot_sub`: for an integer n and h > 0, the boundary integral of
+  π cot(πz)(F(z) − F(n)) over the cell vanishes. The singularity at n is removable: the function
+  agrees off n with π cos(πz) · (dslope F n z)/(dslope sin(π·) n z), which is continuous on the
+  closed cell (the denominator is π cos(πn) ≠ 0 at n, and sin(πz) has no other zero there) and
+  complex differentiable off n, so Mathlib's
+  `Complex.integral_boundary_rect_eq_zero_of_differentiable_on_off_countable` applies with the
+  exceptional set {n}. The four sides avoid n, so the two integrands agree on them.
+* `rectBoundary_sign_mul`: for any a, b, h > 0 and F differentiable on [[a, b]] × [[−h, h]], the
+  boundary integral of sgn(Im z) F(z) equals −2 ∫ from a to b of F, by Cauchy's theorem on
+  [[a, b]] × [0, h] and [[a, b]] × [−h, 0].
+* Helpers for the vertical sides, where sgn(Im z) jumps: `intervalIntegrable_sign_mul`
+  (y ↦ sgn(y) g(y) is interval integrable whenever g is) and `integral_sign_mul`
+  (∫ from −h to h of sgn(y) g(y) dy = ∫ from 0 to h of g − ∫ from −h to 0 of g); and
+  `rectBoundary_congr` (boundary integrals of functions that agree on the four sides are equal).
+
+Not proved here: the assembled cell identity 2πi (F(n) − ∫ F) = ∮ ρF with
+ρ(z) = π cot(πz) + iπ sgn(Im z) (item D8, which combines this section with D11 by linearity of
+the boundary integral), the staircase estimates (D9), the telescoped continuation (D10) and
+Lemma 4.1 itself (D3).
+-/
+
+/-- D12. Boundary integrals of functions that agree on the four sides of the rectangle are
+equal. -/
+theorem rectBoundary_congr {f g : ℂ → ℂ} {a b c d : ℝ}
+    (hc : ∀ x : ℝ, f ((x : ℂ) + (c : ℂ) * Complex.I) = g ((x : ℂ) + (c : ℂ) * Complex.I))
+    (hd : ∀ x : ℝ, f ((x : ℂ) + (d : ℂ) * Complex.I) = g ((x : ℂ) + (d : ℂ) * Complex.I))
+    (hb : ∀ y : ℝ, f ((b : ℂ) + (y : ℂ) * Complex.I) = g ((b : ℂ) + (y : ℂ) * Complex.I))
+    (ha : ∀ y : ℝ, f ((a : ℂ) + (y : ℂ) * Complex.I) = g ((a : ℂ) + (y : ℂ) * Complex.I)) :
+    rectBoundary f a b c d = rectBoundary g a b c d := by
+  simp only [rectBoundary, hc, hd, ha, hb]
+
+private lemma measurable_realSign : Measurable Real.sign := by
+  have h : Real.sign = fun r : ℝ => if r < 0 then (-1 : ℝ) else if 0 < r then 1 else 0 := by
+    funext r
+    rw [Real.sign]
+  rw [h]
+  exact Measurable.ite measurableSet_Iio measurable_const
+    (Measurable.ite measurableSet_Ioi measurable_const measurable_const)
+
+private lemma abs_realSign_le_one (y : ℝ) : |Real.sign y| ≤ 1 := by
+  rcases Real.sign_apply_eq y with h | h | h <;> rw [h] <;> norm_num
+
+/-- D12. sgn(y) g(y) is interval integrable whenever g is. -/
+theorem intervalIntegrable_sign_mul {g : ℝ → ℂ} {a b : ℝ}
+    (hg : IntervalIntegrable g volume a b) :
+    IntervalIntegrable (fun y : ℝ => ((Real.sign y : ℝ) : ℂ) * g y) volume a b := by
+  refine hg.mono_fun ((Complex.measurable_ofReal.comp measurable_realSign).aestronglyMeasurable.fun_mul
+    hg.def'.aestronglyMeasurable) (ae_of_all _ fun y => ?_)
+  show ‖((Real.sign y : ℝ) : ℂ) * g y‖ ≤ ‖g y‖
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+  calc |Real.sign y| * ‖g y‖ ≤ 1 * ‖g y‖ :=
+        mul_le_mul_of_nonneg_right (abs_realSign_le_one y) (norm_nonneg _)
+    _ = ‖g y‖ := one_mul _
+
+/-- D12. Splitting a vertical side at the real axis:
+∫ from −h to h of sgn(y) g(y) dy = ∫ from 0 to h of g − ∫ from −h to 0 of g. -/
+theorem integral_sign_mul {g : ℝ → ℂ} {h : ℝ} (hh : 0 < h)
+    (hg : IntervalIntegrable g volume (-h) h) :
+    ∫ y in (-h)..h, ((Real.sign y : ℝ) : ℂ) * g y =
+      (∫ y in (0 : ℝ)..h, g y) - ∫ y in (-h)..0, g y := by
+  have h0 : (0 : ℝ) ∈ Set.uIcc (-h) h := Set.mem_uIcc.2 (Or.inl ⟨by linarith, hh.le⟩)
+  have hi := intervalIntegrable_sign_mul hg
+  rw [← intervalIntegral.integral_add_adjacent_intervals
+    (hi.mono_set (Set.uIcc_subset_uIcc_left h0)) (hi.mono_set (Set.uIcc_subset_uIcc_right h0))]
+  have hpos : ∫ y in (0 : ℝ)..h, ((Real.sign y : ℝ) : ℂ) * g y = ∫ y in (0 : ℝ)..h, g y := by
+    refine intervalIntegral.integral_congr_ae (ae_of_all _ fun y hy => ?_)
+    rw [Set.uIoc_of_le hh.le] at hy
+    simp only [Real.sign_of_pos hy.1, Complex.ofReal_one, one_mul]
+  have hneg : ∫ y in (-h)..0, ((Real.sign y : ℝ) : ℂ) * g y = ∫ y in (-h)..0, -g y := by
+    refine intervalIntegral.integral_congr_ae ?_
+    filter_upwards [Measure.ae_ne volume (0 : ℝ)] with y hy0 hy
+    rw [Set.uIoc_of_le (by linarith)] at hy
+    simp only [Real.sign_of_neg (lt_of_le_of_ne hy.2 hy0), Complex.ofReal_neg, Complex.ofReal_one,
+      neg_one_mul]
+  rw [hpos, hneg, intervalIntegral.integral_neg]
+  ring
+
+/-- D12. The boundary integral of sgn(Im z) F(z) over [[a, b]] × [−h, h] is −2 ∫ from a to b of F,
+for F complex differentiable on the closed rectangle (Cauchy's theorem on the two halves). -/
+theorem rectBoundary_sign_mul {a b h : ℝ} (hh : 0 < h) {F : ℂ → ℂ}
+    (hF : DifferentiableOn ℂ F (Set.uIcc a b ×ℂ Set.uIcc (-h) h)) :
+    rectBoundary (fun z => ((Real.sign z.im : ℝ) : ℂ) * F z) a b (-h) h =
+      -2 * ∫ x in a..b, F x := by
+  have him : ∀ x y : ℝ, ((x : ℂ) + (y : ℂ) * Complex.I).im = y := fun x y => by simp
+  have h0 : (0 : ℝ) ∈ Set.uIcc (-h) h := Set.mem_uIcc.2 (Or.inl ⟨by linarith, hh.le⟩)
+  have hU : (∫ x : ℝ in a..b, F ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)) -
+      (∫ x : ℝ in a..b, F ((x : ℂ) + (h : ℂ) * Complex.I)) +
+      Complex.I • (∫ y : ℝ in (0 : ℝ)..h, F ((b : ℂ) + (y : ℂ) * Complex.I)) -
+      Complex.I • (∫ y : ℝ in (0 : ℝ)..h, F ((a : ℂ) + (y : ℂ) * Complex.I)) = 0 :=
+    Complex.integral_boundary_rect_eq_zero_of_differentiableOn F ⟨a, 0⟩ ⟨b, h⟩
+      (hF.mono fun z hz => Complex.mem_reProdIm.2 ⟨(Complex.mem_reProdIm.1 hz).1,
+        Set.uIcc_subset_uIcc_right h0 (Complex.mem_reProdIm.1 hz).2⟩)
+  have hL : (∫ x : ℝ in a..b, F ((x : ℂ) + ((-h : ℝ) : ℂ) * Complex.I)) -
+      (∫ x : ℝ in a..b, F ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)) +
+      Complex.I • (∫ y : ℝ in (-h)..0, F ((b : ℂ) + (y : ℂ) * Complex.I)) -
+      Complex.I • (∫ y : ℝ in (-h)..0, F ((a : ℂ) + (y : ℂ) * Complex.I)) = 0 :=
+    Complex.integral_boundary_rect_eq_zero_of_differentiableOn F ⟨a, -h⟩ ⟨b, 0⟩
+      (hF.mono fun z hz => Complex.mem_reProdIm.2 ⟨(Complex.mem_reProdIm.1 hz).1,
+        Set.uIcc_subset_uIcc_left h0 (Complex.mem_reProdIm.1 hz).2⟩)
+  have hvert : ∀ x ∈ Set.uIcc a b,
+      IntervalIntegrable (fun y : ℝ => F ((x : ℂ) + (y : ℂ) * Complex.I)) volume (-h) h := by
+    intro x hx
+    have hmaps : Set.MapsTo (fun y : ℝ => (x : ℂ) + (y : ℂ) * Complex.I) (Set.uIcc (-h) h)
+        (Set.uIcc a b ×ℂ Set.uIcc (-h) h) := fun y hy =>
+      Complex.mem_reProdIm.2 ⟨by simpa using hx, by simpa using hy⟩
+    have hc : Continuous (fun y : ℝ => (x : ℂ) + (y : ℂ) * Complex.I) := by fun_prop
+    exact (hF.continuousOn.comp hc.continuousOn hmaps).intervalIntegrable
+  have hsn : ((Real.sign (-h) : ℝ) : ℂ) = -1 := by
+    rw [Real.sign_of_neg (neg_lt_zero.2 hh), Complex.ofReal_neg, Complex.ofReal_one]
+  have hsp : ((Real.sign h : ℝ) : ℂ) = 1 := by rw [Real.sign_of_pos hh, Complex.ofReal_one]
+  have e0 : ∀ x : ℝ, (x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I = x := fun x => by simp
+  simp only [e0, smul_eq_mul] at hU hL
+  simp only [rectBoundary, him, hsn, hsp, neg_one_mul, one_mul, intervalIntegral.integral_neg,
+    smul_eq_mul]
+  rw [integral_sign_mul hh (hvert b Set.right_mem_uIcc),
+    integral_sign_mul hh (hvert a Set.left_mem_uIcc)]
+  linear_combination hU - hL
+
+/-- An interior point of a closed rectangle has the rectangle as a neighbourhood. -/
+private lemma rect_mem_nhds {a b c d : ℝ} {z : ℂ}
+    (hz : z ∈ Set.Ioo (min a b) (max a b) ×ℂ Set.Ioo (min c d) (max c d)) :
+    Set.uIcc a b ×ℂ Set.uIcc c d ∈ nhds z :=
+  Filter.mem_of_superset ((isOpen_Ioo.reProdIm isOpen_Ioo).mem_nhds hz)
+    (Set.inter_subset_inter (Set.preimage_mono Set.Ioo_subset_Icc_self)
+      (Set.preimage_mono Set.Ioo_subset_Icc_self))
+
+private lemma sin_pi_intCast (n : ℤ) : Complex.sin ((Real.pi : ℂ) * n) = 0 := by
+  rw [mul_comm]
+  exact Complex.sin_int_mul_pi n
+
+/-- On the cell, sin(πz) vanishes only at its centre n. -/
+private lemma sin_pi_ne_zero_of_re_mem {n : ℤ} {z : ℂ}
+    (hre : z.re ∈ Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2)) (hz : z ≠ n) :
+    Complex.sin ((Real.pi : ℂ) * z) ≠ 0 := by
+  intro h0
+  obtain ⟨k, hk⟩ := Complex.sin_eq_zero_iff.1 h0
+  have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
+  have hzk : z = k := mul_left_cancel₀ hpi (by rw [hk]; ring)
+  have hab : (n : ℝ) - 1 / 2 ≤ (n : ℝ) + 1 / 2 := by linarith
+  rw [Set.uIcc_of_le hab, Set.mem_Icc, hzk, Complex.intCast_re] at hre
+  have h1 : ((k : ℤ) : ℝ) < ((n + 1 : ℤ) : ℝ) := by push_cast; linarith [hre.2]
+  have h2 : ((n - 1 : ℤ) : ℝ) < ((k : ℤ) : ℝ) := by push_cast; linarith [hre.1]
+  have h3 := Int.cast_lt.mp h1
+  have h4 := Int.cast_lt.mp h2
+  have hkn : k = n := by omega
+  exact hz (by rw [hzk, hkn])
+
+/-- π cos(πz) times the quotient of the difference quotients at c of F and of sin(π·); off an
+integer c this is π cot(πz)(F(z) − F(c)), and it removes the singularity at c. -/
+private def cotQuot (F : ℂ → ℂ) (c : ℂ) (z : ℂ) : ℂ :=
+  (Real.pi : ℂ) * Complex.cos ((Real.pi : ℂ) * z) * dslope F c z /
+    dslope (fun w : ℂ => Complex.sin ((Real.pi : ℂ) * w)) c z
+
+private lemma cotQuot_eq {F : ℂ → ℂ} {n : ℤ} {z : ℂ} (hz : z ≠ n) :
+    cotQuot F n z = (Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * z) * (F z - F n) := by
+  have hzn : z - n ≠ 0 := sub_ne_zero.2 hz
+  have h1 : (z - n) * dslope F (n : ℂ) z = F z - F n := by
+    simpa only [smul_eq_mul] using sub_smul_dslope F (n : ℂ) z
+  have h2 : (z - n) * dslope (fun w : ℂ => Complex.sin ((Real.pi : ℂ) * w)) (n : ℂ) z =
+      Complex.sin ((Real.pi : ℂ) * z) := by
+    have h := sub_smul_dslope (fun w : ℂ => Complex.sin ((Real.pi : ℂ) * w)) (n : ℂ) z
+    simp only [smul_eq_mul] at h
+    rw [h, sin_pi_intCast, sub_zero]
+  rw [cotQuot, Complex.cot_eq_cos_div_sin, ← h1, ← h2]
+  generalize dslope F (n : ℂ) z = D1
+  generalize dslope (fun w : ℂ => Complex.sin ((Real.pi : ℂ) * w)) (n : ℂ) z = D2
+  have e : (Real.pi : ℂ) * (Complex.cos ((Real.pi : ℂ) * z) / ((z - n) * D2)) * ((z - n) * D1) =
+      (z - n) * ((Real.pi : ℂ) * Complex.cos ((Real.pi : ℂ) * z) * D1) / ((z - n) * D2) := by
+    ring
+  rw [e, mul_div_mul_left _ _ hzn]
+
+/-- D12. For an integer n, h > 0 and F complex differentiable on the closed cell
+[n − 1/2, n + 1/2] × [−h, h], the boundary integral of π cot(πz)(F(z) − F(n)) over the cell
+vanishes: the singularity at n is removable. -/
+theorem rectBoundary_cot_sub (n : ℤ) {h : ℝ} (hh : 0 < h) {F : ℂ → ℂ}
+    (hF : DifferentiableOn ℂ F
+      (Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) ×ℂ Set.uIcc (-h) h)) :
+    rectBoundary (fun z => (Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * z) * (F z - F n))
+      ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) (-h) h = 0 := by
+  have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
+  have hab : (n : ℝ) - 1 / 2 ≤ (n : ℝ) + 1 / 2 := by linarith
+  have hhh : -h ≤ h := by linarith
+  have hRn : Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) ×ℂ Set.uIcc (-h) h ∈ nhds (n : ℂ) := by
+    apply rect_mem_nhds
+    rw [Complex.mem_reProdIm, Complex.intCast_re, Complex.intCast_im, min_eq_left hab,
+      max_eq_right hab, min_eq_left hhh, max_eq_right hhh]
+    exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+  have hFn : DifferentiableAt ℂ F n := hF.differentiableAt hRn
+  have hSd : ∀ w : ℂ, HasDerivAt (fun w : ℂ => Complex.sin ((Real.pi : ℂ) * w))
+      (Complex.cos ((Real.pi : ℂ) * w) * (Real.pi : ℂ)) w := fun w => by
+    simpa only [mul_one] using ((hasDerivAt_id' w).const_mul (Real.pi : ℂ)).csin
+  have hcos : Complex.cos ((Real.pi : ℂ) * n) ≠ 0 := by
+    intro h0
+    have h1 := Complex.sin_sq_add_cos_sq ((Real.pi : ℂ) * n)
+    rw [sin_pi_intCast, h0] at h1
+    norm_num at h1
+  have hden : ∀ z ∈ Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) ×ℂ Set.uIcc (-h) h,
+      dslope (fun w : ℂ => Complex.sin ((Real.pi : ℂ) * w)) (n : ℂ) z ≠ 0 := by
+    intro z hz
+    rcases eq_or_ne z (n : ℂ) with rfl | hzn
+    · rw [dslope_same, (hSd _).deriv]
+      exact mul_ne_zero hcos hpi
+    · rw [dslope_of_ne _ hzn, slope_def_field]
+      simp only [sin_pi_intCast, sub_zero]
+      exact div_ne_zero (sin_pi_ne_zero_of_re_mem (Complex.mem_reProdIm.1 hz).1 hzn)
+        (sub_ne_zero.2 hzn)
+  have hcont : ContinuousOn (cotQuot F n)
+      (Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) ×ℂ Set.uIcc (-h) h) := by
+    have h1 : ContinuousOn (dslope F (n : ℂ))
+        (Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) ×ℂ Set.uIcc (-h) h) :=
+      (continuousOn_dslope hRn).2 ⟨hF.continuousOn, hFn⟩
+    have h2 : ContinuousOn (dslope (fun w : ℂ => Complex.sin ((Real.pi : ℂ) * w)) (n : ℂ))
+        (Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) ×ℂ Set.uIcc (-h) h) :=
+      (continuousOn_dslope hRn).2
+        ⟨(by fun_prop : Continuous fun w : ℂ => Complex.sin ((Real.pi : ℂ) * w)).continuousOn,
+          (hSd (n : ℂ)).differentiableAt⟩
+    have h3 : ContinuousOn (fun z : ℂ => (Real.pi : ℂ) * Complex.cos ((Real.pi : ℂ) * z))
+        (Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) ×ℂ Set.uIcc (-h) h) :=
+      (by fun_prop : Continuous fun z : ℂ =>
+        (Real.pi : ℂ) * Complex.cos ((Real.pi : ℂ) * z)).continuousOn
+    exact (h3.fun_mul h1).div₀ h2 hden
+  have hdiff : ∀ x ∈ Set.Ioo (min ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2))
+      (max ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2)) ×ℂ Set.Ioo (min (-h) h) (max (-h) h) \
+        {(n : ℂ)}, DifferentiableAt ℂ (cotQuot F n) x := by
+    intro x hx
+    have hxR := rect_mem_nhds hx.1
+    have hxn : x ≠ (n : ℂ) := fun e => hx.2 (Set.mem_singleton_iff.2 e)
+    have h1 : DifferentiableAt ℂ (dslope F (n : ℂ)) x :=
+      (differentiableAt_dslope_of_ne hxn).2 (hF.differentiableAt hxR)
+    have h2 : DifferentiableAt ℂ (dslope (fun w : ℂ => Complex.sin ((Real.pi : ℂ) * w)) (n : ℂ))
+        x := (differentiableAt_dslope_of_ne hxn).2 (hSd x).differentiableAt
+    have h3 : DifferentiableAt ℂ (fun z : ℂ => (Real.pi : ℂ) * Complex.cos ((Real.pi : ℂ) * z))
+        x := by fun_prop
+    exact (h3.fun_mul h1).fun_div h2 (hden x (mem_of_mem_nhds hxR))
+  have hkey : rectBoundary (cotQuot F n) ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) (-h) h = 0 :=
+    Complex.integral_boundary_rect_eq_zero_of_differentiable_on_off_countable (cotQuot F n)
+      ⟨(n : ℝ) - 1 / 2, -h⟩ ⟨(n : ℝ) + 1 / 2, h⟩ {(n : ℂ)} (Set.countable_singleton _) hcont hdiff
+  have hne_im : ∀ x y : ℝ, y ≠ 0 → (x : ℂ) + (y : ℂ) * Complex.I ≠ n := fun x y hy e =>
+    hy (by simpa using congrArg Complex.im e)
+  have hne_re : ∀ x y : ℝ, x ≠ n → (x : ℂ) + (y : ℂ) * Complex.I ≠ n := fun x y hx e =>
+    hx (by simpa using congrArg Complex.re e)
+  refine Eq.trans ?_ hkey
+  apply rectBoundary_congr
+  · intro x
+    exact (cotQuot_eq (hne_im x (-h) (neg_ne_zero.2 hh.ne'))).symm
+  · intro x
+    exact (cotQuot_eq (hne_im x h hh.ne')).symm
+  · intro y
+    exact (cotQuot_eq (hne_re _ y (by intro e; linarith))).symm
+  · intro y
+    exact (cotQuot_eq (hne_re _ y (by intro e; linarith))).symm
 
 end
 end Farey
