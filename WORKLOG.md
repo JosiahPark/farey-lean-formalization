@@ -3,6 +3,26 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C32 · Zero exclusion at one height
+
+- Item: C32 was first in checklist order. Josiah asked live (03:00 UTC) to "go ahead and
+  update", read as the next roadmap step; the scratch branch held only this session's own
+  commits, already on main. About 115 added lines in `Farey/ZeroFree.lean`, of which about 25
+  are docstrings; it now also imports `Farey.ZetaLogDeriv` (no name clashes arose).
+- Done: `neg_re_logDeriv_zeta_le_of_zero` (C27 applied to ζ on a disc about s₀ with Re s₀ > 1
+  avoiding 1, under |ζ| ≤ e^M |ζ(s₀)|: −Re ζ′/ζ(s₀) ≤ 4M/r, and ≤ 4M/r − Re 1/(s₀ − ρ) for a
+  zero ρ with |s₀ − ρ| ≤ r/2; the zero is found among the zᵢ because g(ρ) ≠ 0, so no
+  multiplicity argument was needed) and `zero_exclusion_at_height`
+  (4/(σ₀ − β) ≤ 3/(σ₀ − 1) + 3A + 20M/r exactly as stated in the item). The growth bound on the
+  two discs is an explicit hypothesis; nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50959411219
+  (passed on the first attempt),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50960029899 (theorem names
+  in the config; 322 theorems audited, 51 of 70 items).
+- Next: C33 (logarithmic derivative near the boundary) is first in checklist order, then C35
+  and C36. For C33, `neg_re_logDeriv_zeta_le_of_zero` already gives the nonnegativity of each
+  Re 1/(s₁ − zᵢ); compare `norm_logDeriv_sub_sum_le` at σ + it with the centre s₁.
+
 ## 2026-12-22 · C31 · Pole of ζ′/ζ at one
 
 - Item: after C34 landed in the same scheduled run, Josiah asked live to "go ahead and prove the

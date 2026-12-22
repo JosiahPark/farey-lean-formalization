@@ -566,7 +566,9 @@
         "Zero exclusion at one height",
         "Let σ₀ > 1, 0 < r < |γ| and −ζ′/ζ(σ₀) ≤ 1/(σ₀ − 1) + A. Suppose |ζ(s)| ≤ e^M |ζ(s₀)| for |s − s₀| ≤ r, both for s₀ = σ₀ + iγ and for s₀ = σ₀ + 2iγ. If ζ(β + iγ) = 0 and σ₀ − β ≤ r/2, then 4/(σ₀ − β) ≤ 3/(σ₀ − 1) + 3A + 20M/r. Apply C27 at both centres: every zero ρ has Re ρ < 1 < σ₀, so each term Re 1/(s₀ − ρ) is nonnegative and β + iγ contributes 1/(σ₀ − β); then use the 3–4–1 inequality of C30.",
         "C27 C30",
-        "ZeroFree"
+        "ZeroFree",
+        "neg_re_logDeriv_zeta_le_of_zero",
+        "zero_exclusion_at_height"
       ],
       [
         "Logarithmic derivative near the boundary",

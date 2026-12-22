@@ -5,6 +5,7 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.Analytic.Order
+import Farey.ZetaLogDeriv
 
 /-!
 # C26 · Logarithmic derivatives in a zero-free disc
@@ -65,9 +66,26 @@ holomorphic on an open set containing it), f(s₀) ≠ 0 and |f(s)| ≤ e^M |f(s
   gives the one-sided forms −Re f′(s)/f(s) ≤ 48M/r − ∑ Re 1/(s − zᵢ) and
   −Re f′(s₀)/f(s₀) ≤ 4M/r − ∑ Re 1/(s₀ − zᵢ).
 
-These are statements about arbitrary holomorphic functions. Nothing here concerns ζ: the
-zero-free region and the bound for 1/ζ (C28) and the Vinogradov–Korobov growth bound (C29) are
-not proved here, so C22 and C18 remain open.
+These are statements about arbitrary holomorphic functions.
+
+## Proved here (C32)
+
+Zero exclusion at one height, the core of Landau's method (Titchmarsh, §3.10). Let σ₀ > 1,
+0 < r < |γ|, and Re(−ζ′/ζ(σ₀)) ≤ 1/(σ₀ − 1) + A (C31 gives such an A for σ₀ ≤ 2).
+
+* `neg_re_logDeriv_zeta_le_of_zero`: at a centre s₀ with Re s₀ > 1 whose closed disc of radius
+  r avoids 1 and on which |ζ| ≤ e^M |ζ(s₀)|, one has −Re ζ′/ζ(s₀) ≤ 4M/r, and
+  −Re ζ′/ζ(s₀) ≤ 4M/r − Re 1/(s₀ − ρ) for every zero ρ of ζ with |s₀ − ρ| ≤ r/2. This applies
+  C27 (`exists_zeros_factor`, `norm_logDeriv_sub_sum_le_center`) to ζ: every zᵢ of the
+  factorization is a zero of ζ, so Re zᵢ < 1 < Re s₀ (`riemannZeta_ne_zero_of_one_le_re`) and
+  each Re 1/(s₀ − zᵢ) is nonnegative; ρ is one of the zᵢ because g(ρ) ≠ 0.
+* `zero_exclusion_at_height`: if moreover the growth bound holds on both discs about
+  σ₀ + iγ and σ₀ + 2iγ, ζ(β + iγ) = 0 and σ₀ − β ≤ r/2, then
+  4/(σ₀ − β) ≤ 3/(σ₀ − 1) + 3A + 20M/r, by the 3–4–1 inequality of C30.
+
+The growth bound on the two discs is an explicit hypothesis; it is what C28 will supply from the
+Vinogradov–Korobov growth bound C29. The zero-free region and the bound for 1/ζ (C28, C33) and
+C29 are not proved here, so C22 and C18 remain open.
 -/
 
 namespace Farey
@@ -642,6 +660,102 @@ theorem landau_zeros_re {f : ℂ → ℂ} {s₀ : ℂ} {r M : ℝ} (hr : 0 < r)
     exact neg_re_le_of_norm_sub_le h0
   · rw [← Complex.re_sum]
     exact neg_re_le_of_norm_sub_le (h1 s hs hfs)
+
+
+/-- C32. Landau's lemma for ζ at one centre. Let `Re s₀ > 1`, `0 < r < |s₀ − 1|` and
+`|ζ(s)| ≤ e^M |ζ(s₀)|` for `|s − s₀| ≤ r`. Then `−Re ζ′/ζ(s₀) ≤ 4M/r`, and
+`−Re ζ′/ζ(s₀) ≤ 4M/r − Re 1/(s₀ − ρ)` for every zero `ρ` of ζ with `|s₀ − ρ| ≤ r/2`. -/
+theorem neg_re_logDeriv_zeta_le_of_zero {s₀ : ℂ} {r M : ℝ} (hs₀ : 1 < s₀.re) (hr : 0 < r)
+    (h1 : r < ‖s₀ - 1‖)
+    (hM : ∀ s ∈ closedBall s₀ r, ‖riemannZeta s‖ ≤ Real.exp M * ‖riemannZeta s₀‖) :
+    -(deriv riemannZeta s₀ / riemannZeta s₀).re ≤ 4 * M / r ∧
+      ∀ ρ ∈ closedBall s₀ (r / 2), riemannZeta ρ = 0 →
+        -(deriv riemannZeta s₀ / riemannZeta s₀).re ≤ 4 * M / r - (1 / (s₀ - ρ)).re := by
+  have hdiff : DifferentiableOn ℂ riemannZeta (closedBall s₀ r) := by
+    intro s hs
+    have hs1 : s ≠ 1 := by
+      rintro rfl
+      rw [mem_closedBall, dist_eq_norm, norm_sub_rev] at hs
+      linarith
+    exact (differentiableAt_riemannZeta hs1).differentiableWithinAt
+  have hz0 : riemannZeta s₀ ≠ 0 := riemannZeta_ne_zero_of_one_lt_re hs₀
+  obtain ⟨n, z, g, hz, hg, hfg, hg0, -⟩ := exists_zeros_factor hr hdiff hz0 hM
+  have hc := neg_re_le_of_norm_sub_le
+    (norm_logDeriv_sub_sum_le_center hr hz hg hfg hg0 hz0 hM)
+  rw [Complex.re_sum] at hc
+  have hsub : closedBall s₀ (r / 2) ⊆ closedBall s₀ r :=
+    closedBall_subset_closedBall (by linarith)
+  have hzre : ∀ i, (z i).re < 1 := by
+    intro i
+    by_contra hge
+    have hp : ∏ j, (z i - z j) = 0 := Finset.prod_eq_zero (Finset.mem_univ i) (sub_self (z i))
+    have hzi : riemannZeta (z i) = 0 := by
+      rw [hfg (z i) (hsub (hz i)), hp, zero_mul]
+    exact riemannZeta_ne_zero_of_one_le_re (not_lt.mp hge) hzi
+  have hterm : ∀ i ∈ (Finset.univ : Finset (Fin n)), 0 ≤ (1 / (s₀ - z i)).re := by
+    intro i _
+    rw [one_div, Complex.inv_re, Complex.sub_re]
+    exact div_nonneg (by linarith [hzre i]) (Complex.normSq_nonneg _)
+  have hsum : 0 ≤ ∑ i, (1 / (s₀ - z i)).re := Finset.sum_nonneg hterm
+  refine ⟨by linarith, fun ρ hρ hζρ => ?_⟩
+  have hprod : ∏ i, (ρ - z i) = 0 := by
+    have h := hfg ρ (hsub hρ)
+    rw [hζρ] at h
+    exact (mul_eq_zero.mp h.symm).resolve_right (hg0 ρ hρ)
+  obtain ⟨i, -, hi⟩ := Finset.prod_eq_zero_iff.mp hprod
+  have hzi : z i = ρ := (sub_eq_zero.mp hi).symm
+  have hle := Finset.single_le_sum hterm (Finset.mem_univ i)
+  rw [hzi] at hle
+  linarith
+
+/-- C32. Zero exclusion at one height (Titchmarsh, §3.10). Let `σ₀ > 1`, `0 < r < |γ|`,
+`Re(−ζ′/ζ(σ₀)) ≤ 1/(σ₀ − 1) + A`, and `|ζ(s)| ≤ e^M |ζ(s₀)|` for `|s − s₀| ≤ r`, both for
+`s₀ = σ₀ + iγ` and for `s₀ = σ₀ + 2iγ`. If `ζ(β + iγ) = 0` and `σ₀ − β ≤ r/2`, then
+`4/(σ₀ − β) ≤ 3/(σ₀ − 1) + 3A + 20M/r`. -/
+theorem zero_exclusion_at_height {σ₀ γ β r M A : ℝ} (hσ₀ : 1 < σ₀) (hr : 0 < r)
+    (hrγ : r < |γ|)
+    (hA : (-deriv riemannZeta (σ₀ : ℂ) / riemannZeta (σ₀ : ℂ)).re ≤ 1 / (σ₀ - 1) + A)
+    (hM1 : ∀ s ∈ closedBall ((σ₀ : ℂ) + γ * I) r,
+      ‖riemannZeta s‖ ≤ Real.exp M * ‖riemannZeta ((σ₀ : ℂ) + γ * I)‖)
+    (hM2 : ∀ s ∈ closedBall ((σ₀ : ℂ) + 2 * γ * I) r,
+      ‖riemannZeta s‖ ≤ Real.exp M * ‖riemannZeta ((σ₀ : ℂ) + 2 * γ * I)‖)
+    (hβ : riemannZeta ((β : ℂ) + γ * I) = 0) (hβr : σ₀ - β ≤ r / 2) :
+    4 / (σ₀ - β) ≤ 3 / (σ₀ - 1) + 3 * A + 20 * M / r := by
+  have hre1 : 1 < ((σ₀ : ℂ) + γ * I).re := by simpa using hσ₀
+  have hre2 : 1 < ((σ₀ : ℂ) + 2 * γ * I).re := by simpa using hσ₀
+  have hd1 : r < ‖(σ₀ : ℂ) + γ * I - 1‖ := by
+    have h := Complex.abs_im_le_norm ((σ₀ : ℂ) + γ * I - 1)
+    have him : ((σ₀ : ℂ) + γ * I - 1).im = γ := by simp
+    rw [him] at h
+    linarith
+  have hd2 : r < ‖(σ₀ : ℂ) + 2 * γ * I - 1‖ := by
+    have h := Complex.abs_im_le_norm ((σ₀ : ℂ) + 2 * γ * I - 1)
+    have him : ((σ₀ : ℂ) + 2 * γ * I - 1).im = 2 * γ := by simp <;> ring
+    rw [him, abs_mul, abs_two] at h
+    linarith [abs_nonneg γ]
+  have hβ1 : β < 1 := by
+    by_contra hge
+    exact riemannZeta_ne_zero_of_one_le_re (by simpa using not_lt.mp hge) hβ
+  have hpos : 0 < σ₀ - β := by linarith
+  have hρ : (β : ℂ) + γ * I ∈ closedBall ((σ₀ : ℂ) + γ * I) (r / 2) := by
+    rw [mem_closedBall, dist_eq_norm,
+      show (β : ℂ) + γ * I - ((σ₀ : ℂ) + γ * I) = ((β - σ₀ : ℝ) : ℂ) by push_cast; ring,
+      Complex.norm_real, Real.norm_eq_abs, abs_sub_comm, abs_of_pos hpos]
+    exact hβr
+  have hval : (1 / ((σ₀ : ℂ) + γ * I - ((β : ℂ) + γ * I))).re = 1 / (σ₀ - β) := by
+    rw [show (σ₀ : ℂ) + γ * I - ((β : ℂ) + γ * I) = ((σ₀ - β : ℝ) : ℂ) by push_cast; ring,
+      ← Complex.ofReal_one, ← Complex.ofReal_div, Complex.ofReal_re]
+  obtain ⟨-, h1⟩ := neg_re_logDeriv_zeta_le_of_zero hre1 hr hd1 hM1
+  have hb1 := h1 _ hρ hβ
+  rw [hval] at hb1
+  obtain ⟨hb2, -⟩ := neg_re_logDeriv_zeta_le_of_zero hre2 hr hd2 hM2
+  have h341 := three_four_one_logDeriv_zeta hσ₀ γ
+  simp only [neg_div, Complex.neg_re] at h341 hA
+  have e1 : 4 * M / r = 4 * (M / r) := by ring
+  rw [e1] at hb1 hb2
+  rw [show 4 / (σ₀ - β) = 4 * (1 / (σ₀ - β)) by ring,
+    show 3 / (σ₀ - 1) = 3 * (1 / (σ₀ - 1)) by ring, show 20 * M / r = 20 * (M / r) by ring]
+  linarith
 
 end
 end Farey
