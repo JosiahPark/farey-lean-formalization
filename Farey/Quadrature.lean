@@ -2012,5 +2012,251 @@ theorem stair_edge_majorant {a C σ₁ σ₂ T : ℝ} (ha : 0 < a) {g : ℝ → 
           stairHeight a (n + 1) - stairHeight a n by ring]
       exact hvfin
 
+/-!
+# D16 · Right edge (Lemma 4.1, estimates)
+
+Source: arXiv:2612.25953v1, Section 4, proof of Lemma 4.1. When the cells 1 ≤ n ≤ N are summed, one
+full vertical side is left over at B = N + 1/2, |y| ≤ h_N = c(N − 1/2)^(2/3). The paper bounds its
+residual integral for σ = Re s > 1 by a constant times
+B^(−1/3) e^(−a(σ−1)B^(2/3)) ∫ e^(−π|y|/2) dy, which tends to 0.
+
+Proved here (unconditional; a > 0 and ‖g(v)‖ ≤ C eᵛ for every real v):
+
+* `stairMajorant_le_exp_of_one_lt`: if σ = Re s > 1, there is K ≥ 0 with
+  `stairMajorant a C s x` ≤ K exp(−(a(σ − 1)/2) x^(2/3)) for every x ≥ 1/2. The D14 term
+  (2ac/3)|τ| x^(1/3) is absorbed by βu ≤ (κ/2)u² + β²/(2κ), κ = a(σ − 1), at the cost of half the
+  exponent.
+* `norm_stair_right_edge_le`: for every complex s and n ≥ 1 the integral of ρF_s over
+  {n + 1/2} × [−h_n, h_n] has norm at most 4π h_n · `stairMajorant a C s (n + 1/2)`: the kernel
+  constant 2π of the half-integer line (D14) times the length 2h_n.
+* `tendsto_stair_right_edge`: for Re s > 1 that integral tends to 0 as n → ∞.
+
+The rate obtained this way, a constant times x^(2/3) exp(−(a(σ − 1)/2) x^(2/3)) at x = n + 1/2, is
+weaker than the paper's, which keeps the decay in y inside the integral. The proof of Lemma 4.1 uses
+only the limit. Nothing in the paper was contradicted.
+
+Not proved here: the telescoped continuation (D10) and Lemma 4.1 itself (D3).
+-/
+
+/-- D16. For σ = Re s > 1 the D14 factor decays: there is K ≥ 0 with
+`stairMajorant a C s x` ≤ K exp(−(a(σ − 1)/2) x^(2/3)) for every x ≥ 1/2. -/
+theorem stairMajorant_le_exp_of_one_lt {a C : ℝ} (ha : 0 < a) (hC : 0 ≤ C) {s : ℂ}
+    (hs : 1 < s.re) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ x : ℝ, 1 / 2 ≤ x →
+      stairMajorant a C s x ≤ K * Real.exp (-(a * (s.re - 1) / 2 * x ^ (2 / 3 : ℝ))) := by
+  have hc := stairConst_pos ha
+  have hκ : 0 < a * (s.re - 1) := mul_pos ha (sub_pos.2 hs)
+  obtain ⟨β, hβ0, hβ⟩ : ∃ β : ℝ, 0 ≤ β ∧ 2 * a * stairConst a / 3 * |s.im| ≤ β :=
+    ⟨2 * a * stairConst a / 3 * |s.im|, by positivity, le_rfl⟩
+  obtain ⟨L, hL⟩ : ∃ L : ℝ, |1 - s.re| * (2 * a * stairConst a ^ 2 / 9) + 1 / 2 ≤ L :=
+    ⟨_, le_rfl⟩
+  refine ⟨4 * a / 3 * C *
+    Real.exp (L + (0 + β + β ^ 2 / (2 * (a * (s.re - 1) - 0)))), by positivity, ?_⟩
+  intro x hx
+  have hx0 : 0 ≤ x := by linarith
+  have hbox := stairMajorant_le_of_bounds (s := s) (γ := a * (1 - s.re)) ha.le hC hx le_rfl hβ hL
+  have hexp := stair_box_exponent_le (γ := 0) (P := a * (s.re - 1)) (t := x) (x := x)
+    le_rfl hβ0 hκ hx0 le_rfl (by linarith)
+  have e1 : a * (1 - s.re) * x ^ (2 / 3 : ℝ) = -(a * (s.re - 1) * x ^ (2 / 3 : ℝ)) := by ring
+  have e2 : (a * (s.re - 1) - 0) / 2 * x ^ (2 / 3 : ℝ) =
+      a * (s.re - 1) / 2 * x ^ (2 / 3 : ℝ) := by ring
+  refine hbox.trans ?_
+  rw [mul_assoc (4 * a / 3 * C), ← Real.exp_add]
+  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)
+  rw [e2, zero_mul, zero_add] at hexp
+  rw [e1]
+  linarith
+
+/-- D16. The right edge left over after n cells: for n ≥ 1 and every complex s, the integral of ρF_s
+over {n + 1/2} × [−h_n, h_n] has norm at most 4π h_n · `stairMajorant a C s (n + 1/2)`. -/
+theorem norm_stair_right_edge_le {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (s : ℂ) {n : ℕ} (hn : 1 ≤ n) :
+    ‖∫ y in (-stairHeight a n)..(stairHeight a n),
+        cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+          stairIntegrand a g s ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+      4 * Real.pi * stairHeight a n * stairMajorant a C s ((n : ℝ) + 1 / 2) := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hx0 : 0 < (n : ℝ) + 1 / 2 := by linarith
+  have hpos : 0 < stairHeight a n := stairHeight_pos ha hn
+  have hle : -stairHeight a n ≤ stairHeight a n := by linarith
+  have hM : 0 ≤ stairMajorant a C s ((n : ℝ) + 1 / 2) :=
+    stairMajorant_nonneg ha.le (nonneg_of_bound hC) s hx0.le
+  refine (intervalIntegral.norm_integral_le_of_norm_le_const
+    (C := 2 * Real.pi * stairMajorant a C s ((n : ℝ) + 1 / 2)) ?_).trans ?_
+  · intro y hy
+    rw [Set.uIoc_of_le hle] at hy
+    have hyn : |y| ≤ stairHeight a n := abs_le.2 ⟨hy.1.le, hy.2⟩
+    have hreg : |y| ≤ stairConst a * ((n : ℝ) + 1 / 2) ^ (2 / 3 : ℝ) :=
+      hyn.trans (stairHeight_le_rpow ha hn (by linarith))
+    refine (norm_cotKernel_mul_stairIntegrand_half_le ha hC s (n := (n : ℤ))
+      (x := (n : ℝ) + 1 / 2) (by simp) hx0 hreg).trans ?_
+    exact mul_le_of_le_one_right (mul_nonneg Real.two_pi_pos.le hM)
+      (Real.exp_le_one_iff.2 (neg_nonpos.2 (mul_nonneg Real.pi_pos.le (abs_nonneg y))))
+  · rw [sub_neg_eq_add, abs_of_pos (add_pos hpos hpos)]
+    exact le_of_eq (by ring)
+
+/-- D16. For Re s > 1 the integral of ρF_s along the full right edge {n + 1/2} × [−h_n, h_n],
+h_n = c(n − 1/2)^(2/3), tends to 0 as n → ∞. -/
+theorem tendsto_stair_right_edge {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) {s : ℂ} (hs : 1 < s.re) :
+    Filter.Tendsto (fun n : ℕ => ∫ y in (-stairHeight a n)..(stairHeight a n),
+        cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+          stairIntegrand a g s ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I))
+      Filter.atTop (nhds 0) := by
+  have hC0 : 0 ≤ C := nonneg_of_bound hC
+  have hc := stairConst_pos ha
+  obtain ⟨K, hK, hbound⟩ := stairMajorant_le_exp_of_one_lt ha hC0 hs
+  have hκ : 0 < a * (s.re - 1) / 2 := half_pos (mul_pos ha (sub_pos.2 hs))
+  have hv : Filter.Tendsto (fun n : ℕ => ((n : ℝ) + 1 / 2) ^ (2 / 3 : ℝ))
+      Filter.atTop Filter.atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 2 / 3)).comp
+      (Filter.tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
+  have h0 : Filter.Tendsto (fun v : ℝ => v * Real.exp (-(a * (s.re - 1) / 2 * v)))
+      Filter.atTop (nhds 0) := by
+    have h := tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 1 (a * (s.re - 1) / 2) hκ
+    simpa only [Real.rpow_one, neg_mul] using h
+  have hlim : Filter.Tendsto (fun n : ℕ => 4 * Real.pi * stairConst a * K *
+      (((n : ℝ) + 1 / 2) ^ (2 / 3 : ℝ) *
+        Real.exp (-(a * (s.re - 1) / 2 * ((n : ℝ) + 1 / 2) ^ (2 / 3 : ℝ)))))
+      Filter.atTop (nhds 0) := by
+    have h := (h0.comp hv).const_mul (4 * Real.pi * stairConst a * K)
+    rw [mul_zero] at h
+    exact h
+  refine squeeze_zero_norm' ?_ hlim
+  filter_upwards [Filter.eventually_ge_atTop 1] with n hn
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hx : 1 / 2 ≤ (n : ℝ) + 1 / 2 := by linarith
+  have hM : 0 ≤ stairMajorant a C s ((n : ℝ) + 1 / 2) :=
+    stairMajorant_nonneg ha.le hC0 s (by linarith)
+  have hh : stairHeight a n ≤ stairConst a * ((n : ℝ) + 1 / 2) ^ (2 / 3 : ℝ) :=
+    stairHeight_le_rpow ha hn (by linarith)
+  refine (norm_stair_right_edge_le ha hC s hn).trans ?_
+  calc 4 * Real.pi * stairHeight a n * stairMajorant a C s ((n : ℝ) + 1 / 2)
+      ≤ 4 * Real.pi * (stairConst a * ((n : ℝ) + 1 / 2) ^ (2 / 3 : ℝ)) *
+          (K * Real.exp (-(a * (s.re - 1) / 2 * ((n : ℝ) + 1 / 2) ^ (2 / 3 : ℝ)))) :=
+        mul_le_mul (mul_le_mul_of_nonneg_left hh (by positivity)) (hbound _ hx) hM
+          (by positivity)
+    _ = 4 * Real.pi * stairConst a * K * (((n : ℝ) + 1 / 2) ^ (2 / 3 : ℝ) *
+          Real.exp (-(a * (s.re - 1) / 2 * ((n : ℝ) + 1 / 2) ^ (2 / 3 : ℝ)))) := by ring
+
+/-!
+# D9 · Staircase estimates on compact sets (Lemma 4.1, estimates)
+
+Source: arXiv:2612.25953v1, Section 4, proof of Lemma 4.1: with c = 9π/(2a²) the leading coefficient
+a(1 − σ) − 9π²/(2a²) is strictly negative on compact subsets of the half-plane
+Re s > 1 − 9π²/(2a³), which gives a summable majorant and locally uniform convergence of the
+residual integrals. The parts are D13 (the phase p(z) = a z^(2/3)), D14 (the pointwise bound for
+ρF_s), D15 (summable majorants for s in boxes) and D16 (the right edge for Re s > 1).
+
+Proved here (unconditional; a > 0 and ‖g(v)‖ ≤ C eᵛ for every real v):
+
+* `stair_integrand_majorant`: the pointwise companion of `stair_edge_majorant`. If
+  σ₁ > 1 − 9π²/(2a³), there are M_n ≥ 0 with ∑ M_n < ∞ such that ‖ρ(z)F_s(z)‖ ≤ M_n for every s with
+  σ₁ ≤ Re s ≤ σ₂ and |Im s| ≤ T, every n ≥ 1 and every z on the horizontal edges
+  [n − 1/2, n + 1/2] × {±h_n} or on the vertical pieces {n + 1/2} × ±[h_n, h_(n+1)].
+* `stair_integrand_compact_majorant` and `stair_edge_compact_majorant`: the same bound for the
+  integrand, and the bound of D15 for the four edge integrals, uniformly for s in a compact subset
+  of Re s > 1 − 9π²/(2a³). A compact subset lies in a box: the continuous function Re s has a lower
+  bound σ₁ > 1 − 9π²/(2a³) on it, and |Re s| and |Im s| are at most a bound for ‖s‖.
+
+For Re s > 1 the full right edge tends to 0 by D16 (`tendsto_stair_right_edge`). Nothing in the
+paper was contradicted or weakened. The paper's contour follows the curves x ± i c x^(2/3); the
+rectangles used here are a staircase inside that region.
+
+Not proved here: the telescoped continuation (D10) and Lemma 4.1 itself (D3).
+-/
+
+/-- D9. Summable majorant for the integrand on boxes. Let σ₁ > 1 − 9π²/(2a³). There are M_n ≥ 0 with
+∑ M_n < ∞ such that for σ₁ ≤ Re s ≤ σ₂, |Im s| ≤ T and n ≥ 1, ‖ρ(z)F_s(z)‖ ≤ M_n at every point z of
+the horizontal edges [n − 1/2, n + 1/2] × {±h_n} and of the vertical pieces
+{n + 1/2} × ±[h_n, h_(n+1)]. -/
+theorem stair_integrand_majorant {a C σ₁ σ₂ T : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (hσ₁ : 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < σ₁) :
+    ∃ M : ℕ → ℝ, (∀ n, 0 ≤ M n) ∧ Summable M ∧
+      ∀ s : ℂ, σ₁ ≤ s.re → s.re ≤ σ₂ → |s.im| ≤ T → ∀ n : ℕ, 1 ≤ n →
+        (∀ x y : ℝ, (n : ℝ) - 1 / 2 ≤ x → x ≤ (n : ℝ) + 1 / 2 → |y| = stairHeight a n →
+          ‖cotKernel ((x : ℂ) + (y : ℂ) * Complex.I) *
+              stairIntegrand a g s ((x : ℂ) + (y : ℂ) * Complex.I)‖ ≤ M n) ∧
+        ∀ y : ℝ, stairHeight a n ≤ |y| → |y| ≤ stairHeight a (n + 1) →
+          ‖cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+              stairIntegrand a g s ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+            M n := by
+  have hC0 : 0 ≤ C := nonneg_of_bound hC
+  obtain ⟨K, μ, hK, hμ, hbound⟩ := stairMajorant_box_le (σ₂ := σ₂) (T := T) ha hC0 hσ₁
+  have hh1 : 0 < stairHeight a 1 := stairHeight_pos ha le_rfl
+  have hq : Real.exp (-(2 * Real.pi * stairHeight a 1)) < 1 :=
+    Real.exp_lt_one_iff.2 (neg_lt_zero.2 (mul_pos Real.two_pi_pos hh1))
+  have hK₁ : 0 ≤ 2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * stairHeight a 1))) :=
+    div_nonneg Real.two_pi_pos.le (sub_pos.2 hq).le
+  have h2π : 0 ≤ 2 * Real.pi := Real.two_pi_pos.le
+  refine ⟨fun n => (2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * stairHeight a 1))) +
+      2 * Real.pi) * (K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ)))),
+    fun n => mul_nonneg (add_nonneg hK₁ h2π) (mul_nonneg hK (Real.exp_pos _).le),
+    ((summable_exp_neg_stair hμ).mul_left K).mul_left _, ?_⟩
+  intro s hs₁ hs₂ hT n hn
+  have hE : 0 ≤ K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ))) :=
+    mul_nonneg hK (Real.exp_pos _).le
+  refine ⟨fun x y hx₁ hx₂ hy => ?_, fun y hy₁ hy₂ => ?_⟩
+  · refine (norm_stair_horizontal_le ha hC s hn hx₁ hy).trans ?_
+    rw [mul_assoc]
+    exact (mul_le_mul_of_nonneg_left (hbound s hs₁ hs₂ hT n hn x hx₁ hx₂) hK₁).trans
+      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right h2π) hE)
+  · refine (norm_stair_vertical_le ha hC s hn hy₁ hy₂).trans ?_
+    rw [mul_assoc]
+    exact (mul_le_mul_of_nonneg_left
+      (hbound s hs₁ hs₂ hT n hn ((n : ℝ) + 1 / 2) (by linarith) le_rfl) h2π).trans
+      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hK₁) hE)
+
+/-- A compact subset of {Re s > θ} lies in a box σ₁ ≤ Re s ≤ R, |Im s| ≤ R with σ₁ > θ. -/
+private lemma exists_box_of_isCompact {S : Set ℂ} (hS : IsCompact S) {θ : ℝ}
+    (hθ : ∀ s ∈ S, θ < s.re) :
+    ∃ σ₁ R : ℝ, θ < σ₁ ∧ ∀ s ∈ S, σ₁ ≤ s.re ∧ s.re ≤ R ∧ |s.im| ≤ R := by
+  obtain ⟨σ₁, hσ₁, hre⟩ := hS.exists_forall_le' Complex.continuous_re.continuousOn hθ
+  obtain ⟨R, hR⟩ := hS.isBounded.exists_norm_le
+  exact ⟨σ₁, R, hσ₁, fun s hs => ⟨hre s hs, (Complex.re_le_norm s).trans (hR s hs),
+    (Complex.abs_im_le_norm s).trans (hR s hs)⟩⟩
+
+/-- D9. Summable majorant for the integrand on compact sets. For a compact subset S of the
+half-plane Re s > 1 − 9π²/(2a³) there are M_n ≥ 0 with ∑ M_n < ∞ such that for s ∈ S and n ≥ 1,
+‖ρ(z)F_s(z)‖ ≤ M_n at every point z of the horizontal edges [n − 1/2, n + 1/2] × {±h_n} and of the
+vertical pieces {n + 1/2} × ±[h_n, h_(n+1)]. -/
+theorem stair_integrand_compact_majorant {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) {S : Set ℂ} (hS : IsCompact S)
+    (hSre : ∀ s ∈ S, 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re) :
+    ∃ M : ℕ → ℝ, (∀ n, 0 ≤ M n) ∧ Summable M ∧ ∀ s ∈ S, ∀ n : ℕ, 1 ≤ n →
+        (∀ x y : ℝ, (n : ℝ) - 1 / 2 ≤ x → x ≤ (n : ℝ) + 1 / 2 → |y| = stairHeight a n →
+          ‖cotKernel ((x : ℂ) + (y : ℂ) * Complex.I) *
+              stairIntegrand a g s ((x : ℂ) + (y : ℂ) * Complex.I)‖ ≤ M n) ∧
+        ∀ y : ℝ, stairHeight a n ≤ |y| → |y| ≤ stairHeight a (n + 1) →
+          ‖cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+              stairIntegrand a g s ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+            M n := by
+  obtain ⟨σ₁, R, hσ₁, hbox⟩ := exists_box_of_isCompact hS hSre
+  obtain ⟨M, hM0, hMs, hM⟩ := stair_integrand_majorant (σ₂ := R) (T := R) ha hC hσ₁
+  exact ⟨M, hM0, hMs, fun s hs => hM s (hbox s hs).1 (hbox s hs).2.1 (hbox s hs).2.2⟩
+
+/-- D9. Summable majorant for the edge integrals on compact sets. For a compact subset S of the
+half-plane Re s > 1 − 9π²/(2a³) there are M_n ≥ 0 with ∑ M_n < ∞ such that for s ∈ S and n ≥ 1 the
+integrals of ρF_s along the horizontal edges [n − 1/2, n + 1/2] × {±h_n} and along the vertical
+pieces {n + 1/2} × [h_n, h_(n+1)] and {n + 1/2} × [−h_(n+1), −h_n] have norm at most M_n. -/
+theorem stair_edge_compact_majorant {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) {S : Set ℂ} (hS : IsCompact S)
+    (hSre : ∀ s ∈ S, 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re) :
+    ∃ M : ℕ → ℝ, (∀ n, 0 ≤ M n) ∧ Summable M ∧ ∀ s ∈ S, ∀ n : ℕ, 1 ≤ n →
+        (∀ y : ℝ, |y| = stairHeight a n →
+          ‖∫ x in ((n : ℝ) - 1 / 2)..((n : ℝ) + 1 / 2),
+              cotKernel ((x : ℂ) + (y : ℂ) * Complex.I) *
+                stairIntegrand a g s ((x : ℂ) + (y : ℂ) * Complex.I)‖ ≤ M n) ∧
+        ‖∫ y in (stairHeight a n)..(stairHeight a (n + 1)),
+            cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+              stairIntegrand a g s ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)‖ ≤ M n ∧
+        ‖∫ y in (-stairHeight a (n + 1))..(-stairHeight a n),
+            cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+              stairIntegrand a g s ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+          M n := by
+  obtain ⟨σ₁, R, hσ₁, hbox⟩ := exists_box_of_isCompact hS hSre
+  obtain ⟨M, hM0, hMs, hM⟩ := stair_edge_majorant (σ₂ := R) (T := R) ha hC hσ₁
+  exact ⟨M, hM0, hMs, fun s hs => hM s (hbox s hs).1 (hbox s hs).2.1 (hbox s hs).2.2⟩
+
 end
 end Farey
