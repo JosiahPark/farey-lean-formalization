@@ -3,6 +3,24 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C31 · Pole of ζ′/ζ at one
+
+- Item: after C34 landed in the same scheduled run, Josiah asked live to "go ahead and prove the
+  next section"; this was read as the next item in checklist order, C31. About 75 added lines
+  in `Farey/ZetaLogDeriv.lean`, which now also imports `Farey.Poles` (for `regularZeta`).
+- Done: `logDeriv_zeta_eq_regularZeta` (ζ′/ζ(s) = R′(s)/R(s) − 1/(s − 1) for s ≠ 1 with
+  ζ(s) ≠ 0, R = regularZeta = (s − 1)ζ(s)) and `neg_logDeriv_zeta_le_inv_sub_one`
+  (∃ A, Re(−ζ′/ζ(σ)) ≤ 1/(σ − 1) + A for 1 < σ ≤ 2, by compactness of [1, 2]; A is not
+  explicit). Unconditional; nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50955614291
+  (failed: dot notation `hasDerivAt_id'.sub_const` is not resolved, use
+  `(hasDerivAt_id s).sub_const 1`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50956218168 (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50956829371 (theorem names
+  in the config; 320 theorems audited, 50 of 70 items).
+- Next: C32 (zero exclusion at one height) is first in checklist order. ZeroFree.lean will have
+  to import Farey.ZetaLogDeriv (see the C30 entry for the plan).
+
 ## 2026-12-22 · C29 split; C34 · Dirichlet polynomial for ζ
 
 - Item: C29 (Vinogradov–Korobov growth bound) was first in checklist order (scheduled run,

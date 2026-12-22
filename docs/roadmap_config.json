@@ -558,7 +558,9 @@
         "Pole of ζ′/ζ at one",
         "There is A with −ζ′/ζ(σ) ≤ 1/(σ − 1) + A for 1 < σ ≤ 2. The function regularZeta(s) = (s − 1)ζ(s) of B4 is entire and nonzero on [1, 2], ζ′/ζ(s) = regularZeta′(s)/regularZeta(s) − 1/(s − 1) for s ≠ 1 near the segment, and the continuous function regularZeta′/regularZeta is bounded on [1, 2].",
         "B4",
-        "ZetaLogDeriv"
+        "ZetaLogDeriv",
+        "logDeriv_zeta_eq_regularZeta",
+        "neg_logDeriv_zeta_le_inv_sub_one"
       ],
       [
         "Zero exclusion at one height",
