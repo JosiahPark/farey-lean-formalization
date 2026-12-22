@@ -604,8 +604,8 @@
       ],
       [
         "Vinogradov's mean value theorem",
-        "Let J_{s,k}(P) be the number of solutions of x₁^j + … + x_s^j = y₁^j + … + y_s^j (1 ≤ j ≤ k) in integers 1 ≤ xᵢ, yᵢ ≤ P. In Stechkin's form (as cited in Ford 2002, (1.6)): there is an absolute constant C with J_{rk,k}(P) ≤ exp(C min(r, k) k² log k) P^(2rk − k(k+1)/2 + η) and η = k²(1 − 1/k)^r/2, for integers k ≥ 2, r ≥ 1 and P ≥ 1. The constant must be explicit in k, because C37 takes k of order log|t|/log N. Neither Vinogradov's method nor efficient congruencing is in Mathlib v4.35.",
-        "",
+        "Let J_{s,k}(P) be the number of solutions of x₁^j + … + x_s^j = y₁^j + … + y_s^j (1 ≤ j ≤ k) in integers 1 ≤ xᵢ, yᵢ ≤ P. In Stechkin's form (as cited in Ford 2002, (1.6)): there is an absolute constant C with J_{rk,k}(P) ≤ exp(C min(r, k) k² log k) P^(2rk − k(k+1)/2 + η) and η = k²(1 − 1/k)^r/2, for integers k ≥ 2, r ≥ 1 and P ≥ 1. The constant must be explicit in k, because C37 takes k of order log|t|/log N. Neither Vinogradov's method nor efficient congruencing is in Mathlib v4.35. Karatsuba's p-adic argument (see Cook, Hughes, Li, Mudgal, Robert and Yung, arXiv:2207.01097, §3): C43 gives the counting function, its trivial bounds and translation invariance. Still to do here: Newton–Girard (J_{k,k}(P) ≤ k! P^k); Linnik's lemma (for a prime p > k, at most k! p^(k(k−1)/2) solutions modulo p^k of ∑ xᵢ^j ≡ H_j (mod p^j), 1 ≤ j ≤ k, with the xᵢ pairwise distinct modulo p); the iteration step J_{s,k}(P) ≤ C(k) p^(2s−2k+k(k−1)/2) P^k J_{s−k,k}(P/p) for a prime p > k with p ≍ P^(1/k); and the iteration from J_{k,k}.",
+        "C43",
         "Vinogradov"
       ],
       [
@@ -648,6 +648,16 @@
         "Under VinogradovKorobovGrowth A B with A > 0 and B ≥ 0 there are T₀, c₀ > 0 and A₀ such that ζ(σ + it) ≠ 0 and |1/ζ(σ + it)| ≤ A₀ λ^(2/3)(log λ)^(1/3) whenever |t| ≥ T₀ and σ ≥ 1 − c₀ λ^(−2/3)(log λ)^(−1/3), with λ = log(|t| + 3). Apply zeta_local_region_of_growth with r = (log λ/λ)^(2/3), M = K log λ for K = B + 4 and η = r/(1600M), so that η/2 = λ^(−2/3)(log λ)^(−1/3)/(3200K) and 2e⁷/η = 3200e⁷K λ^(2/3)(log λ)^(1/3). C40 gives the three families of disc bounds (radius r about 1 + η + it; radius r/2 about 1 + 4η + iγ and 1 + 4η + 2iγ for |γ − t| ≤ r/2) once log λ is large in terms of A, B and the constant of zeta_local_region_of_growth.",
         "C31 C32 C33 C40",
         "ZetaRegion"
+      ],
+      [
+        "Vinogradov systems",
+        "Let J_{s,k}(P) be the number of solutions of x₁^j + … + x_s^j = y₁^j + … + y_s^j (1 ≤ j ≤ k) in integers 1 ≤ xᵢ, yᵢ ≤ P. Then P^s ≤ J_{s,k}(P) ≤ P^(2s), the lower bound from the diagonal xᵢ = yᵢ. The system is translation invariant: in any commutative ring, (xᵢ + c, yᵢ + c) solves it if and only if (xᵢ, yᵢ) does, by the binomial expansion of (x + c)^j.",
+        "",
+        "Vinogradov",
+        "vinogradovJ_le",
+        "pow_le_vinogradovJ",
+        "vinogradov_system_shift",
+        "vinogradov_system_shift_iff"
       ]
     ]
   ],

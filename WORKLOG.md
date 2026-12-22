@@ -3,6 +3,40 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C43 · Vinogradov systems (first step of C36)
+
+- Item: Josiah asked live (04:47 UTC) to "go ahead and update"; C36 (Vinogradov's mean value
+  theorem) was first in checklist order, after the 04:09 run's C40. It needs Karatsuba's p-adic
+  argument, far beyond 250 lines, so it was to be split by rule (b) into C43 (Vinogradov
+  systems), C44 (Newton–Girard and Linnik's lemma) and C45 (Karatsuba's iteration step).
+  ROADMAP LIMIT: tools/build_roadmap.py rejects an item whose id equals a paper-result id in
+  tools/results.json, and the result ids include C44 (Corollary 4.4), C53 (Corollary 5.3) and
+  C74 (Corollary 7.4). So group C cannot grow past C43 without a new group or a change to the
+  result ids, which this task may not make on its own (tools/*.py is off limits, and renaming
+  result ids changes the site's anchors). This run added only C43; C36's deps are now C43, and
+  its statement lists what remains (Newton–Girard, Linnik's lemma, the iteration step, the
+  iteration). C43 was added after C42 in the T31, T43, T51 and T52 rows of tools/results.json.
+- Done: C43 in the new module `Farey/Vinogradov.lean` (about 110 lines, of which about 35 are
+  docstrings): the predicate `vinogradovSystem` (decidable) and the count `vinogradovJ s k P`
+  (tuples as maps `Fin s → Fin P`, xᵢ = value + 1), `vinogradovJ_le` (J ≤ P^(2s)),
+  `pow_le_vinogradovJ` (P^s ≤ J, diagonal) and `vinogradov_system_shift`,
+  `vinogradov_system_shift_iff` (translation invariance in any commutative ring, by `add_pow`).
+  Nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50975560545
+  (failed: the filter's `DecidablePred` was not found before the numerals' default instances
+  were resolved), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50976187330
+  (failed: a `Classical.decPred` instance clashed with the synthesized one in
+  `Finset.card_filter_le`), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50976755676
+  (failed: same as the first), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50977430830
+  (build passed with the named predicate `vinogradovSystem` and its `Decidable` instance; audit
+  failed on the C44 id clash),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50978123557 (C43 only,
+  theorem names in the config; 337 theorems audited, 55 of 76 items).
+- Next: C36 stays first in checklist order but can only be split further once Josiah decides how
+  to number new group C items (for example a new group for the Vinogradov method, or result ids
+  that cannot collide with item ids). Until then the next run should take C39, C41 or C42, which
+  are ready and need no new ids.
+
 ## 2026-12-22 · C28 split; C40 · Disc bounds from the growth hypothesis
 
 - Item: C28 (region from a growth bound) was first in checklist order (scheduled run, 04:09 UTC;
