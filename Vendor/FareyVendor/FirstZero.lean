@@ -2,11 +2,11 @@
 Copyright 2025-2026 James C. Kerr (QuantQJ). Licensed under the Apache License, Version 2.0.
 Vendored into farey-lean-formalization from https://github.com/QuantQJ/kerr-zeta-lean at commit
 eb8068849a949065904ad43adb88532ca9bd9e76: the file unconditional/Kerr/Zeta/FirstZero.lean, written
-there for Lean 4.33.1; here built against Lean and Mathlib v4.35.0. Changes are listed in
-Vendor/README.md.
+there for Lean 4.33.1; here built against Lean and Mathlib v4.35.0. The only change is the import
+of FareyVendor.GammaArg in place of Kerr.Zeta.GammaArg. See Vendor/README.md.
 -/
 import Kerr.Zeta.ClassicalResults
-import Kerr.Zeta.GammaArg
+import FareyVendor.GammaArg
 import Kerr.Zeta.Conjugation
 
 /-! # The lowest zero of `ζ`

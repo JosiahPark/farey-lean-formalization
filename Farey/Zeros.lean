@@ -1,8 +1,8 @@
 import Farey.Exponent
-import Kerr.Zeta.FirstZero
+import FareyVendor.FirstZero
 
 /-!
-# D18 · A nontrivial zero of ζ
+# B13 · A nontrivial zero of ζ
 
 Source: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero
 boundary*, arXiv:2612.25953v1 [math.NT]. The paper writes Θ = sup Re ρ over the nontrivial zeros ρ
@@ -32,12 +32,12 @@ namespace Farey
 
 open Complex
 
-/-- D18. ζ has a zero 1/2 + iγ with 14 ≤ γ < 15 (kerr-zeta-lean, `Kerr.FirstZero.exists_zero`). -/
+/-- B13. ζ has a zero 1/2 + iγ with 14 ≤ γ < 15 (kerr-zeta-lean, `Kerr.FirstZero.exists_zero`). -/
 theorem exists_zeta_zero_critical :
     ∃ γ : ℝ, 14 ≤ γ ∧ γ < 15 ∧ riemannZeta (1 / 2 + γ * I) = 0 :=
   Kerr.FirstZero.exists_zero
 
-/-- D18. 1/2 is the real part of a nontrivial zero. -/
+/-- B13. 1/2 is the real part of a nontrivial zero. -/
 theorem half_mem_zeroRealParts : (1 / 2 : ℝ) ∈ zeroRealParts := by
   obtain ⟨γ, -, -, hz⟩ := exists_zeta_zero_critical
   refine ⟨1 / 2 + γ * I, hz, ?_, ?_, by simp⟩
@@ -49,15 +49,15 @@ theorem half_mem_zeroRealParts : (1 / 2 : ℝ) ∈ zeroRealParts := by
     have hr := congrArg Complex.re h
     norm_num at hr
 
-/-- D18. The set of real parts of the nontrivial zeros is nonempty. -/
+/-- B13. The set of real parts of the nontrivial zeros is nonempty. -/
 theorem zeroRealParts_nonempty : zeroRealParts.Nonempty :=
   ⟨_, half_mem_zeroRealParts⟩
 
-/-- D18. Θ = sup of the real parts of the nontrivial zeros is at least 1/2. -/
+/-- B13. Θ = sup of the real parts of the nontrivial zeros is at least 1/2. -/
 theorem half_le_sSup_zeroRealParts : 1 / 2 ≤ sSup zeroRealParts :=
   (zeroRealParts_lub zeroRealParts_nonempty).1 half_mem_zeroRealParts
 
-/-- D18. Lemma 4.2 at Θ, unconditionally: for L ≥ 1 and Θ + 1/L ≤ Re s ≤ 2,
+/-- B13. Lemma 4.2 at Θ, unconditionally: for L ≥ 1 and Θ + 1/L ≤ Re s ≤ 2,
 |1/ζ(s)| ≤ (|Im s| + 5) exp(16P) (4L)^(9P) with P = log(20(|Im s| + 5)²). -/
 theorem local_reciprocal_theta_unconditional {L : ℝ} {s : ℂ} (hL : 1 ≤ L)
     (hσ : sSup zeroRealParts + 1 / L ≤ s.re) (h2 : s.re ≤ 2) :
@@ -65,7 +65,7 @@ theorem local_reciprocal_theta_unconditional {L : ℝ} {s : ℂ} (hL : 1 ≤ L)
       (4 * L) ^ (9 * reciprocalP s.im) :=
   local_reciprocal_theta zeroRealParts_nonempty hL hσ h2
 
-/-- D18. Theorem 4.3, upper bound for V*, unconditionally: for every σ > Θ there is C ≥ 0 with
+/-- B13. Theorem 4.3, upper bound for V*, unconditionally: for every σ > Θ there is C ≥ 0 with
 |V*(X)| ≤ C X^σ for every X > 0. -/
 theorem smoothV_upper_exponent_unconditional {σ : ℝ} (hσ : sSup zeroRealParts < σ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : ℝ, 0 < X → |smoothV X| ≤ C * X ^ σ :=
