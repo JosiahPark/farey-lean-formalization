@@ -2375,6 +2375,38 @@
       "propext"
     ]
   },
+  "vinogradovJ_le": {
+    "source": "Farey/Vinogradov.lean#L58",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "pow_le_vinogradovJ": {
+    "source": "Farey/Vinogradov.lean#L67",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinogradov_system_shift": {
+    "source": "Farey/Vinogradov.lean#L87",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinogradov_system_shift_iff": {
+    "source": "Farey/Vinogradov.lean#L100",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "norm_le_of_re_le": {
     "source": "Farey/ZeroFree.lean#L119",
     "axioms": [
