@@ -2440,7 +2440,7 @@
     ]
   },
   "vinogradovJ_le": {
-    "source": "Farey/Vinogradov.lean#L79",
+    "source": "Farey/Vinogradov.lean#L98",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2448,7 +2448,7 @@
     ]
   },
   "pow_le_vinogradovJ": {
-    "source": "Farey/Vinogradov.lean#L88",
+    "source": "Farey/Vinogradov.lean#L107",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2456,7 +2456,7 @@
     ]
   },
   "vinogradov_system_shift": {
-    "source": "Farey/Vinogradov.lean#L108",
+    "source": "Farey/Vinogradov.lean#L127",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2464,7 +2464,7 @@
     ]
   },
   "vinogradov_system_shift_iff": {
-    "source": "Farey/Vinogradov.lean#L121",
+    "source": "Farey/Vinogradov.lean#L140",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2472,7 +2472,7 @@
     ]
   },
   "prod_X_sub_C_eq_of_powerSum_eq": {
-    "source": "Farey/Vinogradov.lean#L165",
+    "source": "Farey/Vinogradov.lean#L184",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2480,7 +2480,7 @@
     ]
   },
   "map_univ_eq_of_powerSum_eq": {
-    "source": "Farey/Vinogradov.lean#L180",
+    "source": "Farey/Vinogradov.lean#L199",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2488,7 +2488,7 @@
     ]
   },
   "exists_perm_of_map_univ_eq": {
-    "source": "Farey/Vinogradov.lean#L189",
+    "source": "Farey/Vinogradov.lean#L208",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2496,7 +2496,23 @@
     ]
   },
   "vinogradovJ_self_le": {
-    "source": "Farey/Vinogradov.lean#L222",
+    "source": "Farey/Vinogradov.lean#L241",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_perm_of_powerSum_modEq": {
+    "source": "Farey/Vinogradov.lean#L272",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "linnik_lemma": {
+    "source": "Farey/Vinogradov.lean#L394",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
