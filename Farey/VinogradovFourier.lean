@@ -185,7 +185,9 @@ private lemma stdAddChar_vinoVec {k a m M : ℕ} [NeZero M] (θ : Fin k → ZMod
   have hswap : ∑ j, ∑ i, θ j * (monoVec k (u i) j : ZMod M) =
       ∑ i, ∑ j, θ j * (monoVec k (u i) j : ZMod M) := Finset.sum_comm
   rw [Finset.sum_congr rfl fun j _ => e j, Finset.sum_add_distrib, hswap,
-    AddChar.map_add_eq_mul, stdAddChar_sum]
+    AddChar.map_add_eq_mul]
+  congr 1
+  exact stdAddChar_sum _ _
 
 /-- F_{Z × T₁ × ⋯ × T_m}(θ) = F_Z(θ) ∏ᵢ F_{Tᵢ}(θ). -/
 private lemma vinoExpSum_vinoVec {k a m M : ℕ} [NeZero M] (Z : Finset (Fin a → ℤ))
