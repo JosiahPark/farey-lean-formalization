@@ -1126,7 +1126,8 @@ Lean proves these for every x > 0, which covers the paper's x ≥ 1 and the stai
 The Taylor constant 2a/9 is twice the sharp one; only the O(1) changes. Nothing in the paper was
 contradicted.
 
-Not proved here: the bounds for ρF_s on the stair edges (D14), their summable majorants (D15),
+Not proved here: the bounds for ρF_s on the stair edges (D14, in the next section), their
+summable majorants (D15),
 the right edge (D16), the packaging on compact sets (D9), the telescoped continuation (D10) and
 Lemma 4.1 itself (D3).
 -/
@@ -1339,6 +1340,282 @@ theorem sq_im_samplePhase_le_of_stair {a c : ℝ} (ha : 0 ≤ a) {x y : ℝ} (hx
     _ ≤ 2 * a ^ 2 / 9 * c * |y| :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc (by positivity)) (abs_nonneg y)
     _ = 2 * a ^ 2 * c / 9 * |y| := by ring
+
+/-!
+# D14 · Stair integrand bound (Lemma 4.1, estimates)
+
+Source: arXiv:2612.25953v1, Section 4, proof of Lemma 4.1. The paper sets
+F_s(z) = p′(z) A(p(z)) e^(−s p(z)) with p(z) = a z^(2/3) and A the Gaussian convolution of g,
+integrates π cot(πz) F_s(z) around the region between the curves x ± i c x^(2/3), and bounds the
+residual integrand on a curved edge by a constant times
+x^(−1/3) exp{[a(1 − σ) + 2a²c²/9 − 2πc] x^(2/3) + (2ac/3)|τ| x^(1/3)}, with c = 9π/(2a²).
+
+Notation: `stairConst a` is c = 9π/(2a²). `stairIntegrand a g s z` is F_s(z), with
+A = `gaussConv g`, p = `samplePhase a` and p′ = `samplePhaseDeriv a`. For s = σ + iτ,
+`stairMajorant a C s x` is
+(2a/3) x^(−1/3) C exp((1 − σ) a x^(2/3) + |1 − σ| 2ac²/9 + 1/2 + (2ac/3)|τ| x^(1/3)).
+
+Proved here (unconditional; a > 0, ‖g(v)‖ ≤ C eᵛ for every real v, x > 0 and |y| ≤ c x^(2/3)
+where they occur):
+
+* `stairConst_pos`, `stairConst_eq_pi`: c > 0 and 2a²c/9 = π.
+* `differentiableAt_stairIntegrand`, `differentiableOn_stairIntegrand`: for a.e.-strongly
+  measurable g (and any real a), F_s is complex differentiable at every point of the slit plane,
+  in particular on Re z > 0.
+* `norm_stairIntegrand_le`: ‖F_s(x + iy)‖ ≤ `stairMajorant a C s x` · e^(π|y|). This combines
+  ‖A(w)‖ ≤ C exp(Re w + 1/2 + (Im w)²/2) (D7), |e^(−sw)| = exp(−σ Re w + τ Im w) and the phase
+  estimates of D13: (1 − σ) Re p ≤ (1 − σ) a x^(2/3) + |1 − σ| 2ac²/9, (Im p)²/2 ≤ π|y| and
+  τ Im p ≤ (2ac/3)|τ| x^(1/3).
+* `norm_cotKernel_mul_stairIntegrand_le`: if moreover 0 < h ≤ |y|, then
+  ‖ρ(z) F_s(z)‖ ≤ 2π/(1 − e^(−2πh)) · `stairMajorant a C s x` · e^(−π|y|) at z = x + iy, since
+  |ρ(z)| ≤ 2π/(e^(2π|y|) − 1) ≤ 2π e^(−2π|y|)/(1 − e^(−2πh)) (D11).
+* `norm_cotKernel_mul_stairIntegrand_half_le`: on a half-integer line x = n + 1/2,
+  ‖ρ(z) F_s(z)‖ ≤ 2π · `stairMajorant a C s x` · e^(−π|y|), since
+  |ρ(n + 1/2 + iy)| ≤ 2π/(e^(2π|y|) + 1) ≤ 2π e^(−2π|y|) (D11).
+
+The paper works with x ≥ 1 and the roadmap item with x ≥ 1/2; Lean proves the bounds for every
+x > 0. Nothing in the paper was contradicted.
+
+Not proved here: the summable majorants of the edge integrals for s in boxes (D15), the right
+edge (D16), the passage to compact sets (D9), the telescoped continuation (D10) and Lemma 4.1
+itself (D3).
+-/
+
+/-- The staircase constant c = 9π/(2a²) of the proof of Lemma 4.1. -/
+def stairConst (a : ℝ) : ℝ := 9 * Real.pi / (2 * a ^ 2)
+
+/-- The contour integrand F_s(z) = p′(z) A(p(z)) e^(−s p(z)) of Lemma 4.1, with A the Gaussian
+convolution of g and p(z) = a z^(2/3). -/
+def stairIntegrand (a : ℝ) (g : ℝ → ℂ) (s z : ℂ) : ℂ :=
+  samplePhaseDeriv a z * gaussConv g (samplePhase a z) * Complex.exp (-(s * samplePhase a z))
+
+/-- The x-dependent factor of the D14 bound: for s = σ + iτ and c = `stairConst a`,
+(2a/3) x^(−1/3) C exp((1 − σ) a x^(2/3) + |1 − σ| 2ac²/9 + 1/2 + (2ac/3)|τ| x^(1/3)). -/
+def stairMajorant (a C : ℝ) (s : ℂ) (x : ℝ) : ℝ :=
+  2 * a / 3 * x ^ (-(1 / 3) : ℝ) * C *
+    Real.exp ((1 - s.re) * (a * x ^ (2 / 3 : ℝ)) + |1 - s.re| * (2 * a * stairConst a ^ 2 / 9) +
+      1 / 2 + 2 * a * stairConst a / 3 * |s.im| * x ^ (1 / 3 : ℝ))
+
+/-- D14. The staircase constant is positive. -/
+theorem stairConst_pos {a : ℝ} (ha : 0 < a) : 0 < stairConst a := by
+  rw [stairConst]
+  positivity
+
+/-- D14. With c = 9π/(2a²), the Gaussian factor (Im p)²/2 ≤ (2a²c/9)|y| of D13 is π|y|. -/
+theorem stairConst_eq_pi {a : ℝ} (ha : a ≠ 0) : 2 * a ^ 2 * stairConst a / 9 = Real.pi := by
+  have h : stairConst a * (2 * a ^ 2) = 9 * Real.pi := by
+    rw [stairConst]
+    exact div_mul_cancel₀ _ (mul_ne_zero two_ne_zero (pow_ne_zero 2 ha))
+  linear_combination h / 9
+
+/-- D14. F_s is complex differentiable on the slit plane. -/
+theorem differentiableAt_stairIntegrand (a : ℝ) {g : ℝ → ℂ} {C : ℝ}
+    (hg : AEStronglyMeasurable g) (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (s : ℂ) {z : ℂ}
+    (hz : z ∈ Complex.slitPlane) : DifferentiableAt ℂ (stairIntegrand a g s) z := by
+  have h1 : DifferentiableAt ℂ (samplePhaseDeriv a) z :=
+    (hasDerivAt_samplePhaseDeriv a hz).differentiableAt
+  have h2 : DifferentiableAt ℂ (samplePhase a) z :=
+    (hasDerivAt_samplePhase a hz).differentiableAt
+  have h3 : DifferentiableAt ℂ (fun w => gaussConv g (samplePhase a w)) z :=
+    (differentiable_gaussConv hg hC (samplePhase a z)).comp z h2
+  have h4 : DifferentiableAt ℂ (fun w => Complex.exp (-(s * samplePhase a w))) z :=
+    (h2.const_mul s).fun_neg.cexp
+  have h5 : DifferentiableAt ℂ
+      (fun w => samplePhaseDeriv a w * gaussConv g (samplePhase a w)) z := h1.mul h3
+  have h6 : DifferentiableAt ℂ (fun w => samplePhaseDeriv a w * gaussConv g (samplePhase a w) *
+      Complex.exp (-(s * samplePhase a w))) z := h5.mul h4
+  exact h6
+
+/-- D14. F_s is complex differentiable on the half-plane Re z > 0. -/
+theorem differentiableOn_stairIntegrand (a : ℝ) {g : ℝ → ℂ} {C : ℝ}
+    (hg : AEStronglyMeasurable g) (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (s : ℂ) :
+    DifferentiableOn ℂ (stairIntegrand a g s) {z : ℂ | 0 < z.re} := fun _ hz =>
+  (differentiableAt_stairIntegrand a hg hC s
+    (mem_slitPlane_of_re_pos hz)).differentiableWithinAt
+
+/-- The exponent of the D14 bound, for an arbitrary point w obeying the phase estimates. -/
+private lemma stair_exponent_le {a c x y K : ℝ} (s w : ℂ) (hx : 0 < x) (ha : 0 ≤ a)
+    (hre : |w.re - a * x ^ (2 / 3 : ℝ)| ≤ K)
+    (him : |w.im| ≤ 2 * a / 3 * x ^ (-(1 / 3) : ℝ) * |y|)
+    (hy : |y| ≤ c * x ^ (2 / 3 : ℝ))
+    (hsq : w.im ^ 2 / 2 ≤ 2 * a ^ 2 * c / 9 * |y|) :
+    w.re + 1 / 2 + w.im ^ 2 / 2 + (-(s * w)).re ≤
+      (1 - s.re) * (a * x ^ (2 / 3 : ℝ)) + |1 - s.re| * K + 1 / 2 +
+        2 * a * c / 3 * |s.im| * x ^ (1 / 3 : ℝ) + 2 * a ^ 2 * c / 9 * |y| := by
+  have hA : (1 - s.re) * (w.re - a * x ^ (2 / 3 : ℝ)) ≤ |1 - s.re| * K := by
+    calc (1 - s.re) * (w.re - a * x ^ (2 / 3 : ℝ))
+        ≤ |(1 - s.re) * (w.re - a * x ^ (2 / 3 : ℝ))| := le_abs_self _
+      _ = |1 - s.re| * |w.re - a * x ^ (2 / 3 : ℝ)| := abs_mul _ _
+      _ ≤ |1 - s.re| * K := mul_le_mul_of_nonneg_left hre (abs_nonneg _)
+  have hxx : x ^ (-(1 / 3) : ℝ) * x ^ (2 / 3 : ℝ) = x ^ (1 / 3 : ℝ) := by
+    rw [← Real.rpow_add hx]
+    norm_num
+  have hB : s.im * w.im ≤ 2 * a * c / 3 * |s.im| * x ^ (1 / 3 : ℝ) := by
+    have hy' : 2 * a / 3 * x ^ (-(1 / 3) : ℝ) * |y| ≤
+        2 * a / 3 * x ^ (-(1 / 3) : ℝ) * (c * x ^ (2 / 3 : ℝ)) :=
+      mul_le_mul_of_nonneg_left hy (by positivity)
+    calc s.im * w.im ≤ |s.im * w.im| := le_abs_self _
+      _ = |s.im| * |w.im| := abs_mul _ _
+      _ ≤ |s.im| * (2 * a / 3 * x ^ (-(1 / 3) : ℝ) * (c * x ^ (2 / 3 : ℝ))) :=
+          mul_le_mul_of_nonneg_left (him.trans hy') (abs_nonneg _)
+      _ = 2 * a * c / 3 * |s.im| * (x ^ (-(1 / 3) : ℝ) * x ^ (2 / 3 : ℝ)) := by ring
+      _ = 2 * a * c / 3 * |s.im| * x ^ (1 / 3 : ℝ) := by rw [hxx]
+  have e : w.re + 1 / 2 + w.im ^ 2 / 2 + (-(s * w)).re =
+      (1 - s.re) * (a * x ^ (2 / 3 : ℝ)) + (1 - s.re) * (w.re - a * x ^ (2 / 3 : ℝ)) + 1 / 2 +
+        s.im * w.im + w.im ^ 2 / 2 := by
+    rw [Complex.neg_re, Complex.mul_re]
+    ring
+  rw [e]
+  linarith
+
+/-- The product bound ‖d A(w) e^(−sw)‖ ≤ B C e^E from ‖d‖ ≤ B, D7 and a bound E for the
+exponent Re w + 1/2 + (Im w)²/2 + Re(−sw). -/
+private lemma norm_stairProduct_le {g : ℝ → ℂ} {C B E : ℝ} (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v)
+    {d w s : ℂ} (hd : ‖d‖ ≤ B) (hB : 0 ≤ B)
+    (hE : w.re + 1 / 2 + w.im ^ 2 / 2 + (-(s * w)).re ≤ E) :
+    ‖d * gaussConv g w * Complex.exp (-(s * w))‖ ≤ B * C * Real.exp E := by
+  have hC0 : 0 ≤ C := nonneg_of_bound hC
+  rw [norm_mul, norm_mul, Complex.norm_exp]
+  calc ‖d‖ * ‖gaussConv g w‖ * Real.exp (-(s * w)).re
+      ≤ B * (C * Real.exp (w.re + 1 / 2 + w.im ^ 2 / 2)) * Real.exp (-(s * w)).re :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul hd (norm_gaussConv_le hC w) (norm_nonneg _) hB) (Real.exp_pos _).le
+    _ = B * C * Real.exp (w.re + 1 / 2 + w.im ^ 2 / 2 + (-(s * w)).re) := by
+        rw [Real.exp_add (w.re + 1 / 2 + w.im ^ 2 / 2)]
+        ring
+    _ ≤ B * C * Real.exp E :=
+        mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 hE) (mul_nonneg hB hC0)
+
+/-- The D14 bound for an arbitrary stair constant c: the Gaussian factor is (2a²c/9)|y|. -/
+private lemma norm_stairIntegrand_le_aux {a c C : ℝ} (ha : 0 ≤ a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (s : ℂ) {x y : ℝ} (hx : 0 < x)
+    (hy : |y| ≤ c * x ^ (2 / 3 : ℝ)) :
+    ‖stairIntegrand a g s ((x : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+      2 * a / 3 * x ^ (-(1 / 3) : ℝ) * C *
+        Real.exp ((1 - s.re) * (a * x ^ (2 / 3 : ℝ)) + |1 - s.re| * (2 * a * c ^ 2 / 9) + 1 / 2 +
+          2 * a * c / 3 * |s.im| * x ^ (1 / 3 : ℝ) + 2 * a ^ 2 * c / 9 * |y|) := by
+  have hz : ((x : ℂ) + (y : ℂ) * Complex.I).re = x := by simp
+  have h1 : ‖samplePhaseDeriv a ((x : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+      2 * a / 3 * x ^ (-(1 / 3) : ℝ) := by
+    have h := norm_samplePhaseDeriv_le ha (z := (x : ℂ) + (y : ℂ) * Complex.I)
+      (by rw [hz]; exact hx)
+    rwa [hz] at h
+  rw [stairIntegrand]
+  exact norm_stairProduct_le hC h1 (by positivity)
+    (stair_exponent_le s _ hx ha (abs_re_samplePhase_sub_le_of_stair ha hx hy)
+      (abs_im_samplePhase_le ha hx y) hy (sq_im_samplePhase_le_of_stair ha hx hy))
+
+/-- D14. On the stair region |y| ≤ c x^(2/3), c = 9π/(2a²):
+‖F_s(x + iy)‖ ≤ (2a/3) x^(−1/3) C exp((1 − σ) a x^(2/3) + |1 − σ| 2ac²/9 + 1/2 +
+(2ac/3)|τ| x^(1/3)) · e^(π|y|). -/
+theorem norm_stairIntegrand_le {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (s : ℂ) {x y : ℝ} (hx : 0 < x)
+    (hy : |y| ≤ stairConst a * x ^ (2 / 3 : ℝ)) :
+    ‖stairIntegrand a g s ((x : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+      stairMajorant a C s x * Real.exp (Real.pi * |y|) := by
+  have h := norm_stairIntegrand_le_aux ha.le hC s hx hy
+  rw [stairConst_eq_pi ha.ne', Real.exp_add] at h
+  refine h.trans (le_of_eq ?_)
+  rw [stairMajorant]
+  ring
+
+/-- The residual kernel off the strip |Im z| < h: |ρ(z)| ≤ 2π/(1 − e^(−2πh)) · e^(−2π|Im z|). -/
+private lemma norm_cotKernel_le_exp {z : ℂ} {h : ℝ} (hh : 0 < h) (hz : h ≤ |z.im|) :
+    ‖cotKernel z‖ ≤ 2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * h))) *
+      Real.exp (-(2 * Real.pi * |z.im|)) := by
+  have him : z.im ≠ 0 := abs_pos.1 (hh.trans_le hz)
+  have ht : 0 < 2 * Real.pi * |z.im| := mul_pos Real.two_pi_pos (hh.trans_le hz)
+  have hq : Real.exp (-(2 * Real.pi * h)) < 1 :=
+    Real.exp_lt_one_iff.2 (neg_lt_zero.2 (mul_pos Real.two_pi_pos hh))
+  have hqe : Real.exp (-(2 * Real.pi * |z.im|)) ≤ Real.exp (-(2 * Real.pi * h)) :=
+    Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left hz Real.two_pi_pos.le))
+  have hE : 0 < Real.exp (2 * Real.pi * |z.im|) - 1 := sub_pos.2 (Real.one_lt_exp_iff.2 ht)
+  have hprod : Real.exp (2 * Real.pi * |z.im|) * Real.exp (-(2 * Real.pi * |z.im|)) = 1 := by
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  have hK : 0 ≤ 2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * h))) :=
+    div_nonneg Real.two_pi_pos.le (sub_pos.2 hq).le
+  refine (norm_cotKernel_le him).trans ?_
+  rw [div_le_iff₀ hE]
+  calc 2 * Real.pi
+      = 2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * h))) *
+          (1 - Real.exp (-(2 * Real.pi * h))) :=
+        (div_mul_cancel₀ _ (sub_pos.2 hq).ne').symm
+    _ ≤ 2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * h))) *
+          (1 - Real.exp (-(2 * Real.pi * |z.im|))) :=
+        mul_le_mul_of_nonneg_left (by linarith) hK
+    _ = 2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * h))) * Real.exp (-(2 * Real.pi * |z.im|)) *
+          (Real.exp (2 * Real.pi * |z.im|) - 1) := by
+        linear_combination (-(2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * h))))) * hprod
+
+/-- The residual kernel on a half-integer line: |ρ(n + 1/2 + iy)| ≤ 2π e^(−2π|y|). -/
+private lemma norm_cotKernel_half_le_exp (n : ℤ) (y : ℝ) :
+    ‖cotKernel ((n : ℂ) + 1 / 2 + y * Complex.I)‖ ≤
+      2 * Real.pi * Real.exp (-(2 * Real.pi * |y|)) := by
+  have hprod : Real.exp (2 * Real.pi * |y|) * Real.exp (-(2 * Real.pi * |y|)) = 1 := by
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  refine (norm_cotKernel_half_le n y).trans ?_
+  rw [div_le_iff₀ (by positivity)]
+  have e : 2 * Real.pi * Real.exp (-(2 * Real.pi * |y|)) * (Real.exp (2 * Real.pi * |y|) + 1) =
+      2 * Real.pi + 2 * Real.pi * Real.exp (-(2 * Real.pi * |y|)) := by
+    linear_combination (2 * Real.pi) * hprod
+  rw [e]
+  exact le_add_of_nonneg_right (by positivity)
+
+/-- D14. On the stair region, away from the axis (0 < h ≤ |y|):
+‖ρ(z) F_s(z)‖ ≤ 2π/(1 − e^(−2πh)) · `stairMajorant a C s x` · e^(−π|y|) at z = x + iy. -/
+theorem norm_cotKernel_mul_stairIntegrand_le {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (s : ℂ) {x y h : ℝ} (hx : 0 < x)
+    (hy : |y| ≤ stairConst a * x ^ (2 / 3 : ℝ)) (hh : 0 < h) (hhy : h ≤ |y|) :
+    ‖cotKernel ((x : ℂ) + (y : ℂ) * Complex.I) *
+        stairIntegrand a g s ((x : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+      2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * h))) * stairMajorant a C s x *
+        Real.exp (-(Real.pi * |y|)) := by
+  have hz : ((x : ℂ) + (y : ℂ) * Complex.I).im = y := by simp
+  have hρ : ‖cotKernel ((x : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+      2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * h))) * Real.exp (-(2 * Real.pi * |y|)) := by
+    have h0 := norm_cotKernel_le_exp (z := (x : ℂ) + (y : ℂ) * Complex.I) hh
+      (by rw [hz]; exact hhy)
+    rwa [hz] at h0
+  have hF := norm_stairIntegrand_le ha hC s hx hy
+  rw [norm_mul]
+  calc ‖cotKernel ((x : ℂ) + (y : ℂ) * Complex.I)‖ *
+        ‖stairIntegrand a g s ((x : ℂ) + (y : ℂ) * Complex.I)‖
+      ≤ 2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * h))) * Real.exp (-(2 * Real.pi * |y|)) *
+          (stairMajorant a C s x * Real.exp (Real.pi * |y|)) :=
+        mul_le_mul hρ hF (norm_nonneg _) ((norm_nonneg _).trans hρ)
+    _ = 2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * h))) * stairMajorant a C s x *
+          (Real.exp (-(2 * Real.pi * |y|)) * Real.exp (Real.pi * |y|)) := by ring
+    _ = 2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * h))) * stairMajorant a C s x *
+          Real.exp (-(Real.pi * |y|)) := by
+        rw [← Real.exp_add, show -(2 * Real.pi * |y|) + Real.pi * |y| = -(Real.pi * |y|) by ring]
+
+/-- D14. On a half-integer line x = n + 1/2 of the stair region:
+‖ρ(z) F_s(z)‖ ≤ 2π · `stairMajorant a C s x` · e^(−π|y|) at z = x + iy. -/
+theorem norm_cotKernel_mul_stairIntegrand_half_le {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (s : ℂ) {n : ℤ} {x y : ℝ} (hxn : x = (n : ℝ) + 1 / 2)
+    (hx : 0 < x) (hy : |y| ≤ stairConst a * x ^ (2 / 3 : ℝ)) :
+    ‖cotKernel ((x : ℂ) + (y : ℂ) * Complex.I) *
+        stairIntegrand a g s ((x : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+      2 * Real.pi * stairMajorant a C s x * Real.exp (-(Real.pi * |y|)) := by
+  have hpt : (x : ℂ) + (y : ℂ) * Complex.I = (n : ℂ) + 1 / 2 + (y : ℂ) * Complex.I := by
+    rw [hxn]
+    push_cast
+    try ring
+  have hρ : ‖cotKernel ((x : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+      2 * Real.pi * Real.exp (-(2 * Real.pi * |y|)) := by
+    rw [hpt]
+    exact norm_cotKernel_half_le_exp n y
+  have hF := norm_stairIntegrand_le ha hC s hx hy
+  rw [norm_mul]
+  calc ‖cotKernel ((x : ℂ) + (y : ℂ) * Complex.I)‖ *
+        ‖stairIntegrand a g s ((x : ℂ) + (y : ℂ) * Complex.I)‖
+      ≤ 2 * Real.pi * Real.exp (-(2 * Real.pi * |y|)) *
+          (stairMajorant a C s x * Real.exp (Real.pi * |y|)) :=
+        mul_le_mul hρ hF (norm_nonneg _) (by positivity)
+    _ = 2 * Real.pi * stairMajorant a C s x *
+          (Real.exp (-(2 * Real.pi * |y|)) * Real.exp (Real.pi * |y|)) := by ring
+    _ = 2 * Real.pi * stairMajorant a C s x * Real.exp (-(Real.pi * |y|)) := by
+        rw [← Real.exp_add, show -(2 * Real.pi * |y|) + Real.pi * |y| = -(Real.pi * |y|) by ring]
 
 end
 end Farey

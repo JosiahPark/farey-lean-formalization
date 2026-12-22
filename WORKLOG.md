@@ -3,6 +3,37 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · D14 · Stair integrand bound
+
+- Item: scheduled run, 15:09 UTC. Main CI was green (run 51087840595 for 359252d) and the scratch
+  branch's last commit (14:30) was already on main. D14 was first in checklist order.
+- Done: D14 in `Farey/Quadrature.lean` (about 300 added lines, of which about 45 are docstrings;
+  no new imports). Definitions `stairConst a` (c = 9π/(2a²)), `stairIntegrand a g s z`
+  (F_s(z) = p′(z) A(p(z)) e^(−s p(z)) with A = `gaussConv g`) and `stairMajorant a C s x`
+  ((2a/3) x^(−1/3) C exp((1 − σ) a x^(2/3) + |1 − σ| 2ac²/9 + 1/2 + (2ac/3)|τ| x^(1/3))).
+  Theorems: `stairConst_pos`, `stairConst_eq_pi` (2a²c/9 = π), `differentiableAt_stairIntegrand`
+  (slit plane) and `differentiableOn_stairIntegrand` (Re z > 0), `norm_stairIntegrand_le`
+  (‖F_s(x+iy)‖ ≤ M_s(x) e^(π|y|) for x > 0, |y| ≤ c x^(2/3)),
+  `norm_cotKernel_mul_stairIntegrand_le` (‖ρF_s‖ ≤ 2π/(1 − e^(−2πh)) M_s(x) e^(−π|y|) when
+  0 < h ≤ |y|) and `norm_cotKernel_mul_stairIntegrand_half_le` (‖ρF_s‖ ≤ 2π M_s(x) e^(−π|y|) on
+  x = n + 1/2). Private helpers prove the bound for arbitrary c (Gaussian factor (2a²c/9)|y|).
+  Unconditional, for every x > 0 (the item asked for x ≥ 1/2, the paper uses x ≥ 1). Nothing in
+  the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51094465664
+  (passed on the first attempt; 392 theorems audited),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51095643294 (theorem names
+  in the config; 70 of 93 items).
+- Next: D15 (first in checklist order) and D16 are ready. For D15 the horizontal edge at height
+  ±h_n, h_n = c(n − 1/2)^(2/3), has x ∈ [n − 1/2, n + 1/2], so |y| = h_n ≤ c x^(2/3) and
+  `norm_cotKernel_mul_stairIntegrand_le` applies with h = h₁ = c 2^(−2/3); the vertical pieces at
+  x = n + 1/2 between h_n and h_(n+1) use `norm_cotKernel_mul_stairIntegrand_half_le`. A uniform
+  bound over the box needs M_s(x) ≤ (2a/3) x^(−1/3) C exp((1 − σ₁) a x^(2/3) + K + β x^(1/3)) with
+  K = max(|1 − σ₁|, |1 − σ₂|) 2ac²/9 + 1/2 and β = (2ac/3)T, and e^(−π h_n) =
+  exp(−(9π²/(2a²))(n − 1/2)^(2/3)); summability of exp(−κ n^(2/3) + β n^(1/3)) may be easiest via
+  comparison with n^(−2) (exp(−κ t + β t^(1/2)) ≤ C_k t^(−k)). Integrability along the edges
+  follows from continuity (`differentiableAt_stairIntegrand` and continuity of `cotKernel` off
+  the real axis and on half-integer lines).
+
 ## 2026-12-22 · G3 split into G4–G7; G4 · Orthogonality; G5 · Hölder over residue classes
 
 - Item: Josiah asked live (about 14:25 UTC) to "just go ahead and update". A scheduled run held
