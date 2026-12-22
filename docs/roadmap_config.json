@@ -644,7 +644,8 @@
         "Long range by partial summation",
         "For σ ≥ 1/2, |t| ≥ 3 and integers |t| < N ≤ 2t², |∑_{|t|<n≤N} n^(−σ−it)| ≤ A with A an absolute constant. Apply C38 to f(n) = −(t/2π) log n on (|t|, u]: the differences −(t/2π) log(1 + 1/n) are monotone, of one sign and of size between |t|/(4πu) and 1/(2π), so the partial sums are at most 8πu/|t|; then sum by parts against the decreasing weights n^(−σ).",
         "C38",
-        "ZetaGrowth"
+        "ZetaGrowth",
+        "norm_sum_long_range_le"
       ],
       [
         "Disc bounds from the growth hypothesis",

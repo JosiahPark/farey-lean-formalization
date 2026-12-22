@@ -1,4 +1,7 @@
 import Farey.Strip
+import Mathlib.Algebra.Order.Interval.Finset.SuccPred
+import Mathlib.Analysis.SumIntegralComparisons
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # C34 · A Dirichlet polynomial for ζ
@@ -50,9 +53,26 @@ i (yⱼ e(f(j + 1)) − y₀ e(f(0)) − ∑_{n<j} (yₙ₊₁ − yₙ) e(f(n +
 (cot is decreasing on (0, π)) and |yₙ| ≤ 1/(4θ) because sin(πd) ≥ 2θ (Jordan's inequality), so
 the sum is at most 2 + 1/θ ≤ 2/θ.
 
-These are unconditional. Not proved here: the application to ∑ n^(−it) over |t| < n ≤ 2t² (C39),
-the approximation of ζ by ∑_{n≤|t|} n^(−s) (C35), any cancellation in ∑ n^(−it) for n ≤ |t|
-(C36, C37) and the growth bound C29 itself, so C22 and C18 remain open.
+These are unconditional.
+
+## Proved here (C39)
+
+The long range. Let s = σ + it with σ ≥ 1/2 and |t| ≥ 3.
+
+* `norm_sum_long_range_le`: for every integer N ≤ 2t²,
+  |∑_{⌊|t|⌋ < n ≤ N} n^(−s)| ≤ 16π.
+
+Write a = ⌊|t|⌋ and n = a + 1 + j. The phases f(j) = −(t/2π) log(a + 1 + j) have differences
+−(t/2π) log(1 + 1/n), which are monotone and lie between |t|/(2πu) and 1/(2π) in absolute value
+on a block ending at u, because 1/(n + 1) ≤ log(1 + 1/n) ≤ 1/n and n ≥ |t|. So C38 (with k = −1
+for t > 0, and by conjugation for t < 0) bounds every partial sum ∑_{j≤k} n^(−it) by
+4π(a + 1 + k)/|t|. Summation by parts against the decreasing weights n^(−σ) then gives
+(4π/|t|)(a (a + 1)^(−σ) + ∑ n^(−σ)), and ∑_{a<n≤N} n^(−σ) ≤ ∫_a^N x^(−1/2) dx ≤ 2√N ≤ 3|t|
+(Mathlib's `AntitoneOn.sum_le_integral`).
+
+This is unconditional. Not proved here: the combination with C34 into
+ζ(s) = ∑_{n≤|t|} n^(−s) + O(1) (C35), any cancellation in ∑ n^(−it) for n ≤ |t| (C36, C37) and
+the growth bound C29 itself, so C22 and C18 remain open.
 -/
 
 namespace Farey
@@ -480,6 +500,304 @@ theorem kusmin_landau_antitone {f : ℕ → ℝ} {N : ℕ} {θ : ℝ} (k : ℤ) 
     ring
   simp only [hconj, ← map_sum, Complex.norm_conj] at h
   exact h
+
+
+/-! ## C39 · The long range by partial summation -/
+
+/-- 1/(n + 1) ≤ log(n + 1) − log n ≤ 1/n for n > 0. -/
+private lemma log_succ_sub_bounds {n : ℝ} (hn : 0 < n) :
+    1 / (n + 1) ≤ Real.log (n + 1) - Real.log n ∧ Real.log (n + 1) - Real.log n ≤ 1 / n := by
+  have hn1 : 0 < n + 1 := by linarith
+  have hq : 0 < (n + 1) / n := div_pos hn1 hn
+  rw [← Real.log_div hn1.ne' hn.ne']
+  constructor
+  · have h := Real.one_sub_inv_le_log_of_pos hq
+    have e : 1 - ((n + 1) / n)⁻¹ = 1 / (n + 1) := by
+      rw [inv_div, eq_div_iff hn1.ne', sub_mul, div_mul_cancel₀ n hn1.ne']
+      ring
+    linarith
+  · have h := Real.log_le_sub_one_of_pos hq
+    have e : (n + 1) / n - 1 = 1 / n := by
+      rw [eq_div_iff hn.ne', sub_mul, div_mul_cancel₀ _ hn.ne']
+      ring
+    linarith
+
+/-- The phase −(t/2π) log(a + 1 + j). -/
+private def klPhase (t : ℝ) (a j : ℕ) : ℝ := -(t / (2 * π)) * Real.log ((a : ℝ) + 1 + j)
+
+/-- log(a + 1 + (j + 1)) − log(a + 1 + j). -/
+private def lgap (a j : ℕ) : ℝ :=
+  Real.log ((a : ℝ) + 1 + ((j : ℝ) + 1)) - Real.log ((a : ℝ) + 1 + j)
+
+private lemma klPhase_sub (t : ℝ) (a j : ℕ) :
+    klPhase t a (j + 1) - klPhase t a j = -(t / (2 * π)) * lgap a j := by
+  unfold klPhase lgap
+  push_cast
+  ring
+
+private lemma lgap_bounds (a j : ℕ) :
+    1 / ((a : ℝ) + 1 + ((j : ℝ) + 1)) ≤ lgap a j ∧ lgap a j ≤ 1 / ((a : ℝ) + 1 + j) := by
+  have h := log_succ_sub_bounds (n := (a : ℝ) + 1 + j) (by positivity)
+  rw [show (a : ℝ) + 1 + j + 1 = (a : ℝ) + 1 + ((j : ℝ) + 1) by ring] at h
+  unfold lgap
+  exact h
+
+private lemma lgap_eq (a j : ℕ) : lgap a j = Real.log (1 + 1 / ((a : ℝ) + 1 + j)) := by
+  have hn : (0 : ℝ) < (a : ℝ) + 1 + j := by positivity
+  unfold lgap
+  rw [← Real.log_div (by positivity) hn.ne', add_div' _ _ _ hn.ne']
+  congr 2
+  ring
+
+private lemma lgap_anti (a : ℕ) {i j : ℕ} (hij : i ≤ j) : lgap a j ≤ lgap a i := by
+  rw [lgap_eq, lgap_eq]
+  have hi : (0 : ℝ) < (a : ℝ) + 1 + i := by positivity
+  have hij' : (i : ℝ) ≤ j := by exact_mod_cast hij
+  have hle : (a : ℝ) + 1 + i ≤ (a : ℝ) + 1 + j := by linarith
+  apply Real.log_le_log (by positivity)
+  have := one_div_le_one_div_of_le hi hle
+  linarith
+
+/-- C39 helper. For 0 < t ≤ a + 1, |∑_{j≤m} exp(−it log(a + 1 + j))| ≤ 4π(a + 1 + m)/t, by C38
+with k = −1. -/
+private lemma norm_sum_exp_block_pos {t : ℝ} (ht : 0 < t) {a : ℕ} (ha : t ≤ (a : ℝ) + 1)
+    (m : ℕ) :
+    ‖∑ j ∈ Finset.range (m + 1),
+        Complex.exp (↑(-t * Real.log ((a : ℝ) + 1 + j)) * Complex.I)‖ ≤
+      4 * π * ((a : ℝ) + 1 + m) / t := by
+  have hpi := Real.two_le_pi
+  have hpi0 : (2 * π : ℝ) ≠ 0 := by positivity
+  have hu : (0 : ℝ) < (a : ℝ) + 1 + m := by positivity
+  have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+  have htu : t ≤ (a : ℝ) + 1 + m := by linarith
+  have hG : 0 < t / (2 * π) := div_pos ht (by positivity)
+  set θ := t / (2 * π * ((a : ℝ) + 1 + m)) with hθdef
+  have hθG : θ = t / (2 * π) * (1 / ((a : ℝ) + 1 + m)) := by
+    rw [hθdef, div_mul_div_comm, mul_one]
+  have hθ : 0 < θ := div_pos ht (by positivity)
+  have hGt : t / (2 * π) * (1 / t) ≤ 1 / 4 := by
+    rw [div_mul_div_comm, mul_one, div_le_div_iff₀ (mul_pos (by positivity) ht) (by norm_num)]
+    nlinarith
+  have hθ4 : θ ≤ 1 / 4 := by
+    rw [hθG]
+    exact (mul_le_mul_of_nonneg_left (one_div_le_one_div_of_le ht htu) hG.le).trans hGt
+  have hd : ∀ n < m, ((-1 : ℤ) : ℝ) + θ ≤ klPhase t a (n + 1) - klPhase t a n ∧
+      klPhase t a (n + 1) - klPhase t a n ≤ ((-1 : ℤ) : ℝ) + 1 - θ := by
+    intro n hn
+    rw [klPhase_sub]
+    obtain ⟨h1, h2⟩ := lgap_bounds a n
+    have hn' : (n : ℝ) + 1 ≤ m := by exact_mod_cast hn
+    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    have hlow : 1 / ((a : ℝ) + 1 + m) ≤ lgap a n :=
+      (one_div_le_one_div_of_le (by positivity) (by linarith)).trans h1
+    have hhigh : lgap a n ≤ 1 / t :=
+      h2.trans (one_div_le_one_div_of_le ht (by linarith))
+    have e1 := mul_le_mul_of_nonneg_left hlow hG.le
+    have e2 := mul_le_mul_of_nonneg_left hhigh hG.le
+    push_cast
+    constructor <;> linarith
+  have hmono : ∀ i j, i ≤ j → j < m →
+      klPhase t a (i + 1) - klPhase t a i ≤ klPhase t a (j + 1) - klPhase t a j := by
+    intro i j hij _
+    rw [klPhase_sub, klPhase_sub]
+    have := mul_le_mul_of_nonneg_left (lgap_anti a hij) hG.le
+    linarith
+  have key := kusmin_landau (f := klPhase t a) (N := m) (-1) hθ (by linarith) hd hmono
+  have hterm : ∀ j : ℕ, 2 * π * klPhase t a j = -t * Real.log ((a : ℝ) + 1 + j) := by
+    intro j
+    unfold klPhase
+    rw [show 2 * π * (-(t / (2 * π)) * Real.log ((a : ℝ) + 1 + j)) =
+        -(t / (2 * π) * (2 * π)) * Real.log ((a : ℝ) + 1 + j) by ring,
+      div_mul_cancel₀ t hpi0]
+  simp only [hterm] at key
+  refine key.trans (le_of_eq ?_)
+  rw [hθdef, div_div_eq_mul_div]
+  ring
+
+/-- C39 helper. For t ≠ 0 and |t| ≤ a + 1, |∑_{j≤m} exp(−it log(a + 1 + j))| ≤
+4π(a + 1 + m)/|t|. -/
+private lemma norm_sum_exp_block {t : ℝ} (ht : t ≠ 0) {a : ℕ} (ha : |t| ≤ (a : ℝ) + 1)
+    (m : ℕ) :
+    ‖∑ j ∈ Finset.range (m + 1),
+        Complex.exp (↑(-t * Real.log ((a : ℝ) + 1 + j)) * Complex.I)‖ ≤
+      4 * π * ((a : ℝ) + 1 + m) / |t| := by
+  rcases lt_or_gt_of_ne ht with hneg | hpos
+  · rw [abs_of_neg hneg] at ha ⊢
+    have h := norm_sum_exp_block_pos (t := -t) (by linarith) ha m
+    have hconj : ∀ j : ℕ, Complex.exp (↑(-t * Real.log ((a : ℝ) + 1 + j)) * Complex.I) =
+        (starRingEnd ℂ) (Complex.exp (↑(- -t * Real.log ((a : ℝ) + 1 + j)) * Complex.I)) := by
+      intro j
+      rw [← Complex.exp_conj, map_mul, Complex.conj_ofReal, Complex.conj_I]
+      congr 1
+      push_cast
+      ring
+    simp only [hconj, ← map_sum, Complex.norm_conj]
+    exact h
+  · rw [abs_of_pos hpos] at ha ⊢
+    exact norm_sum_exp_block_pos hpos ha m
+
+/-- Summation by parts. -/
+private lemma abel_identity (z : ℕ → ℂ) (w : ℕ → ℝ) (m : ℕ) :
+    ∑ j ∈ Finset.range (m + 1), (w j : ℂ) * z j =
+      (w m : ℂ) * ∑ j ∈ Finset.range (m + 1), z j +
+        ∑ j ∈ Finset.range m, ((w j : ℂ) - w (j + 1)) * ∑ i ∈ Finset.range (j + 1), z i := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Finset.sum_range_succ (fun j => (w j : ℂ) * z j) (m + 1), ih,
+      Finset.sum_range_succ
+        (fun j => ((w j : ℂ) - w (j + 1)) * ∑ i ∈ Finset.range (j + 1), z i) m,
+      Finset.sum_range_succ z (m + 1)]
+    ring
+
+private lemma abel_telescope (w : ℕ → ℝ) (c : ℝ) (m : ℕ) :
+    w m * (c + m) + ∑ j ∈ Finset.range m, (w j - w (j + 1)) * (c + j) =
+      (c - 1) * w 0 + ∑ j ∈ Finset.range (m + 1), w j := by
+  induction m with
+  | zero =>
+    simp only [Finset.sum_range_zero, Finset.sum_range_succ, Nat.cast_zero, zero_add, add_zero]
+    ring
+  | succ m ih =>
+    rw [Finset.sum_range_succ (fun j => (w j - w (j + 1)) * (c + j)) m,
+      Finset.sum_range_succ w (m + 1)]
+    push_cast
+    linear_combination ih
+
+/-- Summation by parts against decreasing nonnegative weights, when the partial sums grow at most
+linearly: |∑_{j≤m} wⱼ zⱼ| ≤ K((c − 1)w₀ + ∑_{j≤m} wⱼ) if |∑_{j≤k} zⱼ| ≤ K(c + k). -/
+private lemma norm_weighted_sum_le {z : ℕ → ℂ} {w : ℕ → ℝ} {m : ℕ} {K c : ℝ} (hK : 0 ≤ K)
+    (hw : ∀ j < m, w (j + 1) ≤ w j) (hwm : 0 ≤ w m)
+    (hB : ∀ k ≤ m, ‖∑ j ∈ Finset.range (k + 1), z j‖ ≤ K * (c + k)) :
+    ‖∑ j ∈ Finset.range (m + 1), (w j : ℂ) * z j‖ ≤
+      K * ((c - 1) * w 0 + ∑ j ∈ Finset.range (m + 1), w j) := by
+  rw [abel_identity]
+  calc _ ≤ w m * (K * (c + m)) + ∑ j ∈ Finset.range m, (w j - w (j + 1)) * (K * (c + j)) := by
+        refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+        · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hwm]
+          exact mul_le_mul_of_nonneg_left (hB m le_rfl) hwm
+        · refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j hj => ?_)
+          have hj' := Finset.mem_range.mp hj
+          have hdj : 0 ≤ w j - w (j + 1) := sub_nonneg.mpr (hw j hj')
+          rw [norm_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
+            abs_of_nonneg hdj]
+          exact mul_le_mul_of_nonneg_left (hB j hj'.le) hdj
+    _ = K * (w m * (c + m) + ∑ j ∈ Finset.range m, (w j - w (j + 1)) * (c + j)) := by
+        have hs : ∑ j ∈ Finset.range m, (w j - w (j + 1)) * (K * (c + j)) =
+            K * ∑ j ∈ Finset.range m, (w j - w (j + 1)) * (c + j) := by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun j _ => by ring
+        rw [hs]
+        ring
+    _ = K * ((c - 1) * w 0 + ∑ j ∈ Finset.range (m + 1), w j) := by
+        rw [abel_telescope]
+
+/-- n^(−s) = n^(−σ) exp(−it log n) for n ≥ 1. -/
+private lemma natCast_cpow_neg_eq_mul_exp {n : ℕ} (hn : 0 < n) (s : ℂ) :
+    (n : ℂ) ^ (-s) =
+      (((n : ℝ) ^ (-s.re) : ℝ) : ℂ) * Complex.exp (↑(-s.im * Real.log n) * Complex.I) := by
+  have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+  have hlog : Complex.log (n : ℂ) = ((Real.log n : ℝ) : ℂ) := by
+    rw [Complex.ofReal_log (Nat.cast_nonneg n), Complex.ofReal_natCast]
+  rw [Complex.cpow_def_of_ne_zero hn', hlog, Real.rpow_def_of_pos (Nat.cast_pos.mpr hn),
+    Complex.ofReal_exp, ← Complex.exp_add]
+  congr 1
+  conv_lhs => rw [← Complex.re_add_im s]
+  push_cast
+  ring
+
+/-- C39. The long range: for Re s = σ ≥ 1/2, |Im s| ≥ 3 and N ≤ 2 (Im s)²,
+|∑_{⌊|Im s|⌋ < n ≤ N} n^(−s)| ≤ 16π. -/
+theorem norm_sum_long_range_le {s : ℂ} (hs : 1 / 2 ≤ s.re) (ht : 3 ≤ |s.im|) {N : ℕ}
+    (hN : (N : ℝ) ≤ 2 * |s.im| ^ 2) :
+    ‖∑ n ∈ Finset.Ioc ⌊|s.im|⌋₊ N, (n : ℂ) ^ (-s)‖ ≤ 16 * π := by
+  have hpi := Real.pi_pos
+  obtain ⟨T, hT⟩ : ∃ T, T = |s.im| := ⟨_, rfl⟩
+  rw [← hT] at ht hN ⊢
+  have hT0 : 0 < T := by linarith
+  have hne : s.im ≠ 0 := by
+    intro h
+    rw [h, abs_zero] at hT
+    linarith
+  obtain ⟨a, ha⟩ : ∃ a : ℕ, a = ⌊T⌋₊ := ⟨_, rfl⟩
+  rw [← ha]
+  have ha1 : (a : ℝ) ≤ T := by
+    rw [ha]
+    exact Nat.floor_le hT0.le
+  have ha2 : T < (a : ℝ) + 1 := by
+    rw [ha]
+    exact Nat.lt_floor_add_one T
+  have ha3 : (3 : ℝ) ≤ a := by
+    have h3 : 3 ≤ a := by
+      rw [ha]
+      exact Nat.le_floor (by push_cast; linarith)
+    exact_mod_cast h3
+  rcases le_or_gt N a with hNa | hNa
+  · rw [Finset.Ioc_eq_empty_of_le hNa, Finset.sum_empty, norm_zero]
+    positivity
+  obtain ⟨m, rfl⟩ : ∃ m, N = a + 1 + m := ⟨N - (a + 1), by omega⟩
+  rw [← Finset.Ico_add_one_add_one_eq_Ioc, Finset.sum_Ico_eq_sum_range,
+    show a + 1 + m + 1 - (a + 1) = m + 1 by omega]
+  have hterm : ∀ k : ℕ, ((a + 1 + k : ℕ) : ℂ) ^ (-s) =
+      ((((a : ℝ) + 1 + k) ^ (-s.re) : ℝ) : ℂ) *
+        Complex.exp (↑(-s.im * Real.log ((a : ℝ) + 1 + k)) * Complex.I) := by
+    intro k
+    have hcast : ((a + 1 + k : ℕ) : ℝ) = (a : ℝ) + 1 + k := by push_cast; ring
+    rw [natCast_cpow_neg_eq_mul_exp (by omega), hcast]
+  rw [Finset.sum_congr rfl fun k _ => hterm k]
+  have hK : 0 ≤ 4 * π / T := div_nonneg (by positivity) hT0.le
+  have hw : ∀ j < m, ((a : ℝ) + 1 + ↑(j + 1)) ^ (-s.re) ≤ ((a : ℝ) + 1 + j) ^ (-s.re) := by
+    intro j _
+    exact Real.rpow_le_rpow_of_nonpos (by positivity) (by push_cast; linarith) (by linarith)
+  have hwm : 0 ≤ ((a : ℝ) + 1 + m) ^ (-s.re) := Real.rpow_nonneg (by positivity) _
+  have hB : ∀ k ≤ m, ‖∑ j ∈ Finset.range (k + 1),
+      Complex.exp (↑(-s.im * Real.log ((a : ℝ) + 1 + j)) * Complex.I)‖ ≤
+        4 * π / T * ((a : ℝ) + 1 + k) := by
+    intro k _
+    have h := norm_sum_exp_block (t := s.im) hne (a := a) (by rw [← hT]; linarith) k
+    rw [← hT] at h
+    calc _ ≤ 4 * π * ((a : ℝ) + 1 + k) / T := h
+      _ = 4 * π / T * ((a : ℝ) + 1 + k) := by ring
+  refine (norm_weighted_sum_le
+    (z := fun j => Complex.exp (↑(-s.im * Real.log ((a : ℝ) + 1 + j)) * Complex.I))
+    (w := fun j => ((a : ℝ) + 1 + j) ^ (-s.re)) (c := (a : ℝ) + 1) hK hw hwm hB).trans ?_
+  simp only [Nat.cast_zero, add_zero]
+  have hw0 : ((a : ℝ) + 1 - 1) * ((a : ℝ) + 1) ^ (-s.re) ≤ T := by
+    have hr : ((a : ℝ) + 1) ^ (-s.re) ≤ 1 :=
+      Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by linarith)
+    have := mul_le_mul_of_nonneg_left hr (by positivity : (0 : ℝ) ≤ a)
+    nlinarith
+  have hsw : ∑ j ∈ Finset.range (m + 1), ((a : ℝ) + 1 + j) ^ (-s.re) ≤ 3 * T := by
+    have h1 : ∑ j ∈ Finset.range (m + 1), ((a : ℝ) + 1 + j) ^ (-s.re) ≤
+        ∑ j ∈ Finset.range (m + 1), ((a : ℝ) + ↑(j + 1)) ^ (-(1 / 2 : ℝ)) := by
+      refine Finset.sum_le_sum fun j _ => ?_
+      rw [show (a : ℝ) + ↑(j + 1) = (a : ℝ) + 1 + j by push_cast; ring]
+      exact Real.rpow_le_rpow_of_exponent_le (by linarith [Nat.cast_nonneg (α := ℝ) j])
+        (by linarith)
+    have hanti : AntitoneOn (fun x : ℝ => x ^ (-(1 / 2 : ℝ)))
+        (Set.Icc (a : ℝ) ((a : ℝ) + ↑(m + 1))) :=
+      fun x hx y _ hxy => Real.rpow_le_rpow_of_nonpos (by linarith [hx.1]) hxy (by norm_num)
+    have h2 := hanti.sum_le_integral
+    beta_reduce at h2
+    rw [integral_rpow (r := -(1 / 2 : ℝ)) (Or.inl (by norm_num)),
+      show (-(1 / 2 : ℝ)) + 1 = 1 / 2 by norm_num,
+      show ∀ u : ℝ, u / (1 / 2) = 2 * u from fun u => by ring] at h2
+    have hX : (a : ℝ) + ↑(m + 1) ≤ 2 * T ^ 2 := by
+      have := hN
+      push_cast at this ⊢
+      linarith
+    have h3 : ((a : ℝ) + ↑(m + 1)) ^ (1 / 2 : ℝ) ≤ 3 / 2 * T := by
+      calc ((a : ℝ) + ↑(m + 1)) ^ (1 / 2 : ℝ) = √((a : ℝ) + ↑(m + 1)) :=
+            (Real.sqrt_eq_rpow _).symm
+        _ ≤ √((3 / 2 * T) ^ 2) := Real.sqrt_le_sqrt (by nlinarith)
+        _ = 3 / 2 * T := Real.sqrt_sq (by linarith)
+    have h4 : 0 ≤ (a : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_nonneg (by positivity) _
+    linarith
+  calc 4 * π / T * (((a : ℝ) + 1 - 1) * ((a : ℝ) + 1) ^ (-s.re) +
+        ∑ j ∈ Finset.range (m + 1), ((a : ℝ) + 1 + j) ^ (-s.re)) ≤ 4 * π / T * (T + 3 * T) :=
+        mul_le_mul_of_nonneg_left (by linarith) hK
+    _ = 16 * π := by
+        rw [div_mul_eq_mul_div, div_eq_iff hT0.ne']
+        ring
 
 end
 

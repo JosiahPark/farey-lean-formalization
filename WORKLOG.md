@@ -3,6 +3,37 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C39 · Long range by partial summation
+
+- Item: Josiah asked live (09:20 UTC) to "go ahead". C36 is first in checklist order but still
+  waits on his numbering decision (see the C43 entry), and E3, E4, F2 and F3 belong to his other
+  session, so this run took C39, the next ready item. About 300 added lines in
+  `Farey/ZetaGrowth.lean`, of which about 25 are docstrings; it now also imports
+  `Mathlib.Algebra.Order.Interval.Finset.SuccPred`, `Mathlib.Analysis.SumIntegralComparisons`
+  and `Mathlib.Analysis.SpecialFunctions.Integrals.Basic`. No split was possible (group C cannot
+  grow past C43), and none was needed.
+- Done: `norm_sum_long_range_le` (|∑_{⌊|t|⌋<n≤N} n^(−s)| ≤ 16π for σ ≥ 1/2, |t| ≥ 3,
+  N ≤ 2t²), with private lemmas: `log_succ_sub_bounds` (1/(n+1) ≤ log(n+1) − log n ≤ 1/n),
+  `klPhase`, `lgap` and their bounds and monotonicity, `norm_sum_exp_block_pos` and
+  `norm_sum_exp_block` (every partial sum of n^(−it) over a block starting at ⌊|t|⌋ + 1 and
+  ending at u is at most 4πu/|t|, from `kusmin_landau` with k = −1 and θ = t/(2πu), and by
+  conjugation for t < 0), `abel_identity`, `abel_telescope`, `norm_weighted_sum_le` (summation by
+  parts against decreasing weights when the partial sums grow linearly) and
+  `natCast_cpow_neg_eq_mul_exp`. The bound ∑ n^(−σ) ≤ 3|t| uses `AntitoneOn.sum_le_integral` and
+  `integral_rpow` for x^(−1/2). Unconditional; nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51022786165
+  (failed: `Real.pi_gt_three` needs `Mathlib.Analysis.Real.Pi.Bounds`; `Real.two_le_pi` is
+  enough), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51023615405
+  (failed: `ring` cannot split the inverse of a product with a sum factor; use
+  `div_mul_div_comm`), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51024432845
+  (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51025331891 (theorem name
+  in the config; 343 theorems audited, 59 of 76 items).
+- Next: C35 is now ready and first in checklist order. It is short: with
+  `exists_norm_zeta_sub_partialSum_le` (C34) pick t² ≤ N ≤ 2t², split ∑_{n≤N} at ⌊|t|⌋ and
+  apply `norm_sum_long_range_le`, giving |ζ(s) − ∑_{n≤⌊|t|⌋} n^(−s)| ≤ 16π + 5 for σ ≥ 1/2,
+  |t| ≥ 3.
+
 ## 2026-12-22 · C28 · Region from a growth bound
 
 - Item: scheduled run, 08:09 UTC. Main CI was green; the scratch branch's last commit (07:39)
