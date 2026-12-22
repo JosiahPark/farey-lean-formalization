@@ -241,6 +241,18 @@
         "Landau",
         "mellin_singular_at_abscissa",
         "mellin_abscissa_le_of_regular"
+      ],
+      [
+        "A nontrivial zero",
+        "Θ = sup Re ρ over the nontrivial zeros needs at least one zero, and the paper uses Θ ≥ 1/2. ζ(1/2 + iγ) = 0 for some 14 ≤ γ < 15, without RH: `Kerr.FirstZero.exists_zero` of QuantQJ/kerr-zeta-lean (Apache-2.0; Lake dependency pinned to eb80688, with two of its files in Vendor/) evaluates ζ at heights 13 and 15 in kernel-checked rational discs, uses the polar form of Γℝ(1/2 + it) and the intermediate value theorem. Hence `zeroRealParts` is nonempty, Θ ≥ 1/2, and Lemma 4.2 at Θ (E2) and the upper exponent D17 hold without the nonemptiness hypothesis.",
+        "E2 D17",
+        "Zeros",
+        "zeroRealParts_nonempty",
+        "half_mem_zeroRealParts",
+        "half_le_sSup_zeroRealParts",
+        "exists_zeta_zero_critical",
+        "local_reciprocal_theta_unconditional",
+        "smoothV_upper_exponent_unconditional"
       ]
     ]
   ],
@@ -712,7 +724,7 @@
       [
         "Exact exponent",
         "Theorem 4.3. For 0 < a ≤ (9π²)^(1/3), show the limsup of log(1 + max(0,−J_K(Xₙ))) / log Xₙ equals Θ − 1/2, including the subpower reconstruction variant.",
-        "B4 B5 C3 D3 E2 D17",
+        "B4 B5 C3 D3 E2 D17 B13",
         "Exponent"
       ],
       [

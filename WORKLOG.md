@@ -3,6 +3,40 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · B13 · A nontrivial zero (first outside dependency)
+
+- Item: Josiah answered "yes. update main" (about 19:14 UTC) to the question whether outside Lean
+  dependencies may be added, with kerr-zeta-lean's proof of a zeta zero as the first candidate.
+  The lakefile change, `Vendor/` and the new lean_lib were made at his direct request; the
+  scheduled runs still do not add dependencies or edit `lakefile.toml` themselves.
+- Numbering: the 19:09 scheduled run was splitting D10 into new items D18–D20 on
+  `claude/farey-work` at the same time, so this item went to the end of group B as B13 (ids are
+  positional) and the work used the branch `claude/farey-zeros`. B13 is in the T43 and C44 rows of
+  tools/results.json, and D4 now needs B13. That run landed D18 (0011f58) first; this commit was
+  rebuilt on top of it from the final files, keeping its D18–D20 entries.
+- Done: `lakefile.toml` requires QuantQJ/kerr-zeta-lean (package `kerr-lean`) at commit
+  eb8068849a949065904ad43adb88532ca9bd9e76 (Lean and Mathlib v4.35.0), for
+  `Kerr.Zeta.ClassicalResults`, `Conjugation`, `FunctionalEquation` and
+  `Kerr.Spectral.RiemannSiegelThetaRoot` (4 modules, about 5,100 lines, no Kerr/PNT). Two files
+  exist only in that repository's `unconditional/` folder (Lean 4.33.1, built against a claimed
+  proof of RH, which is not used): they are copied as `Vendor/FareyVendor/GammaArg.lean` (its body
+  now line for line as sections B and E of the v4.35 `Kerr/Zeta/RiemannVonMangoldt.lean`) and
+  `Vendor/FareyVendor/FirstZero.lean` (unchanged except one import), in a new lean_lib
+  `FareyVendor`, with licence headers and `Vendor/README.md`. `Kerr.FirstZero.exists_zero`
+  (ζ(1/2 + iγ) = 0 for some 14 ≤ γ < 15) uses two `decide +kernel` disc checks, no RH, and
+  `#print axioms` in CI gives only propext, Classical.choice and Quot.sound.
+- New module `Farey/Zeros.lean` (B13): `exists_zeta_zero_critical`, `half_mem_zeroRealParts`,
+  `zeroRealParts_nonempty`, `half_le_sSup_zeroRealParts` (Θ ≥ 1/2),
+  `local_reciprocal_theta_unconditional` (E2 without the hypothesis) and
+  `smoothV_upper_exponent_unconditional` (D17 without the hypothesis).
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51147236516 (the
+  build passed, with ClassicalResults taking about 7 minutes; the audit failed because the copied
+  modules were named `Kerr.Zeta.*` and Lean looked for their .olean files in the dependency, which
+  also owns the top-level name `Kerr`; renamed to `FareyVendor.*`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51149588377 (passed, with the
+  theorem names in the config). CI now takes about 12 minutes instead of 4. After main's D18: 437
+  theorems audited, 82 of 103 items.
+
 ## 2026-12-22 · D10 split into D18–D20; D18 · Telescoped cell sum
 
 - Item: scheduled run, 19:09 UTC. Main CI was green (run 51144652988 for a1c40f7, D17 from the
