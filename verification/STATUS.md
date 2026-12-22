@@ -1,8 +1,8 @@
 # Lean verification report
 
-**320 public theorems audited** across 23 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**322 public theorems audited** across 23 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**50 of 70 work items verified** · 7 ready · 13 waiting · [Checklist](../ROADMAP.md)
+**51 of 70 work items verified** · 6 ready · 13 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 8 partial · 3 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -32,7 +32,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Strip.lean](../Farey/Strip.lean) | 11 |
 | [Subpower.lean](../Farey/Subpower.lean) | 6 |
 | [Transport.lean](../Farey/Transport.lean) | 9 |
-| [ZeroFree.lean](../Farey/ZeroFree.lean) | 14 |
+| [ZeroFree.lean](../Farey/ZeroFree.lean) | 16 |
 | [ZetaGrowth.lean](../Farey/ZetaGrowth.lean) | 4 |
 | [ZetaLogDeriv.lean](../Farey/ZetaLogDeriv.lean) | 5 |
 
@@ -337,20 +337,22 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.diagonal_admissible](../Farey/Transport.lean#L131) | Classical.choice, Quot.sound, propext |
 | [Farey.monotone_optimal](../Farey/Transport.lean#L141) | Classical.choice, Quot.sound, propext |
 | [Farey.transport_formula](../Farey/Transport.lean#L163) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_le_of_re_le](../Farey/ZeroFree.lean#L101) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_deriv_le_of_re_le](../Farey/ZeroFree.lean#L154) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_deriv_le_of_re_le_of_mem_ball](../Farey/ZeroFree.lean#L175) | Classical.choice, Quot.sound, propext |
-| [Farey.exists_log_of_zeroFree](../Farey/ZeroFree.lean#L194) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_logDeriv_le_of_zeroFree](../Farey/ZeroFree.lean#L239) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_logDeriv_le_of_zeroFree_of_mem_ball](../Farey/ZeroFree.lean#L251) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_ge_of_zeroFree](../Farey/ZeroFree.lean#L263) | Classical.choice, Quot.sound, propext |
-| [Farey.card_mul_log_two_le](../Farey/ZeroFree.lean#L339) | Classical.choice, Quot.sound, propext |
-| [Farey.exists_zeros_factor](../Farey/ZeroFree.lean#L443) | Classical.choice, Quot.sound, propext |
-| [Farey.analyticOrderNatAt_eq_card_of_factor](../Farey/ZeroFree.lean#L476) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_logDeriv_sub_sum_le](../Farey/ZeroFree.lean#L544) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_logDeriv_sub_sum_le_center](../Farey/ZeroFree.lean#L575) | Classical.choice, Quot.sound, propext |
-| [Farey.landau_zeros](../Farey/ZeroFree.lean#L596) | Classical.choice, Quot.sound, propext |
-| [Farey.landau_zeros_re](../Farey/ZeroFree.lean#L629) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_le_of_re_le](../Farey/ZeroFree.lean#L119) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_deriv_le_of_re_le](../Farey/ZeroFree.lean#L172) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_deriv_le_of_re_le_of_mem_ball](../Farey/ZeroFree.lean#L193) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_log_of_zeroFree](../Farey/ZeroFree.lean#L212) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_logDeriv_le_of_zeroFree](../Farey/ZeroFree.lean#L257) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_logDeriv_le_of_zeroFree_of_mem_ball](../Farey/ZeroFree.lean#L269) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_ge_of_zeroFree](../Farey/ZeroFree.lean#L281) | Classical.choice, Quot.sound, propext |
+| [Farey.card_mul_log_two_le](../Farey/ZeroFree.lean#L357) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_zeros_factor](../Farey/ZeroFree.lean#L461) | Classical.choice, Quot.sound, propext |
+| [Farey.analyticOrderNatAt_eq_card_of_factor](../Farey/ZeroFree.lean#L494) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_logDeriv_sub_sum_le](../Farey/ZeroFree.lean#L562) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_logDeriv_sub_sum_le_center](../Farey/ZeroFree.lean#L593) | Classical.choice, Quot.sound, propext |
+| [Farey.landau_zeros](../Farey/ZeroFree.lean#L614) | Classical.choice, Quot.sound, propext |
+| [Farey.landau_zeros_re](../Farey/ZeroFree.lean#L647) | Classical.choice, Quot.sound, propext |
+| [Farey.neg_re_logDeriv_zeta_le_of_zero](../Farey/ZeroFree.lean#L668) | Classical.choice, Quot.sound, propext |
+| [Farey.zero_exclusion_at_height](../Farey/ZeroFree.lean#L715) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_integral_fract_Ioi_le](../Farey/ZetaGrowth.lean#L58) | Classical.choice, Quot.sound, propext |
 | [Farey.zeta_eq_partialSum_add](../Farey/ZetaGrowth.lean#L121) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_zeta_sub_partialSum_le](../Farey/ZetaGrowth.lean#L166) | Classical.choice, Quot.sound, propext |
