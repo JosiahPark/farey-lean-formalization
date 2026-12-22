@@ -2520,7 +2520,7 @@
     ]
   },
   "three_four_one_logDeriv_zeta": {
-    "source": "Farey/ZetaLogDeriv.lean#L106",
+    "source": "Farey/ZetaLogDeriv.lean#L120",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2528,7 +2528,7 @@
     ]
   },
   "neg_logDeriv_zeta_ofReal": {
-    "source": "Farey/ZetaLogDeriv.lean#L119",
+    "source": "Farey/ZetaLogDeriv.lean#L133",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2536,7 +2536,23 @@
     ]
   },
   "norm_logDeriv_zeta_le": {
-    "source": "Farey/ZetaLogDeriv.lean#L140",
+    "source": "Farey/ZetaLogDeriv.lean#L154",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "logDeriv_zeta_eq_regularZeta": {
+    "source": "Farey/ZetaLogDeriv.lean#L174",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "neg_logDeriv_zeta_le_inv_sub_one": {
+    "source": "Farey/ZetaLogDeriv.lean#L193",
     "axioms": [
       "Classical.choice",
       "Quot.sound",

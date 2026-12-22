@@ -1,8 +1,8 @@
 # Lean verification report
 
-**318 public theorems audited** across 23 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**320 public theorems audited** across 23 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**49 of 70 work items verified** · 8 ready · 13 waiting · [Checklist](../ROADMAP.md)
+**50 of 70 work items verified** · 7 ready · 13 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 8 partial · 3 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -34,7 +34,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Transport.lean](../Farey/Transport.lean) | 9 |
 | [ZeroFree.lean](../Farey/ZeroFree.lean) | 14 |
 | [ZetaGrowth.lean](../Farey/ZetaGrowth.lean) | 4 |
-| [ZetaLogDeriv.lean](../Farey/ZetaLogDeriv.lean) | 3 |
+| [ZetaLogDeriv.lean](../Farey/ZetaLogDeriv.lean) | 5 |
 
 ## Axiom dependencies
 
@@ -355,6 +355,8 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.zeta_eq_partialSum_add](../Farey/ZetaGrowth.lean#L121) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_zeta_sub_partialSum_le](../Farey/ZetaGrowth.lean#L166) | Classical.choice, Quot.sound, propext |
 | [Farey.exists_norm_zeta_sub_partialSum_le](../Farey/ZetaGrowth.lean#L227) | Classical.choice, Quot.sound, propext |
-| [Farey.three_four_one_logDeriv_zeta](../Farey/ZetaLogDeriv.lean#L106) | Classical.choice, Quot.sound, propext |
-| [Farey.neg_logDeriv_zeta_ofReal](../Farey/ZetaLogDeriv.lean#L119) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_logDeriv_zeta_le](../Farey/ZetaLogDeriv.lean#L140) | Classical.choice, Quot.sound, propext |
+| [Farey.three_four_one_logDeriv_zeta](../Farey/ZetaLogDeriv.lean#L120) | Classical.choice, Quot.sound, propext |
+| [Farey.neg_logDeriv_zeta_ofReal](../Farey/ZetaLogDeriv.lean#L133) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_logDeriv_zeta_le](../Farey/ZetaLogDeriv.lean#L154) | Classical.choice, Quot.sound, propext |
+| [Farey.logDeriv_zeta_eq_regularZeta](../Farey/ZetaLogDeriv.lean#L174) | Classical.choice, Quot.sound, propext |
+| [Farey.neg_logDeriv_zeta_le_inv_sub_one](../Farey/ZetaLogDeriv.lean#L193) | Classical.choice, Quot.sound, propext |
