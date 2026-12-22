@@ -3,6 +3,26 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · G3 · statement tightened (no Lean)
+
+- Item: Josiah asked live (about 13:25 UTC) to "go ahead and update". The scheduled run was
+  landing D8 at the same time (`claude/farey-work`, main at 6ae4570), so this run took no Lean item.
+  It tightened the statement of G3 instead, which was only a sketch, using Cook et al.
+  (arXiv:2207.01097, §3) and Ford's Lemma 6.6 (arXiv:1910.08209), and used the branch
+  `claude/farey-g3-plan`.
+- Done: the G3 text in `docs/roadmap_config.json` now gives the shape of the iteration (the larger
+  of a term c₁ J_{s+k,k}(P/p) from patterns with at most k − 1 residue classes and
+  c₂ p^(2s+k(k−1)/2) P^k J_{s,k}(P/p)), the hypotheses on p (a prime in [P^(1/k), 2P^(1/k)]; Mathlib's
+  Bertrand postulate suffices, so the prime number theorem is not needed), the three-step
+  mechanism, and an instruction to split it before proving. Nothing in Lean changed.
+- Open point: the constants. A machine-readable copy of Ford's paper gives c₂ = (32/k!)(s+k)^(2k),
+  but the 1/k! looks garbled, because G2 contributes k!. The page I could read was 1.8 million
+  characters long and I did not reach the lemma itself, so the constants are not verified. Whoever
+  takes G3 should recount them before stating them in Lean; they set the constant in C36 and
+  hence C37.
+- Next: unchanged. D9 and D10 follow D8 in checklist order; G3 (after splitting) and E5 are also
+  ready; F2 belongs to Josiah's other session.
+
 ## 2026-12-22 · D8 · Cotangent cell identity
 
 - Item: scheduled run, 13:09 UTC. Main CI was green and the scratch branch's last commit (12:28)
