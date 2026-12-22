@@ -3,6 +3,38 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · Theorem 4.3 and Corollary 4.4: D21–D25, D4, D6 (live session)
+
+- Item: continuing Josiah's live request. D4 (Theorem 4.3) was listed as waiting on C3, the full
+  rate (3.5) of Theorem 3.1, which waits on the Vinogradov–Korobov chain. The paper's proof only
+  uses J(X) + V*(X)/√X = O_η(X^η) for every η > 0 (its stated variant), which C16 gives
+  unconditionally, so D4 was proved without C3: D4's deps are now B4 B5 D3 E2 D17 B13 D21–D24 and
+  its module is the new `Farey/SampledExponent.lean` (it was `Exponent`, which cannot import
+  `Zeros`). New items appended to group D: D21 (zeta on the real axis), D22 (sampled transform,
+  equation (4.4)), D23 (positivity step), D24 (exponent assembly), D25 (Corollary 4.4 for J_K).
+  In tools/results.json the T43 row no longer lists C3, C17–C43 and G1–G12 (they do not feed the
+  proof) and lists D21–D24; the C44 row adds D25. D6's supporting lemmas in `Criterion.lean`
+  became its listed theorems, since D4 and D5 are verified.
+- Done (`Farey/SampledExponent.lean`, about 1,130 lines): D21 `riemannZeta_re_neg_of_mem_Ioo`,
+  `riemannZeta_ne_zero_of_mem_Ioo`, `regularZeta_ofReal_ne_zero`,
+  `exists_strip_regularZeta_ne_zero`, `summable_sampledSeries`, `differentiableOn_sampledSeries`;
+  D22 `integrableOn_negativeSample`, `differentiable_negativeSampleIntegral`,
+  `integral_gaussConv_signedV_mul_exp`, `differentiableOn_sampledCorrection`,
+  `sampled_transform_eq`; D23 `sSup_zeroRealParts_le_of_sampled_bound`; D24
+  `abs_reconstruction_le_rpow`, `exact_exponent_of_subpower`; D4 `theorem_4_3`,
+  `theorem_4_3_of_subpower`; D25 `corollary_4_4`, `corollary_4_4_violations`. New definitions
+  `negativeSampleIntegral`, `sampledCorrection`, `sampledJ`. All unconditional (only propext,
+  Classical.choice, Quot.sound). The paper fixes K ≥ 1; Lean allows K ≥ 0. Nothing in the paper
+  was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51198284523
+  (failed: an integral over u was parsed against the Gaussian measure in one calc line, and
+  `Real.log_pow` takes the base first), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51200639617
+  (passed), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51200844476
+  (passed with D25 and the roadmap config): 482 theorems audited in 32 modules, 93 of 108 items,
+  9 of 17 paper results (Theorem 4.3 and Corollary 4.4 now verified).
+- Next: G11 (one step in real exponents) is the only ready item on the Vinogradov–Korobov path;
+  E5 and F2 are ready conditional items.
+
 ## 2026-12-22 · D10 · Telescoped continuation and D3 · Lemma 4.1 (live session)
 
 - Item: Josiah's live request (about 23:00 UTC) to finish remaining items. D10 was first in
