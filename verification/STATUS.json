@@ -2632,7 +2632,7 @@
     ]
   },
   "norm_sub_pole_le_three_re": {
-    "source": "Farey/ZetaRegion.lean#L41",
+    "source": "Farey/ZetaRegion.lean#L42",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2640,7 +2640,7 @@
     ]
   },
   "norm_logDeriv_zeta_near": {
-    "source": "Farey/ZetaRegion.lean#L83",
+    "source": "Farey/ZetaRegion.lean#L84",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2648,7 +2648,7 @@
     ]
   },
   "norm_inv_le_of_logDeriv_disc": {
-    "source": "Farey/ZetaRegion.lean#L124",
+    "source": "Farey/ZetaRegion.lean#L125",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2656,7 +2656,7 @@
     ]
   },
   "zeta_reciprocal_near": {
-    "source": "Farey/ZetaRegion.lean#L147",
+    "source": "Farey/ZetaRegion.lean#L148",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2664,7 +2664,7 @@
     ]
   },
   "zeta_gap_of_nearby_discs": {
-    "source": "Farey/ZetaRegion.lean#L184",
+    "source": "Farey/ZetaRegion.lean#L185",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2672,7 +2672,7 @@
     ]
   },
   "zeta_local_region_of_growth": {
-    "source": "Farey/ZetaRegion.lean#L234",
+    "source": "Farey/ZetaRegion.lean#L235",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2680,7 +2680,7 @@
     ]
   },
   "zetaDiscBound_mono": {
-    "source": "Farey/ZetaRegion.lean#L303",
+    "source": "Farey/ZetaRegion.lean#L304",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2688,7 +2688,7 @@
     ]
   },
   "norm_zeta_ge_of_one_lt_re": {
-    "source": "Farey/ZetaRegion.lean#L310",
+    "source": "Farey/ZetaRegion.lean#L311",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2696,7 +2696,7 @@
     ]
   },
   "zetaDiscBound_of_growth": {
-    "source": "Farey/ZetaRegion.lean#L325",
+    "source": "Farey/ZetaRegion.lean#L326",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2704,7 +2704,7 @@
     ]
   },
   "regularZeta_ne_zero_of_one_le_re": {
-    "source": "Farey/ZetaRegion.lean#L404",
+    "source": "Farey/ZetaRegion.lean#L405",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2712,7 +2712,15 @@
     ]
   },
   "zeta_bounded_heights": {
-    "source": "Farey/ZetaRegion.lean#L412",
+    "source": "Farey/ZetaRegion.lean#L413",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "zeta_large_heights": {
+    "source": "Farey/ZetaRegion.lean#L625",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
