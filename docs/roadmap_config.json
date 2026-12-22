@@ -623,8 +623,8 @@
       ],
       [
         "Vinogradov's mean value theorem",
-        "Let J_{s,k}(P) be the number of solutions of x₁^j + … + x_s^j = y₁^j + … + y_s^j (1 ≤ j ≤ k) in integers 1 ≤ xᵢ, yᵢ ≤ P. In Stechkin's form (as cited in Ford 2002, (1.6)): there is an absolute constant C with J_{rk,k}(P) ≤ exp(C min(r, k) k² log k) P^(2rk − k(k+1)/2 + η) and η = k²(1 − 1/k)^r/2, for integers k ≥ 2, r ≥ 1 and P ≥ 1. The constant must be explicit in k, because C37 takes k of order log|t|/log N. Neither Vinogradov's method nor efficient congruencing is in Mathlib v4.35. Karatsuba's p-adic argument (see Cook, Hughes, Li, Mudgal, Robert and Yung, arXiv:2207.01097, §3): C43 gives the counting function, its trivial bounds and translation invariance; G1 Newton–Girard (J_{k,k}(P) ≤ k! P^k, so η = k(k−1)/2 at r = 1); G2 Linnik's lemma; G3 the iteration step. This item is the iteration: r − 1 steps with p ≍ P^(1/k) multiply the excess η by (1 − 1/k) each time, giving η = k(k−1)/2 · (1 − 1/k)^(r−1) = k²(1 − 1/k)^r/2.",
-        "C43 G1 G2 G3",
+        "Let J_{s,k}(P) be the number of solutions of x₁^j + … + x_s^j = y₁^j + … + y_s^j (1 ≤ j ≤ k) in integers 1 ≤ xᵢ, yᵢ ≤ P. In Stechkin's form (as cited in Ford 2002, (1.6)): there is an absolute constant C with J_{rk,k}(P) ≤ exp(C min(r, k) k² log k) P^(2rk − k(k+1)/2 + η) and η = k²(1 − 1/k)^r/2, for integers k ≥ 2, r ≥ 1 and P ≥ 1. The constant must be explicit in k, because C37 takes k of order log|t|/log N. Neither Vinogradov's method nor efficient congruencing is in Mathlib v4.35. Karatsuba's p-adic argument (see Cook, Hughes, Li, Mudgal, Robert and Yung, arXiv:2207.01097, §3): C43 gives the counting function, its trivial bounds and translation invariance; G1 Newton–Girard (J_{k,k}(P) ≤ k! P^k, so η = k(k−1)/2 at r = 1); G2 Linnik's lemma; G3 the iteration step. This item is the iteration: r − 1 steps with p ≍ P^(1/k) multiply the excess η by (1 − 1/k) each time, giving η = k(k−1)/2 · (1 − 1/k)^(r−1) = k²(1 − 1/k)^r/2. Split into G10–G12 (appended to group G, since C44 is a result id): G10 adding variables, monotonicity and the pattern count; G11 one step in real exponents; G12 the induction on P. Induction on r from G1 then gives J_{rk,k}(P) ≤ k! K₁ ⋯ K_(r−1) P^(2rk − k(k+1)/2 + η) with the constants K_j of G12, which is exp(C r k² log k) for r ≤ k. For r > k this iteration alone does not give Stechkin's uniform exp(C k³ log k), because every step costs at least k!; that case needs a further argument, still to be planned.",
+        "C43 G1 G2 G3 G10 G11 G12",
         "Karatsuba"
       ],
       [
@@ -1034,6 +1034,28 @@
         "G7 G8",
         "Karatsuba",
         "fibreEnergy_manyPatterns_le"
+      ],
+      [
+        "Adding variables",
+        "For s, t, k, P ≥ 0: J_{s+t,k}(P) ≤ P^(2t) J_{s,k}(P), since for fixed t-tuples (u, u′) the s-tuples (z, z′) with v(z) = v(z′) + v(u′) − v(u) number at most J_{s,k}(P) (G8, v the power-sum vector). J_{s,k}(P) is nondecreasing in P. For 1 ≤ k ≤ p + 1 the residue patterns in (ℤ/p)^n with fewer than k distinct values number at most p^(k−1)(k−1)^n, so G3 holds with 2(p^(k−1)(k−1)^(k+s))² in place of 2|B|².",
+        "C43 G3 G7 G8",
+        "Karatsuba",
+        "vinogradovJ_add_le",
+        "vinogradovJ_mono",
+        "card_fewPatterns_le_pow",
+        "karatsuba_step_pow"
+      ],
+      [
+        "One step in real exponents",
+        "Let k ≥ 2, r ≥ 1, η_r = k²(1 − 1/k)^r/2 and E_r = 2rk − k(k+1)/2 + η_r, so that E₁ = k, E_(r+1) = E_r + 2k − η_r/k and E_r ≥ rk. For an integer P ≥ k^k there is a prime p with P^(1/k) < p ≤ 4P^(1/k) (Nat.exists_prime_lt_and_le_two_mul applied to ⌈P^(1/k)⌉), so k < p and P ≤ p^k, and Q = ⌈P/p⌉ satisfies 1 ≤ Q < P and Q ≤ 2P/p. If J_{rk,k}(Q) ≤ D Q^(E_r), the second term of G10's step with s = rk is at most 2C((r+1)k, k)² k! 2^(E_r) 4^(k²) D P^(E_(r+1)), because 2rk + k(k−1)/2 − E_r = k² − η_r ≥ 0 and P^k P^(E_r) P^(k − η_r/k) = P^(E_(r+1)). If J_{(r+1)k,k}(Q) ≤ D′ Q^(E_(r+1)), the first term is at most 2(k−1)^(2(r+1)k) 2^(E_(r+1)) D′ P^(E_(r+1) − g/k) with g = E_(r+1) − 2k + 2 ≥ (k + 5)/2 + 3k(r − 1)/2.",
+        "G10",
+        "Karatsuba"
+      ],
+      [
+        "Induction on P",
+        "Ford's Lemma 6.7 (arXiv:1910.08209). Let k ≥ 2, r ≥ 1 and D ≥ 1 with J_{rk,k}(Q) ≤ D Q^(E_r) for every integer Q ≥ 1 (notation of G11). Then J_{(r+1)k,k}(P) ≤ K_r D P^(E_(r+1)) for every integer P ≥ 1, with K_r = 4(2k)^(5k²) C((r+1)k, k)² k! 4^(rk). For P ≤ P₀ = (2k)^(9k), G10 gives J_{(r+1)k,k}(P) ≤ P^(2k) J_{rk,k}(P) ≤ P₀^(η_r/k) D P^(E_(r+1)) with η_r/k ≤ k/2. For P > P₀ use strong induction on P and G11: the first term is at most half the bound because P^(g/k) ≥ (2k)^(9g) ≥ 4(k−1)^(2(r+1)k) 2^(E_(r+1)), and the second is at most half of it.",
+        "G10 G11",
+        "Karatsuba"
       ]
     ]
   ]

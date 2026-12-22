@@ -862,4 +862,149 @@ theorem karatsuba_step {p k s P : ℕ} [NeZero p] (hp : p.Prime) (hk : k < p) (h
         Nat.mul_le_mul_left 2 (Nat.add_le_add h2 h5)
     _ = _ := by ring
 
+/-! ## G10 · Adding variables, monotonicity and the pattern count
+
+Reference: arXiv:2612.25953v1, §3 (the Vinogradov–Korobov input to Theorem 3.1). Bookkeeping for
+the iteration (C36, split into G10–G12): Karatsuba's step G3 is applied with s = rk to pass from
+J_{rk,k} to J_{(r+1)k,k}, and the induction on P in G12 needs a crude bound for small P.
+
+Proved here (unconditional):
+
+* `vinogradovJ_add_le`: J_{s+t,k}(P) ≤ P^(2t) J_{s,k}(P). For fixed t-tuples (u, u′) the s-tuples
+  (z, z′) with v(z) = v(z′) + v(u′) − v(u) number at most J_{s,k}(P) (`card_shift_le_fibreEnergy`).
+* `vinogradovJ_mono`: J_{s,k}(P) is nondecreasing in P.
+* `card_fewPatterns_le_pow`: for 1 ≤ k ≤ p + 1, at most p^(k−1)(k−1)^n patterns in (ℤ/p)^n have
+  fewer than k distinct values.
+* `karatsuba_step_pow`: G3 with 2(p^(k−1)(k−1)^(k+s))² in place of 2|B|².
+
+Not proved here: the step in real exponents (G11), the induction on P (G12) and Vinogradov's
+mean value theorem itself (C36).
+-/
+
+/-- The power sums of a tuple of length s + t split into its first s and last t entries. -/
+private lemma powVec_split (k : ℕ) {s t : ℕ} (x : Fin (s + t) → ℤ) :
+    powVec k x = powVec k (fun i : Fin s => x (Fin.castAdd t i)) +
+      powVec k (fun i : Fin t => x (Fin.natAdd s i)) := by
+  funext j
+  simp only [powVec, Pi.add_apply]
+  exact Fin.sum_univ_add _
+
+/-- A tuple of length s + t is determined by its first s and last t entries. -/
+private lemma eq_of_split_eq {s t : ℕ} {x y : Fin (s + t) → ℤ}
+    (h1 : ∀ i, x (Fin.castAdd t i) = y (Fin.castAdd t i))
+    (h2 : ∀ i, x (Fin.natAdd s i) = y (Fin.natAdd s i)) : x = y := by
+  funext i
+  refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+  · exact h1 j
+  · exact h2 j
+
+private lemma card_Icc_one (P : ℕ) : (Finset.Icc (1 : ℤ) P).card = P := by
+  rw [Int.card_Icc]
+  omega
+
+/-- G10. Adding t variables costs at most P^(2t): J_{s+t,k}(P) ≤ P^(2t) J_{s,k}(P). -/
+theorem vinogradovJ_add_le (s t k P : ℕ) :
+    vinogradovJ (s + t) k P ≤ P ^ (2 * t) * vinogradovJ s k P := by
+  rw [vinogradovJ_eq_fibreEnergy, vinogradovJ_eq_fibreEnergy]
+  set I := Finset.Icc (1 : ℤ) P with hI
+  set A := Fintype.piFinset fun _ : Fin s => I with hA
+  set U := Fintype.piFinset fun _ : Fin t => I with hU
+  set X := Fintype.piFinset fun _ : Fin (s + t) => I with hX
+  have hdef : fibreEnergy (powVec k) X =
+      ((X ×ˢ X).filter fun xy => powVec k xy.1 = powVec k xy.2).card := rfl
+  have hmaps : ∀ xy ∈ (X ×ˢ X).filter (fun xy => powVec k xy.1 = powVec k xy.2),
+      ((fun i : Fin t => xy.1 (Fin.natAdd s i)), (fun i : Fin t => xy.2 (Fin.natAdd s i))) ∈
+        U ×ˢ U := by
+    intro xy hxy
+    obtain ⟨hx, hy⟩ := Finset.mem_product.mp (Finset.mem_filter.mp hxy).1
+    exact Finset.mem_product.mpr
+      ⟨Fintype.mem_piFinset.mpr fun i => Fintype.mem_piFinset.mp hx _,
+        Fintype.mem_piFinset.mpr fun i => Fintype.mem_piFinset.mp hy _⟩
+  rw [hdef, Finset.card_eq_sum_card_fiberwise
+    (f := fun xy : (Fin (s + t) → ℤ) × (Fin (s + t) → ℤ) =>
+      ((fun i : Fin t => xy.1 (Fin.natAdd s i)), (fun i : Fin t => xy.2 (Fin.natAdd s i))))
+    (t := U ×ˢ U) hmaps]
+  have hfib : ∀ uu ∈ U ×ˢ U,
+      (((X ×ˢ X).filter fun xy => powVec k xy.1 = powVec k xy.2).filter fun xy =>
+        ((fun i : Fin t => xy.1 (Fin.natAdd s i)), (fun i : Fin t => xy.2 (Fin.natAdd s i))) =
+          uu).card ≤ fibreEnergy (powVec k) A := by
+    intro uu _
+    refine le_trans ?_ (card_shift_le_fibreEnergy (powVec k) A (powVec k uu.2 - powVec k uu.1))
+    refine Finset.card_le_card_of_injOn (fun xy =>
+      ((fun i : Fin s => xy.1 (Fin.castAdd t i)), (fun i : Fin s => xy.2 (Fin.castAdd t i))))
+      ?_ ?_
+    · intro xy hxy
+      have hxy' := Finset.mem_filter.mp (Finset.mem_coe.mp hxy)
+      obtain ⟨hxy1, hu⟩ := hxy'
+      obtain ⟨hpr, he⟩ := Finset.mem_filter.mp hxy1
+      obtain ⟨hx, hy⟩ := Finset.mem_product.mp hpr
+      refine Finset.mem_coe.mpr (Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
+        ⟨Fintype.mem_piFinset.mpr fun i => Fintype.mem_piFinset.mp hx _,
+          Fintype.mem_piFinset.mpr fun i => Fintype.mem_piFinset.mp hy _⟩, ?_⟩)
+      have hu1 := congrArg Prod.fst hu
+      have hu2 := congrArg Prod.snd hu
+      simp only at hu1 hu2
+      have e1 := powVec_split k xy.1
+      have e2 := powVec_split k xy.2
+      rw [hu1] at e1
+      rw [hu2] at e2
+      funext j
+      have f1 := congrFun e1 j
+      have f2 := congrFun e2 j
+      have f := congrFun he j
+      simp only [Pi.add_apply, Pi.sub_apply] at f1 f2 ⊢
+      linarith
+    · intro a ha b hb hab
+      have ha' := Finset.mem_filter.mp (Finset.mem_coe.mp ha)
+      have hb' := Finset.mem_filter.mp (Finset.mem_coe.mp hb)
+      have hab1 := congrArg Prod.fst hab
+      have hab2 := congrArg Prod.snd hab
+      simp only at hab1 hab2
+      have hu := ha'.2.trans hb'.2.symm
+      have hu1 := congrArg Prod.fst hu
+      have hu2 := congrArg Prod.snd hu
+      simp only at hu1 hu2
+      refine Prod.ext (eq_of_split_eq (fun i => congrFun hab1 i) (fun i => congrFun hu1 i))
+        (eq_of_split_eq (fun i => congrFun hab2 i) (fun i => congrFun hu2 i))
+  calc _ ≤ ∑ uu ∈ U ×ˢ U, fibreEnergy (powVec k) A := Finset.sum_le_sum hfib
+    _ = P ^ (2 * t) * fibreEnergy (powVec k) A := by
+        rw [Finset.sum_const, smul_eq_mul, Finset.card_product, hU,
+          Fintype.card_piFinset_const, hI, card_Icc_one, ← pow_add, two_mul]
+
+/-- G10. J_{s,k}(P) is nondecreasing in P. -/
+theorem vinogradovJ_mono (s k : ℕ) {P P' : ℕ} (h : P ≤ P') :
+    vinogradovJ s k P ≤ vinogradovJ s k P' := by
+  rw [vinogradovJ_eq_fibreEnergy, vinogradovJ_eq_fibreEnergy]
+  have hsub : (Fintype.piFinset fun _ : Fin s => Finset.Icc (1 : ℤ) P) ⊆
+      Fintype.piFinset fun _ : Fin s => Finset.Icc (1 : ℤ) P' := by
+    intro x hx
+    rw [Fintype.mem_piFinset] at hx ⊢
+    intro i
+    have hi := Finset.mem_Icc.mp (hx i)
+    have hP : (P : ℤ) ≤ P' := by exact_mod_cast h
+    exact Finset.mem_Icc.mpr ⟨hi.1, hi.2.trans hP⟩
+  exact Finset.card_le_card
+    (Finset.filter_subset_filter _ (Finset.product_subset_product hsub hsub))
+
+/-- G10. For 1 ≤ k ≤ p + 1 there are at most p^(k−1)(k−1)^n patterns in (ℤ/p)^n with fewer than
+k distinct values. -/
+theorem card_fewPatterns_le_pow {p : ℕ} [NeZero p] {k : ℕ} (n : ℕ) (hk : 0 < k)
+    (hkp : k ≤ p + 1) :
+    (fewPatterns p n k).card ≤ p ^ (k - 1) * (k - 1) ^ n :=
+  (card_fewPatterns_le n hk hkp).trans
+    (Nat.mul_le_mul_right _ (Nat.choose_le_pow p (k - 1)))
+
+/-- G10. Karatsuba's step (G3) with the pattern count of `card_fewPatterns_le_pow`: for a prime
+p > k ≥ 1, s ≥ 1 and P ≤ p^k, with Q = ⌈P/p⌉ = (P + p − 1)/p,
+J_{k+s,k}(P) ≤ 2(p^(k−1)(k−1)^(k+s))² J_{k+s,k}(Q) + 2 C(k + s, k)² p^(2s) k! p^(k(k−1)/2) P^k J_{s,k}(Q). -/
+theorem karatsuba_step_pow {p k s P : ℕ} [NeZero p] (hp : p.Prime) (hk0 : 0 < k) (hk : k < p)
+    (hs : 0 < s) (hP : P ≤ p ^ k) :
+    vinogradovJ (k + s) k P ≤
+      2 * (p ^ (k - 1) * (k - 1) ^ (k + s)) ^ 2 * vinogradovJ (k + s) k ((P + p - 1) / p) +
+        2 * (k + s).choose k ^ 2 * p ^ (2 * s) *
+          (k.factorial * p ^ (k * (k - 1) / 2) * P ^ k * vinogradovJ s k ((P + p - 1) / p)) := by
+  have hB := Nat.pow_le_pow_left (card_fewPatterns_le_pow (p := p) (k + s) hk0 (by omega)) 2
+  refine (karatsuba_step hp hk hs hP).trans (Nat.add_le_add_right ?_ _)
+  exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 2 hB)
+
 end Farey

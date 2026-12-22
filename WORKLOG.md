@@ -3,6 +3,42 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C36 split into G10–G12; G10 · Adding variables
+
+- Item: scheduled run, 18:09 UTC. Main CI was green (run 51115707939 for 432c151). C36 was first
+  in checklist order and needs far more than 250 lines, so it was split by rule (b). Group C cannot
+  grow past C43 (C44 is a result id), so, as for G1–G9, the new items are appended to group G:
+  G10 (adding variables, monotonicity and the pattern count), G11 (one step in real exponents) and
+  G12 (the induction on P, Ford's Lemma 6.7), all in module Karatsuba. C36 now needs C43 G1 G2 G3
+  G10 G11 G12; G10–G12 were added after G9 in the T31, T43, T51 and T52 rows of tools/results.json.
+- Found on `claude/farey-work`: c91e2b2 (16:53 UTC, session of the 16:09 run) proves D16 (right
+  edge) and D9 (staircase estimates on compact sets) in `Farey/Quadrature.lean`, and its CI passed
+  (https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51115371162), but it was never
+  landed or logged. Before force-pushing the scratch branch this run saved that commit as the branch
+  `claude/farey-d16`. D16 is now first in checklist order: the next run should start from
+  `git checkout origin/claude/farey-d16 -- Farey/Quadrature.lean` on a branch from main, list the
+  theorem names (D16: `stairMajorant_le_exp_of_one_lt`, `norm_stair_right_edge_le`,
+  `tendsto_stair_right_edge`; D9: `stair_integrand_majorant`, `stair_integrand_compact_majorant`,
+  `stair_edge_compact_majorant`) and land both.
+- Done: G10 appended to `Farey/Karatsuba.lean` (about 145 lines, of which about 20 are docstrings):
+  `vinogradovJ_add_le` (J_{s+t,k}(P) ≤ P^(2t) J_{s,k}(P), from `card_shift_le_fibreEnergy` for each
+  fixed pair of last blocks), `vinogradovJ_mono` (J_{s,k}(P) nondecreasing in P),
+  `card_fewPatterns_le_pow` (|B| ≤ p^(k−1)(k−1)^n, by `Nat.choose_le_pow`) and `karatsuba_step_pow`
+  (G3 with 2(p^(k−1)(k−1)^(k+s))² for 2|B|²; needs k ≥ 1). Unconditional; nothing in the paper was
+  contradicted or weakened.
+- Constant in C36: Ford 2002, (1.6) cites Stechkin with D(rk, k) = exp(C min(r, k) k² log k) and
+  η = k²(1 − 1/k)^r/2 (checked on ar5iv), as the C36 text says. G11–G12 as planned give the
+  constants K_r = 4(2k)^(5k²) C((r+1)k, k)² k! 4^(rk) per step, hence exp(C r k² log k) for r ≤ k.
+  For r > k each step still costs at least k!, so Stechkin's uniform exp(C k³ log k) needs a further
+  argument; this is recorded in the C36 text and is not yet planned.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51135734300
+  (passed on the first attempt, with the theorem names already in the config; 415 theorems
+  audited, 77 of 98 items).
+- Next: D16 (first in checklist order, see above). Then G11: for x = P^(1/k) ≥ k take m = ⌈x⌉₊ and
+  a prime m < p ≤ 2m (`Nat.exists_prime_lt_and_le_two_mul`), so x < p ≤ 2(x + 1) ≤ 4x; Q = (P + p − 1)/p
+  satisfies Q ≤ P/p + 1 ≤ 2P/p because p ≤ P. Work with `Real.rpow` and E_r as a real function
+  of r, and prove E_(r+1) = E_r + 2k − η_r/k and η_r ≤ k(k − 1)/2 first.
+
 ## 2026-12-22 · Links from the checklist to the paper
 
 - Item: Josiah asked live (16:40 UTC) for links from the checklist to the places in the PDF where
