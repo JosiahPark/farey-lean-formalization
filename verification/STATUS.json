@@ -2376,7 +2376,7 @@
     ]
   },
   "norm_le_of_re_le": {
-    "source": "Farey/ZeroFree.lean#L76",
+    "source": "Farey/ZeroFree.lean#L101",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2384,7 +2384,7 @@
     ]
   },
   "norm_deriv_le_of_re_le": {
-    "source": "Farey/ZeroFree.lean#L129",
+    "source": "Farey/ZeroFree.lean#L154",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2392,7 +2392,7 @@
     ]
   },
   "norm_deriv_le_of_re_le_of_mem_ball": {
-    "source": "Farey/ZeroFree.lean#L150",
+    "source": "Farey/ZeroFree.lean#L175",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2400,7 +2400,7 @@
     ]
   },
   "exists_log_of_zeroFree": {
-    "source": "Farey/ZeroFree.lean#L169",
+    "source": "Farey/ZeroFree.lean#L194",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2408,7 +2408,7 @@
     ]
   },
   "norm_logDeriv_le_of_zeroFree": {
-    "source": "Farey/ZeroFree.lean#L214",
+    "source": "Farey/ZeroFree.lean#L239",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2416,7 +2416,7 @@
     ]
   },
   "norm_logDeriv_le_of_zeroFree_of_mem_ball": {
-    "source": "Farey/ZeroFree.lean#L226",
+    "source": "Farey/ZeroFree.lean#L251",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2424,7 +2424,63 @@
     ]
   },
   "norm_ge_of_zeroFree": {
-    "source": "Farey/ZeroFree.lean#L238",
+    "source": "Farey/ZeroFree.lean#L263",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "card_mul_log_two_le": {
+    "source": "Farey/ZeroFree.lean#L339",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_zeros_factor": {
+    "source": "Farey/ZeroFree.lean#L443",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "analyticOrderNatAt_eq_card_of_factor": {
+    "source": "Farey/ZeroFree.lean#L476",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_logDeriv_sub_sum_le": {
+    "source": "Farey/ZeroFree.lean#L544",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_logDeriv_sub_sum_le_center": {
+    "source": "Farey/ZeroFree.lean#L575",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "landau_zeros": {
+    "source": "Farey/ZeroFree.lean#L596",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "landau_zeros_re": {
+    "source": "Farey/ZeroFree.lean#L629",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
