@@ -2703,6 +2703,46 @@
       "propext"
     ]
   },
+  "card_eq_sum_vinoExpSum": {
+    "source": "Farey/VinogradovFourier.lean#L81",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinoExpSum_neg": {
+    "source": "Farey/VinogradovFourier.lean#L128",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "card_mul_pow_eq_sum_norm_sq": {
+    "source": "Farey/VinogradovFourier.lean#L142",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mul_vinoCount_le_sum": {
+    "source": "Farey/VinogradovFourier.lean#L285",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinoCount_biUnion_le": {
+    "source": "Farey/VinogradovFourier.lean#L319",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "norm_le_of_re_le": {
     "source": "Farey/ZeroFree.lean#L119",
     "axioms": [
