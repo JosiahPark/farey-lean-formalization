@@ -3,6 +3,44 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · G3 split into G4–G7; G4 · Orthogonality; G5 · Hölder over residue classes
+
+- Item: Josiah asked live (about 14:25 UTC) to "just go ahead and update". A scheduled run held
+  `claude/farey-work` for D9/D13, so this run kept to group G on the branch `claude/farey-g4`.
+  Working out the iteration step in detail gives exactly the shape of Ford's Lemma 6.6, including
+  his constant: C(s+k, k)² k! ≤ (s+k)^(2k)/k!, so the 1/k! flagged in the previous entry is
+  genuine and not a transcription error. G3 is now the assembly
+  J_{s+k,k}(P) ≤ 2|B|² J_{s+k,k}(⌈P/p⌉) + 2 C(s+k, k)² k! p^(2s+k(k−1)/2) P^k J_{s,k}(⌈P/p⌉)
+  (s ≥ 1, prime p > k, P ≤ p^k), split by rule into G4 (orthogonality), G5 (Hölder over residue
+  classes), G6 (distinct residues) and G7 (few residue classes), appended at the end of group G.
+  New modules: `VinogradovFourier` (G4, G5) and `Karatsuba` (G3, G6, G7, and now C36); C37 moved
+  to a new `Korobov` module so that it can import C36 without a cycle. G4–G7 were added after G3
+  in the T31, T43, T51 and T52 rows of tools/results.json.
+- Done: `Farey/VinogradovFourier.lean` (about 360 lines, of which about 60 are docstrings).
+  G4: `vinoExpSum` (F_A(θ) = ∑_{a∈A} e(θ·v(a)/M) on (ℤ/M)^k with `ZMod.stdAddChar`),
+  `card_eq_sum_vinoExpSum` (M^k · #{v(a) = w(b)} = ∑_θ F_A(θ) F_B(−θ) when |v(a)_j − w(b)_j| < M,
+  from `AddChar.sum_mulShift`), `vinoExpSum_neg` and `card_mul_pow_eq_sum_norm_sq`. G5: the
+  definitions `monoVec`, `powVec`, `vinoVec`, `vinoCount` (N(Z; T₁, …, T_m)),
+  `mul_vinoCount_le_sum` (m · N(Z; T₁, …, T_m) ≤ ∑ᵢ N(Z; Tᵢ, …, Tᵢ), by
+  `Real.geom_mean_le_arith_mean_weighted`) and `vinoCount_biUnion_le` (N(Z; T, …, T) ≤
+  r^(2m−1) ∑_c N(Z; T_c, …, T_c), by `pow_sum_div_card_le_sum_pow`). Unconditional; nothing in
+  the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51082610752
+  (failed: the character sum's zero case is a cast `((0 : ℕ) : ℂ)`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51083676283 (G4 passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51084622436 (failed: a
+  rewrite split the wrong block's character sum),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51085486521 (G5 passed;
+  385 theorems with main's D13, 69 of 93 items),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51086879778 (theorem names in
+  the config; passed).
+- Next: G6 and G7 are ready. Both need glue that may justify one more item (counts over integer
+  intervals): translation of `vinoCount` by a constant through C43 (concatenate the blocks with
+  `Fin.append`), monotonicity in the sets, and `vinoCount` over Icc 1 Q equal to
+  `vinogradovJ s k Q`. G6 also needs #{(w, w′) : v(w) = v(w′) + d} ≤ #{(w, w′) : v(w) = v(w′)},
+  by Cauchy–Schwarz over the fibres of v (or by G4 with w + d in place of w). Upper bounds only
+  need injections (`Finset.card_le_card_of_injOn`), not bijections.
+
 ## 2026-12-22 · D9 split; D13 · Phase estimates
 
 - Item: scheduled run, 14:09 UTC. Main CI was green and the scratch branch's last commit (13:27)
