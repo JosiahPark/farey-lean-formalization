@@ -7,6 +7,9 @@ import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Calculus.DSlope
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Complex.Convex
 
 /-!
 # D7 · Entire Gaussian convolution (first step of Lemma 4.1)
@@ -1089,6 +1092,253 @@ theorem cotKernel_cell_quadrature (n : ℤ) {h : ℝ} (hh : 0 < h) {F : ℂ → 
       Complex.I_ne_zero
   rw [rectBoundary_cotKernel_mul n hh hF, inv_mul_cancel_left₀ hne]
   ring
+
+
+/-!
+# D13 · Phase estimates (Lemma 4.1, estimates)
+
+Source: arXiv:2612.25953v1, Section 4, proof of Lemma 4.1. With p(z) = a z^(2/3) on Re z > 0
+(principal branch), uₙ = a n^(2/3) and wₙ = (2a/3) n^(−1/3), the paper states that for x ≥ 1 and
+|y| ≤ c x^(2/3) vertical integration and Taylor's theorem give |Im p(x + iy)| ≤ (2a/3) x^(−1/3)|y|,
+Re p(x + iy) = a x^(2/3) + O_{a,c}(1) and |p′(x + iy)| ≤ (2a/3) x^(−1/3).
+
+Notation: `samplePhase a z` is p(z) = a z^(2/3) and `samplePhaseDeriv a z` is
+p′(z) = (2a/3) z^(−1/3), both with Mathlib's principal-branch `Complex.cpow`.
+
+Proved here (unconditional; a ≥ 0, x > 0 and y real where they occur):
+
+* `hasDerivAt_samplePhase`: p has complex derivative p′(z) at every z of the slit plane, in
+  particular on Re z > 0.
+* `samplePhase_ofReal`, `samplePhaseDeriv_ofReal`: p(x) = a x^(2/3) and p′(x) = (2a/3) x^(−1/3)
+  for real x ≥ 0, so p(n) = uₙ and p′(n) = wₙ.
+* `norm_samplePhaseDeriv_le`: ‖p′(z)‖ ≤ (2a/3) (Re z)^(−1/3) for Re z > 0.
+* `abs_im_samplePhase_le`: |Im p(x + iy)| ≤ (2a/3) x^(−1/3)|y| (mean value inequality on the
+  half-plane Re w ≥ x, since p(x) is real).
+* `abs_re_samplePhase_sub_le`: |Re p(x + iy) − a x^(2/3)| ≤ (2a/9) x^(−4/3) y² (mean value
+  inequality on the vertical segment for p(w) − (w − x) p′(x), whose derivative p′(w) − p′(x) is
+  at most (2a/9) x^(−4/3)|w − x| by the bound on p″; Re((iy) p′(x)) = 0).
+* `abs_re_samplePhase_sub_le_of_stair`: if |y| ≤ c x^(2/3), then
+  |Re p(x + iy) − a x^(2/3)| ≤ 2ac²/9, the paper's O_{a,c}(1).
+* `sq_im_samplePhase_le_of_stair`: if |y| ≤ c x^(2/3), then (Im p(x + iy))²/2 ≤ (2a²c/9)|y|;
+  for c = 9π/(2a²) the right side is π|y|.
+
+Lean proves these for every x > 0, which covers the paper's x ≥ 1 and the staircase from x = 1/2.
+The Taylor constant 2a/9 is twice the sharp one; only the O(1) changes. Nothing in the paper was
+contradicted.
+
+Not proved here: the bounds for ρF_s on the stair edges (D14), their summable majorants (D15),
+the right edge (D16), the packaging on compact sets (D9), the telescoped continuation (D10) and
+Lemma 4.1 itself (D3).
+-/
+
+/-- The sampling phase p(z) = a z^(2/3) of Lemma 4.1 (principal branch). -/
+def samplePhase (a : ℝ) (z : ℂ) : ℂ := (a : ℂ) * z ^ (2 / 3 : ℂ)
+
+/-- The derivative p′(z) = (2a/3) z^(−1/3) of the sampling phase. -/
+def samplePhaseDeriv (a : ℝ) (z : ℂ) : ℂ := 2 * (a : ℂ) / 3 * z ^ (-(1 / 3) : ℂ)
+
+private lemma mem_slitPlane_of_re_pos {z : ℂ} (hz : 0 < z.re) : z ∈ Complex.slitPlane :=
+  Complex.mem_slitPlane_iff.2 (Or.inl hz)
+
+/-- D13. p′ is the complex derivative of p on the slit plane. -/
+theorem hasDerivAt_samplePhase (a : ℝ) {z : ℂ} (hz : z ∈ Complex.slitPlane) :
+    HasDerivAt (samplePhase a) (samplePhaseDeriv a z) z := by
+  have h := ((Complex.hasStrictDerivAt_cpow_const (c := (2 / 3 : ℂ)) hz).hasDerivAt).const_mul
+    (a : ℂ)
+  have e : (2 / 3 : ℂ) - 1 = -(1 / 3) := by norm_num
+  rw [e] at h
+  show HasDerivAt (fun w : ℂ => (a : ℂ) * w ^ (2 / 3 : ℂ))
+    (2 * (a : ℂ) / 3 * z ^ (-(1 / 3) : ℂ)) z
+  convert h using 1
+  ring
+
+private lemma hasDerivAt_samplePhaseDeriv (a : ℝ) {z : ℂ} (hz : z ∈ Complex.slitPlane) :
+    HasDerivAt (samplePhaseDeriv a) (-(2 * (a : ℂ) / 9) * z ^ (-(4 / 3) : ℂ)) z := by
+  have h := ((Complex.hasStrictDerivAt_cpow_const (c := (-(1 / 3) : ℂ)) hz).hasDerivAt).const_mul
+    (2 * (a : ℂ) / 3)
+  have e : (-(1 / 3) : ℂ) - 1 = -(4 / 3) := by norm_num
+  rw [e] at h
+  show HasDerivAt (fun w : ℂ => 2 * (a : ℂ) / 3 * w ^ (-(1 / 3) : ℂ))
+    (-(2 * (a : ℂ) / 9) * z ^ (-(4 / 3) : ℂ)) z
+  convert h using 1
+  ring
+
+/-- D13. On the real axis p(x) = a x^(2/3); in particular p(n) = uₙ. -/
+theorem samplePhase_ofReal (a : ℝ) {x : ℝ} (hx : 0 ≤ x) :
+    samplePhase a x = ((a * x ^ (2 / 3 : ℝ) : ℝ) : ℂ) := by
+  rw [samplePhase, Complex.ofReal_mul, Complex.ofReal_cpow hx]
+  norm_num
+
+/-- D13. On the real axis p′(x) = (2a/3) x^(−1/3); in particular p′(n) = wₙ. -/
+theorem samplePhaseDeriv_ofReal (a : ℝ) {x : ℝ} (hx : 0 ≤ x) :
+    samplePhaseDeriv a x = ((2 * a / 3 * x ^ (-(1 / 3) : ℝ) : ℝ) : ℂ) := by
+  rw [samplePhaseDeriv, Complex.ofReal_mul, Complex.ofReal_cpow hx]
+  norm_num
+
+private lemma norm_two_mul_div {a k : ℝ} (ha : 0 ≤ a) (hk : 0 < k) :
+    ‖2 * (a : ℂ) / (k : ℂ)‖ = 2 * a / k := by
+  rw [← Complex.ofReal_ofNat 2, ← Complex.ofReal_mul, ← Complex.ofReal_div, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+
+private lemma norm_cpow_le_re_rpow {z : ℂ} (hz : 0 < z.re) {r : ℝ} (hr : r ≤ 0) :
+    ‖z ^ (r : ℂ)‖ ≤ z.re ^ r := by
+  rw [Complex.norm_cpow_real]
+  exact Real.rpow_le_rpow_of_nonpos hz (Complex.re_le_norm z) hr
+
+/-- D13. ‖p′(z)‖ ≤ (2a/3) (Re z)^(−1/3) on Re z > 0. -/
+theorem norm_samplePhaseDeriv_le {a : ℝ} (ha : 0 ≤ a) {z : ℂ} (hz : 0 < z.re) :
+    ‖samplePhaseDeriv a z‖ ≤ 2 * a / 3 * z.re ^ (-(1 / 3) : ℝ) := by
+  have e : (-(1 / 3) : ℂ) = ((-(1 / 3) : ℝ) : ℂ) := by norm_num
+  have h3 : ‖2 * (a : ℂ) / 3‖ = 2 * a / 3 := by
+    have h := norm_two_mul_div ha (k := 3) (by norm_num)
+    exact_mod_cast h
+  rw [samplePhaseDeriv, norm_mul, e, h3]
+  exact mul_le_mul_of_nonneg_left (norm_cpow_le_re_rpow hz (by norm_num)) (by positivity)
+
+private lemma norm_second_le {a : ℝ} (ha : 0 ≤ a) {x : ℝ} (hx : 0 < x) {w : ℂ} (hw : x ≤ w.re) :
+    ‖-(2 * (a : ℂ) / 9) * w ^ (-(4 / 3) : ℂ)‖ ≤ 2 * a / 9 * x ^ (-(4 / 3) : ℝ) := by
+  have e : (-(4 / 3) : ℂ) = ((-(4 / 3) : ℝ) : ℂ) := by norm_num
+  have h9 : ‖2 * (a : ℂ) / 9‖ = 2 * a / 9 := by
+    have h := norm_two_mul_div ha (k := 9) (by norm_num)
+    exact_mod_cast h
+  rw [norm_mul, norm_neg, e, h9, Complex.norm_cpow_real]
+  exact mul_le_mul_of_nonneg_left
+    (Real.rpow_le_rpow_of_nonpos hx (hw.trans (Complex.re_le_norm w)) (by norm_num))
+    (by positivity)
+
+private lemma mem_re_ge_vertical (x y : ℝ) :
+    (x : ℂ) + (y : ℂ) * Complex.I ∈ {w : ℂ | x ≤ w.re} := by
+  simp
+
+private lemma norm_vertical (x y : ℝ) : ‖(x : ℂ) + (y : ℂ) * Complex.I - x‖ = |y| := by
+  rw [add_sub_cancel_left, norm_mul, Complex.norm_I, mul_one, Complex.norm_real,
+    Real.norm_eq_abs]
+
+private lemma norm_samplePhase_sub_le {a : ℝ} (ha : 0 ≤ a) {x : ℝ} (hx : 0 < x) (y : ℝ) :
+    ‖samplePhase a ((x : ℂ) + (y : ℂ) * Complex.I) - samplePhase a x‖ ≤
+      2 * a / 3 * x ^ (-(1 / 3) : ℝ) * |y| := by
+  have hpos : ∀ w ∈ {w : ℂ | x ≤ w.re}, 0 < w.re := fun w hw => lt_of_lt_of_le hx hw
+  have h := (convex_halfSpace_re_ge x).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (f := samplePhase a) (f' := samplePhaseDeriv a) (C := 2 * a / 3 * x ^ (-(1 / 3) : ℝ))
+    (fun w hw =>
+      (hasDerivAt_samplePhase a (mem_slitPlane_of_re_pos (hpos w hw))).hasDerivWithinAt)
+    (fun w hw => (norm_samplePhaseDeriv_le ha (hpos w hw)).trans
+      (mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow_of_nonpos hx (show x ≤ w.re from hw) (by norm_num))
+        (by positivity)))
+    (x := (x : ℂ)) (y := (x : ℂ) + (y : ℂ) * Complex.I) (by simp) (mem_re_ge_vertical x y)
+  rwa [norm_vertical] at h
+
+/-- D13. |Im p(x + iy)| ≤ (2a/3) x^(−1/3)|y| for x > 0. -/
+theorem abs_im_samplePhase_le {a : ℝ} (ha : 0 ≤ a) {x : ℝ} (hx : 0 < x) (y : ℝ) :
+    |(samplePhase a ((x : ℂ) + (y : ℂ) * Complex.I)).im| ≤
+      2 * a / 3 * x ^ (-(1 / 3) : ℝ) * |y| := by
+  have him : (samplePhase a ((x : ℂ) + (y : ℂ) * Complex.I) - samplePhase a x).im =
+      (samplePhase a ((x : ℂ) + (y : ℂ) * Complex.I)).im := by
+    rw [Complex.sub_im, samplePhase_ofReal a hx.le, Complex.ofReal_im, sub_zero]
+  rw [← him]
+  exact (Complex.abs_im_le_norm _).trans (norm_samplePhase_sub_le ha hx y)
+
+private lemma norm_samplePhaseDeriv_sub_le {a : ℝ} (ha : 0 ≤ a) {x : ℝ} (hx : 0 < x) {w : ℂ}
+    (hw : x ≤ w.re) :
+    ‖samplePhaseDeriv a w - samplePhaseDeriv a x‖ ≤
+      2 * a / 9 * x ^ (-(4 / 3) : ℝ) * ‖w - x‖ := by
+  have hpos : ∀ v ∈ {v : ℂ | x ≤ v.re}, 0 < v.re := fun v hv => lt_of_lt_of_le hx hv
+  exact (convex_halfSpace_re_ge x).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (f := samplePhaseDeriv a) (f' := fun v => -(2 * (a : ℂ) / 9) * v ^ (-(4 / 3) : ℂ))
+    (C := 2 * a / 9 * x ^ (-(4 / 3) : ℝ))
+    (fun v hv =>
+      (hasDerivAt_samplePhaseDeriv a (mem_slitPlane_of_re_pos (hpos v hv))).hasDerivWithinAt)
+    (fun v hv => norm_second_le ha hx hv) (x := (x : ℂ)) (y := w) (by simp) hw
+
+/-- D13. |Re p(x + iy) − a x^(2/3)| ≤ (2a/9) x^(−4/3) y² for x > 0. -/
+theorem abs_re_samplePhase_sub_le {a : ℝ} (ha : 0 ≤ a) {x : ℝ} (hx : 0 < x) (y : ℝ) :
+    |(samplePhase a ((x : ℂ) + (y : ℂ) * Complex.I)).re - a * x ^ (2 / 3 : ℝ)| ≤
+      2 * a / 9 * x ^ (-(4 / 3) : ℝ) * y ^ 2 := by
+  have hsub : segment ℝ (x : ℂ) ((x : ℂ) + (y : ℂ) * Complex.I) ⊆ {w : ℂ | x ≤ w.re} :=
+    (convex_halfSpace_re_ge x).segment_subset (by simp) (mem_re_ge_vertical x y)
+  have hderiv : ∀ w ∈ segment ℝ (x : ℂ) ((x : ℂ) + (y : ℂ) * Complex.I),
+      HasDerivWithinAt (fun w : ℂ => samplePhase a w - (w - x) * samplePhaseDeriv a x)
+        (samplePhaseDeriv a w - samplePhaseDeriv a x)
+        (segment ℝ (x : ℂ) ((x : ℂ) + (y : ℂ) * Complex.I)) w := by
+    intro w hw
+    have hw' : 0 < w.re := lt_of_lt_of_le hx (hsub hw)
+    have h1 := hasDerivAt_samplePhase a (mem_slitPlane_of_re_pos hw')
+    have h2 : HasDerivAt (fun w : ℂ => (w - x) * samplePhaseDeriv a x)
+        (samplePhaseDeriv a x) w := by
+      have h3 := ((hasDerivAt_id' w).sub_const (x : ℂ)).mul_const (samplePhaseDeriv a x)
+      rwa [one_mul] at h3
+    exact (h1.sub h2).hasDerivWithinAt
+  have hbound : ∀ w ∈ segment ℝ (x : ℂ) ((x : ℂ) + (y : ℂ) * Complex.I),
+      ‖samplePhaseDeriv a w - samplePhaseDeriv a x‖ ≤ 2 * a / 9 * x ^ (-(4 / 3) : ℝ) * |y| := by
+    intro w hw
+    refine (norm_samplePhaseDeriv_sub_le ha hx (hsub hw)).trans ?_
+    have hn : ‖w - x‖ ≤ |y| := (norm_sub_le_of_mem_segment hw).trans (norm_vertical x y).le
+    exact mul_le_mul_of_nonneg_left hn (by positivity)
+  have h : ‖(samplePhase a ((x : ℂ) + (y : ℂ) * Complex.I) -
+        ((x : ℂ) + (y : ℂ) * Complex.I - x) * samplePhaseDeriv a x) -
+      (samplePhase a x - ((x : ℂ) - x) * samplePhaseDeriv a x)‖ ≤
+      2 * a / 9 * x ^ (-(4 / 3) : ℝ) * |y| * ‖(x : ℂ) + (y : ℂ) * Complex.I - x‖ :=
+    (convex_segment _ _).norm_image_sub_le_of_norm_hasDerivWithin_le hderiv hbound
+      (left_mem_segment ℝ _ _) (right_mem_segment ℝ _ _)
+  rw [norm_vertical] at h
+  have hre : ((samplePhase a ((x : ℂ) + (y : ℂ) * Complex.I) -
+        ((x : ℂ) + (y : ℂ) * Complex.I - x) * samplePhaseDeriv a x) -
+      (samplePhase a x - ((x : ℂ) - x) * samplePhaseDeriv a x)).re =
+      (samplePhase a ((x : ℂ) + (y : ℂ) * Complex.I)).re - a * x ^ (2 / 3 : ℝ) := by
+    rw [samplePhaseDeriv_ofReal a hx.le, samplePhase_ofReal a hx.le]
+    simp only [Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im, Complex.mul_re,
+      Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
+    ring
+  rw [← hre]
+  refine (Complex.abs_re_le_norm _).trans (h.trans (le_of_eq ?_))
+  rw [← sq_abs y]
+  ring
+
+private lemma rpow_cancel {x : ℝ} (hx : 0 < x) {r t : ℝ} (h : r + t * 2 = 0) :
+    x ^ r * (x ^ t) ^ 2 = 1 := by
+  rw [← Real.rpow_natCast, ← Real.rpow_mul hx.le, ← Real.rpow_add hx,
+    show r + t * ((2 : ℕ) : ℝ) = 0 by push_cast; linarith]
+  exact Real.rpow_zero x
+
+/-- D13. On the stair region |y| ≤ c x^(2/3): |Re p(x + iy) − a x^(2/3)| ≤ 2ac²/9. -/
+theorem abs_re_samplePhase_sub_le_of_stair {a c : ℝ} (ha : 0 ≤ a) {x y : ℝ} (hx : 0 < x)
+    (hy : |y| ≤ c * x ^ (2 / 3 : ℝ)) :
+    |(samplePhase a ((x : ℂ) + (y : ℂ) * Complex.I)).re - a * x ^ (2 / 3 : ℝ)| ≤
+      2 * a * c ^ 2 / 9 := by
+  refine (abs_re_samplePhase_sub_le ha hx y).trans ?_
+  have hy2 : y ^ 2 ≤ (c * x ^ (2 / 3 : ℝ)) ^ 2 := by
+    have h := pow_le_pow_left₀ (abs_nonneg y) hy 2
+    rwa [sq_abs] at h
+  have hxx : x ^ (-(4 / 3) : ℝ) * (x ^ (2 / 3 : ℝ)) ^ 2 = 1 := rpow_cancel hx (by norm_num)
+  calc 2 * a / 9 * x ^ (-(4 / 3) : ℝ) * y ^ 2
+      ≤ 2 * a / 9 * x ^ (-(4 / 3) : ℝ) * (c * x ^ (2 / 3 : ℝ)) ^ 2 :=
+        mul_le_mul_of_nonneg_left hy2 (by positivity)
+    _ = 2 * a * c ^ 2 / 9 * (x ^ (-(4 / 3) : ℝ) * (x ^ (2 / 3 : ℝ)) ^ 2) := by ring
+    _ = 2 * a * c ^ 2 / 9 := by rw [hxx, mul_one]
+
+/-- D13. On the stair region |y| ≤ c x^(2/3): (Im p(x + iy))²/2 ≤ (2a²c/9)|y|, which is π|y|
+for c = 9π/(2a²). -/
+theorem sq_im_samplePhase_le_of_stair {a c : ℝ} (ha : 0 ≤ a) {x y : ℝ} (hx : 0 < x)
+    (hy : |y| ≤ c * x ^ (2 / 3 : ℝ)) :
+    (samplePhase a ((x : ℂ) + (y : ℂ) * Complex.I)).im ^ 2 / 2 ≤ 2 * a ^ 2 * c / 9 * |y| := by
+  have h := abs_im_samplePhase_le ha hx y
+  have h2 : (samplePhase a ((x : ℂ) + (y : ℂ) * Complex.I)).im ^ 2 ≤
+      (2 * a / 3 * x ^ (-(1 / 3) : ℝ) * |y|) ^ 2 := by
+    have h' := pow_le_pow_left₀ (abs_nonneg _) h 2
+    rwa [sq_abs] at h'
+  have hxx : x ^ (2 / 3 : ℝ) * (x ^ (-(1 / 3) : ℝ)) ^ 2 = 1 := rpow_cancel hx (by norm_num)
+  have hc : (x ^ (-(1 / 3) : ℝ)) ^ 2 * |y| ≤ c := by
+    calc (x ^ (-(1 / 3) : ℝ)) ^ 2 * |y| ≤ (x ^ (-(1 / 3) : ℝ)) ^ 2 * (c * x ^ (2 / 3 : ℝ)) :=
+          mul_le_mul_of_nonneg_left hy (by positivity)
+      _ = c * (x ^ (2 / 3 : ℝ) * (x ^ (-(1 / 3) : ℝ)) ^ 2) := by ring
+      _ = c := by rw [hxx, mul_one]
+  calc (samplePhase a ((x : ℂ) + (y : ℂ) * Complex.I)).im ^ 2 / 2
+      ≤ (2 * a / 3 * x ^ (-(1 / 3) : ℝ) * |y|) ^ 2 / 2 := by linarith
+    _ = 2 * a ^ 2 / 9 * ((x ^ (-(1 / 3) : ℝ)) ^ 2 * |y|) * |y| := by ring
+    _ ≤ 2 * a ^ 2 / 9 * c * |y| :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc (by positivity)) (abs_nonneg y)
+    _ = 2 * a ^ 2 * c / 9 * |y| := by ring
 
 end
 end Farey

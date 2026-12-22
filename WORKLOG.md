@@ -3,6 +3,44 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · D9 split; D13 · Phase estimates
+
+- Item: scheduled run, 14:09 UTC. Main CI was green and the scratch branch's last commit (13:27)
+  was already on main as 6ae4570 (D8). D9 was first in checklist order; it needs well over 250
+  lines (phase estimates, the bound for ρF_s, summable majorants on compact sets, the right edge),
+  so it was split by rule (b) into D13 (phase estimates), D14 (stair integrand bound), D15
+  (summable stair majorants on boxes σ₁ ≤ Re s ≤ σ₂, |Im s| ≤ T with σ₁ > 1 − 9π²/(2a³)) and
+  D16 (right edge for Re s > 1), all in module Quadrature. D9 now needs D7 D8 D13 D14 D15 D16 and
+  keeps only the passage from boxes to compact subsets. D13–D16 were added after D12 in the L41
+  and T43 rows of tools/results.json.
+- Done: D13 in `Farey/Quadrature.lean` (about 250 added lines, of which about 40 are docstrings;
+  new imports Pow.Deriv, Calculus.MeanValue and Complex.Convex). Definitions `samplePhase a z`
+  (p(z) = a z^(2/3)) and `samplePhaseDeriv a z` (p′(z) = (2a/3) z^(−1/3)), principal-branch
+  `cpow`. Theorems: `hasDerivAt_samplePhase` (from `Complex.hasStrictDerivAt_cpow_const`),
+  `samplePhase_ofReal`, `samplePhaseDeriv_ofReal` (via `Complex.ofReal_cpow`),
+  `norm_samplePhaseDeriv_le` (‖p′(z)‖ ≤ (2a/3)(Re z)^(−1/3), by `Complex.norm_cpow_real` and
+  `Real.rpow_le_rpow_of_nonpos`), `abs_im_samplePhase_le` (|Im p(x+iy)| ≤ (2a/3)x^(−1/3)|y|, by
+  `Convex.norm_image_sub_le_of_norm_hasDerivWithin_le` on `convex_halfSpace_re_ge x`),
+  `abs_re_samplePhase_sub_le` (|Re p(x+iy) − a x^(2/3)| ≤ (2a/9)x^(−4/3)y², by the same inequality
+  on the vertical segment for p(w) − (w − x)p′(x), with p″ bounded on Re w ≥ x), and the stair
+  forms `abs_re_samplePhase_sub_le_of_stair` (≤ 2ac²/9 when |y| ≤ c x^(2/3)) and
+  `sq_im_samplePhase_le_of_stair` ((Im p)²/2 ≤ (2a²c/9)|y|, i.e. π|y| for c = 9π/(2a²)).
+  Unconditional, for every x > 0 (the paper takes x ≥ 1); the Taylor constant 2a/9 is twice the
+  sharp one, which only changes the O(1). Nothing in the paper was contradicted.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51080597689
+  (passed on the first attempt),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51081810147 (theorem names
+  in the config; 380 theorems audited, 67 of 89 items).
+- Next: D14 (now ready; first in checklist order). Define F_s(z) = p′(z) · gaussConv g (p(z)) ·
+  e^(−s p(z)); differentiability on Re z > 0 from `hasDerivAt_samplePhase` and
+  `differentiable_gaussConv`. For the bound use `norm_gaussConv_le` at w = p(z):
+  ‖A(w)‖ ≤ C exp(Re w + 1/2 + (Im w)²/2), |e^(−s w)| = exp(−σ Re w + τ Im w), then
+  (1 − σ) Re p ≤ (1 − σ) a x^(2/3) + |1 − σ| 2ac²/9 (`abs_re_samplePhase_sub_le_of_stair`),
+  (Im p)²/2 ≤ π|y| (`sq_im_samplePhase_le_of_stair` with c = 9π/(2a²)) and
+  |τ||Im p| ≤ (2ac/3)|τ| x^(1/3) (`abs_im_samplePhase_le` with |y| ≤ c x^(2/3)); for ρ use
+  `norm_cotKernel_le` and `norm_cotKernel_half_le`. If D14 runs long, keep the ρ combination for
+  D15.
+
 ## 2026-12-22 · G3 · statement tightened (no Lean)
 
 - Item: Josiah asked live (about 13:25 UTC) to "go ahead and update". The scheduled run was
