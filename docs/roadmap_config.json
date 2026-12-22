@@ -625,13 +625,13 @@
         "Vinogradov's mean value theorem",
         "Let J_{s,k}(P) be the number of solutions of x₁^j + … + x_s^j = y₁^j + … + y_s^j (1 ≤ j ≤ k) in integers 1 ≤ xᵢ, yᵢ ≤ P. In Stechkin's form (as cited in Ford 2002, (1.6)): there is an absolute constant C with J_{rk,k}(P) ≤ exp(C min(r, k) k² log k) P^(2rk − k(k+1)/2 + η) and η = k²(1 − 1/k)^r/2, for integers k ≥ 2, r ≥ 1 and P ≥ 1. The constant must be explicit in k, because C37 takes k of order log|t|/log N. Neither Vinogradov's method nor efficient congruencing is in Mathlib v4.35. Karatsuba's p-adic argument (see Cook, Hughes, Li, Mudgal, Robert and Yung, arXiv:2207.01097, §3): C43 gives the counting function, its trivial bounds and translation invariance; G1 Newton–Girard (J_{k,k}(P) ≤ k! P^k, so η = k(k−1)/2 at r = 1); G2 Linnik's lemma; G3 the iteration step. This item is the iteration: r − 1 steps with p ≍ P^(1/k) multiply the excess η by (1 − 1/k) each time, giving η = k(k−1)/2 · (1 − 1/k)^(r−1) = k²(1 − 1/k)^r/2.",
         "C43 G1 G2 G3",
-        "Vinogradov"
+        "Karatsuba"
       ],
       [
         "Korobov's exponential-sum bound",
         "There are absolute constants A, c > 0 such that for real |t| ≥ 3, integers 2 ≤ N ≤ |t| and N < R ≤ 2N, |∑_{N<n≤R} n^(−it)| ≤ A N^(1 − c/λ²) with λ = log|t|/log N (Ford 2002, Theorem 2: A = 9.463, c = 1/133.66). Vinogradov's shift n ↦ n + xy, Taylor expansion of (t/2π) log(1 + xy/n) to degree k ≍ λ, Hölder's inequality and C36.",
         "C36",
-        "Vinogradov"
+        "Korobov"
       ],
       [
         "Kusmin–Landau inequality",
@@ -932,9 +932,33 @@
       ],
       [
         "Karatsuba's iteration step",
-        "For k ≥ 2, s ≥ k, P > k^k and a prime p with P^(1/k) ≤ p ≤ 2P^(1/k) (so p > k and G2 applies; Mathlib's Bertrand postulate gives a prime in (n, 2n], which is enough, so the prime number theorem is not needed): J_{s+k,k}(P) is at most the larger of (i) a term c₁ J_{s+k,k}(P/p) from tuples whose entries occupy at most k − 1 residue classes modulo p, and (ii) c₂ p^(2s + k(k−1)/2) P^k J_{s,k}(P/p). Sources: Ford, Vinogradov's integral and bounds for the Riemann zeta function, Lemma 6.6 (hypotheses k ≥ 9, k ≤ s ≤ k³ − k, P ≥ k^k, p prime in [P^(1/k), 2P^(1/k)]), where a machine-readable copy of the paper reads c₁ = (ep)^(2k−2) (k−1)^(2s+2) and c₂ = (32/k!)(s+k)^(2k); Cook et al., arXiv:2207.01097, §3, equations (3.4) and (3.5) (the same exponent without constants). The factor 1/k! in c₂ looks like a transcription error, since G2 contributes k!, so recount the constants from the published paper or from the proof before stating them in Lean; they feed the explicit constant in C36 and so C37. Mechanism: (a) Cauchy–Schwarz over residue patterns modulo p, N(a,b)² ≤ N(a,a)N(b,b) for the numbers of solutions with x in pattern a and y in pattern b, which loses a power of p; (b) for patterns with at least k distinct classes, G2 counts the k entries with distinct residues given the others, and the number of patterns with at most k − 1 classes is at most ½(ep)^(k−1)(k−1)^(s+1) (Ford, proof of Lemma 6.6); (c) entries in one class x = a + p u translate by C43 into a Vinogradov system of J_{s,k}(P/p). Ford's Lemma 6.7 removes term (i) by induction on P. This is more than 250 lines: split it into (a), (b) and (c) before proving, appending the new items at the end of group G.",
+        "For k ≥ 1, s ≥ 1, P ≥ 1 and a prime p > k with P ≤ p^k: J_{s+k,k}(P) ≤ 2|B|² J_{s+k,k}(⌈P/p⌉) + 2 C(s+k, k)² k! p^(2s + k(k−1)/2) P^k J_{s,k}(⌈P/p⌉), where B is the set of residue patterns modulo p with at most k − 1 distinct values, |B| ≤ C(p, k−1)(k−1)^(s+k) (G7). Split each tuple by whether its entries have at least k distinct residues modulo p (Cauchy–Schwarz, factor 2). A tuple with k distinct residues has them at some k coordinates: C(s+k, k) choices, Cauchy–Schwarz again, and by symmetry the first k. G5 moves the other s coordinates into a single residue class (factor p^(2s−1), over p classes), and G6 counts what is left. This is Ford's Lemma 6.6 (arXiv:1910.08209) up to constants: his c₂ = (32/k!)(s+k)^(2k) matches C(s+k, k)² k! ≤ (s+k)^(2k)/k!, so the 1/k! there is genuine. With p a prime in [P^(1/k), 2P^(1/k)] (Bertrand's postulate suffices) the first term is removed by induction on P, as in Ford's Lemma 6.7, inside C36.",
+        "G5 G6 G7",
+        "Karatsuba"
+      ],
+      [
+        "Orthogonality",
+        "For finite sets A and B, maps v and w into ℤ^k and an integer M > 0 with |v(a)_j − w(b)_j| < M for all a ∈ A, b ∈ B and j: M^k · #{(a, b) ∈ A × B : v(a) = w(b)} = ∑_{θ ∈ (ℤ/M)^k} F_A(θ) F_B(−θ), where F_A(θ) = ∑_{a ∈ A} e((θ₁ v(a)₁ + … + θ_k v(a)_k)/M) and e is the standard additive character of ℤ/M; F_B(−θ) is the complex conjugate of F_B(θ). The finite group (ℤ/M)^k replaces the torus integral J_{s,k}(P) = ∫ |f|^(2s), so no measure theory is needed.",
+        "",
+        "VinogradovFourier"
+      ],
+      [
+        "Hölder over residue classes",
+        "For a finite set Z of tuples, finite sets T₁, …, T_m ⊆ ℤ with m ≥ 1, and k ≥ 1, let N(Z; T₁, …, T_m) count the (z, u, z′, u′) with z, z′ ∈ Z, u, u′ ∈ T₁ × ⋯ × T_m and ∑ zᵢ^j + ∑ uᵢ^j = ∑ z′ᵢ^j + ∑ u′ᵢ^j for 1 ≤ j ≤ k. Then N(Z; T₁, …, T_m) ≤ max_i N(Z; T_i, …, T_i), by G4 and ∏ᵢ |F_{T_i}|² ≤ (1/m) ∑ᵢ |F_{T_i}|^(2m). If T is the disjoint union of T_c over r classes, then N(Z; T, …, T) ≤ r^(2m−1) ∑_c N(Z; T_c, …, T_c), by |∑_c F_{T_c}|^(2m) ≤ r^(2m−1) ∑_c |F_{T_c}|^(2m).",
+        "G4",
+        "VinogradovFourier"
+      ],
+      [
+        "Distinct residues",
+        "For a prime p > k, integers 1 ≤ P ≤ p^k and c, and s ≥ 0, let D be the k-tuples in [1, P] whose entries are pairwise distinct modulo p, and T_c = {u ∈ [1, P] : u ≡ c (mod p)}. Then N(D; T_c, …, T_c) with s copies (notation of G5) is at most k! p^(k(k−1)/2) P^k J_{s,k}(⌈P/p⌉). Translate by c (C43) and write u = c + pw: the equation becomes ∑ (zᵢ − c)^j − ∑ (z′ᵢ − c)^j = p^j (∑ w′ᵢ^j − ∑ wᵢ^j). For fixed z′, G2 leaves at most k! p^(k(k−1)/2) choices of z, because P ≤ p^k and so each residue class modulo p^k meets [1, P] at most once. For fixed z and z′, Cauchy–Schwarz bounds the number of (w, w′) by the number with ∑ wᵢ^j = ∑ w′ᵢ^j, and the w lie in at most ⌈P/p⌉ consecutive integers.",
         "C43 G2",
-        "Vinogradov"
+        "Karatsuba"
+      ],
+      [
+        "Few residue classes",
+        "For a prime p ≥ k − 1 and integers n, k ≥ 1 and P ≥ 1, let B ⊆ (ℤ/p)^n be the residue patterns with at most k − 1 distinct values, so |B| ≤ C(p, k−1)(k−1)^n. The number of solutions counted by J_{n,k}(P) in which both x and y have residue pattern in B is at most |B|² J_{n,k}(⌈P/p⌉). Cauchy–Schwarz over patterns, then G5 with Z empty: a pattern b gives N(∅; T_{b₁}, …, T_{bₙ}) ≤ max_i N(∅; T_{bᵢ}, …, T_{bᵢ}), and u = c + pw with C43 turns a single class into J_{n,k}(⌈P/p⌉).",
+        "C43 G5",
+        "Karatsuba"
       ]
     ]
   ]
