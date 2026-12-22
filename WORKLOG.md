@@ -3,7 +3,7 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
-## 2026-12-22 · D16, D9 landed; D17 added; outside repositories checked
+## 2026-12-22 · D16, D9 landed; D17 · Upper exponent; outside repositories checked
 
 - Item: Josiah asked live (about 18:40 UTC) to "go ahead and update and adjust" for a pasted
   review that suggested importing other Lean repositories and an uncompiled `CellIntegral.lean`,
@@ -38,10 +38,28 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51139576754
   (D16 and D9 with their theorem names; passed; 421 theorems audited, 79 of 98 items before D17,
   79 of 99 with it).
-- Next: D10 (telescoped continuation) is first in checklist order. D17 is ready: shift
-  `smoothV_eq_contour` with C13 (`integral_vertical_eq_of_differentiableOn`,
-  `strip_decay_of_gaussian`), writing 1/ζ as `zetaReciprocal`/(s − 1) so that s = 1 is harmless, and
-  bound 1/ζ by `local_reciprocal_theta` with L = 1/(σ − Θ).
+- D17 proved in the same live session, on the branch `claude/farey-d17` so as not to collide with
+  the 19:09 scheduled run: new module `Farey/Exponent.lean` (about 330 lines, of which about 40 are
+  docstrings). `upperIntegrand` is the integrand of (3.1) with 1/ζ replaced by `zetaReciprocal`,
+  which is holomorphic and zero at s = 1. Theorems: `norm_upperIntegrand_le` (bound on
+  β + 1/L ≤ Re s ≤ 2 from `local_reciprocal_polynomial`), `smoothV_le_rpow_of_upperBound`
+  (|V*(X)| ≤ C X^σ for X > 0, 1/2 ≤ β < σ < 1, by `integral_vertical_eq_of_differentiableOn` from
+  Re s = 2 to Re s = σ; the polynomial factor is absorbed into e^(−t²/4) by x^N/N! ≤ eˣ),
+  `smoothV_le_rpow_of_theta` (β = Θ), `smoothV_le_rpow_of_one_le` (σ ≥ 1, from C1) and
+  `smoothV_upper_exponent` (every σ > Θ). Nonemptiness of the set of nontrivial zeros is a
+  hypothesis, as in E2. Unconditional otherwise; nothing in the paper was contradicted or weakened.
+  Private copies of Contour.lean's private `differentiable_multiplierW` and its two helpers were
+  needed (prefixed `exponent_`).
+- D17 branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51142459892
+  (failed: `rw [Real.exp_add]` hit the wrong occurrence; `ring` could not split (s ζ(s))⁻¹ once s
+  was expanded, fixed by `generalize`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51143460729 (passed, with the
+  theorem names in the config; 426 theorems audited, 80 of 99 items).
+- Next: D10 (telescoped continuation) is first in checklist order. For D4 the remaining inputs are
+  D3 (Lemma 4.1, after D10) and the lower bound by Landau's lemma (B5). A Lean proof that ζ has a
+  nontrivial zero would remove the nonemptiness hypothesis from E2 and D17; kerr-zeta-lean lists
+  one (`exists_zero`, 14 ≤ γ < 15), but in its `unconditional/` folder on Lean 4.33.1, so check
+  how it is proved before relying on it.
 
 ## 2026-12-22 · C36 split into G10–G12; G10 · Adding variables
 

@@ -863,7 +863,12 @@
         "Upper exponent",
         "Theorem 4.3, upper bound, unconditional. Let Θ be the supremum of `zeroRealParts` (nonempty, so Θ ≥ 1/2). For every σ with Θ < σ < 1 there is C with |V*(X)| ≤ C X^σ for X ≥ 1. Shift the contour formula of C1 (`smoothV_eq_contour`, Re s = c > 1) to Re s = σ with C13: the integrand e^(s²/2) W(s) ζ(s+1)/(s ζ(s)) X^s is holomorphic on Re s > Θ (at s = 1 the factor 1/ζ vanishes, `zetaReciprocal`); Lemma 4.2 (E2, `local_reciprocal_theta` with the fixed distance σ − Θ in place of 1/L) bounds 1/ζ polynomially in |t| on σ ≤ Re s ≤ c, |ζ(s+1)| ≤ ζ(1 + σ) there (C6), and the Gaussian factor e^(−t²/2) gives the decay C13 needs. If Θ = 1, C1's bound |V*(X)| ≤ e^(1/2) X suffices. With C16 this gives (J_K(X))₋ ≤ C X^(σ−1/2) + O_η(X^η), the upper half of (4.3). A Mertens bound M(x) = O(x^(σ₀+ε)) from a zero-free half-plane (QuantQJ/palomar-powerful-numbers, `mertens_bound_quasi`) would give the same exponent, but needs a Lake dependency of 26 modules; the paper's contour route reuses C1, C13 and E2.",
         "C1 C6 C13 E2",
-        "Exponent"
+        "Exponent",
+        "smoothV_upper_exponent",
+        "smoothV_le_rpow_of_theta",
+        "smoothV_le_rpow_of_upperBound",
+        "smoothV_le_rpow_of_one_le",
+        "norm_upperIntegrand_le"
       ]
     ]
   ],
