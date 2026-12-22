@@ -3,6 +3,47 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · D3 split; D7 · Entire Gaussian convolution
+
+- Item: scheduled run, 10:09 UTC. Main CI was green; the scratch branch's last commit (09:53) was
+  already on main as e6f4203 (C35). C36 is still first in checklist order and still waits on the
+  numbering decision (C43 entry); E3, E4, F2 and F3 belong to Josiah's other session, so this run
+  took D3 (Lemma 4.1), the next ready item. Its proof (an entire Gaussian convolution, the contour
+  integral of π cot(πz) F_s(z) between the curves x ± icx^(2/3), estimates for p(z) = a z^(2/3)
+  and locally uniform convergence) is far beyond 250 lines, so it was split by rule (b) into D7
+  (entire Gaussian convolution), D8 (cotangent cell identity), D9 (staircase estimates) and D10
+  (telescoped continuation), all in module Quadrature. The ids D7–D10 do not collide with any
+  result id. D3's deps are now D7 D8 D9 D10; the new ids were added before D3 in the L41 and T43
+  rows of tools/results.json. Mathlib has Cauchy's theorem only for rectangles, so D8–D10 replace
+  the paper's curved contour by stair rectangles [n − 1/2, n + 1/2] × [−c(n − 1/2)^(2/3),
+  c(n − 1/2)^(2/3)], c = 9π/(2a²), whose shared vertical sides telescope; the leftover vertical
+  pieces between consecutive heights carry the factor e^(−2π|y|) and are small.
+- Done: D7 in the new module `Farey/Quadrature.lean` (about 250 lines, of which about 40 are
+  docstrings): the definition `gaussConv` (A(z) = (2π)^(−1/2) ∫ g(v) e^(−(v−z)²/2) dv),
+  `norm_gaussConv_le` (‖A(x + iy)‖ ≤ C exp(x + 1/2 + y²/2) when ‖g(v)‖ ≤ C eᵛ; no measurability
+  needed), `integrable_gaussIntegrand`, `differentiable_gaussConv` (A is entire for a.e.-strongly
+  measurable g, by `hasDerivAt_integral_of_dominated_loc_of_deriv_le` with the majorant
+  C(3 + R) exp(x₀ + 5/2 + R²/2) e^(−(v−x₀)²/16), R = |Im z₀| + 1, on the unit ball about z₀),
+  `gaussConv_ofReal` (A(u) = ∫ g(u + z) dγ(z) for real u), and for g(v) = V(eᵛ):
+  `norm_signedV_exp_le`, `measurable_signedV_exp` and `gaussConv_signedV` (A(u) = V*(eᵘ)).
+  Unconditional; nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51033753062
+  (failed: `gcongr` split the exponent inequality into its summands; replaced by
+  `mul_le_mul_of_nonneg_left` with `Real.exp_le_exp`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51034473936 (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51035316771 (theorem names
+  in the config; 351 theorems audited, 61 of 80 items, Lemma 4.1 now partial).
+- Next: D8 is ready and needs no new ids. Plan, with ρ(z) = π cot(πz) + iπ sgn(Im z) on the cell
+  R = [n − 1/2, n + 1/2] × [−h, h]: (i) G = π cos(π·) · dslope F n / dslope (sin(π·)) n is
+  differentiable on R (sin(πz) vanishes there only at n, and the dslope of sin(π·) at n is
+  π cos(πn) ≠ 0) and equals π cot(πz)(F(z) − F(n)) off n, so its boundary integral vanishes by
+  `Complex.integral_boundary_rect_eq_zero_of_differentiableOn`; (ii) Cauchy on the upper and lower
+  halves gives ∮ sgn(Im z) H = −2 ∫_{n−1/2}^{n+1/2} H for H holomorphic on R; (iii) ∮ ρ = 0: the
+  vertical sides cancel by 1-periodicity, and on Im z = ±h, ρ has the primitives
+  log(1 − e^(2πiz)) and log(1 − e^(−2πiz)), whose arguments stay in the right half-plane, so the
+  horizontal integrals vanish. Then ∮ ρF = ∮ ρ(F − F(n)) = 2πi (F(n) − ∫ F). The kernel bounds
+  follow from ρ = 2πi/(1 − e^(−2πiz)) for Im z > 0 and 2πi/(e^(2πiz) − 1) for Im z < 0.
+
 ## 2026-12-22 · C35 · ζ as a sum over n ≤ |t|
 
 - Item: C35 became ready and first among the items that need no new ids once C39 landed (same
