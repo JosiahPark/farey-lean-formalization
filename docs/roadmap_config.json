@@ -981,9 +981,10 @@
       ],
       [
         "Karatsuba's iteration step",
-        "For k ≥ 1, s ≥ 1, P ≥ 1 and a prime p > k with P ≤ p^k: J_{s+k,k}(P) ≤ 2|B|² J_{s+k,k}(⌈P/p⌉) + 2 C(s+k, k)² k! p^(2s + k(k−1)/2) P^k J_{s,k}(⌈P/p⌉), where B is the set of residue patterns modulo p with at most k − 1 distinct values, |B| ≤ C(p, k−1)(k−1)^(s+k) (G7). Split each tuple by whether its entries have at least k distinct residues modulo p (Cauchy–Schwarz, factor 2). A tuple with k distinct residues has them at some k coordinates: C(s+k, k) choices, Cauchy–Schwarz again, and by symmetry the first k. G5 moves the other s coordinates into a single residue class (factor p^(2s−1), over p classes), and G6 counts what is left. This is Ford's Lemma 6.6 (arXiv:1910.08209) up to constants: his c₂ = (32/k!)(s+k)^(2k) matches C(s+k, k)² k! ≤ (s+k)^(2k)/k!, so the 1/k! there is genuine. With p a prime in [P^(1/k), 2P^(1/k)] (Bertrand's postulate suffices) the first term is removed by induction on P, as in Ford's Lemma 6.7, inside C36.",
-        "G5 G6 G7",
-        "Karatsuba"
+        "For s ≥ 1, P ≥ 0 and a prime p > k with P ≤ p^k: J_{k+s,k}(P) ≤ 2|B|² J_{k+s,k}(⌈P/p⌉) + 2 C(k+s, k)² p^(2s) k! p^(k(k−1)/2) P^k J_{s,k}(⌈P/p⌉), where B is the set of residue patterns modulo p with at most k − 1 distinct values, |B| ≤ C(p, k−1)(k−1)^(k+s) (G7). Split each tuple by whether its entries have at least k distinct residues modulo p (Cauchy–Schwarz, factor 2). A tuple with k distinct residues has them at some k coordinates (G9). G5 moves the other s coordinates into a single residue class (factor p^(2s−1), over p classes), and G6 counts what is left. This is Ford's Lemma 6.6 (arXiv:1910.08209) up to constants: his c₂ = (32/k!)(s+k)^(2k) matches C(s+k, k)² k! ≤ (s+k)^(2k)/k!, so the 1/k! there is genuine. With p a prime in [P^(1/k), 2P^(1/k)] (Bertrand's postulate suffices) the first term is removed by induction on P, as in Ford's Lemma 6.7, inside C36.",
+        "G5 G6 G7 G9",
+        "Karatsuba",
+        "karatsuba_step"
       ],
       [
         "Orthogonality",
@@ -1005,14 +1006,34 @@
       [
         "Distinct residues",
         "For a prime p > k, integers 1 ≤ P ≤ p^k and c, and s ≥ 0, let D be the k-tuples in [1, P] whose entries are pairwise distinct modulo p, and T_c = {u ∈ [1, P] : u ≡ c (mod p)}. Then N(D; T_c, …, T_c) with s copies (notation of G5) is at most k! p^(k(k−1)/2) P^k J_{s,k}(⌈P/p⌉). Translate by c (C43) and write u = c + pw: the equation becomes ∑ (zᵢ − c)^j − ∑ (z′ᵢ − c)^j = p^j (∑ w′ᵢ^j − ∑ wᵢ^j). For fixed z′, G2 leaves at most k! p^(k(k−1)/2) choices of z, because P ≤ p^k and so each residue class modulo p^k meets [1, P] at most once. For fixed z and z′, Cauchy–Schwarz bounds the number of (w, w′) by the number with ∑ wᵢ^j = ∑ w′ᵢ^j, and the w lie in at most ⌈P/p⌉ consecutive integers.",
-        "C43 G2",
-        "Karatsuba"
+        "C43 G2 G8",
+        "Karatsuba",
+        "vinoCount_distinct_le"
       ],
       [
         "Few residue classes",
-        "For a prime p ≥ k − 1 and integers n, k ≥ 1 and P ≥ 1, let B ⊆ (ℤ/p)^n be the residue patterns with at most k − 1 distinct values, so |B| ≤ C(p, k−1)(k−1)^n. The number of solutions counted by J_{n,k}(P) in which both x and y have residue pattern in B is at most |B|² J_{n,k}(⌈P/p⌉). Cauchy–Schwarz over patterns, then G5 with Z empty: a pattern b gives N(∅; T_{b₁}, …, T_{bₙ}) ≤ max_i N(∅; T_{bᵢ}, …, T_{bᵢ}), and u = c + pw with C43 turns a single class into J_{n,k}(⌈P/p⌉).",
+        "For integers n, k ≥ 1, p ≥ k − 1 with p ≥ 1, and P ≥ 0, let B ⊆ (ℤ/p)^n be the residue patterns with at most k − 1 distinct values, so |B| ≤ C(p, k−1)(k−1)^n. The number of solutions counted by J_{n,k}(P) in which both x and y have residue pattern in B is at most |B|² J_{n,k}(⌈P/p⌉). Cauchy–Schwarz over patterns, then G5 with Z empty: a pattern b gives N(∅; T_{b₁}, …, T_{bₙ}) ≤ max_i N(∅; T_{bᵢ}, …, T_{bᵢ}), and u = c + pw with C43 turns a single class into J_{n,k}(⌈P/p⌉).",
+        "C43 G5 G8",
+        "Karatsuba",
+        "card_fewPatterns_le",
+        "fibreEnergy_fewPatterns_le"
+      ],
+      [
+        "Fibre counts",
+        "Let v(x) = (∑ xᵢ, …, ∑ xᵢ^k). For a finite set A and d ∈ ℤ^k, #{(a, b) ∈ A × A : v(a) = v(b) + d} ≤ #{(a, b) ∈ A × A : v(a) = v(b)}, by 2 r(h + d) r(h) ≤ r(h + d)² + r(h)² for the fibre sizes r of v. If A is covered by sets S_c, c ∈ C, then the count for A is at most |C| ∑_c of the counts for the S_c (Cauchy–Schwarz). J_{s,k}(Q) is the count for the box [1, Q]^s of integers, and the system for a tuple in two blocks (z, u) is translation invariant (C43 for the concatenated tuple).",
         "C43 G5",
-        "Karatsuba"
+        "Karatsuba",
+        "card_shift_le_fibreEnergy",
+        "fibreEnergy_le_of_cover",
+        "vinogradovJ_eq_fibreEnergy",
+        "vinoVec_shift_iff"
+      ],
+      [
+        "Choosing k coordinates",
+        "Let B be the residue patterns in (ℤ/p)^(k+s) with fewer than k distinct values and D the k-tuples in [1, P] with entries pairwise distinct modulo p. The pairs (x, y) of (k+s)-tuples in [1, P] with ∑ xᵢ^j = ∑ yᵢ^j for 1 ≤ j ≤ k and neither residue pattern in B number at most C(k+s, k)² N(D; [1, P], …, [1, P]) (s copies, notation of G5). Such a tuple has a set I of k coordinates with distinct residues; covering by the C(k+s, k) sets I costs a factor C(k+s, k) (G8), and listing the coordinates of I first (an equivalence Fin k ⊕ Fin s ≃ Fin (k+s)) maps the solutions for each I injectively into those counted by N(D; [1, P], …, [1, P]).",
+        "G7 G8",
+        "Karatsuba",
+        "fibreEnergy_manyPatterns_le"
       ]
     ]
   ]

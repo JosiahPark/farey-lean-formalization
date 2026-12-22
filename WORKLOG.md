@@ -3,6 +3,32 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · G8, G6, G7, G9, G3 · Karatsuba's iteration step
+
+- Item: Josiah asked live (16:18 UTC) to "go ahead and update". The scheduled run was on D15, so
+  this run kept to group G on the branch `claude/farey-g6`. The shared counting facts became the
+  new item G8 and the choice of k coordinates the new item G9, both appended to group G; G6 now
+  needs C43 G2 G8, G7 needs C43 G5 G8 and G3 needs G5 G6 G7 G9. G8 and G9 were added after G7 in
+  the T31, T43, T51 and T52 rows of tools/results.json.
+- Done: `Farey/Karatsuba.lean` (about 865 lines, of which about 130 are docstrings). G8:
+  `fibreEnergy`, `card_shift_le_fibreEnergy`, `fibreEnergy_le_of_cover`,
+  `vinogradovJ_eq_fibreEnergy`, `vinoVec_shift_iff`. G6: `vinoCount_distinct_le`. G7:
+  `card_fewPatterns_le`, `fibreEnergy_fewPatterns_le`. G9: `fibreEnergy_manyPatterns_le`. G3:
+  `karatsuba_step`, for a prime p > k, s ≥ 1, P ≤ p^k and Q = (P + p − 1)/p: J_{k+s,k}(P) ≤
+  2|B|² J_{k+s,k}(Q) + 2 C(k+s, k)² p^(2s) k! p^(k(k−1)/2) P^k J_{s,k}(Q). Unconditional;
+  nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51108915579
+  (failed: `by` inside a chain of `trans` has no expected type; use `calc`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51109770198 (G8, G6, G7 passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51111192389 (failed: the
+  summation index was elaborated in ℤ), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51112147301
+  (passed; 75 of 95 items, 76 with main's D15).
+- Next for group G: C36, the iteration. Take a prime p with P^(1/k) ≤ p ≤ 2P^(1/k)
+  (`Nat.exists_prime_lt_and_le_two_mul`), so that Q is about P^(1−1/k). Choose the constant so
+  that the first term is absorbed by induction on P (Ford's Lemma 6.7): it carries
+  |B|² ≤ (C(p, k−1)(k−1)^(k+s))², about p^(2k−2), against the saving p^(2(k+s) − k(k+1)/2 + η).
+  The constants must stay explicit in k for C37.
+
 ## 2026-12-22 · D15 · Summable stair majorants
 
 - Item: scheduled run, 16:09 UTC. Main CI was green (run 51096698207 for 86b5bc3) and the scratch
