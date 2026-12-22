@@ -919,9 +919,12 @@
       ],
       [
         "Perron formula for P_χ",
-        "For a Dirichlet character χ, y ≥ 1 and c > 1, P_χ(y) = −(2π)⁻¹ ∫ L′/L(c + it, χ) y^(s−1)/(s(s−1)) dt on s = c + it, equation (6.7). The kernel is the inverse Mellin transform of (x − 1)₊: (2π)⁻¹ ∫ v^s/(s(s−1)) dt = max(0, v − 1) for v > 0, which follows from the kernel 1/s² of C20 or by the same method.",
-        "C20 E6",
-        "InertPrimes"
+        "For a Dirichlet character χ, y > 0 and c > 1, P_χ(y) = (2π)⁻¹ ∫ (−L′/L)(s, χ) y^(s−1)/(s(s−1)) dt on s = c + it, equation (6.7). The kernel is the inverse Mellin transform of (x − 1)₊: (2π)⁻¹ ∫ v^s/(s(s−1)) dt = max(0, v − 1) for v > 0; the proof follows C20, which has the kernel 1/s².",
+        "E6 E10",
+        "InertPrimes",
+        "hasMellin_invCut",
+        "invCut_eq_contour",
+        "characterSum_eq_contour"
       ],
       [
         "Growth of L(s, χ)",

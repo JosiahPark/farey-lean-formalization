@@ -68,7 +68,7 @@ private lemma rpow_quarter_mul_inv (t : ℝ) :
   norm_num
 
 /-- |zw| ≥ a² + t² when |Re z|, |Re w| ≥ a > 0 and |Im z| = |Im w| = |t|. -/
-private lemma le_norm_mul {a t : ℝ} {z w : ℂ} (ha : 0 < a) (hz : a ≤ |z.re|) (hw : a ≤ |w.re|)
+lemma le_norm_mul {a t : ℝ} {z w : ℂ} (ha : 0 < a) (hz : a ≤ |z.re|) (hw : a ≤ |w.re|)
     (hzt : z.im ^ 2 = t ^ 2) (hwt : w.im ^ 2 = t ^ 2) : a ^ 2 + t ^ 2 ≤ ‖z * w‖ := by
   have key : ∀ v : ℂ, a ≤ |v.re| → v.im ^ 2 = t ^ 2 → a ^ 2 + t ^ 2 ≤ ‖v‖ ^ 2 := by
     intro v hv hvt
