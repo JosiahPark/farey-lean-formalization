@@ -3085,5 +3085,152 @@ theorem quadrature_error_eq_stair {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
   rw [(hasSum_quadrature_stair ha hg hC hs).tsum_eq]
   ring
 
+/-!
+# D10 · Telescoped continuation and D3 · Lemma 4.1 (holomorphic quadrature)
+
+Source: arXiv:2612.25953v1, Section 4, Lemma 4.1 and its proof. For measurable g with
+|g(v)| ≤ C eᵛ, A its Gaussian convolution, a > 0, uₙ = a n^(2/3) and wₙ = (2a/3) n^(−1/3), the
+quadrature error ∑_{n ≥ 1} wₙ A(uₙ) e^(−s uₙ) − ∫₀^∞ A(u) e^(−su) du, initially defined for
+Re s > 1, extends holomorphically to Re s > 1 − 9π²/(2a³).
+
+Notation: `quadratureError a g s` is the quadrature error, with the series written as
+∑' n : ℕ over the terms with index n + 1 and ∫₀^∞ the Lebesgue integral over (0, ∞).
+`quadratureContinuation a g s` is the contour expression
+(2πi)⁻¹ (∑_{n ≥ 1} R_n(s) − i E(1/2, h₁)(s)) − ∫ from 0 to p(1/2) of A(u) e^(−su) du of D18–D20,
+with p(1/2) = a (1/2)^(2/3).
+
+Proved here (unconditional; g a.e.-strongly measurable, which holds for measurable g):
+
+* `differentiableOn_quadratureContinuation` (D10): for a > 0 the contour expression is
+  holomorphic on Re s > 1 − 9π²/(2a³): the residual series by D19
+  (`differentiableOn_tsum_stairResidual`), the left edge and the integral over [0, p(1/2)] are
+  entire (D19).
+* `quadratureError_eq_continuation` (D10): for a > 0 and Re s > 1 it equals the quadrature error
+  (D20, `quadrature_error_eq_stair`).
+* `telescoped_continuation` (D10): both statements together.
+* `summable_quadrature` and `integrableOn_quadrature`: for Re s > 1 the series converges absolutely
+  and u ↦ A(u) e^(−su) is integrable on (0, ∞), so the quadrature error is defined there.
+* `lemma_4_1` (D3, Lemma 4.1): for a > 0 there is a function G, holomorphic on
+  Re s > 1 − 9π²/(2a³), with G(s) equal to the quadrature error for every s with Re s > 1;
+  for Re s > 1 the series converges absolutely and the integral converges absolutely.
+* `lemma_4_1_unique`: such a G is unique on the half-plane (the identity theorem; the half-plane
+  is connected and contains the open set Re s > 1).
+
+The paper integrates once around the curved region between x ± i c x^(2/3); the proof here uses
+the staircase of rectangles inside it (D9, D18). Nothing in the paper was contradicted or
+weakened.
+
+Not proved here: the application to g(v) = V(eᵛ) in Theorem 4.3 (D4).
+-/
+
+/-- The sampled quadrature error of Lemma 4.1: ∑_{n ≥ 1} wₙ A(uₙ) e^(−s uₙ) − ∫₀^∞ A(u) e^(−su) du,
+with uₙ = a n^(2/3), wₙ = (2a/3) n^(−1/3) and A the Gaussian convolution of g. -/
+def quadratureError (a : ℝ) (g : ℝ → ℂ) (s : ℂ) : ℂ :=
+  (∑' n : ℕ, ((2 * a / 3 * ((n + 1 : ℕ) : ℝ) ^ (-(1 / 3) : ℝ) : ℝ) : ℂ) *
+      gaussConv g ((a * ((n + 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ) *
+      Complex.exp (-(s * ((a * ((n + 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ)))) -
+    ∫ u in Set.Ioi (0 : ℝ), gaussConv g u * Complex.exp (-(s * u))
+
+/-- The continuation of Lemma 4.1 by the telescoped contour:
+(2πi)⁻¹ (∑_{n ≥ 1} R_n(s) − i E(1/2, h₁)(s)) − ∫ from 0 to p(1/2) of A(u) e^(−su) du. -/
+def quadratureContinuation (a : ℝ) (g : ℝ → ℂ) (s : ℂ) : ℂ :=
+  (2 * Real.pi * Complex.I)⁻¹ *
+      (∑' n : ℕ, stairResidual (stairHeight a) (stairIntegrand a g s) (n + 1) -
+        Complex.I * stairEdge (stairIntegrand a g s) (1 / 2) (stairHeight a 1)) -
+    ∫ u in (0 : ℝ)..(a * (1 / 2 : ℝ) ^ (2 / 3 : ℝ)), gaussConv g u * Complex.exp (-(s * u))
+
+/-- D10. For a > 0 the telescoped contour expression is holomorphic on
+Re s > 1 − 9π²/(2a³). -/
+theorem differentiableOn_quadratureContinuation {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hg : AEStronglyMeasurable g) (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) :
+    DifferentiableOn ℂ (quadratureContinuation a g)
+      {s : ℂ | 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re} := by
+  have h1 := differentiableOn_tsum_stairResidual ha hg hC
+  have h2 := ((differentiable_stairEdge_left a hg hC (stairHeight a 1)).const_mul
+    Complex.I).differentiableOn (s := {s : ℂ | 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re})
+  have h3 := (differentiable_integral_gaussConv_mul_exp hg hC 0
+    (a * (1 / 2 : ℝ) ^ (2 / 3 : ℝ))).differentiableOn
+    (s := {s : ℂ | 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re})
+  exact ((h1.fun_sub h2).const_mul (2 * Real.pi * Complex.I)⁻¹).fun_sub h3
+
+/-- D10. For a > 0 and Re s > 1 the quadrature error equals the telescoped contour expression. -/
+theorem quadratureError_eq_continuation {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hg : AEStronglyMeasurable g) (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) {s : ℂ}
+    (hs : 1 < s.re) : quadratureError a g s = quadratureContinuation a g s :=
+  quadrature_error_eq_stair ha hg hC hs
+
+/-- D10. The telescoped continuation: for a > 0 the contour expression is holomorphic on
+Re s > 1 − 9π²/(2a³) and equals the quadrature error on Re s > 1. -/
+theorem telescoped_continuation {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hg : AEStronglyMeasurable g) (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) :
+    DifferentiableOn ℂ (quadratureContinuation a g)
+        {s : ℂ | 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re} ∧
+      ∀ s : ℂ, 1 < s.re → quadratureContinuation a g s = quadratureError a g s :=
+  ⟨differentiableOn_quadratureContinuation ha hg hC,
+    fun _ hs => (quadratureError_eq_continuation ha hg hC hs).symm⟩
+
+/-- D3. For a > 0 and Re s > 1 the sampled series ∑_{n ≥ 1} wₙ A(uₙ) e^(−s uₙ) converges
+absolutely. -/
+theorem summable_quadrature {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) {s : ℂ} (hs : 1 < s.re) :
+    Summable fun n : ℕ => ‖((2 * a / 3 * ((n + 1 : ℕ) : ℝ) ^ (-(1 / 3) : ℝ) : ℝ) : ℂ) *
+        gaussConv g ((a * ((n + 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ) *
+        Complex.exp (-(s * ((a * ((n + 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ)))‖ := by
+  refine (summable_norm_stairIntegrand_nat ha hC hs).congr fun n => ?_
+  rw [stairIntegrand_natCast]
+
+/-- D3. For Re s > 1, u ↦ A(u) e^(−su) is integrable on (0, ∞). -/
+theorem integrableOn_quadrature {g : ℝ → ℂ} {C : ℝ} (hg : AEStronglyMeasurable g)
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) {s : ℂ} (hs : 1 < s.re) :
+    IntegrableOn (fun u : ℝ => gaussConv g u * Complex.exp (-(s * u))) (Set.Ioi 0) :=
+  integrableOn_gaussConv_mul_exp hg hC hs 0
+
+/-- D3, Lemma 4.1 (holomorphic quadrature). Let g be a.e.-strongly measurable with
+‖g(v)‖ ≤ C eᵛ, A its Gaussian convolution and a > 0. For Re s > 1 the series
+∑_{n ≥ 1} wₙ A(uₙ) e^(−s uₙ) (uₙ = a n^(2/3), wₙ = (2a/3) n^(−1/3)) converges absolutely and
+u ↦ A(u) e^(−su) is integrable on (0, ∞); the quadrature error
+∑ wₙ A(uₙ) e^(−s uₙ) − ∫₀^∞ A(u) e^(−su) du extends holomorphically to Re s > 1 − 9π²/(2a³). -/
+theorem lemma_4_1 {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ} (hg : AEStronglyMeasurable g)
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) :
+    (∀ s : ℂ, 1 < s.re →
+      (Summable fun n : ℕ => ‖((2 * a / 3 * ((n + 1 : ℕ) : ℝ) ^ (-(1 / 3) : ℝ) : ℝ) : ℂ) *
+        gaussConv g ((a * ((n + 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ) *
+        Complex.exp (-(s * ((a * ((n + 1 : ℕ) : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ)))‖) ∧
+      IntegrableOn (fun u : ℝ => gaussConv g u * Complex.exp (-(s * u))) (Set.Ioi 0)) ∧
+    ∃ G : ℂ → ℂ, DifferentiableOn ℂ G {s : ℂ | 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re} ∧
+      ∀ s : ℂ, 1 < s.re → G s = quadratureError a g s :=
+  ⟨fun _ hs => ⟨summable_quadrature ha hC hs, integrableOn_quadrature hg hC hs⟩,
+    quadratureContinuation a g, (telescoped_continuation ha hg hC).1,
+    (telescoped_continuation ha hg hC).2⟩
+
+/-- D3. The continuation in Lemma 4.1 is unique: two functions holomorphic on
+Re s > 1 − 9π²/(2a³) that agree with the quadrature error on Re s > 1 agree on the whole
+half-plane. -/
+theorem lemma_4_1_unique {a : ℝ} {g : ℝ → ℂ} {G₁ G₂ : ℂ → ℂ}
+    (h₁ : DifferentiableOn ℂ G₁ {s : ℂ | 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re})
+    (h₂ : DifferentiableOn ℂ G₂ {s : ℂ | 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re})
+    (e₁ : ∀ s : ℂ, 1 < s.re → G₁ s = quadratureError a g s)
+    (e₂ : ∀ s : ℂ, 1 < s.re → G₂ s = quadratureError a g s)
+    (ha : 0 < a) :
+    Set.EqOn G₁ G₂ {s : ℂ | 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re} := by
+  set U : Set ℂ := {s : ℂ | 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < s.re}
+  have hθ : 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < 2 := by
+    have : 0 < 9 * Real.pi ^ 2 / (2 * a ^ 3) := by positivity
+    linarith
+  have hopen : IsOpen U := isOpen_lt continuous_const Complex.continuous_re
+  have hconv : Convex ℝ U := convex_halfSpace_re_gt _
+  have h2 : (2 : ℂ) ∈ U := by
+    show 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < (2 : ℂ).re
+    have e : (2 : ℂ).re = 2 := by norm_num
+    rw [e]
+    exact hθ
+  have hfreq : G₁ =ᶠ[nhds (2 : ℂ)] G₂ := by
+    have hmem : {s : ℂ | 1 < s.re} ∈ nhds (2 : ℂ) :=
+      (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by norm_num)
+    filter_upwards [hmem] with s hs
+    rw [e₁ s hs, e₂ s hs]
+  exact (h₁.analyticOnNhd hopen).eqOn_of_preconnected_of_eventuallyEq
+    (h₂.analyticOnNhd hopen) hconv.isPreconnected h2 hfreq
+
 end
 end Farey

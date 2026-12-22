@@ -3,6 +3,27 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · D10 · Telescoped continuation and D3 · Lemma 4.1 (live session)
+
+- Item: Josiah's live request (about 23:00 UTC) to finish remaining items. D10 was first in
+  checklist order after D20; with D19 and D20 it is a short combination, and D3 (Lemma 4.1)
+  follows from D10, so both went in one commit (about 170 lines appended to
+  `Farey/Quadrature.lean`).
+- Done: new definitions `quadratureError a g s` (∑_{n ≥ 1} wₙ A(uₙ) e^(−s uₙ) − ∫₀^∞ A(u) e^(−su)
+  du) and `quadratureContinuation a g s` (the contour expression of D20). D10:
+  `differentiableOn_quadratureContinuation`, `quadratureError_eq_continuation`,
+  `telescoped_continuation`. D3: `summable_quadrature`, `integrableOn_quadrature`, `lemma_4_1`
+  (absolute convergence for Re s > 1 and a holomorphic extension G to Re s > 1 − 9π²/(2a³)) and
+  `lemma_4_1_unique` (G is unique, by the identity theorem on the half-plane). Unconditional;
+  nothing in the paper was contradicted or weakened. Lemma 4.1 is now a verified paper result.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51193301535
+  (passed on the first push). The roadmap config was checked locally with
+  `tools/build_roadmap.py` on that run's audit output: 464 theorems audited, 86 of 103 items,
+  7 of 17 paper results.
+- Next: Theorem 4.3 (D4). Its listed dependency C3 (the full rate of Theorem 3.1) waits on the
+  Vinogradov–Korobov chain, but the paper's proof only needs a subpower reconstruction, which
+  C16 gives unconditionally; the live session is planning D4 through new items D21–D24.
+
 ## 2026-12-22 · D20 · Real-axis identification (landed by the live session)
 
 - Item: the 21:09 scheduled run proved D20 on `claude/farey-work` (commits ddc31b6, 9ac7326) and
