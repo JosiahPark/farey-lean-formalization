@@ -2415,6 +2415,54 @@
       "propext"
     ]
   },
+  "stairMajorant_le_exp_of_one_lt": {
+    "source": "Farey/Quadrature.lean#L2043",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_stair_right_edge_le": {
+    "source": "Farey/Quadrature.lean#L2072",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendsto_stair_right_edge": {
+    "source": "Farey/Quadrature.lean#L2100",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "stair_integrand_majorant": {
+    "source": "Farey/Quadrature.lean#L2173",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "stair_integrand_compact_majorant": {
+    "source": "Farey/Quadrature.lean#L2223",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "stair_edge_compact_majorant": {
+    "source": "Farey/Quadrature.lean#L2242",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "disc_reciprocal_bound": {
     "source": "Farey/Reciprocal.lean#L154",
     "axioms": [

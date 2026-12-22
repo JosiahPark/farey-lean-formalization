@@ -1,8 +1,8 @@
 # Lean verification report
 
-**415 public theorems audited** across 29 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**421 public theorems audited** across 29 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**77 of 98 work items verified** · 2 partly proved · 4 ready · 15 waiting · [Checklist](../ROADMAP.md)
+**79 of 99 work items verified** · 2 partly proved · 5 ready · 13 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 9 partial · 2 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -28,7 +28,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Poles.lean](../Farey/Poles.lean) | 9 |
 | [Positivity.lean](../Farey/Positivity.lean) | 2 |
 | [Quadratic.lean](../Farey/Quadratic.lean) | 11 |
-| [Quadrature.lean](../Farey/Quadrature.lean) | 47 |
+| [Quadrature.lean](../Farey/Quadrature.lean) | 53 |
 | [Reciprocal.lean](../Farey/Reciprocal.lean) | 13 |
 | [Sampling.lean](../Farey/Sampling.lean) | 2 |
 | [Sobolev.lean](../Farey/Sobolev.lean) | 15 |
@@ -348,6 +348,12 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.norm_stair_horizontal_le](../Farey/Quadrature.lean#L1851) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_stair_vertical_le](../Farey/Quadrature.lean#L1871) | Classical.choice, Quot.sound, propext |
 | [Farey.stair_edge_majorant](../Farey/Quadrature.lean#L1927) | Classical.choice, Quot.sound, propext |
+| [Farey.stairMajorant_le_exp_of_one_lt](../Farey/Quadrature.lean#L2043) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_stair_right_edge_le](../Farey/Quadrature.lean#L2072) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_stair_right_edge](../Farey/Quadrature.lean#L2100) | Classical.choice, Quot.sound, propext |
+| [Farey.stair_integrand_majorant](../Farey/Quadrature.lean#L2173) | Classical.choice, Quot.sound, propext |
+| [Farey.stair_integrand_compact_majorant](../Farey/Quadrature.lean#L2223) | Classical.choice, Quot.sound, propext |
+| [Farey.stair_edge_compact_majorant](../Farey/Quadrature.lean#L2242) | Classical.choice, Quot.sound, propext |
 | [Farey.disc_reciprocal_bound](../Farey/Reciprocal.lean#L154) | Classical.choice, Quot.sound, propext |
 | [Farey.zetaReciprocal_one](../Farey/Reciprocal.lean#L187) | Classical.choice, Quot.sound, propext |
 | [Farey.zetaReciprocal_eq](../Farey/Reciprocal.lean#L190) | Classical.choice, Quot.sound, propext |
