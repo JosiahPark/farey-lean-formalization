@@ -3239,6 +3239,54 @@
       "propext"
     ]
   },
+  "exists_zeta_zero_critical": {
+    "source": "Farey/Zeros.lean#L36",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "half_mem_zeroRealParts": {
+    "source": "Farey/Zeros.lean#L41",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "zeroRealParts_nonempty": {
+    "source": "Farey/Zeros.lean#L53",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "half_le_sSup_zeroRealParts": {
+    "source": "Farey/Zeros.lean#L57",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "local_reciprocal_theta_unconditional": {
+    "source": "Farey/Zeros.lean#L62",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "smoothV_upper_exponent_unconditional": {
+    "source": "Farey/Zeros.lean#L70",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "norm_integral_fract_Ioi_le": {
     "source": "Farey/ZetaGrowth.lean#L103",
     "axioms": [

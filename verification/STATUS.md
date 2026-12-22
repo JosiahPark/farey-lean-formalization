@@ -1,8 +1,8 @@
 # Lean verification report
 
-**431 public theorems audited** across 30 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**437 public theorems audited** across 31 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**81 of 102 work items verified** · 2 partly proved · 5 ready · 14 waiting · [Checklist](../ROADMAP.md)
+**82 of 103 work items verified** · 2 partly proved · 5 ready · 14 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 9 partial · 2 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -39,6 +39,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Vinogradov.lean](../Farey/Vinogradov.lean) | 10 |
 | [VinogradovFourier.lean](../Farey/VinogradovFourier.lean) | 5 |
 | [ZeroFree.lean](../Farey/ZeroFree.lean) | 16 |
+| [Zeros.lean](../Farey/Zeros.lean) | 6 |
 | [ZetaGrowth.lean](../Farey/ZetaGrowth.lean) | 8 |
 | [ZetaLogDeriv.lean](../Farey/ZetaLogDeriv.lean) | 5 |
 | [ZetaRegion.lean](../Farey/ZetaRegion.lean) | 13 |
@@ -452,6 +453,12 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.landau_zeros_re](../Farey/ZeroFree.lean#L647) | Classical.choice, Quot.sound, propext |
 | [Farey.neg_re_logDeriv_zeta_le_of_zero](../Farey/ZeroFree.lean#L668) | Classical.choice, Quot.sound, propext |
 | [Farey.zero_exclusion_at_height](../Farey/ZeroFree.lean#L715) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_zeta_zero_critical](../Farey/Zeros.lean#L36) | Classical.choice, Quot.sound, propext |
+| [Farey.half_mem_zeroRealParts](../Farey/Zeros.lean#L41) | Classical.choice, Quot.sound, propext |
+| [Farey.zeroRealParts_nonempty](../Farey/Zeros.lean#L53) | Classical.choice, Quot.sound, propext |
+| [Farey.half_le_sSup_zeroRealParts](../Farey/Zeros.lean#L57) | Classical.choice, Quot.sound, propext |
+| [Farey.local_reciprocal_theta_unconditional](../Farey/Zeros.lean#L62) | Classical.choice, Quot.sound, propext |
+| [Farey.smoothV_upper_exponent_unconditional](../Farey/Zeros.lean#L70) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_integral_fract_Ioi_le](../Farey/ZetaGrowth.lean#L103) | Classical.choice, Quot.sound, propext |
 | [Farey.zeta_eq_partialSum_add](../Farey/ZetaGrowth.lean#L166) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_zeta_sub_partialSum_le](../Farey/ZetaGrowth.lean#L211) | Classical.choice, Quot.sound, propext |
