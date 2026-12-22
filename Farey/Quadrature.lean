@@ -37,9 +37,9 @@ Proved here:
 
 Not proved here: Lemma 4.1 itself (item D3), that is, the holomorphic continuation of the
 sampled quadrature error ∑ wₙ A(uₙ) e^(−s uₙ) − ∫₀^∞ A(u) e^(−su) du to
-Re s > 1 − 9π²/(2a³). That needs the cotangent cell identity (D8, split into the kernel D11 and
-Cauchy's theorem on the cell D12, both proved below, and their assembly), the estimates for
-p(z) = a z^(2/3) on the staircase region (D9) and the telescoped continuation (D10).
+Re s > 1 − 9π²/(2a³). That needs the cotangent cell identity (D8, with its parts D11 and D12;
+all three are proved below), the estimates for p(z) = a z^(2/3) on the staircase region (D9) and
+the telescoped continuation (D10).
 -/
 
 namespace Farey
@@ -280,8 +280,8 @@ Proved here (unconditional):
 
 Not proved in this section: Cauchy's theorem on the cell [n − 1/2, n + 1/2] × [−h, h] for
 π cot(πz)(F(z) − F(n)) and for sgn(Im z) F(z) (item D12, in the next section), the cell identity
-∮ ρF = 2πi (F(n) − ∫ F) (item D8), the staircase estimates (D9) and the continuation of
-Lemma 4.1 itself (D10, D3).
+∮ ρF = 2πi (F(n) − ∫ F) (item D8, in the section after it), the staircase estimates (D9) and the
+continuation of Lemma 4.1 itself (D10, D3).
 -/
 
 /-- The residual cotangent kernel ρ(z) = π cot(πz) + iπ sgn(Im z) of the proof of Lemma 4.1. -/
@@ -601,9 +601,9 @@ Proved here (unconditional):
   `rectBoundary_congr` (boundary integrals of functions that agree on the four sides are equal).
 
 Not proved here: the assembled cell identity 2πi (F(n) − ∫ F) = ∮ ρF with
-ρ(z) = π cot(πz) + iπ sgn(Im z) (item D8, which combines this section with D11 by linearity of
-the boundary integral), the staircase estimates (D9), the telescoped continuation (D10) and
-Lemma 4.1 itself (D3).
+ρ(z) = π cot(πz) + iπ sgn(Im z) (item D8, proved in the next section by combining this section
+with D11 through linearity of the boundary integral), the staircase estimates (D9), the
+telescoped continuation (D10) and Lemma 4.1 itself (D3).
 -/
 
 /-- D12. Boundary integrals of functions that agree on the four sides of the rectangle are
@@ -836,6 +836,259 @@ theorem rectBoundary_cot_sub (n : ℤ) {h : ℝ} (hh : 0 < h) {F : ℂ → ℂ}
     exact (cotQuot_eq (hne_re _ y (by intro e; linarith))).symm
   · intro y
     exact (cotQuot_eq (hne_re _ y (by intro e; linarith))).symm
+
+/-!
+# D8 · The cotangent cell identity (Lemma 4.1, contour step)
+
+Source: arXiv:2612.25953v1, Section 4, proof of Lemma 4.1. For each integer n the paper integrates
+ρF, with ρ(z) = π cot(πz) + iπ sgn(Im z), around the cell [n − 1/2, n + 1/2] × [−h, h] and reads
+off 2πi (F(n) − ∫ from n − 1/2 to n + 1/2 of F): the residue of π cot(πz) F at n is F(n), the
+constants ∓iπ contribute −2πi ∫ F by Cauchy's theorem on the two half-cells, and ∮ ρ = 0.
+
+Proved here (unconditional):
+
+* `rectBoundary_cotKernel_mul`: for an integer n, h > 0 and F complex differentiable on the closed
+  cell R = [n − 1/2, n + 1/2] × [−h, h], the counterclockwise boundary integral of ρF over R is
+  2πi (F(n) − ∫ from n − 1/2 to n + 1/2 of F). The proof writes
+  ρF = π cot(πz)(F − F(n)) + iπ sgn(Im z)(F − F(n)) + F(n) ρ, checks that each of the three pieces
+  is interval integrable along each of the four sides (π cot(πz) is continuous there because the
+  sides avoid the integers; sgn(Im z) is constant on the horizontal sides and is handled by
+  `intervalIntegrable_sign_mul` on the vertical ones), and then applies `rectBoundary_cot_sub`,
+  `rectBoundary_sign_mul` (with F − F(n)) and `rectBoundary_cotKernel` (D11, D12).
+* `cotKernel_cell_quadrature`: the same identity solved for the node value,
+  F(n) = ∫ from n − 1/2 to n + 1/2 of F + (2πi)⁻¹ ∮ ρF.
+
+The paper assumes F holomorphic on a neighbourhood of R; the Lean hypothesis (complex
+differentiability on the closed rectangle) is weaker, so the Lean statement is at least as strong.
+The two kernel bounds stated with the identity, |ρ(x + iy)| ≤ 2π/(e^(2π|y|) − 1) for y ≠ 0 and
+|ρ| ≤ 2π/(e^(2π|y|) + 1) on the half-integer lines, are `norm_cotKernel_le` and
+`norm_cotKernel_half_le` (D11).
+
+Not proved here: the staircase estimates for F_s(z) = p′(z) A(p(z)) e^(−s p(z)) with
+p(z) = a z^(2/3) (item D9), the telescoped continuation (D10) and Lemma 4.1 itself (D3).
+-/
+
+/-- Interval integrability of f along the four sides of the rectangle [a, b] × [c, d], in the
+parametrisations used by `rectBoundary`. -/
+private def SideIntegrable (f : ℂ → ℂ) (a b c d : ℝ) : Prop :=
+  IntervalIntegrable (fun x : ℝ => f ((x : ℂ) + (c : ℂ) * Complex.I)) volume a b ∧
+    IntervalIntegrable (fun x : ℝ => f ((x : ℂ) + (d : ℂ) * Complex.I)) volume a b ∧
+    IntervalIntegrable (fun y : ℝ => f ((b : ℂ) + (y : ℂ) * Complex.I)) volume c d ∧
+    IntervalIntegrable (fun y : ℝ => f ((a : ℂ) + (y : ℂ) * Complex.I)) volume c d
+
+private lemma integral_lin {f g k : ℝ → ℂ} {a b : ℝ} (α β : ℂ)
+    (hf : IntervalIntegrable f volume a b) (hg : IntervalIntegrable g volume a b)
+    (hk : IntervalIntegrable k volume a b) :
+    ∫ x in a..b, (f x + α * g x + β * k x) =
+      (∫ x in a..b, f x) + α * (∫ x in a..b, g x) + β * ∫ x in a..b, k x := by
+  rw [intervalIntegral.integral_add (hf.add (hg.const_mul α)) (hk.const_mul β),
+    intervalIntegral.integral_add hf (hg.const_mul α)]
+  simp only [intervalIntegral.integral_const_mul]
+
+/-- Linearity of the boundary integral for functions integrable along the four sides. -/
+private lemma rectBoundary_lin {f g k : ℂ → ℂ} {a b c d : ℝ} (α β : ℂ)
+    (hf : SideIntegrable f a b c d) (hg : SideIntegrable g a b c d)
+    (hk : SideIntegrable k a b c d) :
+    rectBoundary (fun z => f z + α * g z + β * k z) a b c d =
+      rectBoundary f a b c d + α * rectBoundary g a b c d + β * rectBoundary k a b c d := by
+  obtain ⟨hf1, hf2, hf3, hf4⟩ := hf
+  obtain ⟨hg1, hg2, hg3, hg4⟩ := hg
+  obtain ⟨hk1, hk2, hk3, hk4⟩ := hk
+  simp only [rectBoundary]
+  rw [integral_lin α β hf1 hg1 hk1, integral_lin α β hf2 hg2 hk2, integral_lin α β hf3 hg3 hk3,
+    integral_lin α β hf4 hg4 hk4]
+  simp only [smul_eq_mul]
+  ring
+
+/-- Along a path in the closed cell about n that avoids n, π cot(πz) is continuous. -/
+private lemma continuousOn_cot_path {n : ℤ} {γ : ℝ → ℂ} (hγ : Continuous γ) {S : Set ℝ}
+    (hre : ∀ u ∈ S, (γ u).re ∈ Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2))
+    (hne : ∀ u ∈ S, γ u ≠ n) :
+    ContinuousOn (fun u => (Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * γ u)) S := by
+  have hs : ∀ u ∈ S, Complex.sin ((Real.pi : ℂ) * γ u) ≠ 0 := fun u hu =>
+    sin_pi_ne_zero_of_re_mem (hre u hu) (hne u hu)
+  have h1 : ContinuousOn (fun u => Complex.cos ((Real.pi : ℂ) * γ u)) S :=
+    (by fun_prop : Continuous fun u => Complex.cos ((Real.pi : ℂ) * γ u)).continuousOn
+  have h2 : ContinuousOn (fun u => Complex.sin ((Real.pi : ℂ) * γ u)) S :=
+    (by fun_prop : Continuous fun u => Complex.sin ((Real.pi : ℂ) * γ u)).continuousOn
+  have h3 : ContinuousOn (fun u => (Real.pi : ℂ) *
+      (Complex.cos ((Real.pi : ℂ) * γ u) / Complex.sin ((Real.pi : ℂ) * γ u))) S :=
+    continuousOn_const.fun_mul (h1.div₀ h2 hs)
+  refine h3.congr fun u _ => ?_
+  simp only [Complex.cot_eq_cos_div_sin]
+
+/-- π cot(πz)(F(z) − F(n)) is interval integrable along a path in the cell that avoids n. -/
+private lemma intervalIntegrable_cot_sub_path {n : ℤ} {R : Set ℂ} {F : ℂ → ℂ}
+    (hF : ContinuousOn F R) {γ : ℝ → ℂ} (hγ : Continuous γ) {s t : ℝ}
+    (hmaps : Set.MapsTo γ (Set.uIcc s t) R)
+    (hre : ∀ u ∈ Set.uIcc s t, (γ u).re ∈ Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2))
+    (hne : ∀ u ∈ Set.uIcc s t, γ u ≠ n) :
+    IntervalIntegrable
+      (fun u => (Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * γ u) * (F (γ u) - F n))
+      volume s t := by
+  have h1 := continuousOn_cot_path hγ hre hne
+  have h2 : ContinuousOn (fun u => F (γ u) - F n) (Set.uIcc s t) :=
+    (hF.comp hγ.continuousOn hmaps).fun_sub continuousOn_const
+  exact (h1.fun_mul h2).intervalIntegrable
+
+/-- ρ is interval integrable along a path in the cell that avoids n, provided the sign of the
+imaginary part is. -/
+private lemma intervalIntegrable_cotKernel_path {n : ℤ} {γ : ℝ → ℂ} (hγ : Continuous γ)
+    {s t : ℝ}
+    (hre : ∀ u ∈ Set.uIcc s t, (γ u).re ∈ Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2))
+    (hne : ∀ u ∈ Set.uIcc s t, γ u ≠ n)
+    (hsign : IntervalIntegrable (fun u => ((Real.sign (γ u).im : ℝ) : ℂ)) volume s t) :
+    IntervalIntegrable (fun u => cotKernel (γ u)) volume s t := by
+  have h := (continuousOn_cot_path hγ hre hne).intervalIntegrable.add
+    (hsign.const_mul (Complex.I * (Real.pi : ℂ)))
+  simp only [cotKernel]
+  exact h
+
+private lemma intervalIntegrable_sign_horizontal (c s t : ℝ) :
+    IntervalIntegrable (fun x : ℝ => ((Real.sign ((x : ℂ) + (c : ℂ) * Complex.I).im : ℝ) : ℂ))
+      volume s t := by
+  have him : ∀ x : ℝ, ((x : ℂ) + (c : ℂ) * Complex.I).im = c := fun x => by simp
+  simp only [him]
+  exact intervalIntegrable_const
+
+private lemma intervalIntegrable_sign_vertical (x s t : ℝ) :
+    IntervalIntegrable (fun y : ℝ => ((Real.sign ((x : ℂ) + (y : ℂ) * Complex.I).im : ℝ) : ℂ))
+      volume s t := by
+  have him : ∀ y : ℝ, ((x : ℂ) + (y : ℂ) * Complex.I).im = y := fun y => by simp
+  simp only [him]
+  simpa only [mul_one] using
+    intervalIntegrable_sign_mul (g := fun _ : ℝ => (1 : ℂ)) (a := s) (b := t)
+      intervalIntegrable_const
+
+private lemma intervalIntegrable_sign_sub_horizontal {R : Set ℂ} {F : ℂ → ℂ}
+    (hF : ContinuousOn F R) {c s t : ℝ}
+    (hmaps : Set.MapsTo (fun x : ℝ => (x : ℂ) + (c : ℂ) * Complex.I) (Set.uIcc s t) R) (w : ℂ) :
+    IntervalIntegrable (fun x : ℝ => ((Real.sign ((x : ℂ) + (c : ℂ) * Complex.I).im : ℝ) : ℂ) *
+      (F ((x : ℂ) + (c : ℂ) * Complex.I) - w)) volume s t := by
+  have him : ∀ x : ℝ, ((x : ℂ) + (c : ℂ) * Complex.I).im = c := fun x => by simp
+  have h2 : ContinuousOn (fun x : ℝ => F ((x : ℂ) + (c : ℂ) * Complex.I) - w) (Set.uIcc s t) :=
+    (hF.comp (by fun_prop : Continuous fun x : ℝ => (x : ℂ) + (c : ℂ) * Complex.I).continuousOn
+      hmaps).fun_sub continuousOn_const
+  simp only [him]
+  exact h2.intervalIntegrable.const_mul _
+
+private lemma intervalIntegrable_sign_sub_vertical {R : Set ℂ} {F : ℂ → ℂ}
+    (hF : ContinuousOn F R) {x s t : ℝ}
+    (hmaps : Set.MapsTo (fun y : ℝ => (x : ℂ) + (y : ℂ) * Complex.I) (Set.uIcc s t) R) (w : ℂ) :
+    IntervalIntegrable (fun y : ℝ => ((Real.sign ((x : ℂ) + (y : ℂ) * Complex.I).im : ℝ) : ℂ) *
+      (F ((x : ℂ) + (y : ℂ) * Complex.I) - w)) volume s t := by
+  have him : ∀ y : ℝ, ((x : ℂ) + (y : ℂ) * Complex.I).im = y := fun y => by simp
+  have h2 : ContinuousOn (fun y : ℝ => F ((x : ℂ) + (y : ℂ) * Complex.I) - w) (Set.uIcc s t) :=
+    (hF.comp (by fun_prop : Continuous fun y : ℝ => (x : ℂ) + (y : ℂ) * Complex.I).continuousOn
+      hmaps).fun_sub continuousOn_const
+  simp only [him]
+  exact intervalIntegrable_sign_mul h2.intervalIntegrable
+
+/-- D8. The cotangent cell identity: for an integer n, h > 0 and F complex differentiable on the
+closed cell [n − 1/2, n + 1/2] × [−h, h], the counterclockwise boundary integral of ρF over the
+cell, with ρ(z) = π cot(πz) + iπ sgn(Im z), equals 2πi (F(n) − ∫ from n − 1/2 to n + 1/2 of F). -/
+theorem rectBoundary_cotKernel_mul (n : ℤ) {h : ℝ} (hh : 0 < h) {F : ℂ → ℂ}
+    (hF : DifferentiableOn ℂ F
+      (Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) ×ℂ Set.uIcc (-h) h)) :
+    rectBoundary (fun z => cotKernel z * F z) ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) (-h) h =
+      2 * Real.pi * Complex.I *
+        (F n - ∫ x in ((n : ℝ) - 1 / 2)..((n : ℝ) + 1 / 2), F x) := by
+  have hFc := hF.continuousOn
+  have hhn : -h ≠ 0 := neg_ne_zero.2 hh.ne'
+  have hA : (n : ℝ) - 1 / 2 ∈ Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) := Set.left_mem_uIcc
+  have hB : (n : ℝ) + 1 / 2 ∈ Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) := Set.right_mem_uIcc
+  have hAn : (n : ℝ) - 1 / 2 ≠ n := by intro e; linarith
+  have hBn : (n : ℝ) + 1 / 2 ≠ n := by intro e; linarith
+  have hmh : -h ∈ Set.uIcc (-h) h := Set.left_mem_uIcc
+  have hph : h ∈ Set.uIcc (-h) h := Set.right_mem_uIcc
+  have h0 : (0 : ℝ) ∈ Set.uIcc (-h) h := Set.mem_uIcc.2 (Or.inl ⟨by linarith, hh.le⟩)
+  have hHmaps : ∀ c ∈ Set.uIcc (-h) h,
+      Set.MapsTo (fun x : ℝ => (x : ℂ) + (c : ℂ) * Complex.I)
+        (Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2))
+        (Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) ×ℂ Set.uIcc (-h) h) := fun c hc x hx =>
+    Complex.mem_reProdIm.2 ⟨by simpa using hx, by simpa using hc⟩
+  have hVmaps : ∀ x ∈ Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2),
+      Set.MapsTo (fun y : ℝ => (x : ℂ) + (y : ℂ) * Complex.I) (Set.uIcc (-h) h)
+        (Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) ×ℂ Set.uIcc (-h) h) := fun x hx y hy =>
+    Complex.mem_reProdIm.2 ⟨by simpa using hx, by simpa using hy⟩
+  have hreH : ∀ c : ℝ, ∀ u ∈ Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2),
+      ((u : ℂ) + (c : ℂ) * Complex.I).re ∈ Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) :=
+    fun c u hu => by simpa using hu
+  have hreV : ∀ x ∈ Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2), ∀ y : ℝ,
+      ((x : ℂ) + (y : ℂ) * Complex.I).re ∈ Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) :=
+    fun x hx y => by simpa using hx
+  have hneH : ∀ c : ℝ, c ≠ 0 → ∀ u : ℝ, (u : ℂ) + (c : ℂ) * Complex.I ≠ n := fun c hc u e =>
+    hc (by simpa using congrArg Complex.im e)
+  have hneV : ∀ x : ℝ, x ≠ n → ∀ y : ℝ, (x : ℂ) + (y : ℂ) * Complex.I ≠ n := fun x hx y e =>
+    hx (by simpa using congrArg Complex.re e)
+  -- the three pieces of ρF are integrable along the four sides
+  have hP1 : SideIntegrable
+      (fun z => (Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * z) * (F z - F n))
+      ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) (-h) h := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · exact intervalIntegrable_cot_sub_path hFc (by fun_prop) (hHmaps _ hmh)
+        (fun u hu => hreH _ u hu) (fun u _ => hneH _ hhn u)
+    · exact intervalIntegrable_cot_sub_path hFc (by fun_prop) (hHmaps _ hph)
+        (fun u hu => hreH _ u hu) (fun u _ => hneH _ hh.ne' u)
+    · exact intervalIntegrable_cot_sub_path hFc (by fun_prop) (hVmaps _ hB)
+        (fun u _ => hreV _ hB u) (fun u _ => hneV _ hBn u)
+    · exact intervalIntegrable_cot_sub_path hFc (by fun_prop) (hVmaps _ hA)
+        (fun u _ => hreV _ hA u) (fun u _ => hneV _ hAn u)
+  have hP2 : SideIntegrable (fun z => ((Real.sign z.im : ℝ) : ℂ) * (F z - F n))
+      ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) (-h) h :=
+    ⟨intervalIntegrable_sign_sub_horizontal hFc (hHmaps _ hmh) _,
+      intervalIntegrable_sign_sub_horizontal hFc (hHmaps _ hph) _,
+      intervalIntegrable_sign_sub_vertical hFc (hVmaps _ hB) _,
+      intervalIntegrable_sign_sub_vertical hFc (hVmaps _ hA) _⟩
+  have hP3 : SideIntegrable cotKernel ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) (-h) h := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · exact intervalIntegrable_cotKernel_path (by fun_prop) (fun u hu => hreH _ u hu)
+        (fun u _ => hneH _ hhn u) (intervalIntegrable_sign_horizontal _ _ _)
+    · exact intervalIntegrable_cotKernel_path (by fun_prop) (fun u hu => hreH _ u hu)
+        (fun u _ => hneH _ hh.ne' u) (intervalIntegrable_sign_horizontal _ _ _)
+    · exact intervalIntegrable_cotKernel_path (by fun_prop) (fun u _ => hreV _ hB u)
+        (fun u _ => hneV _ hBn u) (intervalIntegrable_sign_vertical _ _ _)
+    · exact intervalIntegrable_cotKernel_path (by fun_prop) (fun u _ => hreV _ hA u)
+        (fun u _ => hneV _ hAn u) (intervalIntegrable_sign_vertical _ _ _)
+  -- ρF = π cot(πz)(F − F(n)) + iπ sgn(Im z)(F − F(n)) + F(n) ρ
+  have hdecomp : (fun z => cotKernel z * F z) = fun z =>
+      (Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * z) * (F z - F n) +
+        (Complex.I * (Real.pi : ℂ)) * (((Real.sign z.im : ℝ) : ℂ) * (F z - F n)) +
+        F n * cotKernel z := by
+    funext z
+    simp only [cotKernel]
+    ring
+  have hFint : IntervalIntegrable (fun x : ℝ => F (x : ℂ)) volume ((n : ℝ) - 1 / 2)
+      ((n : ℝ) + 1 / 2) := by
+    have hmaps : Set.MapsTo (fun x : ℝ => (x : ℂ)) (Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2))
+        (Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) ×ℂ Set.uIcc (-h) h) := fun x hx =>
+      Complex.mem_reProdIm.2 ⟨by simpa using hx, by simpa using h0⟩
+    exact (hFc.comp Complex.continuous_ofReal.continuousOn hmaps).intervalIntegrable
+  have hint : ∫ x in ((n : ℝ) - 1 / 2)..((n : ℝ) + 1 / 2), (F (x : ℂ) - F n) =
+      (∫ x in ((n : ℝ) - 1 / 2)..((n : ℝ) + 1 / 2), F (x : ℂ)) - F n := by
+    have hBA : (n : ℝ) + 1 / 2 - ((n : ℝ) - 1 / 2) = 1 := by ring
+    rw [intervalIntegral.integral_sub hFint intervalIntegrable_const,
+      intervalIntegral.integral_const, hBA, one_smul]
+  have e1 := rectBoundary_lin (Complex.I * (Real.pi : ℂ)) (F n) hP1 hP2 hP3
+  have e2 := rectBoundary_cot_sub n hh hF
+  have e3 := rectBoundary_sign_mul hh (hF.sub_const (F n))
+  have e4 := rectBoundary_cotKernel (a := (n : ℝ) - 1 / 2) (b := (n : ℝ) + 1 / 2) (by ring) hh
+  rw [hdecomp, e1, e2, e3, e4, hint]
+  ring
+
+/-- D8. The cell identity solved for the node value:
+F(n) = ∫ from n − 1/2 to n + 1/2 of F + (2πi)⁻¹ ∮ ρF over [n − 1/2, n + 1/2] × [−h, h]. -/
+theorem cotKernel_cell_quadrature (n : ℤ) {h : ℝ} (hh : 0 < h) {F : ℂ → ℂ}
+    (hF : DifferentiableOn ℂ F
+      (Set.uIcc ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) ×ℂ Set.uIcc (-h) h)) :
+    F n = (∫ x in ((n : ℝ) - 1 / 2)..((n : ℝ) + 1 / 2), F x) +
+      (2 * Real.pi * Complex.I)⁻¹ *
+        rectBoundary (fun z => cotKernel z * F z) ((n : ℝ) - 1 / 2) ((n : ℝ) + 1 / 2) (-h) h := by
+  have hne : (2 * Real.pi * Complex.I : ℂ) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.2 Real.pi_ne_zero))
+      Complex.I_ne_zero
+  rw [rectBoundary_cotKernel_mul n hh hF, inv_mul_cancel_left₀ hne]
+  ring
 
 end
 end Farey

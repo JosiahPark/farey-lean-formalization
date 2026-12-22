@@ -763,7 +763,9 @@
         "Cotangent cell identity",
         "Lemma 4.1, contour step. For an integer n, h > 0 and F holomorphic on a neighbourhood of the rectangle [n − 1/2, n + 1/2] × [−h, h], put ρ(z) = π cot(πz) + iπ sgn(Im z). Then 2πi (F(n) − ∫ from n − 1/2 to n + 1/2 of F) equals the boundary integral of ρF over the rectangle (the residue at n, Cauchy's theorem on the two halves for the constants ∓iπ, and ∮ρ = 0 by periodicity). Moreover |ρ(x + iy)| ≤ 2π/(e^(2π|y|) − 1) for y ≠ 0 and |ρ| ≤ 2π/(e^(2π|y|) + 1) on the half-integer lines. Split into D11–D12: the kernel ρ, its bounds and ∮ρ = 0 (D11) and Cauchy's theorem on the cell for the removable part and for sgn(Im z) F (D12); D8 then combines them.",
         "D11 D12",
-        "Quadrature"
+        "Quadrature",
+        "rectBoundary_cotKernel_mul",
+        "cotKernel_cell_quadrature"
       ],
       [
         "Staircase estimates",

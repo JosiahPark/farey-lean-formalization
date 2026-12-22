@@ -3,6 +3,38 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · D8 · Cotangent cell identity
+
+- Item: scheduled run, 13:09 UTC. Main CI was green and the scratch branch's last commit (12:28)
+  was already on main as 200101c (D12). D8 was first in checklist order and all its deps
+  (D11, D12) were verified.
+- Done: D8 in `Farey/Quadrature.lean` (about 260 added lines, of which about 35 are docstrings;
+  no new imports). Theorems: `rectBoundary_cotKernel_mul` (for n : ℤ, h > 0 and F differentiable
+  on [[n − 1/2, n + 1/2]] ×ℂ [[−h, h]], `rectBoundary` of ρF over the cell is
+  2πi (F(n) − ∫ from n − 1/2 to n + 1/2 of F)) and `cotKernel_cell_quadrature` (the same identity
+  solved for F(n)). The proof writes ρF = π cot(πz)(F − F(n)) + iπ sgn(Im z)(F − F(n)) + F(n)ρ and
+  uses a private `rectBoundary_lin` (linearity for functions interval integrable along the four
+  sides, packaged as a private predicate `SideIntegrable`); integrability of π cot(πz) on the sides
+  comes from `sin_pi_ne_zero_of_re_mem` (the sides avoid n), of sgn(Im z) from constancy on the
+  horizontal sides and `intervalIntegrable_sign_mul` on the vertical ones. Then
+  `rectBoundary_cot_sub`, `rectBoundary_sign_mul` (with F − F(n), via `DifferentiableOn.sub_const`)
+  and `rectBoundary_cotKernel` give 0, −2(∫F − F(n)) and 0. The section docstrings of D7, D11 and
+  D12 were updated to say D8 is proved. Unconditional; the Lean hypothesis (differentiable on the
+  closed cell) is weaker than the paper's (holomorphic on a neighbourhood), and nothing in the paper
+  was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51067566927
+  (passed on the first attempt),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51068492828 (theorem names
+  in the config; 372 theorems audited, 66 of 85 items).
+- Next: D9 (now ready; first in checklist order). It is large (the principal-branch estimates for
+  p(z) = a z^(2/3) on |y| ≤ c x^(2/3), |p′| and Re p bounds, then summable majorants for ρF_s on
+  the stair rectangles uniformly on compacts, and decay of the right edge for Re s > 1), so it
+  should be split by rule (b), e.g. into: the pointwise estimates for p and p′ on the region
+  x ≥ 1/2, |y| ≤ c x^(2/3); the bound |ρ(z) F_s(z)| on the horizontal stair edges using
+  `norm_cotKernel_le`; the vertical pieces between consecutive heights using
+  `norm_cotKernel_half_le`; and the right-edge limit for Re s > 1. For D10, `cotKernel_cell_quadrature`
+  gives F(n) = ∫ F + (2πi)⁻¹ ∮ ρF cell by cell.
+
 ## 2026-12-22 · D12 · Cauchy on the cotangent cell
 
 - Item: scheduled run, 12:09 UTC. Main CI was green and the scratch branch's last commit (11:33)
