@@ -10,6 +10,8 @@ import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.Convex
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.MeanInequalitiesPow
 
 /-!
 # D7 · Entire Gaussian convolution (first step of Lemma 4.1)
@@ -1616,6 +1618,399 @@ theorem norm_cotKernel_mul_stairIntegrand_half_le {a C : ℝ} (ha : 0 < a) {g : 
           (Real.exp (-(2 * Real.pi * |y|)) * Real.exp (Real.pi * |y|)) := by ring
     _ = 2 * Real.pi * stairMajorant a C s x * Real.exp (-(Real.pi * |y|)) := by
         rw [← Real.exp_add, show -(2 * Real.pi * |y|) + Real.pi * |y| = -(Real.pi * |y|) by ring]
+
+/-!
+# D15 · Summable stair majorants (Lemma 4.1, estimates)
+
+Source: arXiv:2612.25953v1, Section 4, proof of Lemma 4.1. The contour of the proof is a
+staircase: the cell [n − 1/2, n + 1/2] carries the rectangle of height h_n = c(n − 1/2)^(2/3),
+c = 9π/(2a²), so that after summing the cell identities (D8) the remaining pieces are the
+horizontal edges [n − 1/2, n + 1/2] × {±h_n} and the vertical pieces {n + 1/2} × ±[h_n, h_(n+1)].
+The paper bounds ρF_s on these pieces by a constant times
+exp([a(1 − σ) − 9π²/(2a²)] x^(2/3) + β x^(1/3)) and sums over n.
+
+Notation: `stairHeight a n` is h_n = c(n − 1/2)^(2/3) with c = `stairConst a`.
+
+Proved here (unconditional; a > 0 and ‖g(v)‖ ≤ C eᵛ for every real v):
+
+* `stairHeight_pos`, `stairHeight_mono`, `stairHeight_succ`, `stairHeight_le_rpow` and
+  `stairHeight_succ_sub_le`: for n ≥ 1, h_n > 0, h_m ≤ h_n for 1 ≤ m ≤ n,
+  h_(n+1) = c(n + 1/2)^(2/3), h_n ≤ c x^(2/3) for x ≥ n − 1/2, and |h_(n+1) − h_n| ≤ c
+  (by subadditivity of t ↦ t^(2/3)). So the horizontal edges and the vertical pieces lie in the
+  stair region |y| ≤ c x^(2/3) of D14.
+* `stairMajorant_nonneg`: the D14 factor is nonnegative.
+* `stairMajorant_box_le`: if σ₁ > 1 − 9π²/(2a³), there are K ≥ 0 and μ > 0 such that for every
+  s with σ₁ ≤ Re s ≤ σ₂, |Im s| ≤ T, every n ≥ 1 and every x ∈ [n − 1/2, n + 1/2],
+  `stairMajorant a C s x` · e^(−π h_n) ≤ K exp(−μ (n − 1/2)^(2/3)). Here
+  μ = (π c − max(a(1 − σ₁), 0))/2, and π c = 9π²/(2a²) > a(1 − σ₁) is exactly the hypothesis
+  on σ₁; the term β x^(1/3) is absorbed by βu ≤ (κ/2)u² + β²/(2κ).
+* `norm_stair_horizontal_le` and `norm_stair_vertical_le`: the pointwise bounds for ρF_s on a
+  horizontal edge (with the kernel constant 2π/(1 − e^(−2π h₁)), since |y| = h_n ≥ h₁) and on a
+  vertical piece (with the kernel constant 2π of the half-integer line), each times
+  `stairMajorant a C s x` · e^(−π h_n).
+* `stair_edge_majorant`: if σ₁ > 1 − 9π²/(2a³), there are M_n ≥ 0 with ∑ M_n < ∞ such that for
+  every s with σ₁ ≤ Re s ≤ σ₂ and |Im s| ≤ T and every n ≥ 1, the integrals of ρF_s along both
+  horizontal edges [n − 1/2, n + 1/2] × {±h_n} and along both vertical pieces
+  {n + 1/2} × [h_n, h_(n+1)] and {n + 1/2} × [−h_(n+1), −h_n] have norm at most M_n. The
+  integrals are written as in `rectBoundary` (interval integrals in x, respectively y, of
+  ρ(x + iy) F_s(x + iy)). Summability comes from exp(−μ t^(2/3)) ≤ 6/(μ³ t²).
+
+The roadmap item asks for σ₂ ≥ σ₁ and T ≥ 0; Lean needs neither (otherwise the box is empty).
+Nothing in the paper was contradicted or weakened.
+
+Not proved here: the right edge (D16), the passage from boxes to compact sets (D9), the
+telescoped continuation (D10) and Lemma 4.1 itself (D3).
+-/
+
+/-- The stair heights h_n = c(n − 1/2)^(2/3), c = 9π/(2a²), of the contour in the proof of
+Lemma 4.1. -/
+def stairHeight (a : ℝ) (n : ℕ) : ℝ := stairConst a * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ)
+
+/-- D15. The stair heights are positive for n ≥ 1. -/
+theorem stairHeight_pos {a : ℝ} (ha : 0 < a) {n : ℕ} (hn : 1 ≤ n) : 0 < stairHeight a n := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  rw [stairHeight]
+  exact mul_pos (stairConst_pos ha) (Real.rpow_pos_of_pos (by linarith) _)
+
+/-- D15. The stair heights increase from n = 1 on. -/
+theorem stairHeight_mono {a : ℝ} (ha : 0 < a) {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n) :
+    stairHeight a m ≤ stairHeight a n := by
+  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hmn' : (m : ℝ) ≤ n := by exact_mod_cast hmn
+  simp only [stairHeight]
+  exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by linarith) (by linarith) (by norm_num))
+    (stairConst_pos ha).le
+
+/-- D15. h_(n+1) = c(n + 1/2)^(2/3). -/
+theorem stairHeight_succ (a : ℝ) (n : ℕ) :
+    stairHeight a (n + 1) = stairConst a * ((n : ℝ) + 1 / 2) ^ (2 / 3 : ℝ) := by
+  rw [stairHeight, Nat.cast_add, Nat.cast_one,
+    show (n : ℝ) + 1 - 1 / 2 = (n : ℝ) + 1 / 2 by ring]
+
+/-- D15. The height h_n lies below the stair curve c x^(2/3) for x ≥ n − 1/2. -/
+theorem stairHeight_le_rpow {a : ℝ} (ha : 0 < a) {n : ℕ} (hn : 1 ≤ n) {x : ℝ}
+    (hx : (n : ℝ) - 1 / 2 ≤ x) : stairHeight a n ≤ stairConst a * x ^ (2 / 3 : ℝ) := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  rw [stairHeight]
+  exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by linarith) hx (by norm_num))
+    (stairConst_pos ha).le
+
+/-- D15. Consecutive stair heights differ by at most c: |h_(n+1) − h_n| ≤ c. -/
+theorem stairHeight_succ_sub_le {a : ℝ} (ha : 0 < a) {n : ℕ} (hn : 1 ≤ n) :
+    |stairHeight a (n + 1) - stairHeight a n| ≤ stairConst a := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have ht : 0 ≤ (n : ℝ) - 1 / 2 := by linarith
+  have hc := stairConst_pos ha
+  have h1 : ((n : ℝ) + 1 / 2) ^ (2 / 3 : ℝ) ≤ ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ) + 1 := by
+    calc ((n : ℝ) + 1 / 2) ^ (2 / 3 : ℝ) = ((n : ℝ) - 1 / 2 + 1) ^ (2 / 3 : ℝ) := by
+          rw [show (n : ℝ) - 1 / 2 + 1 = (n : ℝ) + 1 / 2 by ring]
+      _ ≤ ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ) + 1 ^ (2 / 3 : ℝ) :=
+          Real.rpow_add_le_add_rpow ht zero_le_one (by norm_num) (by norm_num)
+      _ = ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ) + 1 := by rw [Real.one_rpow]
+  have h2 : ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ) ≤ ((n : ℝ) + 1 / 2) ^ (2 / 3 : ℝ) :=
+    Real.rpow_le_rpow ht (by linarith) (by norm_num)
+  have h3 := mul_le_mul_of_nonneg_left h1 hc.le
+  have h4 := mul_le_mul_of_nonneg_left h2 hc.le
+  rw [stairHeight_succ, stairHeight, abs_of_nonneg (sub_nonneg.2 h4)]
+  linarith
+
+/-- D15. The D14 factor `stairMajorant` is nonnegative. -/
+theorem stairMajorant_nonneg {a C : ℝ} (ha : 0 ≤ a) (hC : 0 ≤ C) (s : ℂ) {x : ℝ} (hx : 0 ≤ x) :
+    0 ≤ stairMajorant a C s x := by
+  have hx' : 0 ≤ x ^ (-(1 / 3) : ℝ) := Real.rpow_nonneg hx _
+  rw [stairMajorant]
+  exact mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hx') hC) (Real.exp_pos _).le
+
+/-- x^(−1/3) ≤ 2 for x ≥ 1/2. -/
+private lemma rpow_neg_third_le_two {x : ℝ} (hx : 1 / 2 ≤ x) : x ^ (-(1 / 3) : ℝ) ≤ 2 := by
+  have h2 : (1 / 2 : ℝ) ^ (-(1 / 3) : ℝ) = 2 ^ (1 / 3 : ℝ) := by
+    rw [show (1 / 2 : ℝ) = 2⁻¹ by norm_num, Real.inv_rpow (by norm_num : (0 : ℝ) ≤ 2),
+      Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2), inv_inv]
+  calc x ^ (-(1 / 3) : ℝ) ≤ (1 / 2 : ℝ) ^ (-(1 / 3) : ℝ) :=
+        Real.rpow_le_rpow_of_nonpos (by norm_num) hx (by norm_num)
+    _ = 2 ^ (1 / 3 : ℝ) := h2
+    _ ≤ 2 ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+    _ = 2 := Real.rpow_one 2
+
+/-- The D14 factor bounded through constants γ, β, L for the three s-dependent terms. -/
+private lemma stairMajorant_le_of_bounds {a C γ β L : ℝ} (ha : 0 ≤ a) (hC : 0 ≤ C) {s : ℂ}
+    {x : ℝ} (hx : 1 / 2 ≤ x) (hγ : a * (1 - s.re) ≤ γ)
+    (hβ : 2 * a * stairConst a / 3 * |s.im| ≤ β)
+    (hL : |1 - s.re| * (2 * a * stairConst a ^ 2 / 9) + 1 / 2 ≤ L) :
+    stairMajorant a C s x ≤
+      4 * a / 3 * C * Real.exp (γ * x ^ (2 / 3 : ℝ) + L + β * x ^ (1 / 3 : ℝ)) := by
+  have hx0 : 0 < x := by linarith
+  have h23 : 0 ≤ x ^ (2 / 3 : ℝ) := Real.rpow_nonneg hx0.le _
+  have h13 : 0 ≤ x ^ (1 / 3 : ℝ) := Real.rpow_nonneg hx0.le _
+  have hE : (1 - s.re) * (a * x ^ (2 / 3 : ℝ)) + |1 - s.re| * (2 * a * stairConst a ^ 2 / 9) +
+      1 / 2 + 2 * a * stairConst a / 3 * |s.im| * x ^ (1 / 3 : ℝ) ≤
+      γ * x ^ (2 / 3 : ℝ) + L + β * x ^ (1 / 3 : ℝ) := by
+    have h1 : (1 - s.re) * (a * x ^ (2 / 3 : ℝ)) ≤ γ * x ^ (2 / 3 : ℝ) := by
+      calc (1 - s.re) * (a * x ^ (2 / 3 : ℝ)) = a * (1 - s.re) * x ^ (2 / 3 : ℝ) := by ring
+        _ ≤ γ * x ^ (2 / 3 : ℝ) := mul_le_mul_of_nonneg_right hγ h23
+    have h3 : 2 * a * stairConst a / 3 * |s.im| * x ^ (1 / 3 : ℝ) ≤ β * x ^ (1 / 3 : ℝ) :=
+      mul_le_mul_of_nonneg_right hβ h13
+    linarith
+  have hxr := rpow_neg_third_le_two hx
+  have hA : 0 ≤ 2 * a / 3 := by positivity
+  rw [stairMajorant]
+  calc _ ≤ 2 * a / 3 * 2 * C * Real.exp (γ * x ^ (2 / 3 : ℝ) + L + β * x ^ (1 / 3 : ℝ)) := by
+        refine mul_le_mul ?_ (Real.exp_le_exp.2 hE) (Real.exp_pos _).le ?_
+        · exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hxr hA) hC
+        · exact mul_nonneg (mul_nonneg hA zero_le_two) hC
+    _ = 4 * a / 3 * C * Real.exp (γ * x ^ (2 / 3 : ℝ) + L + β * x ^ (1 / 3 : ℝ)) := by ring
+
+/-- The exponent on a stair cell: for t ≤ x ≤ t + 1, 0 ≤ γ < P and β ≥ 0,
+γ x^(2/3) + β x^(1/3) − P t^(2/3) ≤ γ + β + β²/(2(P − γ)) − ((P − γ)/2) t^(2/3). -/
+private lemma stair_box_exponent_le {γ β P t x : ℝ} (hγ : 0 ≤ γ) (hβ : 0 ≤ β) (hγP : γ < P)
+    (ht : 0 ≤ t) (hxt : t ≤ x) (hx : x ≤ t + 1) :
+    γ * x ^ (2 / 3 : ℝ) + β * x ^ (1 / 3 : ℝ) - P * t ^ (2 / 3 : ℝ) ≤
+      γ + β + β ^ 2 / (2 * (P - γ)) - (P - γ) / 2 * t ^ (2 / 3 : ℝ) := by
+  have hx0 : 0 ≤ x := ht.trans hxt
+  have hκ : 0 < P - γ := sub_pos.2 hγP
+  have hκ' : P - γ ≠ 0 := hκ.ne'
+  have hsub : ∀ r : ℝ, 0 ≤ r → r ≤ 1 → x ^ r ≤ t ^ r + 1 := fun r hr0 hr1 =>
+    calc x ^ r ≤ (t + 1) ^ r := Real.rpow_le_rpow hx0 hx hr0
+      _ ≤ t ^ r + 1 ^ r := Real.rpow_add_le_add_rpow ht zero_le_one hr0 hr1
+      _ = t ^ r + 1 := by rw [Real.one_rpow]
+  have h2 := hsub (2 / 3) (by norm_num) (by norm_num)
+  have h1 := hsub (1 / 3) (by norm_num) (by norm_num)
+  have hsq : (t ^ (1 / 3 : ℝ)) ^ 2 = t ^ (2 / 3 : ℝ) := by
+    rw [← Real.rpow_mul_natCast ht]
+    norm_num
+  have hamgm : β * t ^ (1 / 3 : ℝ) ≤
+      (P - γ) / 2 * t ^ (2 / 3 : ℝ) + β ^ 2 / (2 * (P - γ)) := by
+    rw [← hsq]
+    have h0 : 0 ≤ (P - γ) / 2 * (t ^ (1 / 3 : ℝ) - β / (P - γ)) ^ 2 := by positivity
+    have e : (P - γ) / 2 * (t ^ (1 / 3 : ℝ) - β / (P - γ)) ^ 2 =
+        (P - γ) / 2 * (t ^ (1 / 3 : ℝ)) ^ 2 + β ^ 2 / (2 * (P - γ)) - β * t ^ (1 / 3 : ℝ) := by
+      field_simp <;> ring
+    linarith
+  have hA : γ * x ^ (2 / 3 : ℝ) ≤ γ * (t ^ (2 / 3 : ℝ) + 1) := mul_le_mul_of_nonneg_left h2 hγ
+  have hB : β * x ^ (1 / 3 : ℝ) ≤ β * (t ^ (1 / 3 : ℝ) + 1) := mul_le_mul_of_nonneg_left h1 hβ
+  have e2 : (P - γ) / 2 * t ^ (2 / 3 : ℝ) =
+      (P - γ) * t ^ (2 / 3 : ℝ) - (P - γ) / 2 * t ^ (2 / 3 : ℝ) := by ring
+  linarith
+
+/-- D15. A uniform bound on boxes: for σ₁ > 1 − 9π²/(2a³) there are K ≥ 0 and μ > 0 with
+`stairMajorant a C s x` · e^(−π h_n) ≤ K exp(−μ (n − 1/2)^(2/3)) for σ₁ ≤ Re s ≤ σ₂,
+|Im s| ≤ T, n ≥ 1 and n − 1/2 ≤ x ≤ n + 1/2. -/
+theorem stairMajorant_box_le {a C σ₁ σ₂ T : ℝ} (ha : 0 < a) (hC : 0 ≤ C)
+    (hσ₁ : 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < σ₁) :
+    ∃ K μ : ℝ, 0 ≤ K ∧ 0 < μ ∧ ∀ s : ℂ, σ₁ ≤ s.re → s.re ≤ σ₂ → |s.im| ≤ T →
+      ∀ n : ℕ, 1 ≤ n → ∀ x : ℝ, (n : ℝ) - 1 / 2 ≤ x → x ≤ (n : ℝ) + 1 / 2 →
+        stairMajorant a C s x * Real.exp (-(Real.pi * stairHeight a n)) ≤
+          K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ))) := by
+  have hc := stairConst_pos ha
+  have ha0 : a ≠ 0 := ha.ne'
+  have hP : a * (1 - σ₁) < Real.pi * stairConst a := by
+    have e : Real.pi * stairConst a = a * (9 * Real.pi ^ 2 / (2 * a ^ 3)) := by
+      rw [stairConst]
+      field_simp <;> ring
+    rw [e]
+    exact mul_lt_mul_of_pos_left (by linarith) ha
+  obtain ⟨γ, hγ0, hγ1, hγP⟩ : ∃ γ : ℝ, 0 ≤ γ ∧ a * (1 - σ₁) ≤ γ ∧ γ < Real.pi * stairConst a :=
+    ⟨max (a * (1 - σ₁)) 0, le_max_right _ _, le_max_left _ _,
+      max_lt hP (mul_pos Real.pi_pos hc)⟩
+  obtain ⟨β, hβ0, hβ⟩ : ∃ β : ℝ, 0 ≤ β ∧ 2 * a * stairConst a / 3 * T ≤ β :=
+    ⟨max (2 * a * stairConst a / 3 * T) 0, le_max_right _ _, le_max_left _ _⟩
+  obtain ⟨L, hL⟩ : ∃ L : ℝ,
+      L = (|1 - σ₁| + |1 - σ₂|) * (2 * a * stairConst a ^ 2 / 9) + 1 / 2 := ⟨_, rfl⟩
+  refine ⟨4 * a / 3 * C * Real.exp (L + (γ + β + β ^ 2 / (2 * (Real.pi * stairConst a - γ)))),
+    (Real.pi * stairConst a - γ) / 2, by positivity, half_pos (sub_pos.2 hγP), ?_⟩
+  intro s hs₁ hs₂ hT n hn x hx₁ hx₂
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have ht : 0 ≤ (n : ℝ) - 1 / 2 := by linarith
+  have hx : 1 / 2 ≤ x := by linarith
+  have hc0 : 0 ≤ 2 * a * stairConst a / 3 := by positivity
+  have hK0 : 0 ≤ 2 * a * stairConst a ^ 2 / 9 := by positivity
+  have habs : |1 - s.re| ≤ |1 - σ₁| + |1 - σ₂| := by
+    rw [abs_le]
+    constructor <;> linarith [neg_abs_le (1 - σ₂), le_abs_self (1 - σ₁), abs_nonneg (1 - σ₁),
+      abs_nonneg (1 - σ₂)]
+  have hγs : a * (1 - s.re) ≤ γ :=
+    (mul_le_mul_of_nonneg_left (by linarith : 1 - s.re ≤ 1 - σ₁) ha.le).trans hγ1
+  have hβs : 2 * a * stairConst a / 3 * |s.im| ≤ β :=
+    (mul_le_mul_of_nonneg_left hT hc0).trans hβ
+  have hLs : |1 - s.re| * (2 * a * stairConst a ^ 2 / 9) + 1 / 2 ≤ L := by
+    rw [hL]
+    linarith [mul_le_mul_of_nonneg_right habs hK0]
+  have hbox := stairMajorant_le_of_bounds ha.le hC hx hγs hβs hLs
+  have hexp := stair_box_exponent_le hγ0 hβ0 hγP ht hx₁ (by linarith)
+  have hh : Real.pi * stairHeight a n =
+      Real.pi * stairConst a * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ) := by
+    rw [stairHeight]
+    ring
+  refine (mul_le_mul_of_nonneg_right hbox (Real.exp_pos _).le).trans ?_
+  rw [mul_assoc (4 * a / 3 * C), mul_assoc (4 * a / 3 * C), ← Real.exp_add, ← Real.exp_add]
+  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)
+  linarith [hexp, hh]
+
+/-- D15. ρF_s on a horizontal edge: for n ≥ 1, x ≥ n − 1/2 and |y| = h_n,
+‖ρ(z) F_s(z)‖ ≤ 2π/(1 − e^(−2π h₁)) · `stairMajorant a C s x` · e^(−π h_n) at z = x + iy. -/
+theorem norm_stair_horizontal_le {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (s : ℂ) {n : ℕ} (hn : 1 ≤ n) {x y : ℝ}
+    (hx : (n : ℝ) - 1 / 2 ≤ x) (hy : |y| = stairHeight a n) :
+    ‖cotKernel ((x : ℂ) + (y : ℂ) * Complex.I) *
+        stairIntegrand a g s ((x : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+      2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * stairHeight a 1))) * stairMajorant a C s x *
+        Real.exp (-(Real.pi * stairHeight a n)) := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hx0 : 0 < x := by linarith
+  have hreg : |y| ≤ stairConst a * x ^ (2 / 3 : ℝ) := by
+    rw [hy]
+    exact stairHeight_le_rpow ha hn hx
+  have hh1 : stairHeight a 1 ≤ |y| := by
+    rw [hy]
+    exact stairHeight_mono ha le_rfl hn
+  have h1 := norm_cotKernel_mul_stairIntegrand_le ha hC s hx0 hreg (stairHeight_pos ha le_rfl) hh1
+  rwa [hy] at h1
+
+/-- D15. ρF_s on a vertical piece: for n ≥ 1 and h_n ≤ |y| ≤ h_(n+1),
+‖ρ(z) F_s(z)‖ ≤ 2π · `stairMajorant a C s (n + 1/2)` · e^(−π h_n) at z = n + 1/2 + iy. -/
+theorem norm_stair_vertical_le {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (s : ℂ) {n : ℕ} (hn : 1 ≤ n) {y : ℝ}
+    (hy₁ : stairHeight a n ≤ |y|) (hy₂ : |y| ≤ stairHeight a (n + 1)) :
+    ‖cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+        stairIntegrand a g s ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+      2 * Real.pi * stairMajorant a C s ((n : ℝ) + 1 / 2) *
+        Real.exp (-(Real.pi * stairHeight a n)) := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hx0 : 0 < (n : ℝ) + 1 / 2 := by linarith
+  have hreg : |y| ≤ stairConst a * ((n : ℝ) + 1 / 2) ^ (2 / 3 : ℝ) := by
+    rw [← stairHeight_succ]
+    exact hy₂
+  have h1 := norm_cotKernel_mul_stairIntegrand_half_le ha hC s (n := (n : ℤ))
+    (x := (n : ℝ) + 1 / 2) (by simp) hx0 hreg
+  refine h1.trans ?_
+  have hM : 0 ≤ stairMajorant a C s ((n : ℝ) + 1 / 2) :=
+    stairMajorant_nonneg ha.le (nonneg_of_bound hC) s hx0.le
+  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (mul_nonneg Real.two_pi_pos.le hM)
+  have := mul_le_mul_of_nonneg_left hy₁ Real.pi_pos.le
+  linarith
+
+/-- e^(−v) ≤ 6/v³ for v > 0. -/
+private lemma exp_neg_le_six_div {v : ℝ} (hv : 0 < v) : Real.exp (-v) ≤ 6 / v ^ 3 := by
+  have h := Real.pow_div_factorial_le_exp v hv.le 3
+  have h6 : ((Nat.factorial 3 : ℕ) : ℝ) = 6 := by norm_num [Nat.factorial]
+  rw [h6] at h
+  rw [Real.exp_neg, inv_eq_one_div, div_le_div_iff₀ (Real.exp_pos v) (pow_pos hv 3)]
+  linarith
+
+/-- ∑ₙ exp(−μ (n − 1/2)^(2/3)) converges for μ > 0. -/
+private lemma summable_exp_neg_stair {μ : ℝ} (hμ : 0 < μ) :
+    Summable fun n : ℕ => Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ))) := by
+  refine Summable.of_norm_bounded_eventually_nat
+    ((Real.summable_one_div_nat_pow.2 one_lt_two).mul_left (24 / μ ^ 3)) ?_
+  filter_upwards [Filter.eventually_ge_atTop 1] with n hn
+  show ‖Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ)))‖ ≤ 24 / μ ^ 3 * (1 / (n : ℝ) ^ 2)
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have ht : 0 < (n : ℝ) - 1 / 2 := by linarith
+  have hu : 0 < ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ) := Real.rpow_pos_of_pos ht _
+  have hcube : (((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ)) ^ 3 = ((n : ℝ) - 1 / 2) ^ 2 := by
+    rw [← Real.rpow_mul_natCast ht.le]
+    norm_num
+  have hn0 : (0 : ℝ) < n := by linarith
+  have hX : (n : ℝ) ^ 2 ≤ 4 * ((n : ℝ) - 1 / 2) ^ 2 := by
+    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 3 * n - 1) (by linarith : (0 : ℝ) ≤ n - 1)]
+  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  refine (exp_neg_le_six_div (mul_pos hμ hu)).trans ?_
+  rw [mul_pow, hcube, div_mul_div_comm, mul_one,
+    div_le_div_iff₀ (mul_pos (pow_pos hμ 3) (pow_pos ht 2))
+      (mul_pos (pow_pos hμ 3) (pow_pos hn0 2))]
+  nlinarith [mul_le_mul_of_nonneg_left hX (pow_pos hμ 3).le]
+
+/-- D15. Summable stair majorants. Let σ₁ > 1 − 9π²/(2a³). There are M_n ≥ 0 with ∑ M_n < ∞
+such that for every s with σ₁ ≤ Re s ≤ σ₂, |Im s| ≤ T and every n ≥ 1 the integrals of ρF_s
+along the horizontal edges [n − 1/2, n + 1/2] × {±h_n} and along the vertical pieces
+{n + 1/2} × [h_n, h_(n+1)] and {n + 1/2} × [−h_(n+1), −h_n] have norm at most M_n. -/
+theorem stair_edge_majorant {a C σ₁ σ₂ T : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
+    (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (hσ₁ : 1 - 9 * Real.pi ^ 2 / (2 * a ^ 3) < σ₁) :
+    ∃ M : ℕ → ℝ, (∀ n, 0 ≤ M n) ∧ Summable M ∧
+      ∀ s : ℂ, σ₁ ≤ s.re → s.re ≤ σ₂ → |s.im| ≤ T → ∀ n : ℕ, 1 ≤ n →
+        (∀ y : ℝ, |y| = stairHeight a n →
+          ‖∫ x in ((n : ℝ) - 1 / 2)..((n : ℝ) + 1 / 2),
+              cotKernel ((x : ℂ) + (y : ℂ) * Complex.I) *
+                stairIntegrand a g s ((x : ℂ) + (y : ℂ) * Complex.I)‖ ≤ M n) ∧
+        ‖∫ y in (stairHeight a n)..(stairHeight a (n + 1)),
+            cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+              stairIntegrand a g s ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)‖ ≤ M n ∧
+        ‖∫ y in (-stairHeight a (n + 1))..(-stairHeight a n),
+            cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+              stairIntegrand a g s ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+          M n := by
+  have hC0 : 0 ≤ C := nonneg_of_bound hC
+  obtain ⟨K, μ, hK, hμ, hbound⟩ := stairMajorant_box_le (σ₂ := σ₂) (T := T) ha hC0 hσ₁
+  have hh1 : 0 < stairHeight a 1 := stairHeight_pos ha le_rfl
+  have hq : Real.exp (-(2 * Real.pi * stairHeight a 1)) < 1 :=
+    Real.exp_lt_one_iff.2 (neg_lt_zero.2 (mul_pos Real.two_pi_pos hh1))
+  have hK₁ : 0 ≤ 2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * stairHeight a 1))) :=
+    div_nonneg Real.two_pi_pos.le (sub_pos.2 hq).le
+  have hc := stairConst_pos ha
+  have h2c : 0 ≤ 2 * Real.pi * stairConst a := mul_nonneg Real.two_pi_pos.le hc.le
+  refine ⟨fun n => (2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * stairHeight a 1))) +
+      2 * Real.pi * stairConst a) * (K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ)))),
+    fun n => mul_nonneg (add_nonneg hK₁ h2c) (mul_nonneg hK (Real.exp_pos _).le),
+    ((summable_exp_neg_stair hμ).mul_left K).mul_left _, ?_⟩
+  intro s hs₁ hs₂ hT n hn
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hE : 0 ≤ K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ))) :=
+    mul_nonneg hK (Real.exp_pos _).le
+  have hmono : stairHeight a n ≤ stairHeight a (n + 1) :=
+    stairHeight_mono ha hn (Nat.le_add_right n 1)
+  have hpos : 0 < stairHeight a n := stairHeight_pos ha hn
+  have hvert : ∀ y : ℝ, stairHeight a n ≤ |y| → |y| ≤ stairHeight a (n + 1) →
+      ‖cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+          stairIntegrand a g s ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)‖ ≤
+        2 * Real.pi * (K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ)))) := by
+    intro y hy₁ hy₂
+    refine (norm_stair_vertical_le ha hC s hn hy₁ hy₂).trans ?_
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left
+      (hbound s hs₁ hs₂ hT n hn ((n : ℝ) + 1 / 2) (by linarith) le_rfl) Real.two_pi_pos.le
+  have hvfin : 2 * Real.pi * (K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ)))) *
+      |stairHeight a (n + 1) - stairHeight a n| ≤
+      (2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * stairHeight a 1))) +
+        2 * Real.pi * stairConst a) * (K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ)))) := by
+    calc 2 * Real.pi * (K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ)))) *
+          |stairHeight a (n + 1) - stairHeight a n|
+        ≤ 2 * Real.pi * (K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ)))) *
+            stairConst a :=
+          mul_le_mul_of_nonneg_left (stairHeight_succ_sub_le ha hn)
+            (mul_nonneg Real.two_pi_pos.le hE)
+      _ = 2 * Real.pi * stairConst a * (K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ)))) := by
+          ring
+      _ ≤ (2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * stairHeight a 1))) +
+            2 * Real.pi * stairConst a) * (K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ)))) :=
+          mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hK₁) hE
+  refine ⟨?_, ?_, ?_⟩
+  · intro y hy
+    refine (intervalIntegral.norm_integral_le_of_norm_le_const
+      (C := 2 * Real.pi / (1 - Real.exp (-(2 * Real.pi * stairHeight a 1))) *
+        (K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ))))) ?_).trans ?_
+    · intro x hx
+      rw [Set.uIoc_of_le (by linarith)] at hx
+      refine (norm_stair_horizontal_le ha hC s hn hx.1.le hy).trans ?_
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left (hbound s hs₁ hs₂ hT n hn x hx.1.le hx.2) hK₁
+    · rw [show (n : ℝ) + 1 / 2 - ((n : ℝ) - 1 / 2) = 1 by ring, abs_one, mul_one]
+      exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_right h2c) hE
+  · refine (intervalIntegral.norm_integral_le_of_norm_le_const
+      (C := 2 * Real.pi * (K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ))))) ?_).trans hvfin
+    intro y hy
+    rw [Set.uIoc_of_le hmono] at hy
+    have hy0 : 0 < y := hpos.trans hy.1
+    exact hvert y (by rw [abs_of_pos hy0]; exact hy.1.le) (by rw [abs_of_pos hy0]; exact hy.2)
+  · refine (intervalIntegral.norm_integral_le_of_norm_le_const
+      (C := 2 * Real.pi * (K * Real.exp (-(μ * ((n : ℝ) - 1 / 2) ^ (2 / 3 : ℝ))))) ?_).trans ?_
+    · intro y hy
+      rw [Set.uIoc_of_le (neg_le_neg hmono)] at hy
+      have hy0 : y < 0 := hy.2.trans_lt (neg_lt_zero.2 hpos)
+      exact hvert y (by rw [abs_of_neg hy0]; linarith [hy.2])
+        (by rw [abs_of_neg hy0]; linarith [hy.1])
+    · rw [show -stairHeight a n - -stairHeight a (n + 1) =
+          stairHeight a (n + 1) - stairHeight a n by ring]
+      exact hvfin
 
 end
 end Farey

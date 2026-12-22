@@ -3,6 +3,37 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · D15 · Summable stair majorants
+
+- Item: scheduled run, 16:09 UTC. Main CI was green (run 51096698207 for 86b5bc3) and the scratch
+  branch's last commit (15:31) was already on main. D15 was first in checklist order.
+- Done: D15 in `Farey/Quadrature.lean` (about 390 added lines, of which about 50 are docstrings;
+  new imports `Mathlib.Analysis.PSeries` and `Mathlib.Analysis.MeanInequalitiesPow`). Definition
+  `stairHeight a n` (h_n = c(n − 1/2)^(2/3)). Theorems: `stairHeight_pos`, `stairHeight_mono`,
+  `stairHeight_succ` (h_(n+1) = c(n + 1/2)^(2/3)), `stairHeight_le_rpow` (h_n ≤ c x^(2/3) for
+  x ≥ n − 1/2), `stairHeight_succ_sub_le` (|h_(n+1) − h_n| ≤ c, by `Real.rpow_add_le_add_rpow`),
+  `stairMajorant_nonneg`, `stairMajorant_box_le` (for σ₁ > 1 − 9π²/(2a³): K ≥ 0, μ > 0 with
+  M_s(x) e^(−πh_n) ≤ K exp(−μ(n − 1/2)^(2/3)) on the box and the cell, μ = (πc − max(a(1 − σ₁), 0))/2),
+  `norm_stair_horizontal_le`, `norm_stair_vertical_le` (pointwise ρF_s bounds on the edges) and
+  `stair_edge_majorant` (M_n ≥ 0, ∑ M_n < ∞, bounding the four edge integrals, written as in
+  `rectBoundary`, for all s with σ₁ ≤ Re s ≤ σ₂, |Im s| ≤ T and all n ≥ 1). Summability from
+  e^(−v) ≤ 6/v³ (`Real.pow_div_factorial_le_exp`) against ∑ 1/n². Unconditional; σ₂ ≥ σ₁ and
+  T ≥ 0 are not needed. Nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51109370276
+  (failed: `Real.pow_div_factorial_le_exp` takes x explicitly),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51110258437 (passed; 402
+  theorems audited),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51111344985 (theorem names
+  in the config; 71 of 93 items).
+- Next: D16 (right edge) is first in checklist order. For Re s = σ > 1 and x = N + 1/2,
+  |y| ≤ h_N: `norm_cotKernel_mul_stairIntegrand_half_le` gives ‖ρF_s‖ ≤ 2π M_s(N + 1/2) e^(−π|y|) ≤
+  2π M_s(N + 1/2), the edge has length 2h_N ≤ 2c(N + 1/2)^(2/3), and M_s(x) x^(2/3) =
+  (2a/3) C x^(1/3) exp(−(σ − 1) a x^(2/3) + K + β x^(1/3)) → 0; the AM-GM step of
+  `stair_box_exponent_le` (private, same file) handles β x^(1/3), and x^(1/3) e^(−κ x^(2/3)) → 0
+  can use e^(−v) ≤ 6/v³ again (`exp_neg_le_six_div`, private). Then D9 (compact subsets of
+  Re s > 1 − 9π²/(2a³) lie in boxes: `IsCompact.exists_isMinOn` for Re s gives σ₁ and
+  `IsCompact.exists_bound_of_continuousOn` bounds Re s and Im s).
+
 ## 2026-12-22 · D14 · Stair integrand bound
 
 - Item: scheduled run, 15:09 UTC. Main CI was green (run 51087840595 for 359252d) and the scratch

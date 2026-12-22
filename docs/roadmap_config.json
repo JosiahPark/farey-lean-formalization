@@ -835,7 +835,17 @@
         "Summable stair majorants",
         "Lemma 4.1, estimates. Let h_n = c(n − 1/2)^(2/3) with c = 9π/(2a²). For σ₁ > 1 − 9π²/(2a³), σ₂ ≥ σ₁ and T ≥ 0 there are M_n ≥ 0 with ∑ M_n < ∞ such that for all s with σ₁ ≤ Re s ≤ σ₂ and |Im s| ≤ T and all n ≥ 1 the integrals of ρF_s along the horizontal edges [n − 1/2, n + 1/2] × {±h_n} and along the vertical pieces {n + 1/2} × ±[h_n, h_(n+1)] have norm at most M_n. By D14 the integrands are at most a constant times exp((a(1 − σ₁) − 9π²/(2a²)) x^(2/3) + β x^(1/3)), and ∑ exp(−κ n^(2/3) + β n^(1/3)) converges for κ > 0.",
         "D14",
-        "Quadrature"
+        "Quadrature",
+        "stair_edge_majorant",
+        "stairMajorant_box_le",
+        "norm_stair_horizontal_le",
+        "norm_stair_vertical_le",
+        "stairHeight_pos",
+        "stairHeight_mono",
+        "stairHeight_succ",
+        "stairHeight_le_rpow",
+        "stairHeight_succ_sub_le",
+        "stairMajorant_nonneg"
       ],
       [
         "Right edge",
