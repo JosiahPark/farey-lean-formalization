@@ -10,6 +10,7 @@ Use the C32 exclusion theorem from ZeroFree at nearby heights.
 C33 controls the logarithmic derivative and reciprocal on a smaller disc.
 The growth bound on each closed disc is an explicit hypothesis.
 C40 derives such disc bounds from the C29 growth bound, itself an explicit hypothesis.
+C41 gives nonvanishing and a bounded reciprocal at bounded heights, unconditionally.
 -/
 
 namespace Farey
@@ -381,6 +382,95 @@ theorem zetaDiscBound_of_growth {A B σ₀ τ ρ : ℝ} (hA : 0 < A) (hB : 0 ≤
           Real.exp_log (div_pos hσ0 hσ1), ← he1, ← he2, mul_assoc _ (σ₀ / (σ₀ - 1)), hq,
           mul_one]
     _ ≤ _ := mul_le_mul_of_nonneg_left hc (Real.exp_pos _).le
+
+/-! ## C41. Bounded heights
+
+Part of the Landau step C28 toward the zero-free region C22 used for Theorem 3.1 of
+arXiv:2612.25953v1. This part is unconditional.
+
+* `regularZeta_ne_zero_of_one_le_re`: the entire function (s − 1)ζ(s) of B4 has no zeros on
+  Re s ≥ 1 (Mathlib's nonvanishing of ζ there, and the value 1 at s = 1 from the residue).
+* `zeta_bounded_heights`: for every real T there are δ > 0 and A₁ such that ζ(σ + it) ≠ 0 and
+  |1/ζ(σ + it)| ≤ A₁ whenever |t| ≤ T, σ ≥ 1 − δ and σ + it ≠ 1. The rectangle
+  [1, 2] × [−T, T] is compact and avoids the zeros of (s − 1)ζ(s), so some closed
+  δ-neighbourhood of it does too, and 1/((s − 1)ζ(s)) is bounded on that compact
+  neighbourhood; |s − 1| ≤ 1 + |T| on the part with σ ≤ 2, and |1/ζ(s)| ≤ 2 for σ ≥ 2 (C23).
+
+The constants δ and A₁ come from compactness and are not explicit. Not proved here: the large
+heights (C42) and the region itself (C28), so C22 remains open.
+-/
+
+/-- C41. The entire function (s − 1)ζ(s) of B4 has no zeros on Re s ≥ 1. -/
+theorem regularZeta_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) : regularZeta s ≠ 0 := by
+  rcases eq_or_ne s 1 with rfl | h
+  · simp [regularZeta]
+  · rw [regularZeta, Function.update_of_ne h]
+    exact mul_ne_zero (sub_ne_zero.mpr h) (riemannZeta_ne_zero_of_one_le_re hs)
+
+/-- C41. Bounded heights, unconditionally: for every T there are δ > 0 and A₁ such that
+ζ(σ + it) ≠ 0 and |1/ζ(σ + it)| ≤ A₁ whenever |t| ≤ T, σ ≥ 1 − δ and σ + it ≠ 1. -/
+theorem zeta_bounded_heights (T : ℝ) :
+    ∃ δ A₁ : ℝ, 0 < δ ∧ ∀ σ t : ℝ, |t| ≤ T → 1 - δ ≤ σ → (↑σ + ↑t * I : ℂ) ≠ 1 →
+      riemannZeta (↑σ + ↑t * I) ≠ 0 ∧ ‖(riemannZeta (↑σ + ↑t * I))⁻¹‖ ≤ A₁ := by
+  have hcont : Continuous regularZeta :=
+    continuous_iff_continuousAt.mpr fun s => (analyticAt_regularZeta s).continuousAt
+  have hK : IsCompact (Set.Icc (1 : ℝ) 2 ×ℂ Set.Icc (-T) T) :=
+    isCompact_Icc.reProdIm isCompact_Icc
+  have hU : IsOpen {s : ℂ | regularZeta s ≠ 0} := isOpen_ne_fun hcont continuous_const
+  have hKU : Set.Icc (1 : ℝ) 2 ×ℂ Set.Icc (-T) T ⊆ {s : ℂ | regularZeta s ≠ 0} :=
+    fun s hs => regularZeta_ne_zero_of_one_le_re (mem_reProdIm.mp hs).1.1
+  obtain ⟨δ, hδ, hsub⟩ := hK.exists_cthickening_subset_open hU hKU
+  obtain ⟨C, hC⟩ := (hK.cthickening (r := δ)).exists_bound_of_continuousOn
+    (hcont.continuousOn.inv₀ fun s hs => hsub hs)
+  have hd0 : 0 < min δ 1 := lt_min hδ one_pos
+  refine ⟨min δ 1, max C 0 * (1 + |T|) + 2, hd0, ?_⟩
+  intro σ t ht hσ hs1
+  have hC0 : 0 ≤ max C 0 * (1 + |T|) := by positivity
+  rcases lt_or_ge 2 σ with h2 | h2
+  · have h1 : 1 < (↑σ + ↑t * I : ℂ).re := by simpa using (show 1 < σ by linarith)
+    refine ⟨riemannZeta_ne_zero_of_one_lt_re h1, ?_⟩
+    have h := right_reciprocal_bound (t := t) one_pos le_rfl (show 1 + 1 ≤ σ by linarith)
+    rw [div_one] at h
+    linarith
+  obtain ⟨m, hm⟩ : ∃ m : ℝ, m = max σ 1 := ⟨_, rfl⟩
+  have hm1 : m ≤ σ + min δ 1 := by rw [hm]; exact max_le (by linarith) (by linarith)
+  have hm2 : σ ≤ m := by rw [hm]; exact le_max_left _ _
+  have hm3 : 1 ≤ m := by rw [hm]; exact le_max_right _ _
+  have hm4 : m ≤ 2 := by rw [hm]; exact max_le h2 (by norm_num)
+  have hp : (↑m + ↑t * I : ℂ) ∈ Set.Icc (1 : ℝ) 2 ×ℂ Set.Icc (-T) T := by
+    have hre : (↑m + ↑t * I : ℂ).re = m := by simp
+    have him : (↑m + ↑t * I : ℂ).im = t := by simp
+    rw [mem_reProdIm, hre, him]
+    exact ⟨⟨hm3, hm4⟩, abs_le.mp ht⟩
+  have hdist : dist (↑σ + ↑t * I : ℂ) (↑m + ↑t * I) ≤ δ := by
+    rw [dist_eq_norm, add_sub_add_right_eq_sub, ← Complex.ofReal_sub, Complex.norm_real,
+      Real.norm_eq_abs]
+    have h : |σ - m| ≤ min δ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+    linarith [min_le_left δ 1]
+  have hmem := mem_cthickening_of_dist_le _ _ δ _ hp hdist
+  have hne : regularZeta (↑σ + ↑t * I) ≠ 0 := hsub hmem
+  have hb : ‖(regularZeta (↑σ + ↑t * I))⁻¹‖ ≤ C := hC _ hmem
+  have hr : regularZeta (↑σ + ↑t * I) =
+      ((↑σ + ↑t * I : ℂ) - 1) * riemannZeta (↑σ + ↑t * I) := by
+    rw [regularZeta, Function.update_of_ne hs1]
+  have hz : riemannZeta (↑σ + ↑t * I) ≠ 0 := fun h0 => hne (by rw [hr, h0, mul_zero])
+  refine ⟨hz, ?_⟩
+  have hn : ‖(↑σ + ↑t * I : ℂ) - 1‖ ≤ 1 + |T| := by
+    have h := Complex.norm_le_abs_re_add_abs_im ((↑σ + ↑t * I : ℂ) - 1)
+    have hre : ((↑σ + ↑t * I : ℂ) - 1).re = σ - 1 := by simp
+    have him : ((↑σ + ↑t * I : ℂ) - 1).im = t := by simp
+    rw [hre, him] at h
+    have h3 : |σ - 1| ≤ 1 := abs_le.mpr ⟨by linarith [min_le_right δ 1], by linarith⟩
+    linarith [le_abs_self T]
+  have hinv : (riemannZeta (↑σ + ↑t * I))⁻¹ =
+      ((↑σ + ↑t * I : ℂ) - 1) * (regularZeta (↑σ + ↑t * I))⁻¹ := by
+    rw [hr, mul_inv, ← mul_assoc, mul_inv_cancel₀ (sub_ne_zero.mpr hs1), one_mul]
+  rw [hinv, norm_mul]
+  calc ‖(↑σ + ↑t * I : ℂ) - 1‖ * ‖(regularZeta (↑σ + ↑t * I))⁻¹‖
+      ≤ (1 + |T|) * max C 0 :=
+        mul_le_mul hn (hb.trans (le_max_left _ _)) (norm_nonneg _) (by positivity)
+    _ = max C 0 * (1 + |T|) := mul_comm _ _
+    _ ≤ max C 0 * (1 + |T|) + 2 := le_add_of_nonneg_right (by norm_num)
 
 end
 end Farey

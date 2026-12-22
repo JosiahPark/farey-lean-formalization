@@ -662,7 +662,9 @@
         "Bounded heights",
         "For every T ≥ 0 there are δ > 0 and A₁ such that ζ(σ + it) ≠ 0 and |1/ζ(σ + it)| ≤ A₁ whenever |t| ≤ T, σ ≥ 1 − δ and σ + it ≠ 1. The entire function (s − 1)ζ(s) of B4 is continuous and nonzero on the compact rectangle [1, 2] × [−T, T] (ζ ≠ 0 on Re s ≥ 1, and the residue at 1 is 1), so its modulus is at least some m > 0 on [1 − δ, 2] × [−T, T]; there |1/ζ(s)| ≤ |s − 1|/m, and |1/ζ(s)| ≤ ζ(σ) ≤ 2 for σ ≥ 2. Unconditional.",
         "B4 C6 C23",
-        "ZetaRegion"
+        "ZetaRegion",
+        "regularZeta_ne_zero_of_one_le_re",
+        "zeta_bounded_heights"
       ],
       [
         "Large heights",

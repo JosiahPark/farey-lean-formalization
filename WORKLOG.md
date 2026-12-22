@@ -3,6 +3,29 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C41 · Bounded heights
+
+- Item: scheduled run, 06:09 UTC. Main CI was green; the scratch branch's last commit was 32
+  minutes old and already on main (as 8bf5f04). C36 is still first in checklist order but
+  cannot be split until Josiah decides how to number new group C items (see the C43 entry), and
+  E3, E4, F2 and F3 belong to his other session, so this run took C41 from the ready items the
+  C43 entry named (C39, C41, C42): it is unconditional and, with C42, finishes the inputs of C28.
+- Done: C41 in `Farey/ZetaRegion.lean` (about 90 added lines, of which about 20 are
+  docstrings): `regularZeta_ne_zero_of_one_le_re` ((s − 1)ζ(s) has no zeros on Re s ≥ 1) and
+  `zeta_bounded_heights` (for every real T there are δ > 0 and A₁ with ζ(σ + it) ≠ 0 and
+  ‖1/ζ(σ + it)‖ ≤ A₁ for |t| ≤ T, σ ≥ 1 − δ, σ + it ≠ 1). Proof: the rectangle
+  [1, 2] ×ℂ [−T, T] is compact (`IsCompact.reProdIm`) inside the open set where `regularZeta`
+  is nonzero, so `IsCompact.exists_cthickening_subset_open` gives a closed δ-neighbourhood
+  there, compact by `IsCompact.cthickening`, on which 1/`regularZeta` is bounded; σ ≥ 2 uses
+  the C23 bound via `right_reciprocal_bound`. The statement holds for every real T (the item
+  says T ≥ 0); δ and A₁ are not explicit. Nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50988709813
+  (passed on the first attempt, with the theorem names already in the config; 340 theorems
+  audited, 56 of 76 items).
+- Next: C36 stays first in checklist order and still waits on the numbering decision. C42 (large
+  heights) is now the last input of C28; the C40 entry's plan for it still applies. C39 is also
+  ready.
+
 ## 2026-12-22 · Merged codex/farey-explicit-spectrum (first E3 lemma)
 
 - Josiah asked live (05:45 UTC) to "retrieve session and update": the other session working on
