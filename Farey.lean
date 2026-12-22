@@ -28,3 +28,4 @@ import Farey.Karatsuba
 import Farey.Bounds
 import Farey.Quadrature
 import Farey.Exponent
+import Farey.Zeros
