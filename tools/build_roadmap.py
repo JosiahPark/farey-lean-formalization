@@ -37,6 +37,23 @@ if {k:v['source'] for k,v in audit.items()}!=src: raise ValueError('Refresh audi
 for name,v in audit.items():
     if set(v['axioms'])-ALLOWED: raise ValueError('Unexpected axiom in '+name)
 
+# Places in the paper. The arXiv HTML names its anchors S3.Thmtheorem1, S3.E6 and S1.SS3; the
+# PDF names the same places theorem.3.1, equation.3.6 and subsection.1.3.
+paper=json.loads(Path('tools/paper.json').read_text())
+def paper_place(name):
+    m=re.fullmatch(r'(Theorem|Lemma|Corollary|Equation|Section) (\d+)(?:\.(\d+))?',name)
+    if not m or (m[1]!='Section' and not m[3]): raise ValueError('Unknown place in the paper: '+name)
+    kind,sec,num=m.groups()
+    anchor,dest={'Equation':(f'S{sec}.E{num}',f'equation.{sec}.{num}'),
+                 'Section':(f'S{sec}.SS{num}',f'subsection.{sec}.{num}') if num else (f'S{sec}',f'section.{sec}'),
+                 }.get(kind,(f'S{sec}.Thmtheorem{num}',f'theorem.{sec}.{num}'))
+    return dict(name=name,pdf=f"{paper['pdf']}#nameddest={dest}",html=f"{paper['html']}#{anchor}")
+def paper_text(ref):
+    links=', '.join(f"[{x['name']}]({x['pdf']}) ([web]({x['html']}))" for x in ref['at'])
+    if ref['note']=='cited': return 'Supports the bound cited, without proof, in the proof of '+links
+    return links+(' · '+ref['note'] if ref['note'] else '')
+paper_refs={k:dict(at=[paper_place(n) for n in v['at']],note=v['note']) for k,v in paper['items'].items()}
+
 deps_by_id={g+str(i):row[2].split() for g,_,_,rows in groups for i,row in enumerate(rows,1)}
 dependency_order=list(TopologicalSorter(deps_by_id).static_order())
 cards={}
@@ -59,11 +76,15 @@ for g,title,ref,rows in groups:
         cards[key]=dict(label=label,statement=statement,deps=deps.split(),path=path,names=names)
         if support:
             cards[key]['support']=support
+        # A new item without an entry in tools/paper.json simply has no paper link.
+        if key in paper_refs: cards[key]['paper']=paper_refs[key]
         links=', '.join('['+n+']('+audit[n]['source']+')' for n in names or support)
         if support:
             links='Supporting lemmas only · '+links
         checklist+=['- ['+('x' if names else ' ')+'] **'+key+' · '+label+'** — '+statement,
                     '  - Needs '+(deps or 'no earlier item')+' · '+(links or 'Target `'+path+'`')]
+        if key in paper_refs: checklist.append('  - Paper: '+paper_text(paper_refs[key]))
+if set(paper_refs)-set(cards): raise ValueError('Unknown item in tools/paper.json')
 for k,a in cards.items():
     unblocked=all(cards[d]['names'] for d in a['deps'])
     if a['names'] and not unblocked: raise ValueError(k)
@@ -97,8 +118,9 @@ for row in results:
     state='Verified' if not todo else ('Partial' if done else 'Open')
     result_states[state]+=1
     starts=ready_prerequisites(todo)
-    row.extend([state, starts])
-    result_rows.append(f'| [{name}]({SITE}#{key}) · {sub} | {state} | {item_links(done)} | {item_links(todo)} | {item_links(starts)} |')
+    place=paper_place(name)
+    row.extend([state, starts, place])
+    result_rows.append(f'| [{name}]({SITE}#{key}) · {sub} · [PDF]({place["pdf"]}), [web]({place["html"]}) | {state} | {item_links(done)} | {item_links(todo)} | {item_links(starts)} |')
 
 total=len(cards)
 count=sum(a['state']=='Verified' for a in cards.values())
@@ -135,6 +157,9 @@ md=[
     '[Paper · arXiv:2612.25953v1](https://arxiv.org/abs/2612.25953v1)', '',
     'The Farey sequence of order n lists the reduced fractions in [0, 1] with denominator at most n. '
     'The discrepancy uses the positive nodes, including 1 and omitting 0.', '',
+    'Each item links to its place in the paper: the numbered statement (its proof follows it) or the statement whose proof uses it. '
+    'The first link points to that place in the PDF by name; a viewer that does not follow named places opens the first page. '
+    'The web link opens the same place in the HTML version.', '',
     f'Follow [the ordered nodes]({SITE}#A5) to [the quadratic identity]({SITE}#L21), then explore '
     f'[Gaussian reconstruction]({SITE}#T31), [sparse sampling]({SITE}#T43) or '
     f'[the weak Mertens equivalence]({SITE}#T71).', '',
@@ -152,7 +177,8 @@ md+=checklist+[
     'Choose a ready item and read its hypotheses in the paper. Add its proof to the indicated module, import it in `Farey.lean` '
     'and list its theorem names in [the roadmap data](docs/roadmap_config.json) once the item is complete. '
     'For an incomplete item, use a final object such as `{"support": ["lemma_name"]}` in place of theorem names. '
-    'These links do not count toward completion. CI audits the declarations and regenerates the reports using the [paper result mappings](tools/results.json).']
+    'These links do not count toward completion. CI audits the declarations and regenerates the reports using the [paper result mappings](tools/results.json) '
+    'and the [paper links](tools/paper.json).']
 save('ROADMAP.md','\n'.join(md)+'\n')
 
 height=106+sum(58+68*((len(r)+3)//4) for _,_,_,r in groups)
