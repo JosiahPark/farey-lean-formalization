@@ -3,6 +3,42 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C28 split; C30 · 3–4–1 inequality
+
+- Item: C28 (region from a growth bound) was first in checklist order (scheduled run, 01:09 UTC;
+  the scratch branch's last commit was 28 minutes old and already squashed into main). It
+  combines Titchmarsh §§3.10–3.11 with the parameter choice for the Vinogradov–Korobov shape,
+  well over 250 lines, so it was split by rule (b) into C30 (3–4–1 inequality, new module
+  `Farey/ZetaLogDeriv.lean`), C31 (−ζ′/ζ(σ) ≤ 1/(σ − 1) + A on (1, 2], module ZetaLogDeriv),
+  C32 (zero exclusion at one height: 4/(σ₀ − β) ≤ 3/(σ₀ − 1) + 3A + 20M/r, module ZeroFree) and
+  C33 (|ζ′/ζ| ≤ 4(−ζ′/ζ(1 + η)) + 64M/r and the 1/ζ bound on 1 − η/2 ≤ σ ≤ 1 + η at one
+  height, module ZeroFree). C28's deps are now B4 C26 C27 C30 C31 C32 C33; C30–C33 were added
+  after C29 in the T31, T43, T51 and T52 rows of tools/results.json. What remains in C28 itself
+  is the parameter choice (r ≍ (log λ/λ)^(2/3), M ≍ log λ, σ₀ − 1 and η of order r/M) under the
+  C29-shaped hypothesis, bounded |t| by compactness, and the conclusion `VinogradovKorobovRegion`.
+- Done: C30 in the new module `Farey/ZetaLogDeriv.lean` (about 150 lines, of which about 35 are
+  docstrings; it imports only `Mathlib.NumberTheory.LSeries.Dirichlet`):
+  `three_four_one_logDeriv_zeta` (3 Re(−ζ′/ζ(σ)) + 4 Re(−ζ′/ζ(σ + it)) + Re(−ζ′/ζ(σ + 2it)) ≥ 0
+  for σ > 1, termwise from Mathlib's `LSeries_vonMangoldt_eq_deriv_riemannZeta_div`),
+  `neg_logDeriv_zeta_ofReal` (−ζ′/ζ(σ) real and ≥ 0) and `norm_logDeriv_zeta_le`
+  (|ζ′/ζ(σ + it)| ≤ −ζ′/ζ(σ)). Unconditional, Re s > 1 only; nothing in the paper was
+  contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50943636051
+  (passed on the first attempt),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50944375891 (theorem names
+  in the config; 314 theorems audited, 48 of 66 items).
+- Next: by position C29 (Vinogradov–Korobov growth bound) is now first in checklist order. It
+  needs Vinogradov's mean value theorem and Korobov's exponential-sum estimates and must be split
+  by rule (b) before any proof. C31–C33 are ready and short: C31 from `analyticAt_regularZeta`
+  (Poles.lean) — regularZeta is nonzero on [1, 2], ζ′/ζ = regularZeta′/regularZeta − 1/(s − 1)
+  for s ≠ 1, and a continuous function is bounded on the compact segment; C32 from
+  `landau_zeros_re` at σ₀ + iγ and σ₀ + 2iγ plus C30 (zeros zᵢ of the factorization satisfy
+  ζ(zᵢ) = 0, so Re zᵢ < 1 by `riemannZeta_ne_zero_of_one_le_re`, and every Re 1/(s₀ − zᵢ) ≥ 0;
+  the zero β + iγ appears among the zᵢ because its order of vanishing is positive and finite —
+  finiteness from the identity theorem on ℂ ∖ {1}); C33 as stated in the config. For C32/C33,
+  ZeroFree.lean will have to import Farey.ZetaLogDeriv; watch for name ambiguities from the new
+  imports under `open Complex Metric Set Filter`.
+
 ## 2026-12-22 · C27 · Landau's lemma with zeros
 
 - Item: C27 was first in checklist order (scheduled run, 00:09 UTC; the previous run's branch

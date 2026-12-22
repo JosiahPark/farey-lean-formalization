@@ -18,4 +18,5 @@ import Farey.Contour
 import Farey.MeanSquare
 import Farey.Mertens
 import Farey.ZeroFree
+import Farey.ZetaLogDeriv
 import Farey.Reciprocal

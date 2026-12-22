@@ -535,14 +535,41 @@
       ],
       [
         "Region from a growth bound",
-        "Landau's method (Titchmarsh, Theorems 3.10–3.11), with the C29 bound as an explicit hypothesis. With λ = log(|t| + 3), |ζ| ≤ λ^(O(1)) on discs of radius ≍ (log λ/λ)^(2/3) about 1 + δ + it and 1 + δ + 2it. C27 there, the 3–4–1 inequality for −ζ′/ζ = ∑ Λ(n) n^(−s) and −ζ′/ζ(σ) ≤ 1/(σ − 1) + O(1) for 1 < σ ≤ 2 give ζ(σ + it) ≠ 0 for σ ≥ 1 − c₀ λ^(−2/3)(log λ)^(−1/3). Then |ζ′/ζ| ≪ λ^(2/3)(log λ)^(1/3) in a smaller region of the same shape, and integrating from σ₁ = 1 + λ^(−2/3)(log λ)^(−1/3) gives |1/ζ| ≤ A₀ λ^(2/3)(log λ)^(1/3) there. Bounded |t| follows from ζ ≠ 0 on Re s ≥ 1 and compactness. The conclusion is VinogradovKorobovRegion under the C29 hypothesis.",
-        "B4 C26 C27",
+        "Landau's method (Titchmarsh, Theorems 3.10–3.11), with the C29 bound as an explicit hypothesis. With λ = log(|t| + 3), |ζ| ≤ λ^(O(1)) on discs of radius ≍ (log λ/λ)^(2/3) about 1 + δ + it and 1 + δ + 2it. C27 there, the 3–4–1 inequality for −ζ′/ζ = ∑ Λ(n) n^(−s) and −ζ′/ζ(σ) ≤ 1/(σ − 1) + O(1) for 1 < σ ≤ 2 give ζ(σ + it) ≠ 0 for σ ≥ 1 − c₀ λ^(−2/3)(log λ)^(−1/3). Then |ζ′/ζ| ≪ λ^(2/3)(log λ)^(1/3) in a smaller region of the same shape, and integrating from σ₁ = 1 + λ^(−2/3)(log λ)^(−1/3) gives |1/ζ| ≤ A₀ λ^(2/3)(log λ)^(1/3) there. Bounded |t| follows from ζ ≠ 0 on Re s ≥ 1 and compactness. The conclusion is VinogradovKorobovRegion under the C29 hypothesis. Split into C30–C33: the 3–4–1 inequality, the pole of ζ′/ζ at one, the exclusion of a zero at one height and the bounds for ζ′/ζ and 1/ζ at one height; C28 then chooses r ≍ (log λ/λ)^(2/3), M ≍ log λ, σ₀ − 1 and η of order r/M.",
+        "B4 C26 C27 C30 C31 C32 C33",
         "ZeroFree"
       ],
       [
         "Vinogradov–Korobov growth bound",
         "There are A, B > 0 with |ζ(σ + it)| ≤ A |t|^(B·max(0, 1 − σ)^(3/2)) (log |t|)^(2/3) for σ ≥ 1/2 and |t| ≥ 3 (Richert 1967; Ford 2002 gives explicit constants for 1/2 ≤ σ ≤ 1, and σ ≥ 1 follows by convexity). It rests on Vinogradov's mean value theorem and Korobov's exponential-sum estimates (Titchmarsh, Ch. VI), which Mathlib v4.35 does not have.",
         "",
+        "ZeroFree"
+      ],
+      [
+        "3–4–1 inequality",
+        "For σ > 1 and real t, −ζ′/ζ(s) = ∑ Λ(n) n^(−s) gives 3 Re(−ζ′/ζ(σ)) + 4 Re(−ζ′/ζ(σ + it)) + Re(−ζ′/ζ(σ + 2it)) ≥ 0, since the n-th term is Λ(n) n^(−σ)(3 + 4 cos θ + cos 2θ) = 2Λ(n) n^(−σ)(1 + cos θ)² ≥ 0. Also −ζ′/ζ(σ) is real and nonnegative, and |ζ′/ζ(σ + it)| ≤ −ζ′/ζ(σ).",
+        "",
+        "ZetaLogDeriv",
+        "three_four_one_logDeriv_zeta",
+        "neg_logDeriv_zeta_ofReal",
+        "norm_logDeriv_zeta_le"
+      ],
+      [
+        "Pole of ζ′/ζ at one",
+        "There is A with −ζ′/ζ(σ) ≤ 1/(σ − 1) + A for 1 < σ ≤ 2. The function regularZeta(s) = (s − 1)ζ(s) of B4 is entire and nonzero on [1, 2], ζ′/ζ(s) = regularZeta′(s)/regularZeta(s) − 1/(s − 1) for s ≠ 1 near the segment, and the continuous function regularZeta′/regularZeta is bounded on [1, 2].",
+        "B4",
+        "ZetaLogDeriv"
+      ],
+      [
+        "Zero exclusion at one height",
+        "Let σ₀ > 1, 0 < r < |γ| and −ζ′/ζ(σ₀) ≤ 1/(σ₀ − 1) + A. Suppose |ζ(s)| ≤ e^M |ζ(s₀)| for |s − s₀| ≤ r, both for s₀ = σ₀ + iγ and for s₀ = σ₀ + 2iγ. If ζ(β + iγ) = 0 and σ₀ − β ≤ r/2, then 4/(σ₀ − β) ≤ 3/(σ₀ − 1) + 3A + 20M/r. Apply C27 at both centres: every zero ρ has Re ρ < 1 < σ₀, so each term Re 1/(s₀ − ρ) is nonnegative and β + iγ contributes 1/(σ₀ − β); then use the 3–4–1 inequality of C30.",
+        "C27 C30",
+        "ZeroFree"
+      ],
+      [
+        "Logarithmic derivative near the boundary",
+        "Let η > 0, 6η ≤ r < |t|, s₁ = 1 + η + it and |ζ(s)| ≤ e^M |ζ(s₁)| for |s − s₁| ≤ r, and suppose no zero ρ of ζ with |ρ − s₁| ≤ r/2 has Re ρ > 1 − η. Then for 1 − η/2 ≤ σ ≤ 1 + η, ζ(σ + it) ≠ 0, |ζ′/ζ(σ + it)| ≤ K = 4(−ζ′/ζ(1 + η)) + 64M/r and |1/ζ(σ + it)| ≤ |1/ζ(s₁)| exp(3ηK/2). Compare the C27 expansions at σ + it and at s₁: each zero contributes |1/(s − ρ) − 1/(s₁ − ρ)| ≤ 3 Re 1/(s₁ − ρ), and the sum of Re 1/(s₁ − ρ) is at most |ζ′/ζ(s₁)| + 4M/r by C27 at s₁; then integrate ζ′/ζ along the horizontal segment with the logarithm of C26 on the zero-free disc |s − s₁| < 2η.",
+        "C26 C27 C30",
         "ZeroFree"
       ]
     ]
