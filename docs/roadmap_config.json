@@ -769,8 +769,8 @@
       ],
       [
         "Staircase estimates",
-        "Lemma 4.1, estimates. For a > 0, p(z) = a z^(2/3) (principal branch), c = 9π/(2a²) and F_s(z) = p′(z) A(p(z)) e^(−s p(z)): for x ≥ 1/2 and |y| ≤ c x^(2/3), |Im p(x+iy)| ≤ (2a/3) x^(−1/3)|y|, Re p(x+iy) = a x^(2/3) + O_a(1) and |p′(x+iy)| ≤ (2a/3) x^(−1/3). Hence on the stair rectangles [n − 1/2, n + 1/2] × [−c(n − 1/2)^(2/3), c(n − 1/2)^(2/3)] the integrands ρF_s on the horizontal edges and on the vertical pieces between consecutive heights have a summable majorant, uniformly for s in compact subsets of Re s > 1 − 9π²/(2a³); for Re s > 1 the full right edge at x = N + 1/2 tends to 0.",
-        "D7 D8",
+        "Lemma 4.1, estimates. For a > 0, p(z) = a z^(2/3) (principal branch), c = 9π/(2a²) and F_s(z) = p′(z) A(p(z)) e^(−s p(z)): for x ≥ 1/2 and |y| ≤ c x^(2/3), |Im p(x+iy)| ≤ (2a/3) x^(−1/3)|y|, Re p(x+iy) = a x^(2/3) + O_a(1) and |p′(x+iy)| ≤ (2a/3) x^(−1/3). Hence on the stair rectangles [n − 1/2, n + 1/2] × [−c(n − 1/2)^(2/3), c(n − 1/2)^(2/3)] the integrands ρF_s on the horizontal edges and on the vertical pieces between consecutive heights have a summable majorant, uniformly for s in compact subsets of Re s > 1 − 9π²/(2a³); for Re s > 1 the full right edge at x = N + 1/2 tends to 0. Split into D13–D16: the phase estimates for p and p′ (D13), the pointwise bound for F_s and ρF_s on the stair region (D14), summable majorants on boxes σ₁ ≤ Re s ≤ σ₂, |Im s| ≤ T (D15) and the right edge (D16); D9 then states the majorant on compact subsets, each of which lies in such a box with σ₁ above 1 − 9π²/(2a³).",
+        "D7 D8 D13 D14 D15 D16",
         "Quadrature"
       ],
       [
@@ -803,6 +803,38 @@
         "integral_sign_mul",
         "intervalIntegrable_sign_mul",
         "rectBoundary_congr"
+      ],
+      [
+        "Phase estimates",
+        "Lemma 4.1, estimates. For a ≥ 0 let p(z) = a z^(2/3) and p′(z) = (2a/3) z^(−1/3) (principal branch). Then p has complex derivative p′ on the slit plane, p(x) = a x^(2/3) and p′(x) = (2a/3) x^(−1/3) for real x ≥ 0, and for x > 0 and real y: ‖p′(x+iy)‖ ≤ (2a/3) x^(−1/3), |Im p(x+iy)| ≤ (2a/3) x^(−1/3)|y| and |Re p(x+iy) − a x^(2/3)| ≤ (2a/9) x^(−4/3) y² (mean value inequality along the vertical segment, for p and for p(z) − (z − x) p′(x)). On the stair region |y| ≤ c x^(2/3) this gives |Re p − a x^(2/3)| ≤ 2ac²/9 and (Im p)²/2 ≤ (2a²c/9)|y|, which is π|y| for c = 9π/(2a²).",
+        "",
+        "Quadrature",
+        "hasDerivAt_samplePhase",
+        "samplePhase_ofReal",
+        "samplePhaseDeriv_ofReal",
+        "norm_samplePhaseDeriv_le",
+        "abs_im_samplePhase_le",
+        "abs_re_samplePhase_sub_le",
+        "abs_re_samplePhase_sub_le_of_stair",
+        "sq_im_samplePhase_le_of_stair"
+      ],
+      [
+        "Stair integrand bound",
+        "Lemma 4.1, estimates. Let A be the Gaussian convolution of D7 with ‖g(v)‖ ≤ C eᵛ and F_s(z) = p′(z) A(p(z)) e^(−s p(z)). Then F_s is complex differentiable on Re z > 0, and for c = 9π/(2a²), x ≥ 1/2, |y| ≤ c x^(2/3) and s = σ + iτ: ‖F_s(x+iy)‖ ≤ (2a/3) x^(−1/3) C exp((1 − σ) a x^(2/3) + |1 − σ| 2ac²/9 + 1/2 + π|y| + (2ac/3)|τ| x^(1/3)). With the kernel bounds of D11, ‖ρ(z)F_s(z)‖ obeys the same bound with π|y| replaced by −π|y|, times 2π/(1 − e^(−2πh)) when |y| ≥ h > 0, and times 2π on the half-integer lines x = n + 1/2.",
+        "D7 D11 D13",
+        "Quadrature"
+      ],
+      [
+        "Summable stair majorants",
+        "Lemma 4.1, estimates. Let h_n = c(n − 1/2)^(2/3) with c = 9π/(2a²). For σ₁ > 1 − 9π²/(2a³), σ₂ ≥ σ₁ and T ≥ 0 there are M_n ≥ 0 with ∑ M_n < ∞ such that for all s with σ₁ ≤ Re s ≤ σ₂ and |Im s| ≤ T and all n ≥ 1 the integrals of ρF_s along the horizontal edges [n − 1/2, n + 1/2] × {±h_n} and along the vertical pieces {n + 1/2} × ±[h_n, h_(n+1)] have norm at most M_n. By D14 the integrands are at most a constant times exp((a(1 − σ₁) − 9π²/(2a²)) x^(2/3) + β x^(1/3)), and ∑ exp(−κ n^(2/3) + β n^(1/3)) converges for κ > 0.",
+        "D14",
+        "Quadrature"
+      ],
+      [
+        "Right edge",
+        "Lemma 4.1, estimates. For Re s > 1 the integral of ρF_s along the right edge x = N + 1/2, |y| ≤ c(N − 1/2)^(2/3), tends to 0 as N → ∞: by D14 the integrand is at most a constant times N^(−1/3) exp(−a(σ − 1)N^(2/3) + β N^(1/3)) and the edge has length O(N^(2/3)).",
+        "D14",
+        "Quadrature"
       ]
     ]
   ],
