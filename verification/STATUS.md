@@ -1,8 +1,8 @@
 # Lean verification report
 
-**411 public theorems audited** across 29 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**415 public theorems audited** across 29 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**76 of 95 work items verified** · 2 partly proved · 4 ready · 13 waiting · [Checklist](../ROADMAP.md)
+**77 of 98 work items verified** · 2 partly proved · 4 ready · 15 waiting · [Checklist](../ROADMAP.md)
 
 **6 of 17 paper results verified** · 9 partial · 2 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -18,7 +18,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
 | [Gaussian.lean](../Farey/Gaussian.lean) | 66 |
-| [Karatsuba.lean](../Farey/Karatsuba.lean) | 9 |
+| [Karatsuba.lean](../Farey/Karatsuba.lean) | 13 |
 | [Landau.lean](../Farey/Landau.lean) | 6 |
 | [MeanSquare.lean](../Farey/MeanSquare.lean) | 15 |
 | [Mellin.lean](../Farey/Mellin.lean) | 27 |
@@ -173,6 +173,10 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.fibreEnergy_fewPatterns_le](../Farey/Karatsuba.lean#L629) | Classical.choice, Quot.sound, propext |
 | [Farey.fibreEnergy_manyPatterns_le](../Farey/Karatsuba.lean#L699) | Classical.choice, Quot.sound, propext |
 | [Farey.karatsuba_step](../Farey/Karatsuba.lean#L814) | Classical.choice, Quot.sound, propext |
+| [Farey.vinogradovJ_add_le](../Farey/Karatsuba.lean#L906) | Classical.choice, Quot.sound, propext |
+| [Farey.vinogradovJ_mono](../Farey/Karatsuba.lean#L975) | Classical.choice, Quot.sound, propext |
+| [Farey.card_fewPatterns_le_pow](../Farey/Karatsuba.lean#L991) | Classical.choice, Quot.sound, propext |
+| [Farey.karatsuba_step_pow](../Farey/Karatsuba.lean#L1000) | Classical.choice, Quot.sound, propext |
 | [Farey.laplace_singular_at_abscissa](../Farey/Landau.lean#L52) | Classical.choice, Quot.sound, propext |
 | [Farey.laplace_abscissa_le_of_regular](../Farey/Landau.lean#L121) | Classical.choice, Quot.sound, propext |
 | [Farey.sampled_singular_at_abscissa](../Farey/Landau.lean#L161) | Classical.choice, Quot.sound, propext |

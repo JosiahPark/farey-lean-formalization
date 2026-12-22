@@ -1015,6 +1015,38 @@
       "propext"
     ]
   },
+  "vinogradovJ_add_le": {
+    "source": "Farey/Karatsuba.lean#L906",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinogradovJ_mono": {
+    "source": "Farey/Karatsuba.lean#L975",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "card_fewPatterns_le_pow": {
+    "source": "Farey/Karatsuba.lean#L991",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "karatsuba_step_pow": {
+    "source": "Farey/Karatsuba.lean#L1000",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "laplace_singular_at_abscissa": {
     "source": "Farey/Landau.lean#L52",
     "axioms": [
