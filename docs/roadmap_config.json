@@ -706,7 +706,7 @@
       [
         "Quadrature",
         "Lemma 4.1. Prove the holomorphic continuation of the sampled Gaussian quadrature error with weights (2a/3)n^(−1/3).",
-        "",
+        "D7 D8 D9 D10",
         "Quadrature"
       ],
       [
@@ -745,6 +745,37 @@
             "frequent_violations_of_not_rh"
           ]
         }
+      ],
+      [
+        "Entire Gaussian convolution",
+        "Lemma 4.1, first step. For measurable g : ℝ → ℂ with |g(v)| ≤ C eᵛ, the convolution A(z) = (2π)^(−1/2) ∫ g(v) e^(−(v−z)²/2) dv is entire and |A(x+iy)| ≤ C exp(x + 1/2 + y²/2). For real u, A(u) = ∫ g(u+z) dγ(z) with γ the standard Gaussian, so g(v) = V(eᵛ) (which satisfies the bound with C = 1) gives A(u) = V*(eᵘ).",
+        "",
+        "Quadrature",
+        "norm_gaussConv_le",
+        "integrable_gaussIntegrand",
+        "differentiable_gaussConv",
+        "gaussConv_ofReal",
+        "norm_signedV_exp_le",
+        "measurable_signedV_exp",
+        "gaussConv_signedV"
+      ],
+      [
+        "Cotangent cell identity",
+        "Lemma 4.1, contour step. For an integer n, h > 0 and F holomorphic on a neighbourhood of the rectangle [n − 1/2, n + 1/2] × [−h, h], put ρ(z) = π cot(πz) + iπ sgn(Im z). Then 2πi (F(n) − ∫ from n − 1/2 to n + 1/2 of F) equals the boundary integral of ρF over the rectangle (the residue at n, Cauchy's theorem on the two halves for the constants ∓iπ, and ∮ρ = 0 by periodicity). Moreover |ρ(x + iy)| ≤ 2π/(e^(2π|y|) − 1) for y ≠ 0 and |ρ| ≤ 2π/(e^(2π|y|) + 1) on the half-integer lines.",
+        "",
+        "Quadrature"
+      ],
+      [
+        "Staircase estimates",
+        "Lemma 4.1, estimates. For a > 0, p(z) = a z^(2/3) (principal branch), c = 9π/(2a²) and F_s(z) = p′(z) A(p(z)) e^(−s p(z)): for x ≥ 1/2 and |y| ≤ c x^(2/3), |Im p(x+iy)| ≤ (2a/3) x^(−1/3)|y|, Re p(x+iy) = a x^(2/3) + O_a(1) and |p′(x+iy)| ≤ (2a/3) x^(−1/3). Hence on the stair rectangles [n − 1/2, n + 1/2] × [−c(n − 1/2)^(2/3), c(n − 1/2)^(2/3)] the integrands ρF_s on the horizontal edges and on the vertical pieces between consecutive heights have a summable majorant, uniformly for s in compact subsets of Re s > 1 − 9π²/(2a³); for Re s > 1 the full right edge at x = N + 1/2 tends to 0.",
+        "D7 D8",
+        "Quadrature"
+      ],
+      [
+        "Telescoped continuation",
+        "Lemma 4.1, assembly. Sum the cell identities of D8 for F_s over 1 ≤ n ≤ N; the interior vertical sides telescope. By D9 the residual sum converges locally uniformly on Re s > 1 − 9π²/(2a³) to a holomorphic function; for Re s > 1 it equals ∑ wₙ A(uₙ) e^(−s uₙ) − ∫ from p(1/2) to ∞ of A(u) e^(−su) du after the substitution u = p(x), and adding the entire ∫ from 0 to p(1/2) of A(u) e^(−su) du gives the continuation in Lemma 4.1.",
+        "D7 D8 D9",
+        "Quadrature"
       ]
     ]
   ],
