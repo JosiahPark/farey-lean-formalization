@@ -778,8 +778,8 @@
       ],
       [
         "Telescoped continuation",
-        "Lemma 4.1, assembly. Sum the cell identities of D8 for F_s over 1 ≤ n ≤ N; the interior vertical sides telescope. By D9 the residual sum converges locally uniformly on Re s > 1 − 9π²/(2a³) to a holomorphic function; for Re s > 1 it equals ∑ wₙ A(uₙ) e^(−s uₙ) − ∫ from p(1/2) to ∞ of A(u) e^(−su) du after the substitution u = p(x), and adding the entire ∫ from 0 to p(1/2) of A(u) e^(−su) du gives the continuation in Lemma 4.1.",
-        "D7 D8 D9",
+        "Lemma 4.1, assembly. Sum the cell identities of D8 for F_s over 1 ≤ n ≤ N; the interior vertical sides telescope. By D9 the residual sum converges locally uniformly on Re s > 1 − 9π²/(2a³) to a holomorphic function; for Re s > 1 it equals ∑ wₙ A(uₙ) e^(−s uₙ) − ∫ from p(1/2) to ∞ of A(u) e^(−su) du after the substitution u = p(x), and adding the entire ∫ from 0 to p(1/2) of A(u) e^(−su) du gives the continuation in Lemma 4.1. Split into D18–D20: the telescoped finite sum (D18), holomorphy of the residual series and of the left edge (D19) and the identification on Re s > 1 (D20). D10 then states that (2πi)⁻¹ (∑ R_n(s) − i E(1/2, h₁)(s)) − ∫ from 0 to p(1/2) of A(u) e^(−su) du is holomorphic on Re s > 1 − 9π²/(2a³) and equals the quadrature error ∑ wₙ A(uₙ) e^(−s uₙ) − ∫ from 0 to ∞ of A(u) e^(−su) du for Re s > 1.",
+        "D7 D8 D9 D18 D19 D20",
         "Quadrature"
       ],
       [
@@ -869,6 +869,29 @@
         "smoothV_le_rpow_of_upperBound",
         "smoothV_le_rpow_of_one_le",
         "norm_upperIntegrand_le"
+      ],
+      [
+        "Telescoped cell sum",
+        "Lemma 4.1, assembly. Let F be complex differentiable on Re z > 0 and h_n > 0 for n ≥ 1. Write E(x, h) = ∫ from −h to h of ρ(x + iy) F(x + iy) dy, H_n = ∫ρF along [n − 1/2, n + 1/2] × {−h_n} minus ∫ρF along [n − 1/2, n + 1/2] × {h_n} and R_n = H_n − i (∫ from h_n to h_(n+1) + ∫ from −h_(n+1) to −h_n) of ρF(n + 1/2 + iy) dy. Adding the cell identities of D8 on [n − 1/2, n + 1/2] × [−h_n, h_n], 1 ≤ n ≤ N, the shared vertical sides cancel except for the pieces between consecutive heights: ∑_{n ≤ N} F(n) = ∫ from 1/2 to N + 1/2 of F + (2πi)⁻¹ (∑_{n < N} R_n + H_N + i E(N + 1/2, h_N) − i E(1/2, h₁)), and equivalently with ∑_{n ≤ N} R_n and the right edge E(N + 1/2, h_(N+1)). Applied to F_s with h_n = c(n − 1/2)^(2/3).",
+        "D8 D14 D15",
+        "Quadrature",
+        "stair_telescope",
+        "stair_telescope_residual",
+        "stairIntegrand_telescope",
+        "stair_cell_identity",
+        "stairEdge_succ"
+      ],
+      [
+        "Holomorphic residual",
+        "Lemma 4.1, assembly. For a > 0, measurable g with ‖g(v)‖ ≤ C eᵛ and F_s, h_n as in D9: the residuals R_n(s) and the left edge E(1/2, h₁)(s) of D18 for F_s, and ∫ from 0 to p(1/2) of A(u) e^(−su) du, are entire functions of s (s ↦ ρ(z)F_s(z) is entire with derivative −p(z)ρ(z)F_s(z), bounded on each edge uniformly for s in compact sets, so the integrals may be differentiated under the integral sign). By D9 (`stair_edge_compact_majorant`) ∑ R_n(s) converges locally uniformly on Re s > 1 − 9π²/(2a³), and its sum is holomorphic there (`Complex.differentiableOn_tsum_of_summable_norm` on discs whose closures lie in the half-plane).",
+        "D9 D14 D18",
+        "Quadrature"
+      ],
+      [
+        "Real-axis identification",
+        "Lemma 4.1, assembly. For Re s > 1: F_s(n) = wₙ A(uₙ) e^(−s uₙ) with uₙ = a n^(2/3) and wₙ = (2a/3) n^(−1/3) (D13); ∫ from 1/2 to N + 1/2 of F_s = ∫ from p(1/2) to p(N + 1/2) of A(u) e^(−su) du by the substitution u = p(x); and u ↦ A(u) e^(−su) is integrable on [0, ∞) because |A(u)| ≤ C e^(u + 1/2) (D7). Let N → ∞ in D18: ∑ R_n(s) converges (D9), H_N(s) → 0 (D9) and the right edge tends to 0 (D16). Hence the partial sums of ∑ wₙ A(uₙ) e^(−s uₙ) converge and ∑ wₙ A(uₙ) e^(−s uₙ) − ∫ from 0 to ∞ of A(u) e^(−su) du = (2πi)⁻¹ (∑ R_n(s) − i E(1/2, h₁)(s)) − ∫ from 0 to p(1/2) of A(u) e^(−su) du.",
+        "D7 D9 D13 D16 D18",
+        "Quadrature"
       ]
     ]
   ],

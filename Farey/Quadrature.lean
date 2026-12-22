@@ -12,6 +12,8 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.MeanInequalitiesPow
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Order.Interval.Finset.SuccPred
 
 /-!
 # D7 · Entire Gaussian convolution (first step of Lemma 4.1)
@@ -2257,6 +2259,226 @@ theorem stair_edge_compact_majorant {a C : ℝ} (ha : 0 < a) {g : ℝ → ℂ}
   obtain ⟨σ₁, R, hσ₁, hbox⟩ := exists_box_of_isCompact hS hSre
   obtain ⟨M, hM0, hMs, hM⟩ := stair_edge_majorant (σ₂ := R) (T := R) ha hC hσ₁
   exact ⟨M, hM0, hMs, fun s hs => hM s (hbox s hs).1 (hbox s hs).2.1 (hbox s hs).2.2⟩
+
+/-!
+# D18 · Telescoped cell sum (Lemma 4.1, assembly)
+
+Source: arXiv:2612.25953v1, Section 4, proof of Lemma 4.1. The paper integrates π cot(πz) F_s(z)
+once around the whole region 1/2 ≤ x ≤ N + 1/2 between the curves x ± i c x^(2/3). Mathlib has
+Cauchy's theorem only for rectangles, so the roadmap replaces that region by a staircase of cells
+[n − 1/2, n + 1/2] × [−h_n, h_n], 1 ≤ n ≤ N, applies the cell identity of D8 to each and adds. Two
+neighbouring cells share part of the vertical line x = n + 1/2; what is left of it are the two
+vertical pieces {n + 1/2} × [h_n, h_(n+1)] and {n + 1/2} × [−h_(n+1), −h_n].
+
+Notation, for F : ℂ → ℂ and heights h : ℕ → ℝ (ρ is `cotKernel`):
+
+* `stairEdge F x h` is ∫ from −h to h of ρ(x + iy) F(x + iy) dy (the vertical segment
+  {x} × [−h, h], upwards);
+* `stairHorizontal h F n` is ∫ρF along the bottom edge [n − 1/2, n + 1/2] × {−h_n} minus ∫ρF along
+  the top edge [n − 1/2, n + 1/2] × {h_n}, both integrated in x from n − 1/2 to n + 1/2;
+* `stairResidual h F n` is `stairHorizontal h F n` minus i times the integrals of ρF(n + 1/2 + iy)
+  over y from h_n to h_(n+1) and from −h_(n+1) to −h_n.
+
+Proved here (unconditional):
+
+* `stair_cell_identity`: for F complex differentiable on Re z > 0, n ≥ 1 and h_n > 0,
+  F(n) = ∫ from n − 1/2 to n + 1/2 of F + (2πi)⁻¹ (H_n + i E(n + 1/2, h_n) − i E(n − 1/2, h_n)),
+  with H_n = `stairHorizontal h F n` and E = `stairEdge F` (D8 in this notation).
+* `stairEdge_succ`: E(n + 1/2, h_(n+1)) = E(n + 1/2, h_n) plus the two vertical pieces at n + 1/2
+  (for F continuous on Re z > 0; ρ is interval integrable on the half-integer lines).
+* `stair_telescope`: for F complex differentiable on Re z > 0, h_n > 0 for n ≥ 1 and N ≥ 1,
+  ∑_{n=1}^N F(n) = ∫ from 1/2 to N + 1/2 of F
+    + (2πi)⁻¹ (∑_{n=1}^{N−1} R_n + H_N + i E(N + 1/2, h_N) − i E(1/2, h_1)),
+  with R_n = `stairResidual h F n`. The right edge has the height h_N of the last cell, as in D16.
+* `stair_telescope_residual`: the same with ∑_{n=1}^N R_n and the right edge E(N + 1/2, h_(N+1)).
+* `stairIntegrand_telescope`: `stair_telescope` for F_s(z) = p′(z) A(p(z)) e^(−s p(z)) (D14) and
+  h_n = c(n − 1/2)^(2/3) (`stairHeight`, D15), for every complex s.
+
+Nothing in the paper was contradicted or weakened; the staircase replaces the paper's curved
+contour, as in D9.
+
+Not proved here: that the residuals and the left edge are holomorphic in s and that ∑ R_n(s)
+converges locally uniformly on Re s > 1 − 9π²/(2a³) (D19), the identification on Re s > 1 by the
+substitution u = p(x) and the limit N → ∞ (D20), the telescoped continuation itself (D10) and
+Lemma 4.1 (D3).
+-/
+
+/-- The integral of ρF up the vertical segment {x} × [−h, h]:
+∫ from −h to h of ρ(x + iy) F(x + iy) dy, with ρ = `cotKernel`. -/
+def stairEdge (F : ℂ → ℂ) (x h : ℝ) : ℂ :=
+  ∫ y in (-h)..h, cotKernel ((x : ℂ) + (y : ℂ) * Complex.I) * F ((x : ℂ) + (y : ℂ) * Complex.I)
+
+/-- The horizontal edges of the n-th stair cell: ∫ρF along [n − 1/2, n + 1/2] × {−h_n} minus ∫ρF
+along [n − 1/2, n + 1/2] × {h_n}, both integrated in x from n − 1/2 to n + 1/2. -/
+def stairHorizontal (h : ℕ → ℝ) (F : ℂ → ℂ) (n : ℕ) : ℂ :=
+  (∫ x in ((n : ℝ) - 1 / 2)..((n : ℝ) + 1 / 2),
+      cotKernel ((x : ℂ) + ((-h n : ℝ) : ℂ) * Complex.I) *
+        F ((x : ℂ) + ((-h n : ℝ) : ℂ) * Complex.I)) -
+    ∫ x in ((n : ℝ) - 1 / 2)..((n : ℝ) + 1 / 2),
+      cotKernel ((x : ℂ) + ((h n : ℝ) : ℂ) * Complex.I) *
+        F ((x : ℂ) + ((h n : ℝ) : ℂ) * Complex.I)
+
+/-- The residual of the n-th stair cell: its horizontal edges (`stairHorizontal`) minus i times the
+integrals of ρF along the vertical pieces {n + 1/2} × [h_n, h_(n+1)] and
+{n + 1/2} × [−h_(n+1), −h_n]. -/
+def stairResidual (h : ℕ → ℝ) (F : ℂ → ℂ) (n : ℕ) : ℂ :=
+  stairHorizontal h F n - Complex.I *
+    ((∫ y in (h n)..(h (n + 1)),
+        cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+          F ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)) +
+      ∫ y in (-h (n + 1))..(-h n),
+        cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+          F ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I))
+
+/-- D18. The cell identity of D8 for the n-th stair cell, n ≥ 1, with h_n > 0 and F complex
+differentiable on Re z > 0: F(n) = ∫ from n − 1/2 to n + 1/2 of F
++ (2πi)⁻¹ (H_n + i E(n + 1/2, h_n) − i E(n − 1/2, h_n)). -/
+theorem stair_cell_identity {F : ℂ → ℂ} (hF : DifferentiableOn ℂ F {z : ℂ | 0 < z.re})
+    (h : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n) (hh : 0 < h n) :
+    F n = (∫ x in ((n : ℝ) - 1 / 2)..((n : ℝ) + 1 / 2), F x) +
+      (2 * Real.pi * Complex.I)⁻¹ * (stairHorizontal h F n +
+        Complex.I * stairEdge F ((n : ℝ) + 1 / 2) (h n) -
+        Complex.I * stairEdge F ((n : ℝ) - 1 / 2) (h n)) := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hle : (n : ℝ) - 1 / 2 ≤ (n : ℝ) + 1 / 2 := by linarith
+  have hsub : Set.uIcc (((n : ℤ) : ℝ) - 1 / 2) (((n : ℤ) : ℝ) + 1 / 2) ×ℂ
+      Set.uIcc (-h n) (h n) ⊆ {z : ℂ | 0 < z.re} := by
+    intro z hz
+    have hre := (Complex.mem_reProdIm.1 hz).1
+    rw [Int.cast_natCast, Set.uIcc_of_le hle] at hre
+    show 0 < z.re
+    linarith [hre.1]
+  have key := cotKernel_cell_quadrature (n : ℤ) hh (hF.mono hsub)
+  simp only [Int.cast_natCast] at key
+  rw [key]
+  simp only [rectBoundary, stairHorizontal, stairEdge, smul_eq_mul]
+
+/-- On the line x = n + 1/2, ρF is interval integrable in y over every interval, for F continuous
+on Re z > 0. -/
+private lemma intervalIntegrable_stair_vertical {F : ℂ → ℂ}
+    (hF : ContinuousOn F {z : ℂ | 0 < z.re}) (n : ℕ) (s t : ℝ) :
+    IntervalIntegrable (fun y : ℝ =>
+      cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+        F ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)) volume s t := by
+  have hγ : Continuous fun y : ℝ => ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) := by
+    fun_prop
+  have hre : ∀ y : ℝ,
+      ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I).re = (n : ℝ) + 1 / 2 := fun y => by
+    simp
+  have hle : (n : ℝ) - 1 / 2 ≤ (n : ℝ) + 1 / 2 := by linarith
+  have hnre : ((n : ℤ) : ℂ).re = (n : ℝ) := by simp
+  have hk : IntervalIntegrable
+      (fun y : ℝ => cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)) volume s t := by
+    refine intervalIntegrable_cotKernel_path (n := (n : ℤ)) hγ (fun y _ => ?_) (fun y _ => ?_)
+      (intervalIntegrable_sign_vertical _ s t)
+    · show ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I).re ∈
+        Set.uIcc (((n : ℤ) : ℝ) - 1 / 2) (((n : ℤ) : ℝ) + 1 / 2)
+      rw [hre, Int.cast_natCast, Set.uIcc_of_le hle]
+      exact ⟨by linarith, le_rfl⟩
+    · intro e
+      have e' : ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I).re = ((n : ℤ) : ℂ).re :=
+        congrArg Complex.re e
+      rw [hre, hnre] at e'
+      linarith
+  have hmaps : Set.MapsTo (fun y : ℝ => ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I))
+      (Set.uIcc s t) {z : ℂ | 0 < z.re} := fun y _ => by
+    show 0 < ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I).re
+    rw [hre]
+    positivity
+  exact hk.mul_continuousOn (hF.comp hγ.continuousOn hmaps)
+
+/-- D18. On the line x = n + 1/2 the side of height h_(n+1) is the side of height h_n plus the two
+vertical pieces {n + 1/2} × [h_n, h_(n+1)] and {n + 1/2} × [−h_(n+1), −h_n], for F continuous on
+Re z > 0. -/
+theorem stairEdge_succ {F : ℂ → ℂ} (hF : ContinuousOn F {z : ℂ | 0 < z.re}) (h : ℕ → ℝ)
+    (n : ℕ) :
+    stairEdge F ((n : ℝ) + 1 / 2) (h (n + 1)) =
+      stairEdge F ((n : ℝ) + 1 / 2) (h n) +
+        ((∫ y in (h n)..(h (n + 1)),
+            cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+              F ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)) +
+          ∫ y in (-h (n + 1))..(-h n),
+            cotKernel ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I) *
+              F ((((n : ℝ) + 1 / 2 : ℝ) : ℂ) + (y : ℂ) * Complex.I)) := by
+  have hI := intervalIntegrable_stair_vertical hF n
+  simp only [stairEdge]
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hI (-h (n + 1)) (-h n))
+      (hI (-h n) (h (n + 1))),
+    ← intervalIntegral.integral_add_adjacent_intervals (hI (-h n) (h n)) (hI (h n) (h (n + 1)))]
+  ring
+
+/-- D18. The telescoped cell sum. For F complex differentiable on Re z > 0, heights h_n > 0 for
+n ≥ 1 and N ≥ 1: ∑_{n=1}^N F(n) = ∫ from 1/2 to N + 1/2 of F
++ (2πi)⁻¹ (∑_{n=1}^{N−1} R_n + H_N + i E(N + 1/2, h_N) − i E(1/2, h_1)), with R_n =
+`stairResidual h F n`, H_N = `stairHorizontal h F N` and E = `stairEdge F`. -/
+theorem stair_telescope {F : ℂ → ℂ} (hF : DifferentiableOn ℂ F {z : ℂ | 0 < z.re})
+    {h : ℕ → ℝ} (hh : ∀ n, 1 ≤ n → 0 < h n) {N : ℕ} (hN : 1 ≤ N) :
+    ∑ n ∈ Finset.Icc 1 N, F n = (∫ x in (1 / 2 : ℝ)..((N : ℝ) + 1 / 2), F x) +
+      (2 * Real.pi * Complex.I)⁻¹ * (∑ n ∈ Finset.Ico 1 N, stairResidual h F n +
+        stairHorizontal h F N + Complex.I * stairEdge F ((N : ℝ) + 1 / 2) (h N) -
+        Complex.I * stairEdge F (1 / 2) (h 1)) := by
+  have hFc := hF.continuousOn
+  have hreal : ∀ s t : ℝ, 0 < s → 0 < t →
+      IntervalIntegrable (fun x : ℝ => F (x : ℂ)) volume s t := by
+    intro s t hs ht
+    have hmaps : Set.MapsTo (fun x : ℝ => (x : ℂ)) (Set.uIcc s t) {z : ℂ | 0 < z.re} :=
+      fun x hx => by
+        show 0 < (x : ℂ).re
+        rw [Complex.ofReal_re]
+        rcases Set.mem_uIcc.1 hx with h' | h'
+        · linarith [h'.1]
+        · linarith [h'.1]
+    exact (hFc.comp Complex.continuous_ofReal.continuousOn hmaps).intervalIntegrable
+  induction N, hN using Nat.le_induction with
+  | base =>
+    have key := stair_cell_identity hF h (n := 1) le_rfl (hh 1 le_rfl)
+    rw [show ((1 : ℕ) : ℝ) - 1 / 2 = 1 / 2 by norm_num] at key
+    rw [Finset.Icc_self, Finset.sum_singleton, Finset.Ico_self, Finset.sum_empty, key]
+    ring
+  | succ N hN ih =>
+    have key := stair_cell_identity hF h (n := N + 1) (by omega) (hh (N + 1) (by omega))
+    have e : ((N + 1 : ℕ) : ℝ) - 1 / 2 = (N : ℝ) + 1 / 2 := by push_cast; ring
+    rw [e] at key
+    have hab : 1 ≤ N + 1 := by omega
+    have h1 : (0 : ℝ) < 1 / 2 := by norm_num
+    have h2 : (0 : ℝ) < (N : ℝ) + 1 / 2 := by positivity
+    have h3 : (0 : ℝ) < ((N + 1 : ℕ) : ℝ) + 1 / 2 := by positivity
+    rw [Finset.sum_Icc_succ_top hab, Finset.sum_Ico_succ_top hN, ih, key, stairEdge_succ hFc h N,
+      ← intervalIntegral.integral_add_adjacent_intervals (hreal _ _ h1 h2) (hreal _ _ h2 h3)]
+    simp only [stairResidual]
+    ring
+
+/-- D18. The telescoped cell sum with every residual: for F complex differentiable on Re z > 0,
+heights h_n > 0 for n ≥ 1 and N ≥ 1, ∑_{n=1}^N F(n) = ∫ from 1/2 to N + 1/2 of F
++ (2πi)⁻¹ (∑_{n=1}^N R_n + i E(N + 1/2, h_(N+1)) − i E(1/2, h_1)). -/
+theorem stair_telescope_residual {F : ℂ → ℂ} (hF : DifferentiableOn ℂ F {z : ℂ | 0 < z.re})
+    {h : ℕ → ℝ} (hh : ∀ n, 1 ≤ n → 0 < h n) {N : ℕ} (hN : 1 ≤ N) :
+    ∑ n ∈ Finset.Icc 1 N, F n = (∫ x in (1 / 2 : ℝ)..((N : ℝ) + 1 / 2), F x) +
+      (2 * Real.pi * Complex.I)⁻¹ * (∑ n ∈ Finset.Icc 1 N, stairResidual h F n +
+        Complex.I * stairEdge F ((N : ℝ) + 1 / 2) (h (N + 1)) -
+        Complex.I * stairEdge F (1 / 2) (h 1)) := by
+  have hsum : ∑ n ∈ Finset.Icc 1 N, stairResidual h F n =
+      ∑ n ∈ Finset.Ico 1 N, stairResidual h F n + stairResidual h F N := by
+    rw [← Finset.Ico_add_one_right_eq_Icc 1 N, Finset.sum_Ico_succ_top hN]
+  rw [stair_telescope hF hh hN, hsum, stairEdge_succ hF.continuousOn h N]
+  simp only [stairResidual]
+  ring
+
+/-- D18 for Lemma 4.1. The telescoped cell sum for F_s(z) = p′(z) A(p(z)) e^(−s p(z)), with A the
+Gaussian convolution of g and p(z) = a z^(2/3), on the stair heights h_n = c(n − 1/2)^(2/3),
+c = 9π/(2a²), for every complex s and N ≥ 1. -/
+theorem stairIntegrand_telescope {a : ℝ} (ha : 0 < a) {g : ℝ → ℂ} {C : ℝ}
+    (hg : AEStronglyMeasurable g) (hC : ∀ v, ‖g v‖ ≤ C * Real.exp v) (s : ℂ) {N : ℕ}
+    (hN : 1 ≤ N) :
+    ∑ n ∈ Finset.Icc 1 N, stairIntegrand a g s n =
+      (∫ x in (1 / 2 : ℝ)..((N : ℝ) + 1 / 2), stairIntegrand a g s x) +
+      (2 * Real.pi * Complex.I)⁻¹ *
+        (∑ n ∈ Finset.Ico 1 N, stairResidual (stairHeight a) (stairIntegrand a g s) n +
+          stairHorizontal (stairHeight a) (stairIntegrand a g s) N +
+          Complex.I * stairEdge (stairIntegrand a g s) ((N : ℝ) + 1 / 2) (stairHeight a N) -
+          Complex.I * stairEdge (stairIntegrand a g s) (1 / 2) (stairHeight a 1)) :=
+  stair_telescope (differentiableOn_stairIntegrand a hg hC s)
+    (fun _ hn => stairHeight_pos ha hn) hN
 
 end
 end Farey

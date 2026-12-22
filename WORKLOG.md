@@ -3,6 +3,42 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · D10 split into D18–D20; D18 · Telescoped cell sum
+
+- Item: scheduled run, 19:09 UTC. Main CI was green (run 51144652988 for a1c40f7, D17 from the
+  live session) and the scratch branch's last commit (e7f4e66) was already on main. D10 was first
+  in checklist order; it needs well over 250 lines (finite telescoping, holomorphy of parametric
+  integrals and of the residual series, the substitution u = p(x) and the limit N → ∞), so it was
+  split by rule (b) into D18 (telescoped cell sum; deps D8 D14 D15), D19 (holomorphic residual:
+  R_n(s), the left edge and ∫ from 0 to p(1/2) of A(u) e^(−su) du entire, ∑ R_n(s) holomorphic on
+  Re s > 1 − 9π²/(2a³); deps D9 D14 D18) and D20 (real-axis identification for Re s > 1; deps D7
+  D9 D13 D16 D18), all in module Quadrature. D10 now needs D7 D8 D9 D18 D19 D20, and its text says
+  what it combines. D18–D20 were added after D16 in the L41 and T43 rows of tools/results.json.
+- Done: D18 appended to `Farey/Quadrature.lean` (about 225 lines, of which about 60 are
+  docstrings; new imports `Mathlib.Algebra.BigOperators.Intervals` and
+  `Mathlib.Algebra.Order.Interval.Finset.SuccPred`, both already transitive). New definitions
+  `stairEdge F x h` (∫ from −h to h of ρF(x + iy) dy), `stairHorizontal h F n` (bottom minus top
+  edge of the n-th cell) and `stairResidual h F n` (that minus i times the two vertical pieces at
+  n + 1/2). Theorems: `stair_cell_identity` (D8 for the n-th cell in this notation),
+  `stairEdge_succ` (the side of height h_(n+1) at n + 1/2 is the side of height h_n plus the two
+  pieces), `stair_telescope` (∑_{n=1}^N F(n) = ∫ from 1/2 to N + 1/2 of F + (2πi)⁻¹ (∑_{n<N} R_n +
+  H_N + i E(N + 1/2, h_N) − i E(1/2, h₁)) for F differentiable on Re z > 0, h_n > 0, N ≥ 1; the
+  right edge has height h_N as in D16), `stair_telescope_residual` (all N residuals, right edge of
+  height h_(N+1)) and `stairIntegrand_telescope` (F_s, h_n = `stairHeight a n`, every complex s).
+  Unconditional; nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51147179725
+  (failed: `simp only [rectBoundary, …]` already closed the goal, so a trailing `ring` had no goals),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51148142339 (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51149084209 (passed with the
+  theorem names in the config; 431 theorems audited, 81 of 102 items).
+- Next: D19 is first in checklist order. For each edge integral use
+  `hasDerivAt_integral_of_dominated_loc_of_deriv_le` (or `intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le`)
+  with derivative −p(z) ρ(z) F_s(z); the integrands are continuous in (y, s) on the compact edges
+  except for the jump of sgn(Im z) at y = 0 on the left edge, so bound them via D14 rather than by
+  continuity. For the series, `Complex.differentiableOn_tsum_of_summable_norm` on an open disc
+  whose closure lies in Re s > 1 − 9π²/(2a³), with M_n from `stair_edge_compact_majorant` (each
+  ‖R_n(s)‖ ≤ 4 M_n). D20 is also ready and independent of D19.
+
 ## 2026-12-22 · D16, D9 landed; D17 · Upper exponent; outside repositories checked
 
 - Item: Josiah asked live (about 18:40 UTC) to "go ahead and update and adjust" for a pasted
