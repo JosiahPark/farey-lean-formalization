@@ -3,6 +3,39 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C28 split; C40 · Disc bounds from the growth hypothesis
+
+- Item: C28 (region from a growth bound) was first in checklist order (scheduled run, 04:09 UTC;
+  the scratch branch's last commit was 30 minutes old and already squashed into main, and
+  Josiah's codex branches had been quiet for an hour, their C28 work already on main). C28
+  needs the disc bounds from the C29 hypothesis, the parameter choice at the
+  Vinogradov–Korobov scale and a compactness argument for bounded heights, well over 250
+  lines, so it was split by rule (b) into C40 (disc bounds from the growth hypothesis, module
+  ZetaRegion), C41 (bounded heights: ζ ≠ 0 and |1/ζ| ≤ A₁ on |t| ≤ T, σ ≥ 1 − δ; module
+  ZetaRegion, unconditional) and C42 (large heights: the region and reciprocal bound for
+  |t| ≥ T₀ under the growth hypothesis, with r = (log λ/λ)^(2/3), M = (B + 4) log λ and
+  η = r/(1600M) in `zeta_local_region_of_growth`; module ZetaRegion). C28's deps are now B4 C6
+  C23 C26 C27 C30 C31 C32 C33 C40 C41 C42; C40–C42 were added after C39 in the T31, T43, T51 and
+  T52 rows of tools/results.json. C28 itself then only combines C41 and C42 into
+  `VinogradovKorobovRegion`.
+- Done: C40 in `Farey/ZetaRegion.lean` (about 110 added lines, of which about 30 are
+  docstrings): the definition `VinogradovKorobovGrowth A B` (the C29 bound with named
+  constants, used only as a hypothesis), `zetaDiscBound_mono`, `norm_zeta_ge_of_one_lt_re`
+  ((σ − 1)/σ ≤ |ζ(s)| for σ = Re s > 1) and `zetaDiscBound_of_growth` (for A > 0, B ≥ 0,
+  σ₀ > 1, 0 < ρ ≤ σ₀ − 1/2 and |τ| ≥ 3 + ρ: `ZetaDiscBound (σ₀ + iτ) ρ M` with
+  M = log A + Bρ^(3/2) log(|τ| + ρ) + (2/3) log log(|τ| + ρ) + log(σ₀/(σ₀ − 1))). Nothing in the
+  paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50970559805
+  (passed on the first attempt),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50971262336 (theorem names
+  in the config; 333 theorems audited, 54 of 75 items).
+- Next: C36 (Vinogradov's mean value theorem) is now first in checklist order and should be
+  split by rule (b). C42 and C41 are ready and finish C28 together. For C42, set ℓ = log λ ≥ ℓ₀,
+  bound each C40 exponent by (B + 5/3)ℓ + log A + B + 1 + log(3200K) (use r^(3/2) = ℓ/λ,
+  log(|t| + r) ≤ λ, log(2|t| + 2) ≤ λ + log 2 and log(2/η) ≤ log(3200K) + ℓ) and apply
+  `zetaDiscBound_mono`. For C41, use `analyticAt_regularZeta` and uniform continuity of
+  regularZeta on a compact rectangle.
+
 ## 2026-12-22 · C35 split; C38 · Kusmin–Landau inequality
 
 - Item: Josiah asked live (03:19 UTC) to "go ahead". Main then had his commit 9d00166 (C33 and

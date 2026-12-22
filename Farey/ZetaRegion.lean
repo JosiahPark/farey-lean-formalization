@@ -9,6 +9,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 Use the C32 exclusion theorem from ZeroFree at nearby heights.
 C33 controls the logarithmic derivative and reciprocal on a smaller disc.
 The growth bound on each closed disc is an explicit hypothesis.
+C40 derives such disc bounds from the C29 growth bound, itself an explicit hypothesis.
 -/
 
 namespace Farey
@@ -272,6 +273,114 @@ theorem zeta_local_region_of_growth :
     exact ⟨riemannZeta_ne_zero_of_one_lt_re hσ,
       (right_reciprocal_bound hη (by linarith) hs).trans
         (le_mul_of_one_le_right (by positivity) (Real.one_le_exp (by norm_num)))⟩
+
+/-! ## C40. Disc bounds from the growth hypothesis
+
+Part of the Landau step C28 toward the zero-free region C22 used for Theorem 3.1 of
+arXiv:2612.25953v1. `VinogradovKorobovGrowth A B` is the statement of C29 with named constants:
+|ζ(σ + it)| ≤ A |t|^(B·max(0, 1 − σ)^(3/2)) (log |t|)^(2/3) for σ ≥ 1/2 and |t| ≥ 3.
+C29 is not proved, so this is used only as an explicit hypothesis.
+
+* `zetaDiscBound_mono`: a disc bound persists for a smaller radius and a larger M.
+* `norm_zeta_ge_of_one_lt_re`: (σ − 1)/σ ≤ |ζ(s)| for σ = Re s > 1, from |1/ζ(s)| ≤ ζ(σ).
+* `zetaDiscBound_of_growth`: under the growth hypothesis with A > 0 and B ≥ 0, for σ₀ > 1,
+  0 < ρ ≤ σ₀ − 1/2 and |τ| ≥ 3 + ρ, the closed disc of radius ρ about σ₀ + iτ satisfies
+  `ZetaDiscBound` with M = log A + Bρ^(3/2) log(|τ| + ρ) + (2/3) log log(|τ| + ρ) + log(σ₀/(σ₀ − 1)).
+
+Not proved here: bounded heights (C41), the choice of r, M and η at the Vinogradov–Korobov
+scale (C42), and the region itself (C28), so C22 remains open.
+-/
+
+/-- C29 with named constants, used only as a hypothesis:
+|ζ(σ + it)| ≤ A |t|^(B·max(0, 1 − σ)^(3/2)) (log |t|)^(2/3) for σ ≥ 1/2 and |t| ≥ 3. -/
+def VinogradovKorobovGrowth (A B : ℝ) : Prop :=
+  ∀ σ t : ℝ, 1 / 2 ≤ σ → 3 ≤ |t| →
+    ‖riemannZeta (↑σ + ↑t * I)‖ ≤
+      A * |t| ^ (B * max 0 (1 - σ) ^ (3 / 2 : ℝ)) * Real.log |t| ^ (2 / 3 : ℝ)
+
+/-- C40. A disc bound persists for a smaller radius and a larger exponent. -/
+theorem zetaDiscBound_mono {c : ℂ} {r r' M M' : ℝ} (hr : r' ≤ r) (hM : M ≤ M')
+    (h : ZetaDiscBound c r M) : ZetaDiscBound c r' M' := by
+  intro s hs
+  exact (h s (closedBall_subset_closedBall hr hs)).trans
+    (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hM) (norm_nonneg _))
+
+/-- C40. To the right of Re s = 1, |ζ(s)| ≥ 1/ζ(σ) ≥ (σ − 1)/σ with σ = Re s. -/
+theorem norm_zeta_ge_of_one_lt_re {s : ℂ} (hs : 1 < s.re) :
+    (s.re - 1) / s.re ≤ ‖riemannZeta s‖ := by
+  have hz : 0 < ‖riemannZeta s‖ := norm_pos_iff.mpr (riemannZeta_ne_zero_of_one_lt_re hs)
+  have h1 := norm_inv_zeta_le_of_one_lt_re hs
+  have h2 := norm_zeta_le_of_one_lt_re (s := (s.re : ℂ)) (by simpa using hs)
+  rw [Complex.ofReal_re] at h2
+  rw [norm_inv] at h1
+  have h3 := mul_le_mul_of_nonneg_left (h1.trans h2) hz.le
+  rw [mul_inv_cancel₀ hz.ne', mul_div_assoc', le_div_iff₀ (by linarith)] at h3
+  rw [div_le_iff₀ (by linarith)]
+  linarith
+
+/-- C40. Under the C29 growth hypothesis, the closed disc of radius ρ ≤ σ₀ − 1/2 about σ₀ + iτ,
+with σ₀ > 1 and |τ| ≥ 3 + ρ, carries the relative bound with the explicit exponent
+log A + Bρ^(3/2) log(|τ| + ρ) + (2/3) log log(|τ| + ρ) + log(σ₀/(σ₀ − 1)). -/
+theorem zetaDiscBound_of_growth {A B σ₀ τ ρ : ℝ} (hA : 0 < A) (hB : 0 ≤ B)
+    (hG : VinogradovKorobovGrowth A B) (hσ₀ : 1 < σ₀) (hρ : 0 < ρ)
+    (hρσ : ρ ≤ σ₀ - 1 / 2) (hτ : 3 + ρ ≤ |τ|) :
+    ZetaDiscBound (↑σ₀ + ↑τ * I) ρ
+      (Real.log A + B * ρ ^ (3 / 2 : ℝ) * Real.log (|τ| + ρ) +
+        2 / 3 * Real.log (Real.log (|τ| + ρ)) + Real.log (σ₀ / (σ₀ - 1))) := by
+  intro s hs
+  have hcre : (↑σ₀ + ↑τ * I : ℂ).re = σ₀ := by simp
+  have hcim : (↑σ₀ + ↑τ * I : ℂ).im = τ := by simp
+  rw [mem_closedBall, dist_eq_norm] at hs
+  have hre := (Complex.abs_re_le_norm _).trans hs
+  have him := (Complex.abs_im_le_norm _).trans hs
+  rw [Complex.sub_re, hcre] at hre
+  rw [Complex.sub_im, hcim] at him
+  have hre' := (abs_le.mp hre).1
+  have hlo := abs_sub_abs_le_abs_sub τ s.im
+  have hhi := abs_sub_abs_le_abs_sub s.im τ
+  rw [abs_sub_comm] at hlo
+  have ht3 : 3 ≤ |s.im| := by linarith
+  have htT : |s.im| ≤ |τ| + ρ := by linarith
+  have hT1 : 1 ≤ |τ| + ρ := by linarith
+  have hT0 : 0 < |τ| + ρ := by linarith
+  have hL0 : 0 < Real.log (|τ| + ρ) := Real.log_pos (by linarith)
+  have hg := hG s.re s.im (by linarith) ht3
+  rw [Complex.re_add_im] at hg
+  have hmax : max 0 (1 - s.re) ≤ ρ := max_le hρ.le (by linarith)
+  have hexp : B * max 0 (1 - s.re) ^ (3 / 2 : ℝ) ≤ B * ρ ^ (3 / 2 : ℝ) :=
+    mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (le_max_left _ _) hmax (by norm_num)) hB
+  have hp1 : |s.im| ^ (B * max 0 (1 - s.re) ^ (3 / 2 : ℝ)) ≤
+      (|τ| + ρ) ^ (B * ρ ^ (3 / 2 : ℝ)) :=
+    (Real.rpow_le_rpow (abs_nonneg _) htT
+      (mul_nonneg hB (Real.rpow_nonneg (le_max_left _ _) _))).trans
+      (Real.rpow_le_rpow_of_exponent_le hT1 hexp)
+  have hp2 : Real.log |s.im| ^ (2 / 3 : ℝ) ≤ Real.log (|τ| + ρ) ^ (2 / 3 : ℝ) :=
+    Real.rpow_le_rpow (Real.log_nonneg (by linarith)) (Real.log_le_log (by linarith) htT)
+      (by norm_num)
+  have hc := norm_zeta_ge_of_one_lt_re (s := ↑σ₀ + ↑τ * I) (by rw [hcre]; exact hσ₀)
+  rw [hcre] at hc
+  have he1 : (|τ| + ρ) ^ (B * ρ ^ (3 / 2 : ℝ)) =
+      Real.exp (B * ρ ^ (3 / 2 : ℝ) * Real.log (|τ| + ρ)) := by
+    rw [Real.rpow_def_of_pos hT0, mul_comm (Real.log (|τ| + ρ))]
+  have he2 : Real.log (|τ| + ρ) ^ (2 / 3 : ℝ) =
+      Real.exp (2 / 3 * Real.log (Real.log (|τ| + ρ))) := by
+    rw [Real.rpow_def_of_pos hL0, mul_comm (Real.log (Real.log (|τ| + ρ)))]
+  have hσ1 : 0 < σ₀ - 1 := by linarith
+  have hσ0 : 0 < σ₀ := by linarith
+  have hq : σ₀ / (σ₀ - 1) * ((σ₀ - 1) / σ₀) = 1 := by
+    rw [div_mul_div_comm, mul_comm σ₀ (σ₀ - 1), div_self (mul_pos hσ1 hσ0).ne']
+  calc ‖riemannZeta s‖
+      ≤ A * |s.im| ^ (B * max 0 (1 - s.re) ^ (3 / 2 : ℝ)) * Real.log |s.im| ^ (2 / 3 : ℝ) := hg
+    _ ≤ A * (|τ| + ρ) ^ (B * ρ ^ (3 / 2 : ℝ)) * Real.log (|τ| + ρ) ^ (2 / 3 : ℝ) :=
+        mul_le_mul (mul_le_mul_of_nonneg_left hp1 hA.le) hp2
+          (Real.rpow_nonneg (Real.log_nonneg (by linarith)) _) (by positivity)
+    _ = Real.exp (Real.log A + B * ρ ^ (3 / 2 : ℝ) * Real.log (|τ| + ρ) +
+          2 / 3 * Real.log (Real.log (|τ| + ρ)) + Real.log (σ₀ / (σ₀ - 1))) *
+          ((σ₀ - 1) / σ₀) := by
+        rw [Real.exp_add, Real.exp_add, Real.exp_add, Real.exp_log hA,
+          Real.exp_log (div_pos hσ0 hσ1), ← he1, ← he2, mul_assoc _ (σ₀ / (σ₀ - 1)), hq,
+          mul_one]
+    _ ≤ _ := mul_le_mul_of_nonneg_left hc (Real.exp_pos _).le
 
 end
 end Farey
