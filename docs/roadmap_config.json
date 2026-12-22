@@ -43,7 +43,13 @@
         "positiveNodes_sum",
         "node_sum",
         "grid_sum",
-        "farey_reflection_sum"
+        "farey_reflection_sum",
+        "mem_closedNodes",
+        "closedNodes_reflection",
+        "closedNodes_sum",
+        "orderedNodes_mem",
+        "orderedNodes_sum",
+        "positiveNodes_card_pos"
       ],
       [
         "Transport formula",
@@ -100,7 +106,13 @@
         "integral_discrepancy_sq_eq_gcdForm",
         "node_card",
         "integral_discrepancy_sq",
-        "parseval_step"
+        "parseval_step",
+        "saw_add_natCast",
+        "abs_saw_le",
+        "measurable_saw",
+        "intervalIntegrable_saw_mul",
+        "integral_comp_natCast_mul",
+        "lemma_2_1"
       ],
       [
         "Divisor squares",
@@ -150,7 +162,16 @@
         "quadError_eq",
         "abs_integral_deriv_mul_kernel_le",
         "sobolev_worst_case",
-        "sobolev_eq_transport"
+        "sobolev_eq_transport",
+        "intervalIntegrable_of_bdd",
+        "measurable_countBelow",
+        "countBelow_le",
+        "intervalIntegrable_saw_comp",
+        "integral_saw_natCast_mul",
+        "measurable_kernel",
+        "abs_kernel_le",
+        "intervalIntegrable_kernel",
+        "intervalIntegrable_kernel_sq"
       ],
       [
         "Cutoff transform",
@@ -699,7 +720,10 @@
         "Subpower",
         "tendsto_negativePartExponent_iff_subpower",
         "limsup_negativePartExponent_iff_subpower",
-        "bounded_limsup_negativePartExponent_iff_subpower"
+        "bounded_limsup_negativePartExponent_iff_subpower",
+        "negativePartExponent_nonneg",
+        "subpower_lower_bounds_of_tendsto",
+        "tendsto_negativePartExponent_of_subpower"
       ],
       [
         "Corollary 4.4",

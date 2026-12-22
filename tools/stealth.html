@@ -53,6 +53,8 @@ svg{display:block}
 .bandlbl{font-family:var(--body);font-weight:600;font-size:12px;letter-spacing:.07em;text-transform:uppercase;fill:var(--muted)}
 .bandref{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
 .node rect.box{fill:var(--panel);stroke:var(--rule);stroke-width:1}
+.node.done rect.box{fill:var(--paperbg);stroke:var(--paper)}
+.node.partial rect.box{fill:var(--paperbg);stroke:var(--paper);stroke-dasharray:4 3}
 .node.next rect.box{stroke:var(--accent);stroke-width:2}
 .node.skipped rect.box,.node.decision rect.box{stroke-dasharray:4 3}
 .node text.id{font-family:var(--mono);font-size:11px;font-weight:500;fill:var(--ink)}
@@ -88,7 +90,7 @@ aside code,.hint code{font-family:var(--mono);font-size:11.5px;background:var(--
 aside a{color:var(--accent)}
 .bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--band);margin:6px 0 12px}
 .pill{display:inline-block;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;border-radius:3px;padding:1px 5px;margin-right:6px;vertical-align:1px}
-.p-done,.p-proved{background:var(--paperbg);color:var(--paper)} .p-written,.p-stated{background:var(--condbg);color:var(--cond)} .p-open,.p-missing{background:var(--suppbg);color:var(--supp)} .p-skipped,.p-decision{background:var(--band);color:var(--muted);outline:1px dashed var(--muted)} .p-next{background:var(--accent);color:var(--panel)} .p-external{background:var(--extbg);color:var(--ext)} .p-conditional{background:var(--givenbg);color:var(--given)} .p-failing{background:var(--openbg);color:var(--open)}
+.p-done,.p-proved,.p-partial{background:var(--paperbg);color:var(--paper)} .p-written,.p-stated{background:var(--condbg);color:var(--cond)} .p-open,.p-missing{background:var(--suppbg);color:var(--supp)} .p-skipped,.p-decision{background:var(--band);color:var(--muted);outline:1px dashed var(--muted)} .p-next{background:var(--accent);color:var(--panel)} .p-external{background:var(--extbg);color:var(--ext)} .p-conditional{background:var(--givenbg);color:var(--given)} .p-failing{background:var(--openbg);color:var(--open)}
 .note{border-left:3px solid var(--cond);background:var(--condbg);padding:6px 9px;margin:8px 0;font-size:13px;line-height:1.4;border-radius:0 4px 4px 0}
 .note.plain{border-left-color:var(--rule);background:var(--band)}
 .step{margin:12px 0 4px;font-size:13px;line-height:1.4}
@@ -140,6 +142,7 @@ if(requestedView==='graph'||requestedView==='cards')location.replace('explorer.h
 </header>
 <div class="controls">
   <button class="chip" data-f="done" aria-pressed="true"><span class="dot" style="background:var(--paper)"></span>Verified</button>
+  <button class="chip" data-f="partial" aria-pressed="true"><span class="dot" style="background:var(--paperbg);border:2px dashed var(--paper)"></span>Partly proved</button>
   <button class="chip" data-f="written" aria-pressed="true"><span class="dot" style="background:var(--cond)"></span>Ready</button>
   <button class="chip" data-f="open" aria-pressed="true"><span class="dot" style="background:var(--supp)"></span>Waiting</button>
   <span class="chip" id="nextchip" style="cursor:default"><span class="dot" style="background:var(--panel);border:2px solid var(--accent)"></span>Next item</span>
@@ -160,13 +163,13 @@ if(requestedView==='graph'||requestedView==='cards')location.replace('explorer.h
 const REPO="JosiahPark/farey-lean-formalization", BASE="";
 const cards=@@DATA@@, audit=@@AUDIT@@, groups=@@GROUPS@@, resultsData=@@RESULTS@@;
 const CFG={bandRef:Object.fromEntries(groups.map(([id,,ref])=>[id,ref]))};
-const STATUS_TEXT={done:"verified",written:"ready",open:"waiting"};
-const STATUS_COL = {done: "var(--paper)", written: "var(--cond)", open: "var(--supp)", skipped: "var(--muted)", decision: "var(--muted)"};
+const STATUS_TEXT={done:"verified",partial:"partial",written:"ready",open:"waiting"};
+const STATUS_COL = {done: "var(--paper)", partial: "var(--paper)", written: "var(--cond)", open: "var(--supp)", skipped: "var(--muted)", decision: "var(--muted)"};
 const RES_TEXT = {proved: "verified", conditional: "from named hypotheses", stated: "partial", missing: "open", external: "external"};
 const RES_SHORT = {conditional: "conditional"};
 const NS = "http://www.w3.org/2000/svg";
 const svg = document.getElementById("map"), side = document.getElementById("side"), wrap = document.getElementById("wrap");
-const filt = {done: true, written: true, open: true, skipped: true};
+const filt = {done: true, partial: true, written: true, open: true, skipped: true};
 let scale = 1, sel = null, M = null, fitted = false;
 
 const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
@@ -181,13 +184,13 @@ function model(){
    const items=[];
    for(const [id,c] of Object.entries(cards)){
     if(!id.startsWith(key))continue;
-    const it={id,band:key,short:c.label,text:c.statement,notes:(c.support||c.names).map(n=>"Farey."+n),status:({Verified:"done",Ready:"written",Waiting:"open"})[c.state]};
+    const it={id,band:key,short:c.label,text:c.statement,notes:(c.support||c.names).map(n=>"Farey."+n),status:c.partial?"partial":({Verified:"done",Ready:"written",Waiting:"open"})[c.state]};
     items.push(it);R.items.push(it);byId[id]=it;deps[id]=c.deps;
     for(const d of c.deps)(usedBy[d] ||= []).push(id);
    }
    R.bands.push({key,title,items});
  }
- const next=R.items.find(it=>it.status==="written");
+ const next=R.items.find(it=>cards[it.id].state==="Ready");
  if(next) next.next=true;
  const results=resultsData.map(([id,name,sub,target,items,main,state,starts])=>{
    if(!items.includes(target)||items.some(i=>!byId[i]))throw Error(id);
@@ -345,11 +348,13 @@ function selectResult(id, scroll) {
   const extra=cards[r.target].statement;
   const done=r.items.filter(i=>M.byId[i].status==="done");
   const waiting=r.items.filter(i=>M.byId[i].status==="open");
+  const partly=r.items.filter(i=>M.byId[i].status==="partial"&&!r.starts.includes(i));
   sync(id,r.target);
   side.innerHTML = `<h2>${esc(r.name)}</h2><div class="area">${esc(r.sub)}</div><div>${pill(r.status)}</div>
     ${extra ? `<p style="margin-top:10px">${esc(extra)}</p>` : ""}
     ${r.starts.length ? `<h3>Ready to start</h3><div class="refs">${r.starts.map(refBtn).join("")}</div>` : ""}
     ${waiting.length ? `<h3>Waiting for prerequisites</h3><div class="refs">${waiting.map(refBtn).join("")}</div>` : ""}
+    ${partly.length ? `<h3>Partly proved</h3><div class="refs">${partly.map(refBtn).join("")}</div>` : ""}
     <h3>Verified items · ${done.length} of ${r.items.length}</h3>
     ${done.length ? `<div class="refs">${done.map(refBtn).join("")}</div>` : ""}`;
   wireRefs();
@@ -391,6 +396,7 @@ function stats() {
     `<a class="stat link" href="https://github.com/${REPO}/blob/main/verification/STATUS.md" title="Public theorems checked for dependencies on axioms"><b>${Object.keys(audit).length}</b><span>audited theorems ↗</span></a>` +
     `<div class="stat"><b>${c("done")}/${total}</b><span>items verified</span></div>` +
     `<a class="stat link" href="https://github.com/${REPO}/blob/main/ROADMAP.md#paper-results" title="Results with all listed work items verified"><b>${M.results.filter(r=>r.status==="proved").length}/${M.results.length}</b><span>results verified ↗</span></a>` +
+    (c("partial") ? `<div class="stat"><b style="color:var(--paper)">${c("partial")}</b><span>partly proved</span></div>` : "") +
     `<div class="stat"><b style="color:var(--cond)">${c("written")}</b><span>ready</span></div>` +
     `<div class="stat"><b style="color:var(--supp)">${c("open") + c("decision")}</b><span>waiting</span></div>` +
     (M.next ? `<div class="stat link" id="nextstat" role="button" tabindex="0"><b style="color:var(--accent)">${esc(M.next.id)}</b><span>next item</span></div>` : "");

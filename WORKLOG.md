@@ -3,6 +3,33 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · Roadmap display: completed theorems shown in green
+
+- Josiah asked live (05:30 UTC) to "adjust roadmap so that any theorems done are marked green".
+  This touches tools/, which the scheduled task otherwise leaves alone; it was done at his
+  direct request. No Lean file and no item status changed.
+- Unfinished items whose supporting lemmas are audited (`{"support": [...]}` in the config,
+  currently C28 and D6) now get a `partial` flag and are drawn green with a dashed border and
+  the label PARTIAL in docs/roadmap.svg and docs/dependencies.svg, "partial" on the interactive
+  map (with a "Partly proved" filter, a count in the header and a "Partly proved" list in
+  result panels) and "◐ Partly proved" in the work-item explorer. Their state stays Waiting or
+  Ready, so they still block their dependents and the verified count is unchanged.
+- Verified items are now filled green on the interactive map and on the explorer cards (before,
+  only a thin bar or the status text was green).
+- The 24 audited helper theorems that were not listed under any item were added to the verified
+  items of their modules: A5 (Nodes, 6), B2 (Parseval, 6, including `lemma_2_1`), B6 (Sobolev,
+  9) and D5 (Subpower, 3). Every audited theorem is now listed under a green or partly green
+  item.
+- ROADMAP.md's header now reads "55 of 76 work items verified · 2 partly proved · 7 ready ·
+  12 waiting"; "ready" and "waiting" no longer count the partly proved items. The page tests
+  (`?test` on docs/index.html and docs/explorer.html at the three CI viewport sizes) passed
+  locally in Chromium before pushing. Branch CI:
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50982701891 (passed).
+- Coordination: from about 05:35 UTC another session of Josiah's is working on E3, E4, F2 and F3
+  (branch codex/farey-explicit-spectrum: a contour estimate shared by E3 and E4 under RH, and
+  F2/F3 with Ng's mean-square estimates as explicit external inputs). Scheduled runs should not
+  take E3, E4, F2 or F3 until that work is on main; take C39, C41 or C42 instead.
+
 ## 2026-12-22 · C43 · Vinogradov systems (first step of C36)
 
 - Item: Josiah asked live (04:47 UTC) to "go ahead and update"; C36 (Vinogradov's mean value

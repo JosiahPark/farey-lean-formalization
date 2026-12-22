@@ -68,6 +68,8 @@ for k,a in cards.items():
     unblocked=all(cards[d]['names'] for d in a['deps'])
     if a['names'] and not unblocked: raise ValueError(k)
     a['state']='Verified' if a['names'] else ('Ready' if unblocked else 'Waiting')
+    # An unfinished item whose supporting lemmas are audited is shown in light green.
+    a['partial']=bool(a.get('support'))
 
 def item_links(keys, labels=False):
     return ', '.join(f"[{k} · {cards[k]['label']}]({SITE}#{k})" if labels else
@@ -101,9 +103,12 @@ for row in results:
 total=len(cards)
 count=sum(a['state']=='Verified' for a in cards.values())
 ready=[k for k,a in cards.items() if a['state']=='Ready']
-waiting=total-count-len(ready)
+partial=[k for k,a in cards.items() if a['partial']]
+ready_shown=[k for k in ready if not cards[k]['partial']]
+waiting=total-count-len(partial)-len(ready_shown)
 headline=f'{count} of {total} work items verified'
-items_summary=f'**{headline}** · {len(ready)} ready · {waiting} waiting'
+items_summary=(f'**{headline}**' + (f' · {len(partial)} partly proved' if partial else '')
+               + f' · {len(ready_shown)} ready · {waiting} waiting')
 results_summary=(f"**{result_states['Verified']} of {len(results)} paper results verified**"
                  f" · {result_states['Partial']} partial · {result_states['Open']} open")
 modules=Counter(v['source'].split('#')[0] for v in audit.values())
@@ -152,7 +157,7 @@ save('ROADMAP.md','\n'.join(md)+'\n')
 
 height=106+sum(58+68*((len(r)+3)//4) for _,_,_,r in groups)
 coverage=f"{len(audit)} audited theorems · {result_states['Verified']} of {len(results)} paper results verified"
-svg=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {height}" width="960" height="{height}" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Farey sequences formalization. {headline}. {coverage}. {len(ready)} ready, {waiting} waiting.">']
+svg=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {height}" width="960" height="{height}" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Farey sequences formalization. {headline}. {coverage}. {len(partial)} partly proved, {len(ready_shown)} ready, {waiting} waiting.">']
 def rect(x,y,w,h,color,r=8):
     svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{color}"/>')
 def txt(x,y,s,size=15,c='#1d2935',weight=500):
@@ -163,9 +168,11 @@ txt(24,35,'Farey sequences · Lean formalization',20,weight=600)
 txt(24,64,headline,16,'#156044',600)
 txt(460,35,coverage,16,weight=600)
 txt(460,64,f'{count} VERIFIED',13,'#156044',700)
-txt(605,64,f'{len(ready)} READY',13,'#91580e',700)
-txt(725,64,f'{waiting} WAITING',13,'#586473',700)
+txt(575,64,f'{len(partial)} PARTIAL',13,'#2f7d55',700)
+txt(680,64,f'{len(ready_shown)} READY',13,'#91580e',700)
+txt(775,64,f'{waiting} WAITING',13,'#586473',700)
 rect(24,79,912,6,'#dfe3de')
+rect(24,79,912*(count+len(partial))/total,6,'#9fd3b6')
 rect(24,79,912*count/total,6,'#248363')
 y=99
 for g,title,ref,rows in groups:
@@ -175,12 +182,14 @@ for g,title,ref,rows in groups:
     for i in range(len(rows)):
         k=g+str(i+1)
         a=cards[k]
-        state=a['state']
-        bg,fg={'Verified':('#d0ecde','#10583d'),'Ready':('#ffedce','#834909'),'Waiting':('#ffffff','#465566')}[state]
+        state='Partial' if a['partial'] else a['state']
+        bg,fg={'Verified':('#d0ecde','#10583d'),'Partial':('#d0ecde','#10583d'),'Ready':('#ffedce','#834909'),'Waiting':('#ffffff','#465566')}[state]
         x=26+229*(i%4)
         yy=y+38+68*(i//4)
         svg.append(f'<g id="{k}"><title>{esc(a["statement"])}</title>')
         rect(x,yy,219,58,bg)
+        if state=='Partial':
+            svg.append(f'<rect x="{x+1}" y="{yy+1}" width="217" height="56" rx="7" fill="none" stroke="#2f8a5e" stroke-width="2" stroke-dasharray="6 4"/>')
         txt(x+11,yy+21,k+'   '+state.upper(),12,fg,600)
         txt(x+11,yy+44,a['label'],14,fg,500)
         svg.append('</g>')

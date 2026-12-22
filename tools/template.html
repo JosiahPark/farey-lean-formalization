@@ -6,8 +6,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
 <style>
-:root{--bg:#f3f4f1;--paper:#fbfbf9;--ink:#1d2430;--muted:#505b6a;--line:#cdd3ce;--blue:#2b4a7a;--green:#166340;--amber:#805000;--selected:#e6edf8;--serif:Newsreader,Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14181f;--paper:#1b2029;--ink:#edf1f5;--muted:#bac4d1;--line:#414c5a;--blue:#a5c9ff;--green:#80dcaf;--amber:#ffd485;--selected:#22334a}}
+:root{--bg:#f3f4f1;--paper:#fbfbf9;--ink:#1d2430;--muted:#505b6a;--line:#cdd3ce;--blue:#2b4a7a;--green:#166340;--greenbg:#dcefe3;--amber:#805000;--selected:#e6edf8;--serif:Newsreader,Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14181f;--paper:#1b2029;--ink:#edf1f5;--muted:#bac4d1;--line:#414c5a;--blue:#a5c9ff;--green:#80dcaf;--greenbg:#1e3a2b;--amber:#ffd485;--selected:#22334a}}
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:1450px;padding:clamp(14px,3vw,44px);background:var(--bg);color:var(--ink);font:18px/1.48 "IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif}
 button,a,select{font:inherit;color:var(--blue);cursor:pointer}
@@ -29,10 +29,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,32%);gap:clam
 section{margin-bottom:30px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
 .card[hidden]{display:none}.card{text-align:left;display:flex;flex-direction:column;gap:6px;padding:13px 14px;color:var(--ink);font-weight:600;line-height:1.28;overflow-wrap:anywhere}
+.card.isDone{background:var(--greenbg)}.card.isPartial{background:var(--greenbg);border-style:dashed;border-color:var(--green)}
 .card[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:-2px;background:var(--selected)}
 .card .line{width:100%;gap:4px}
 .state{font:500 13px/1.5 var(--mono);color:var(--muted)}
-.Verified{color:var(--green)}.Ready{color:var(--amber)}
+.Verified,.Partial{color:var(--green)}.Ready{color:var(--amber)}
 aside,dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:22px;overflow:auto;overflow-wrap:anywhere}
 aside{position:sticky;top:16px;max-height:calc(100dvh - 32px)}
 dialog{position:fixed;inset:auto 0 0;width:100%;max-width:100%;margin:0;max-height:85dvh;padding-bottom:calc(22px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
@@ -102,6 +103,7 @@ function make(parent,tag,text,cls=''){
  const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e
 }
 function status(parent,a){
+ if(a.partial)return make(parent,'span','◐ Partly proved','state Partial')
  make(parent,'span',({Verified:'✓ ',Ready:'● ',Waiting:'○ '})[a.state]+a.state,'state '+a.state)
 }
 const matches=(key,f)=>f==='All'||data[key].state===f
@@ -115,7 +117,7 @@ for(const [id,title,ref] of groups){
  make(block,'h2',ref+'  ·  '+title)
  const grid=make(block,'div','','grid')
  for(const k of keys.filter(k=>k.startsWith(id))){
-  const a=data[k],b=make(grid,'button','','card');b.id=k
+  const a=data[k],b=make(grid,'button','',a.state==='Verified'?'card isDone':a.partial?'card isPartial':'card');b.id=k
   const top=make(b,'span','','line');make(top,'small',k);status(top,a)
   make(b,'span',a.label);b.onclick=()=>show(k)
   picker.add(new Option(k+' · '+a.label,k))
