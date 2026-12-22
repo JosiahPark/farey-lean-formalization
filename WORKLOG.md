@@ -3,6 +3,46 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · D8 split; D11 · Residual cotangent kernel
+
+- Item: scheduled run, 11:09 UTC. Main CI was green; the scratch branch's last commit (10:33) was
+  already on main as 5ec23fd (D7). D8 was first in checklist order. Its proof (kernel algebra and
+  bounds, ∮ρ = 0, the removable singularity at n, Cauchy on the two half-cells and the assembly)
+  is well over 250 lines, so it was split by rule (b) into D11 (cotangent kernel) and D12 (Cauchy
+  on the cotangent cell), both in module Quadrature. D8 now needs D11 D12 and keeps only the
+  assembly; D12 needs D11 (for `rectBoundary`). D11 and D12 were added after D10 in the L41 and
+  T43 rows of tools/results.json.
+- Done: D11 in `Farey/Quadrature.lean` (about 330 added lines, of which about 45 are docstrings;
+  new imports Cotangent, Complex.LogDeriv, Complex.RealDeriv, FundThmCalculus). Definitions
+  `cotKernel` (ρ(z) = π cot(πz) + iπ sgn(Im z), with `Real.sign`, so ρ = π cot(πz) on the real
+  axis) and `rectBoundary f a b c d` (the counterclockwise boundary integral, literally the
+  expression of `Complex.integral_boundary_rect_eq_zero_of_differentiableOn` with corners a + ci,
+  b + di). Theorems: `cotKernel_add_one` (ρ(z + 1) = ρ(z)), `cotKernel_of_im_pos`
+  (ρ = −2πi q/(1 − q), q = e^(2πiz), Im z > 0) and `cotKernel_of_im_neg` (ρ = 2πi q̄/(1 − q̄),
+  q̄ = e^(−2πiz), Im z < 0), both from Mathlib's `Complex.cot_pi_eq_exp_ratio` and
+  `linear_combination` with I·I = −1; `norm_cotKernel_le` (|ρ(z)| ≤ 2π/(e^(2π|Im z|) − 1) for
+  Im z ≠ 0); `norm_cotKernel_half_le` (|ρ(n + 1/2 + iy)| ≤ 2π/(e^(2π|y|) + 1) for all real y;
+  q, q̄ are negative reals there); `integral_cotKernel_upper` and `integral_cotKernel_lower`
+  (∫ from a to a + 1 of ρ(x + iy) dx = 0 for y > 0, y < 0, by FTC with the primitives
+  log(1 − q), log(1 − q̄), via `HasDerivAt.clog` and `HasDerivAt.comp_ofReal`); and
+  `rectBoundary_cotKernel` (`rectBoundary cotKernel a b (−h) h = 0` for b = a + 1, h > 0).
+  Unconditional; nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51045944290
+  (passed on the first attempt),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51046869239 (theorem names
+  in the config; 365 theorems audited, 64 of 85 items).
+- Next: D12, then D8. For D12 take G(z) = π cos(πz) · dslope F n z / dslope (fun w => sin(πw)) n z
+  (equal to π cot(πz)(F(z) − F(n)) off n; the denominator is π cos(πn) ≠ 0 at n and sin(πz) ≠ 0
+  elsewhere on the cell) and `Complex.integral_boundary_rect_eq_zero_of_differentiable_on_off_countable`
+  with s = {n}: G is continuous on the closed cell (`continuousAt_dslope_same` with F
+  differentiable at the interior point n, `continuousWithinAt_dslope_of_ne` elsewhere) and
+  differentiable off n. For sgn(Im z) F apply Cauchy on [n − 1/2, n + 1/2] × [0, h] and
+  × [−h, 0], split the vertical integrals at 0 (`intervalIntegral.integral_add_adjacent_intervals`;
+  sign = ±1 off the null point y = 0) and finish with `linear_combination`. D8 then writes
+  ρF = π cot(πz)(F − F(n)) + iπ sgn(Im z)(F − F(n)) + F(n) ρ; linearity of `rectBoundary` needs
+  IntervalIntegrable for each piece on each side (ρ is bounded and piecewise continuous on the
+  vertical sides), and `rectBoundary_cotKernel (by ring) hh` with a = n − 1/2, b = n + 1/2.
+
 ## 2026-12-22 · G2 · Linnik's lemma
 
 - Item: Josiah asked live (about 10:45 UTC) for "the next items", starting from Newton–Girard.

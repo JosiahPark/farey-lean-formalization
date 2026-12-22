@@ -1,6 +1,10 @@
 import Farey.Gaussian
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # D7 · Entire Gaussian convolution (first step of Lemma 4.1)
@@ -31,8 +35,9 @@ Proved here:
 
 Not proved here: Lemma 4.1 itself (item D3), that is, the holomorphic continuation of the
 sampled quadrature error ∑ wₙ A(uₙ) e^(−s uₙ) − ∫₀^∞ A(u) e^(−su) du to
-Re s > 1 − 9π²/(2a³). That needs the cotangent cell identity (D8), the estimates for
-p(z) = a z^(2/3) on the staircase region (D9) and the telescoped continuation (D10).
+Re s > 1 − 9π²/(2a³). That needs the cotangent cell identity (D8, split into the kernel D11
+proved below and Cauchy's theorem on the cell D12), the estimates for p(z) = a z^(2/3) on the
+staircase region (D9) and the telescoped continuation (D10).
 -/
 
 namespace Farey
@@ -243,6 +248,329 @@ theorem gaussConv_signedV (u : ℝ) :
     gaussConv (fun v : ℝ => ((signedV (Real.exp v) : ℝ) : ℂ)) u = (smoothV (Real.exp u) : ℂ) := by
   rw [gaussConv_ofReal, smoothV, ← integral_complex_ofReal]
   simp only [Real.exp_add]
+
+/-!
+# D11 · The residual cotangent kernel (Lemma 4.1, contour step)
+
+Source: arXiv:2612.25953v1, Section 4, proof of Lemma 4.1. The paper integrates π cot(πz) F_s(z)
+around the region between the curves x ± icx^(2/3), subtracts the constants −iπ and iπ from the
+cotangent kernel on the upper and lower boundary halves, and uses that the residual kernels have
+size at most 2π/(e^(2π|y|) − 1), and on half-integer vertical lines at most 2π/(e^(2π|y|) + 1).
+
+Notation: `cotKernel z` is ρ(z) = π cot(πz) + iπ sgn(Im z), with Mathlib's `Complex.cot` and
+`Real.sign` (so ρ = π cot(πz) on the real axis). `rectBoundary f a b c d` is the counterclockwise
+boundary integral of f over the rectangle [a, b] × [c, d], written exactly as in Mathlib's
+`Complex.integral_boundary_rect_eq_zero_of_differentiableOn` with corners a + ci and b + di.
+
+Proved here (unconditional):
+
+* `cotKernel_add_one`: ρ(z + 1) = ρ(z).
+* `cotKernel_of_im_pos`: for Im z > 0, ρ(z) = −2πi q/(1 − q) with q = e^(2πiz).
+* `cotKernel_of_im_neg`: for Im z < 0, ρ(z) = 2πi q̄/(1 − q̄) with q̄ = e^(−2πiz).
+* `norm_cotKernel_le`: |ρ(z)| ≤ 2π/(e^(2π|Im z|) − 1) whenever Im z ≠ 0.
+* `norm_cotKernel_half_le`: |ρ(n + 1/2 + iy)| ≤ 2π/(e^(2π|y|) + 1) for every integer n and every
+  real y (on these lines q and q̄ are negative reals).
+* `integral_cotKernel_upper`, `integral_cotKernel_lower`: ∫ from a to a + 1 of ρ(x + iy) dx = 0
+  for y > 0 and for y < 0, because log(1 − e^(2πiz)) and log(1 − e^(−2πiz)) are 1-periodic
+  primitives of ρ on the upper and lower half-planes (their arguments lie in the disc |w − 1| < 1).
+* `rectBoundary_cotKernel`: the boundary integral of ρ over [a, a + 1] × [−h, h] vanishes for
+  h > 0; the vertical sides cancel by periodicity.
+
+Not proved here: Cauchy's theorem on the cell [n − 1/2, n + 1/2] × [−h, h] for
+π cot(πz)(F(z) − F(n)) and for sgn(Im z) F(z) (item D12), the cell identity
+∮ ρF = 2πi (F(n) − ∫ F) (item D8), the staircase estimates (D9) and the continuation of
+Lemma 4.1 itself (D10, D3).
+-/
+
+/-- The residual cotangent kernel ρ(z) = π cot(πz) + iπ sgn(Im z) of the proof of Lemma 4.1. -/
+def cotKernel (z : ℂ) : ℂ :=
+  (Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * z) +
+    Complex.I * (Real.pi : ℂ) * ((Real.sign z.im : ℝ) : ℂ)
+
+/-- The counterclockwise boundary integral of f over the rectangle [a, b] × [c, d], in the form
+of `Complex.integral_boundary_rect_eq_zero_of_differentiableOn` with corners a + ci and b + di. -/
+def rectBoundary (f : ℂ → ℂ) (a b c d : ℝ) : ℂ :=
+  (∫ x : ℝ in a..b, f ((x : ℂ) + (c : ℂ) * Complex.I)) -
+      (∫ x : ℝ in a..b, f ((x : ℂ) + (d : ℂ) * Complex.I)) +
+    Complex.I • (∫ y : ℝ in c..d, f ((b : ℂ) + (y : ℂ) * Complex.I)) -
+    Complex.I • (∫ y : ℝ in c..d, f ((a : ℂ) + (y : ℂ) * Complex.I))
+
+private lemma re_two_pi_I_mul (z : ℂ) :
+    (2 * (Real.pi : ℂ) * Complex.I * z).re = -(2 * Real.pi * z.im) := by
+  rw [show 2 * (Real.pi : ℂ) * Complex.I * z = ((2 * Real.pi : ℝ) : ℂ) * (Complex.I * z) by
+    push_cast; ring, Complex.re_ofReal_mul, Complex.I_mul_re]
+  ring
+
+private lemma norm_exp_two_pi_I (z : ℂ) :
+    ‖Complex.exp (2 * Real.pi * Complex.I * z)‖ = Real.exp (-(2 * Real.pi * z.im)) := by
+  rw [Complex.norm_exp, re_two_pi_I_mul]
+
+private lemma norm_exp_neg_two_pi_I (z : ℂ) :
+    ‖Complex.exp (-(2 * Real.pi * Complex.I * z))‖ = Real.exp (2 * Real.pi * z.im) := by
+  rw [Complex.norm_exp, Complex.neg_re, re_two_pi_I_mul, neg_neg]
+
+private lemma one_sub_exp_ne_zero {z : ℂ} (hz : z.im ≠ 0) :
+    1 - Complex.exp (2 * Real.pi * Complex.I * z) ≠ 0 := by
+  intro h
+  have h1 : ‖Complex.exp (2 * Real.pi * Complex.I * z)‖ = 1 := by
+    rw [← sub_eq_zero.mp h, norm_one]
+  rw [norm_exp_two_pi_I] at h1
+  have h2 : -(2 * Real.pi * z.im) = 0 := Real.exp_injective (h1.trans Real.exp_zero.symm)
+  have h3 : 2 * Real.pi * z.im = 0 := by linarith
+  exact hz ((mul_eq_zero.mp h3).resolve_left (by positivity))
+
+private lemma one_sub_exp_neg_ne_zero {z : ℂ} (hz : z.im ≠ 0) :
+    1 - Complex.exp (-(2 * Real.pi * Complex.I * z)) ≠ 0 := by
+  have h := one_sub_exp_ne_zero (z := -z) (by rw [Complex.neg_im]; exact neg_ne_zero.2 hz)
+  rwa [mul_neg] at h
+
+private lemma cot_mul_eq {z : ℂ} (hq : 1 - Complex.exp (2 * Real.pi * Complex.I * z) ≠ 0) :
+    Complex.cot ((Real.pi : ℂ) * z) *
+        (Complex.I * (1 - Complex.exp (2 * Real.pi * Complex.I * z))) =
+      Complex.exp (2 * Real.pi * Complex.I * z) + 1 := by
+  rw [Complex.cot_pi_eq_exp_ratio]
+  exact div_mul_cancel₀ _ (mul_ne_zero Complex.I_ne_zero hq)
+
+/-- D11. The kernel is 1-periodic: ρ(z + 1) = ρ(z). -/
+theorem cotKernel_add_one (z : ℂ) : cotKernel (z + 1) = cotKernel z := by
+  have h : Complex.exp (2 * Real.pi * Complex.I * (z + 1)) =
+      Complex.exp (2 * Real.pi * Complex.I * z) := by
+    rw [mul_add, mul_one, Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
+  simp only [cotKernel, Complex.cot_pi_eq_exp_ratio, h, Complex.add_im, Complex.one_im, add_zero]
+
+/-- D11. On the upper half-plane, ρ(z) = −2πi q/(1 − q) with q = e^(2πiz). -/
+theorem cotKernel_of_im_pos {z : ℂ} (hz : 0 < z.im) :
+    cotKernel z = -(2 * Real.pi * Complex.I * Complex.exp (2 * Real.pi * Complex.I * z)) /
+      (1 - Complex.exp (2 * Real.pi * Complex.I * z)) := by
+  have hq := one_sub_exp_ne_zero hz.ne'
+  have hc := cot_mul_eq hq
+  rw [cotKernel, Real.sign_of_pos hz, Complex.ofReal_one, eq_div_iff hq]
+  linear_combination (-(Real.pi : ℂ) * Complex.I) * hc +
+    ((Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * z) *
+      (1 - Complex.exp (2 * Real.pi * Complex.I * z))) * Complex.I_mul_I
+
+/-- D11. On the lower half-plane, ρ(z) = 2πi q̄/(1 − q̄) with q̄ = e^(−2πiz). -/
+theorem cotKernel_of_im_neg {z : ℂ} (hz : z.im < 0) :
+    cotKernel z = 2 * Real.pi * Complex.I * Complex.exp (-(2 * Real.pi * Complex.I * z)) /
+      (1 - Complex.exp (-(2 * Real.pi * Complex.I * z))) := by
+  have hc := cot_mul_eq (one_sub_exp_ne_zero hz.ne)
+  have hq' := one_sub_exp_neg_ne_zero hz.ne
+  have hqq : Complex.exp (2 * Real.pi * Complex.I * z) *
+      Complex.exp (-(2 * Real.pi * Complex.I * z)) = 1 := by
+    rw [← Complex.exp_add, add_neg_cancel, Complex.exp_zero]
+  rw [cotKernel, Real.sign_of_neg hz, Complex.ofReal_neg, Complex.ofReal_one, eq_div_iff hq']
+  linear_combination ((Real.pi : ℂ) * Complex.I *
+      Complex.exp (-(2 * Real.pi * Complex.I * z))) * hc +
+    ((Real.pi : ℂ) * Complex.cot ((Real.pi : ℂ) * z) *
+      (1 - Complex.exp (-(2 * Real.pi * Complex.I * z)))) * Complex.I_mul_I +
+    ((Real.pi : ℂ) * Complex.I * Complex.I * Complex.cot ((Real.pi : ℂ) * z) +
+      (Real.pi : ℂ) * Complex.I) * hqq
+
+private lemma norm_two_pi_I : ‖2 * (Real.pi : ℂ) * Complex.I‖ = 2 * Real.pi := by
+  rw [show 2 * (Real.pi : ℂ) * Complex.I = ((2 * Real.pi : ℝ) : ℂ) * Complex.I by push_cast; ring,
+    norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+
+private lemma norm_ratio_le {w : ℂ} (hw : ‖w‖ < 1) : ‖w / (1 - w)‖ ≤ ‖w‖ / (1 - ‖w‖) := by
+  have h1 : 1 - ‖w‖ ≤ ‖1 - w‖ := by
+    have h := norm_sub_norm_le (1 : ℂ) w
+    rwa [norm_one] at h
+  rw [norm_div]
+  exact div_le_div_of_nonneg_left (norm_nonneg w) (by linarith) h1
+
+private lemma ratio_exp_add {s t : ℝ} (hst : s + t = 0) :
+    Real.exp s / (1 + Real.exp s) = 1 / (Real.exp t + 1) := by
+  have h : Real.exp s * Real.exp t = 1 := by rw [← Real.exp_add, hst, Real.exp_zero]
+  rw [div_eq_div_iff (by positivity) (by positivity)]
+  linear_combination h
+
+private lemma ratio_exp_sub {s t : ℝ} (hst : s + t = 0) (ht : 0 < t) :
+    Real.exp s / (1 - Real.exp s) = 1 / (Real.exp t - 1) := by
+  have h : Real.exp s * Real.exp t = 1 := by rw [← Real.exp_add, hst, Real.exp_zero]
+  have hs : Real.exp s < 1 := Real.exp_lt_one_iff.2 (by linarith)
+  have ht' : 1 < Real.exp t := Real.one_lt_exp_iff.2 ht
+  rw [div_eq_div_iff (sub_pos.2 hs).ne' (sub_pos.2 ht').ne']
+  linear_combination h
+
+/-- D11. The residual kernel bound |ρ(z)| ≤ 2π/(e^(2π|Im z|) − 1) off the real axis. -/
+theorem norm_cotKernel_le {z : ℂ} (hz : z.im ≠ 0) :
+    ‖cotKernel z‖ ≤ 2 * Real.pi / (Real.exp (2 * Real.pi * |z.im|) - 1) := by
+  have ht : 0 < 2 * Real.pi * |z.im| := mul_pos (by positivity) (abs_pos.2 hz)
+  obtain ⟨c, w, hρ, hc, hw⟩ : ∃ c w : ℂ, cotKernel z = c * (w / (1 - w)) ∧
+      ‖c‖ = 2 * Real.pi ∧ ‖w‖ = Real.exp (-(2 * Real.pi * |z.im|)) := by
+    rcases hz.lt_or_gt with h | h
+    · refine ⟨2 * Real.pi * Complex.I, Complex.exp (-(2 * Real.pi * Complex.I * z)), ?_,
+        norm_two_pi_I, ?_⟩
+      · rw [cotKernel_of_im_neg h]
+        ring
+      · rw [norm_exp_neg_two_pi_I, abs_of_neg h]
+        congr 1
+        ring
+    · refine ⟨-(2 * Real.pi * Complex.I), Complex.exp (2 * Real.pi * Complex.I * z), ?_,
+        by rw [norm_neg, norm_two_pi_I], ?_⟩
+      · rw [cotKernel_of_im_pos h]
+        ring
+      · rw [norm_exp_two_pi_I, abs_of_pos h]
+  have hw1 : ‖w‖ < 1 := by
+    rw [hw]
+    exact Real.exp_lt_one_iff.2 (by linarith)
+  rw [hρ, norm_mul, hc]
+  calc 2 * Real.pi * ‖w / (1 - w)‖ ≤ 2 * Real.pi * (‖w‖ / (1 - ‖w‖)) :=
+        mul_le_mul_of_nonneg_left (norm_ratio_le hw1) (by positivity)
+    _ = 2 * Real.pi / (Real.exp (2 * Real.pi * |z.im|) - 1) := by
+        rw [hw, ratio_exp_sub (s := -(2 * Real.pi * |z.im|)) (by ring) ht, mul_one_div]
+
+private lemma exp_half_line (n : ℤ) (y : ℝ) :
+    Complex.exp (2 * Real.pi * Complex.I * ((n : ℂ) + 1 / 2 + y * Complex.I)) =
+      -((Real.exp (-(2 * Real.pi * y)) : ℝ) : ℂ) := by
+  have h : 2 * (Real.pi : ℂ) * Complex.I * ((n : ℂ) + 1 / 2 + y * Complex.I) =
+      (n : ℂ) * (2 * Real.pi * Complex.I) +
+        ((Real.pi : ℂ) * Complex.I + ((-(2 * Real.pi * y) : ℝ) : ℂ)) := by
+    push_cast
+    linear_combination (2 * (Real.pi : ℂ) * (y : ℂ)) * Complex.I_sq
+  rw [h, Complex.exp_add, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I,
+    Complex.exp_pi_mul_I, ← Complex.ofReal_exp]
+  ring
+
+private lemma exp_neg_half_line (n : ℤ) (y : ℝ) :
+    Complex.exp (-(2 * Real.pi * Complex.I * ((n : ℂ) + 1 / 2 + y * Complex.I))) =
+      -((Real.exp (2 * Real.pi * y) : ℝ) : ℂ) := by
+  have h : -(2 * (Real.pi : ℂ) * Complex.I * ((n : ℂ) + 1 / 2 + y * Complex.I)) =
+      ((-n : ℤ) : ℂ) * (2 * Real.pi * Complex.I) +
+        (-((Real.pi : ℂ) * Complex.I) + ((2 * Real.pi * y : ℝ) : ℂ)) := by
+    push_cast
+    linear_combination (-(2 * (Real.pi : ℂ) * (y : ℂ))) * Complex.I_sq
+  rw [h, Complex.exp_add, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I,
+    Complex.exp_neg_pi_mul_I, ← Complex.ofReal_exp]
+  ring
+
+private lemma norm_mul_neg_ratio {c : ℂ} (hc : ‖c‖ = 2 * Real.pi) {r : ℝ} (hr : 0 ≤ r) :
+    ‖c * -(r : ℂ) / (1 - -(r : ℂ))‖ = 2 * Real.pi * (r / (1 + r)) := by
+  rw [mul_div_assoc, norm_mul, hc, norm_div, norm_neg, Complex.norm_real,
+    Real.norm_of_nonneg hr,
+    show (1 : ℂ) - -(r : ℂ) = ((1 + r : ℝ) : ℂ) by push_cast; ring,
+    Complex.norm_real, Real.norm_of_nonneg (by linarith : (0 : ℝ) ≤ 1 + r)]
+
+/-- D11. On the half-integer vertical lines, |ρ(n + 1/2 + iy)| ≤ 2π/(e^(2π|y|) + 1). -/
+theorem norm_cotKernel_half_le (n : ℤ) (y : ℝ) :
+    ‖cotKernel ((n : ℂ) + 1 / 2 + y * Complex.I)‖ ≤
+      2 * Real.pi / (Real.exp (2 * Real.pi * |y|) + 1) := by
+  have hz : ((n : ℂ) + 1 / 2 + y * Complex.I).im = y := by simp
+  rcases lt_trichotomy y 0 with h | rfl | h
+  · apply le_of_eq
+    rw [cotKernel_of_im_neg (by rw [hz]; exact h), exp_neg_half_line,
+      norm_mul_neg_ratio norm_two_pi_I (Real.exp_pos _).le,
+      ratio_exp_add (s := 2 * Real.pi * y) (t := 2 * Real.pi * |y|)
+        (by rw [abs_of_neg h]; ring), mul_one_div]
+  · have h0 : cotKernel ((n : ℂ) + 1 / 2 + ((0 : ℝ) : ℂ) * Complex.I) = 0 := by
+      rw [cotKernel, Complex.cot_pi_eq_exp_ratio, exp_half_line, hz, Real.sign_zero]
+      simp
+    rw [h0, norm_zero]
+    positivity
+  · apply le_of_eq
+    rw [cotKernel_of_im_pos (by rw [hz]; exact h), exp_half_line,
+      ← neg_mul (2 * (Real.pi : ℂ) * Complex.I),
+      norm_mul_neg_ratio (c := -(2 * (Real.pi : ℂ) * Complex.I))
+        (by rw [norm_neg, norm_two_pi_I]) (Real.exp_pos _).le,
+      ratio_exp_add (s := -(2 * Real.pi * y)) (t := 2 * Real.pi * |y|)
+        (by rw [abs_of_pos h]; ring), mul_one_div]
+
+private lemma slit_of_norm_lt_one {w : ℂ} (hw : ‖w‖ < 1) : 1 - w ∈ Complex.slitPlane := by
+  have h := Complex.mem_slitPlane_of_norm_lt_one (z := -w) (by rwa [norm_neg])
+  rwa [← sub_eq_add_neg] at h
+
+/-- log(1 − e^(2πiz)) is a primitive of ρ along each horizontal line in the upper half-plane. -/
+private lemma hasDerivAt_upperPrimitive {y : ℝ} (hy : 0 < y) (x : ℝ) :
+    HasDerivAt (fun t : ℝ => Complex.log
+        (1 - Complex.exp (2 * Real.pi * Complex.I * ((t : ℂ) + y * Complex.I))))
+      (cotKernel ((x : ℂ) + y * Complex.I)) x := by
+  have him : ((x : ℂ) + y * Complex.I).im = y := by simp
+  have hlt : ‖Complex.exp (2 * Real.pi * Complex.I * ((x : ℂ) + y * Complex.I))‖ < 1 := by
+    rw [norm_exp_two_pi_I, him]
+    have hp : 0 < 2 * Real.pi * y := mul_pos (by positivity) hy
+    exact Real.exp_lt_one_iff.2 (by linarith)
+  have h := ((((hasDerivAt_id' ((x : ℂ))).add_const ((y : ℂ) * Complex.I)).const_mul
+    (2 * (Real.pi : ℂ) * Complex.I)).cexp.const_sub 1).clog (slit_of_norm_lt_one hlt)
+  refine h.comp_ofReal.congr_deriv ?_
+  rw [cotKernel_of_im_pos (by rw [him]; exact hy)]
+  ring
+
+/-- log(1 − e^(−2πiz)) is a primitive of ρ along each horizontal line in the lower half-plane. -/
+private lemma hasDerivAt_lowerPrimitive {y : ℝ} (hy : y < 0) (x : ℝ) :
+    HasDerivAt (fun t : ℝ => Complex.log
+        (1 - Complex.exp (-(2 * Real.pi * Complex.I * ((t : ℂ) + y * Complex.I)))))
+      (cotKernel ((x : ℂ) + y * Complex.I)) x := by
+  have him : ((x : ℂ) + y * Complex.I).im = y := by simp
+  have hlt : ‖Complex.exp (-(2 * Real.pi * Complex.I * ((x : ℂ) + y * Complex.I)))‖ < 1 := by
+    rw [norm_exp_neg_two_pi_I, him]
+    exact Real.exp_lt_one_iff.2 (mul_neg_of_pos_of_neg (by positivity) hy)
+  have h := (((((hasDerivAt_id' ((x : ℂ))).add_const ((y : ℂ) * Complex.I)).const_mul
+    (2 * (Real.pi : ℂ) * Complex.I)).fun_neg).cexp.const_sub 1).clog (slit_of_norm_lt_one hlt)
+  refine h.comp_ofReal.congr_deriv ?_
+  rw [cotKernel_of_im_neg (by rw [him]; exact hy)]
+  ring
+
+/-- D11. Above the real axis ρ integrates to zero over a period: ∫ from a to a + 1 of ρ(x + iy)
+dx = 0 for y > 0. -/
+theorem integral_cotKernel_upper {y : ℝ} (hy : 0 < y) (a : ℝ) :
+    ∫ x in a..a + 1, cotKernel ((x : ℂ) + y * Complex.I) = 0 := by
+  have him : ∀ x : ℝ, ((x : ℂ) + y * Complex.I).im = y := fun x => by simp
+  have hcont : Continuous (fun x : ℝ => cotKernel ((x : ℂ) + y * Complex.I)) := by
+    have heq : (fun x : ℝ => cotKernel ((x : ℂ) + y * Complex.I)) = fun x : ℝ =>
+        -(2 * Real.pi * Complex.I *
+            Complex.exp (2 * Real.pi * Complex.I * ((x : ℂ) + y * Complex.I))) /
+          (1 - Complex.exp (2 * Real.pi * Complex.I * ((x : ℂ) + y * Complex.I))) :=
+      funext fun x => cotKernel_of_im_pos (by rw [him]; exact hy)
+    rw [heq]
+    exact Continuous.div₀ (by fun_prop) (by fun_prop)
+      fun x => one_sub_exp_ne_zero (by rw [him]; exact hy.ne')
+  have hp : Complex.exp (2 * Real.pi * Complex.I * (((a + 1 : ℝ) : ℂ) + y * Complex.I)) =
+      Complex.exp (2 * Real.pi * Complex.I * ((a : ℂ) + y * Complex.I)) := by
+    rw [show 2 * (Real.pi : ℂ) * Complex.I * (((a + 1 : ℝ) : ℂ) + y * Complex.I) =
+        2 * Real.pi * Complex.I * ((a : ℂ) + y * Complex.I) + 2 * Real.pi * Complex.I by
+      push_cast; ring, Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun x _ => hasDerivAt_upperPrimitive hy x) (hcont.intervalIntegrable a (a + 1))]
+  simp only [hp, sub_self]
+
+/-- D11. Below the real axis ρ integrates to zero over a period: ∫ from a to a + 1 of ρ(x + iy)
+dx = 0 for y < 0. -/
+theorem integral_cotKernel_lower {y : ℝ} (hy : y < 0) (a : ℝ) :
+    ∫ x in a..a + 1, cotKernel ((x : ℂ) + y * Complex.I) = 0 := by
+  have him : ∀ x : ℝ, ((x : ℂ) + y * Complex.I).im = y := fun x => by simp
+  have hcont : Continuous (fun x : ℝ => cotKernel ((x : ℂ) + y * Complex.I)) := by
+    have heq : (fun x : ℝ => cotKernel ((x : ℂ) + y * Complex.I)) = fun x : ℝ =>
+        2 * Real.pi * Complex.I *
+            Complex.exp (-(2 * Real.pi * Complex.I * ((x : ℂ) + y * Complex.I))) /
+          (1 - Complex.exp (-(2 * Real.pi * Complex.I * ((x : ℂ) + y * Complex.I)))) :=
+      funext fun x => cotKernel_of_im_neg (by rw [him]; exact hy)
+    rw [heq]
+    exact Continuous.div₀ (by fun_prop) (by fun_prop)
+      fun x => one_sub_exp_neg_ne_zero (by rw [him]; exact hy.ne)
+  have hp : Complex.exp (-(2 * Real.pi * Complex.I * (((a + 1 : ℝ) : ℂ) + y * Complex.I))) =
+      Complex.exp (-(2 * Real.pi * Complex.I * ((a : ℂ) + y * Complex.I))) := by
+    rw [show -(2 * (Real.pi : ℂ) * Complex.I * (((a + 1 : ℝ) : ℂ) + y * Complex.I)) =
+        -(2 * Real.pi * Complex.I * ((a : ℂ) + y * Complex.I)) - 2 * Real.pi * Complex.I by
+      push_cast; ring, Complex.exp_sub, Complex.exp_two_pi_mul_I, div_one]
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun x _ => hasDerivAt_lowerPrimitive hy x) (hcont.intervalIntegrable a (a + 1))]
+  simp only [hp, sub_self]
+
+/-- D11. ∮ ρ = 0 over the rectangle [a, a + 1] × [−h, h] for h > 0: the horizontal sides vanish
+by `integral_cotKernel_upper` and `integral_cotKernel_lower`, the vertical sides cancel by
+periodicity. -/
+theorem rectBoundary_cotKernel {a b h : ℝ} (hab : b = a + 1) (hh : 0 < h) :
+    rectBoundary cotKernel a b (-h) h = 0 := by
+  subst hab
+  have hv : (∫ y : ℝ in (-h)..h, cotKernel (((a + 1 : ℝ) : ℂ) + (y : ℂ) * Complex.I)) =
+      ∫ y : ℝ in (-h)..h, cotKernel ((a : ℂ) + (y : ℂ) * Complex.I) := by
+    refine intervalIntegral.integral_congr fun y _ => ?_
+    show cotKernel (((a + 1 : ℝ) : ℂ) + (y : ℂ) * Complex.I) =
+      cotKernel ((a : ℂ) + (y : ℂ) * Complex.I)
+    rw [show ((a + 1 : ℝ) : ℂ) + (y : ℂ) * Complex.I = ((a : ℂ) + (y : ℂ) * Complex.I) + 1 by
+      push_cast; ring, cotKernel_add_one]
+  rw [rectBoundary, hv, integral_cotKernel_lower (by linarith : -h < 0) a,
+    integral_cotKernel_upper hh a]
+  simp
 
 end
 end Farey

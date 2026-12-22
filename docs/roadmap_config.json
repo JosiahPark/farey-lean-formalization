@@ -761,8 +761,8 @@
       ],
       [
         "Cotangent cell identity",
-        "Lemma 4.1, contour step. For an integer n, h > 0 and F holomorphic on a neighbourhood of the rectangle [n − 1/2, n + 1/2] × [−h, h], put ρ(z) = π cot(πz) + iπ sgn(Im z). Then 2πi (F(n) − ∫ from n − 1/2 to n + 1/2 of F) equals the boundary integral of ρF over the rectangle (the residue at n, Cauchy's theorem on the two halves for the constants ∓iπ, and ∮ρ = 0 by periodicity). Moreover |ρ(x + iy)| ≤ 2π/(e^(2π|y|) − 1) for y ≠ 0 and |ρ| ≤ 2π/(e^(2π|y|) + 1) on the half-integer lines.",
-        "",
+        "Lemma 4.1, contour step. For an integer n, h > 0 and F holomorphic on a neighbourhood of the rectangle [n − 1/2, n + 1/2] × [−h, h], put ρ(z) = π cot(πz) + iπ sgn(Im z). Then 2πi (F(n) − ∫ from n − 1/2 to n + 1/2 of F) equals the boundary integral of ρF over the rectangle (the residue at n, Cauchy's theorem on the two halves for the constants ∓iπ, and ∮ρ = 0 by periodicity). Moreover |ρ(x + iy)| ≤ 2π/(e^(2π|y|) − 1) for y ≠ 0 and |ρ| ≤ 2π/(e^(2π|y|) + 1) on the half-integer lines. Split into D11–D12: the kernel ρ, its bounds and ∮ρ = 0 (D11) and Cauchy's theorem on the cell for the removable part and for sgn(Im z) F (D12); D8 then combines them.",
+        "D11 D12",
         "Quadrature"
       ],
       [
@@ -775,6 +775,26 @@
         "Telescoped continuation",
         "Lemma 4.1, assembly. Sum the cell identities of D8 for F_s over 1 ≤ n ≤ N; the interior vertical sides telescope. By D9 the residual sum converges locally uniformly on Re s > 1 − 9π²/(2a³) to a holomorphic function; for Re s > 1 it equals ∑ wₙ A(uₙ) e^(−s uₙ) − ∫ from p(1/2) to ∞ of A(u) e^(−su) du after the substitution u = p(x), and adding the entire ∫ from 0 to p(1/2) of A(u) e^(−su) du gives the continuation in Lemma 4.1.",
         "D7 D8 D9",
+        "Quadrature"
+      ],
+      [
+        "Cotangent kernel",
+        "Lemma 4.1, contour step. ρ(z) = π cot(πz) + iπ sgn(Im z) satisfies ρ(z + 1) = ρ(z), ρ(z) = −2πi q/(1 − q) for Im z > 0 with q = e^(2πiz), and ρ(z) = 2πi q̄/(1 − q̄) for Im z < 0 with q̄ = e^(−2πiz). Hence |ρ(x + iy)| ≤ 2π/(e^(2π|y|) − 1) for y ≠ 0 and |ρ(n + 1/2 + iy)| ≤ 2π/(e^(2π|y|) + 1) for integers n and all real y. For y ≠ 0, ∫ from a to a + 1 of ρ(x + iy) dx = 0, since log(1 − q) and log(1 − q̄) are 1-periodic primitives of ρ on the two half-planes; with periodicity on the vertical sides, the boundary integral of ρ over [a, a + 1] × [−h, h] vanishes for h > 0.",
+        "",
+        "Quadrature",
+        "cotKernel_add_one",
+        "cotKernel_of_im_pos",
+        "cotKernel_of_im_neg",
+        "norm_cotKernel_le",
+        "norm_cotKernel_half_le",
+        "integral_cotKernel_upper",
+        "integral_cotKernel_lower",
+        "rectBoundary_cotKernel"
+      ],
+      [
+        "Cauchy on the cotangent cell",
+        "Lemma 4.1, contour step. Let n be an integer, h > 0 and F complex differentiable on the closed rectangle R = [n − 1/2, n + 1/2] × [−h, h]. The boundary integral of π cot(πz)(F(z) − F(n)) over R vanishes: the singularity at n is removable (π cos(πz) times the quotient of the difference quotients of F and of sin(πz) at n), sin(πz) has no other zero in R, and Mathlib's Cauchy theorem for rectangles applies off the point n. The boundary integral of sgn(Im z) F(z) over R equals −2 ∫ from n − 1/2 to n + 1/2 of F, by Cauchy's theorem on the upper and lower halves.",
+        "D11",
         "Quadrature"
       ]
     ]
