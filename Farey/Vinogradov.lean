@@ -371,8 +371,7 @@ private lemma card_lift_tuples_le {p k : ℕ} (H : ℕ → ℤ) :
       _ = ∑ j ∈ Finset.range k, j := Finset.sum_range_reflect (fun j => j) k
       _ = k * (k - 1) / 2 := Finset.sum_range_id k
   rw [Fintype.card_piFinset, ← hexp, ← Finset.prod_pow_eq_pow_sum]
-  exact Finset.prod_le_prod
-    fun j _ => card_residue_lifts_le j.isLt _
+  exact Finset.prod_le_prod fun j _ => card_residue_lifts_le j.isLt _
 
 /-- A finite set of k-tuples that are all rearrangements of one another has at most k! members. -/
 private lemma card_le_factorial_of_perm {α : Type*} [DecidableEq α] {k : ℕ}

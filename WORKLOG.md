@@ -3,6 +3,27 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · G2 · Linnik's lemma
+
+- Item: Josiah asked live (about 10:45 UTC) for "the next items", starting from Newton–Girard.
+  G1 had just passed CI, so this run took G2, which builds on it. Branch `claude/farey-g1`.
+- Done: G2 in `Farey/Vinogradov.lean` (about 230 added lines, of which about 35 are docstrings):
+  the definition `linnikSystem`, `exists_perm_of_powerSum_modEq` (for a prime p > k, k-tuples in
+  [0, p^k) with entries distinct modulo p and equal power sums modulo p^k are rearrangements of
+  each other, from `prod_X_sub_C_eq_of_powerSum_eq` over `ZMod (p ^ k)` evaluated at yᵢ) and
+  `linnik_lemma` (at most k! p^(k(k−1)/2) solutions, by `Finset.card_le_mul_card_image_of_maps_to`
+  for x ↦ (∑ xᵢ^j mod p^k)_j). Private helpers count the lifts (`card_residue_lifts_le`,
+  `card_lift_tuples_le`) and the rearrangements (`card_le_factorial_of_perm`). Unconditional;
+  nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51037491126
+  (failed: `Finset.prod_le_prod` now takes only the termwise bound; the version with
+  nonnegativity is `Finset.prod_le_prod₀`), RUN2.
+- Next: G3 is ready but its statement is only a sketch ("up to the contribution of tuples with
+  fewer than k distinct residues modulo p"). Fix the exact inequality from Vaughan, The
+  Hardy–Littlewood Method, Chapter 5, before any Lean, with constants explicit in k (C37 needs
+  them), and split it: the reduction to tuples with k distinct residues, Hölder's inequality over
+  residue classes, and the rescaling x = a + p y. In checklist order D8 comes first.
+
 ## 2026-12-22 · C36 split into group G; G1 · Newton–Girard
 
 - Item: live session with Josiah, about 10:10 UTC. C36 was first in checklist order but could not
@@ -23,8 +44,9 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
   which uses ℤ/p^k with p > k. Unconditional; nothing in the paper was contradicted or weakened.
 - Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51034429118
   (failed: `simpa` leaves ↑v = ↑w for `Fin`; wrap it in `Fin.ext`),
-  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51035527878 (passed), and
-  the run on the merge with D7 (355 theorems, 62 of 83 items).
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51035527878 (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51036900751 (ring version,
+  merged with D7; 355 theorems audited, 62 of 83 items).
 - Next: G2, by G1 over ℤ/p^k instead of a Hensel lift. There are p^(k(k−1)/2) ways to lift
   (H_j mod p^j) to residues h_j mod p^k. For fixed h, two solutions x, y satisfy
   ∏_l (y_i − x_l) ≡ 0 (mod p^k); at most one factor is divisible by p, so y_i = x_l for some l

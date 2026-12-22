@@ -1935,6 +1935,62 @@
       "propext"
     ]
   },
+  "norm_gaussConv_le": {
+    "source": "Farey/Quadrature.lean#L96",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrable_gaussIntegrand": {
+    "source": "Farey/Quadrature.lean#L111",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiable_gaussConv": {
+    "source": "Farey/Quadrature.lean#L196",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "gaussConv_ofReal": {
+    "source": "Farey/Quadrature.lean#L218",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_signedV_exp_le": {
+    "source": "Farey/Quadrature.lean#L231",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "measurable_signedV_exp": {
+    "source": "Farey/Quadrature.lean#L237",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "gaussConv_signedV": {
+    "source": "Farey/Quadrature.lean#L242",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "disc_reciprocal_bound": {
     "source": "Farey/Reciprocal.lean#L154",
     "axioms": [
