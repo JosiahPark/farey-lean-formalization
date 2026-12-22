@@ -56,7 +56,7 @@ private lemma sum_stdAddChar_dot {k M : ℕ} [NeZero M] (d : Fin k → ℤ) :
     push_neg at h
     obtain ⟨j, hj⟩ := h
     apply Finset.prod_eq_zero (Finset.mem_univ j)
-    rw [AddChar.sum_mulShift _ (ZMod.isPrimitive_stdAddChar M), if_neg hj]
+    rw [AddChar.sum_mulShift _ (ZMod.isPrimitive_stdAddChar M), if_neg hj, Nat.cast_zero]
 
 /-- G4. The exponential sum F_A(θ) = ∑_{a ∈ A} e((θ₁ v(a)₁ + … + θ_k v(a)_k)/M) for
 θ ∈ (ℤ/M)^k. -/
