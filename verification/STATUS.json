@@ -943,6 +943,78 @@
       "propext"
     ]
   },
+  "card_shift_le_fibreEnergy": {
+    "source": "Farey/Karatsuba.lean#L95",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "fibreEnergy_le_of_cover": {
+    "source": "Farey/Karatsuba.lean#L127",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinogradovJ_eq_fibreEnergy": {
+    "source": "Farey/Karatsuba.lean#L181",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinoVec_shift_iff": {
+    "source": "Farey/Karatsuba.lean#L240",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinoCount_distinct_le": {
+    "source": "Farey/Karatsuba.lean#L411",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "card_fewPatterns_le": {
+    "source": "Farey/Karatsuba.lean#L541",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "fibreEnergy_fewPatterns_le": {
+    "source": "Farey/Karatsuba.lean#L629",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "fibreEnergy_manyPatterns_le": {
+    "source": "Farey/Karatsuba.lean#L699",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "karatsuba_step": {
+    "source": "Farey/Karatsuba.lean#L814",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "laplace_singular_at_abscissa": {
     "source": "Farey/Landau.lean#L52",
     "axioms": [
