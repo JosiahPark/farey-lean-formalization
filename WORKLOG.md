@@ -14,18 +14,21 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
   page change was needed. A scheduled run was using `claude/farey-work` for D7 at the same time,
   so this work used the branch `claude/farey-g1`.
 - Done: G1 in `Farey/Vinogradov.lean` (about 125 added lines, of which about 25 are docstrings):
-  `map_univ_eq_of_powerSum_eq` (over a field with 1, …, n nonzero, equal power sums for
-  1 ≤ j ≤ n give equal multisets of values; `MvPolynomial.mul_esymm_eq_sum` at a point, strong
-  induction, `Multiset.prod_X_sub_X_eq_sum_esymm`, `Polynomial.roots_multiset_prod_X_sub_C`),
+  `prod_X_sub_C_eq_of_powerSum_eq` (over a commutative ring with 1, …, n invertible, equal power
+  sums for 1 ≤ j ≤ n give ∏ (X − aᵢ) = ∏ (X − bᵢ); `MvPolynomial.mul_esymm_eq_sum` at a point,
+  strong induction, `Multiset.prod_X_sub_X_eq_sum_esymm`), `map_univ_eq_of_powerSum_eq` (over a
+  field, equal multisets of values, by `Polynomial.roots_multiset_prod_X_sub_C`),
   `exists_perm_of_map_univ_eq` (equal multisets give y = x ∘ σ, by `Tuple.sort`) and
-  `vinogradovJ_self_le` (J_{k,k}(P) ≤ k! P^k). The field hypothesis is stated so that G2 can use
-  𝔽_p with p > k. Unconditional; nothing in the paper was contradicted or weakened.
+  `vinogradovJ_self_le` (J_{k,k}(P) ≤ k! P^k). The ring version is for G2,
+  which uses ℤ/p^k with p > k. Unconditional; nothing in the paper was contradicted or weakened.
 - Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51034429118
   (failed: `simpa` leaves ↑v = ↑w for `Fin`; wrap it in `Fin.ext`),
   https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51035527878 (passed), and
-  the run on the merge with D7 (354 theorems, 62 of 83 items).
-- Next: G2. Modulo p, G1 over `ZMod p` fixes the residues up to order; the digit-by-digit lift
-  uses that the Vandermonde determinant of residues distinct modulo p is a unit.
+  the run on the merge with D7 (355 theorems, 62 of 83 items).
+- Next: G2, by G1 over ℤ/p^k instead of a Hensel lift. There are p^(k(k−1)/2) ways to lift
+  (H_j mod p^j) to residues h_j mod p^k. For fixed h, two solutions x, y satisfy
+  ∏_l (y_i − x_l) ≡ 0 (mod p^k); at most one factor is divisible by p, so y_i = x_l for some l
+  and y is a rearrangement of x, leaving at most k! solutions.
 
 ## 2026-12-22 · D3 split; D7 · Entire Gaussian convolution
 

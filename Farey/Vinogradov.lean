@@ -45,6 +45,8 @@ paper-result ids C44, C53 and C74.
 
 ## Proved here (G1)
 
+* `prod_X_sub_C_eq_of_powerSum_eq`: over a commutative ring in which 1, …, n are invertible,
+  equal power sums ∑ aᵢ^j = ∑ bᵢ^j for 1 ≤ j ≤ n give ∏ (X − aᵢ) = ∏ (X − bᵢ).
 * `map_univ_eq_of_powerSum_eq`: over a field in which 1, …, n are nonzero, n-tuples with equal
   power sums ∑ aᵢ^j for 1 ≤ j ≤ n have the same values with multiplicity (Newton's identities,
   Vieta's formulas and the roots of ∏ (X − aᵢ)).
@@ -142,37 +144,44 @@ private lemma mul_esymm_eval {K : Type*} [CommRing K] {n : ℕ} (a : Fin n → K
 
 /-- Equal power sums p_j for 1 ≤ j ≤ n give equal elementary symmetric functions e_m for m ≤ n,
 when 1, …, n are invertible. -/
-private lemma esymm_eq_of_powerSum_eq {K : Type*} [Field K] {n : ℕ} (a b : Fin n → K)
-    (hK : ∀ m ∈ Finset.Icc 1 n, (m : K) ≠ 0)
+private lemma esymm_eq_of_powerSum_eq {R : Type*} [CommRing R] {n : ℕ} (a b : Fin n → R)
+    (hR : ∀ m ∈ Finset.Icc 1 n, IsUnit (m : R))
     (h : ∀ j ∈ Finset.Icc 1 n, ∑ i, a i ^ j = ∑ i, b i ^ j) :
     ∀ m ≤ n, (Finset.univ.val.map a).esymm m = (Finset.univ.val.map b).esymm m := by
   intro m
   refine Nat.strong_induction_on m fun m ih hm => ?_
   rcases Nat.eq_zero_or_pos m with rfl | hm0
   · simp only [Multiset.esymm_zero]
-  · apply mul_left_cancel₀ (hK m (Finset.mem_Icc.mpr ⟨hm0, hm⟩))
+  · apply (hR m (Finset.mem_Icc.mpr ⟨hm0, hm⟩)).mul_left_cancel
     rw [mul_esymm_eval a m, mul_esymm_eval b m]
     congr 1
     refine Finset.sum_congr rfl fun q hq => ?_
     rw [Finset.mem_filter, Finset.mem_antidiagonal] at hq
     rw [ih q.1 hq.2 (by omega), h q.2 (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)]
 
+/-- G1. Newton–Girard over a commutative ring in which 1, …, n are invertible: if
+∑ aᵢ^j = ∑ bᵢ^j for 1 ≤ j ≤ n, then ∏ (X − aᵢ) = ∏ (X − bᵢ). Newton's identities give equal
+elementary symmetric functions, which are the coefficients up to sign (Vieta). -/
+theorem prod_X_sub_C_eq_of_powerSum_eq {R : Type*} [CommRing R] {n : ℕ} (a b : Fin n → R)
+    (hR : ∀ m ∈ Finset.Icc 1 n, IsUnit (m : R))
+    (h : ∀ j ∈ Finset.Icc 1 n, ∑ i, a i ^ j = ∑ i, b i ^ j) :
+    ((Finset.univ.val.map a).map fun r => Polynomial.X - Polynomial.C r).prod =
+      ((Finset.univ.val.map b).map fun r => Polynomial.X - Polynomial.C r).prod := by
+  have hE := esymm_eq_of_powerSum_eq a b hR h
+  have hca : Multiset.card (Finset.univ.val.map a) = n := by simp
+  have hcb : Multiset.card (Finset.univ.val.map b) = n := by simp
+  rw [Multiset.prod_X_sub_X_eq_sum_esymm, Multiset.prod_X_sub_X_eq_sum_esymm, hca, hcb]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  rw [hE j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))]
+
 /-- G1. Newton–Girard: over a field in which 1, …, n are nonzero (characteristic 0, or a prime
-p > n), two n-tuples with ∑ aᵢ^j = ∑ bᵢ^j for 1 ≤ j ≤ n have the same values with multiplicity.
-Newton's identities give equal elementary symmetric functions, so ∏ (X − aᵢ) = ∏ (X − bᵢ) by
-Vieta's formulas, and the two products have the same roots. -/
+p > n), two n-tuples with ∑ aᵢ^j = ∑ bᵢ^j for 1 ≤ j ≤ n have the same values with multiplicity,
+because ∏ (X − aᵢ) = ∏ (X − bᵢ) have the same roots. -/
 theorem map_univ_eq_of_powerSum_eq {K : Type*} [Field K] {n : ℕ} (a b : Fin n → K)
     (hK : ∀ m ∈ Finset.Icc 1 n, (m : K) ≠ 0)
     (h : ∀ j ∈ Finset.Icc 1 n, ∑ i, a i ^ j = ∑ i, b i ^ j) :
     Finset.univ.val.map a = Finset.univ.val.map b := by
-  have hE := esymm_eq_of_powerSum_eq a b hK h
-  have hca : Multiset.card (Finset.univ.val.map a) = n := by simp
-  have hcb : Multiset.card (Finset.univ.val.map b) = n := by simp
-  have hpoly : ((Finset.univ.val.map a).map fun r => Polynomial.X - Polynomial.C r).prod =
-      ((Finset.univ.val.map b).map fun r => Polynomial.X - Polynomial.C r).prod := by
-    rw [Multiset.prod_X_sub_X_eq_sum_esymm, Multiset.prod_X_sub_X_eq_sum_esymm, hca, hcb]
-    refine Finset.sum_congr rfl fun j hj => ?_
-    rw [hE j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))]
+  have hpoly := prod_X_sub_C_eq_of_powerSum_eq a b (fun m hm => (hK m hm).isUnit) h
   simpa only [Polynomial.roots_multiset_prod_X_sub_C] using congrArg Polynomial.roots hpoly
 
 /-- G1. Two tuples with the same values, counted with multiplicity, differ by a permutation of
