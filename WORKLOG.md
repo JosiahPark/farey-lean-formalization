@@ -3,6 +3,21 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · Links from the checklist to the paper
+
+- Item: Josiah asked live (16:40 UTC) for links from the checklist to the places in the PDF where
+  the results are proved. This needed changes to `tools/build_roadmap.py`, `tools/stealth.html`
+  and `tools/template.html`, made at his direct request; the scheduled runs still do not edit them.
+- Done: `tools/paper.json` records, for every item, the numbered statement or equation of
+  arXiv:2612.25953v1 that it belongs to and its role (the statement itself, a step of its proof, or
+  support for a bound the paper only cites). The builder derives the links; they appear under each
+  checklist item, in the table of paper results and on both pages. An item without an entry
+  has no paper link, so new items do not break the build; new rows can be added when convenient.
+- Checked: the HTML anchors (S2.Thmtheorem1, S3.E6, S1.SS3) follow the pattern shown in arXiv's
+  HTML version. Not checked: the PDF names (theorem.2.1, equation.3.6, subsection.1.3) are the
+  usual hyperref names for the same numbering, but the PDF itself could not be opened from here. If
+  a link opens page 1, change the rule in `paper_place` or use page numbers.
+
 ## 2026-12-22 · G8, G6, G7, G9, G3 · Karatsuba's iteration step
 
 - Item: Josiah asked live (16:18 UTC) to "go ahead and update". The scheduled run was on D15, so

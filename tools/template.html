@@ -207,6 +207,14 @@ function show(k,open=true){
  panel.replaceChildren()
  make(panel,'h3',a.label);status(panel,a)
  make(panel,'p','Statement','meta');make(panel,'p',a.statement)
+ if(a.paper){
+  make(panel,'p','In the paper','meta')
+  for(const x of a.paper.at){
+   make(panel,'a',x.name+' · PDF ↗').href=x.pdf
+   make(panel,'a',x.name+' · web ↗').href=x.html
+  }
+  if(a.paper.note)make(panel,'small',a.paper.note==='cited'?'Supports a bound cited, without proof, in this proof':a.paper.note)
+ }
  make(panel,'p',a.support?'Supporting lemmas only':a.names.length?'Lean source':'Planned module','meta')
  make(panel,'code',a.path)
  for(const n of a.support||a.names){
