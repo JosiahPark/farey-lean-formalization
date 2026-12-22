@@ -899,7 +899,9 @@
         "Linnik's lemma",
         "For a prime p > k and integers H₁, …, H_k, at most k! p^(k(k−1)/2) k-tuples x modulo p^k have entries pairwise distinct modulo p and satisfy ∑ᵢ xᵢ^j ≡ H_j (mod p^j) for 1 ≤ j ≤ k. There are p^(k(k−1)/2) ways to lift (H_j mod p^j) to residues h_j modulo p^k. For fixed h there are at most k! solutions modulo p^k: for two of them, x and y, G1 over ℤ/p^k gives ∏ (X − xᵢ) = ∏ (X − yᵢ), so p^k divides ∏_l (yᵢ − x_l) for each i; at most one factor is divisible by p, so yᵢ ≡ x_l (mod p^k) for some l, and y is a rearrangement of x.",
         "G1",
-        "Vinogradov"
+        "Vinogradov",
+        "exists_perm_of_powerSum_modEq",
+        "linnik_lemma"
       ],
       [
         "Karatsuba's iteration step",
