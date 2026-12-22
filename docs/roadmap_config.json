@@ -598,8 +598,8 @@
       ],
       [
         "Long range by Kusmin–Landau",
-        "If the differences f(n + 1) − f(n), a ≤ n < b, are monotone and lie in [k + θ, k + 1 − θ] for an integer k and 0 < θ ≤ 1/2, then |∑_{a≤n≤b} e(f(n))| ≤ 2/θ (Kusmin–Landau: Abel summation with 1/(e(d) − 1) = −1/2 − (i/2)cot(πd)). With f(n) = −(t/2π) log n, θ ≍ |t|/u on (|t|, u] and partial summation, |∑_{|t|<n≤N} n^(−s)| ≤ A for σ ≥ 1/2, |t| ≥ 3 and |t| < N ≤ 2t², A absolute. With C34, |ζ(s) − ∑_{n≤|t|} n^(−s)| ≤ A + 5 (Titchmarsh, Theorem 4.11 with x = |t|).",
-        "C34",
+        "If the differences f(n + 1) − f(n), a ≤ n < b, are monotone and lie in [k + θ, k + 1 − θ] for an integer k and 0 < θ ≤ 1/2, then |∑_{a≤n≤b} e(f(n))| ≤ 2/θ (Kusmin–Landau: Abel summation with 1/(e(d) − 1) = −1/2 − (i/2)cot(πd)). With f(n) = −(t/2π) log n, θ ≍ |t|/u on (|t|, u] and partial summation, |∑_{|t|<n≤N} n^(−s)| ≤ A for σ ≥ 1/2, |t| ≥ 3 and |t| < N ≤ 2t², A absolute. With C34, |ζ(s) − ∑_{n≤|t|} n^(−s)| ≤ A + 5 (Titchmarsh, Theorem 4.11 with x = |t|). Split into C38–C39: the Kusmin–Landau inequality and the long range by partial summation; C35 then combines C39 with C34.",
+        "C34 C38 C39",
         "ZetaGrowth"
       ],
       [
@@ -613,6 +613,20 @@
         "There are absolute constants A, c > 0 such that for real |t| ≥ 3, integers 2 ≤ N ≤ |t| and N < R ≤ 2N, |∑_{N<n≤R} n^(−it)| ≤ A N^(1 − c/λ²) with λ = log|t|/log N (Ford 2002, Theorem 2: A = 9.463, c = 1/133.66). Vinogradov's shift n ↦ n + xy, Taylor expansion of (t/2π) log(1 + xy/n) to degree k ≍ λ, Hölder's inequality and C36.",
         "C36",
         "Vinogradov"
+      ],
+      [
+        "Kusmin–Landau inequality",
+        "Let f : ℕ → ℝ, N ≥ 0, k an integer and 0 < θ ≤ 1/2. If the differences dₙ = f(n + 1) − f(n), n < N, lie in [k + θ, k + 1 − θ] and are monotone (nondecreasing or nonincreasing), then |∑_{n=0}^{N} e(f(n))| ≤ 2/θ with e(x) = exp(2πix). After replacing f(n) by f(n) − kn, write e(f(n)) = cₙ(e(f(n + 1)) − e(f(n))) with cₙ = 1/(e(dₙ) − 1) = −1/2 − (i/2)cot(πdₙ) and sum by parts: −cot(πdₙ)/2 is monotone in n and at most 1/(4θ) in absolute value, since sin(πd) ≥ 2θ.",
+        "",
+        "ZetaGrowth",
+        "kusmin_landau",
+        "kusmin_landau_antitone"
+      ],
+      [
+        "Long range by partial summation",
+        "For σ ≥ 1/2, |t| ≥ 3 and integers |t| < N ≤ 2t², |∑_{|t|<n≤N} n^(−σ−it)| ≤ A with A an absolute constant. Apply C38 to f(n) = −(t/2π) log n on (|t|, u]: the differences −(t/2π) log(1 + 1/n) are monotone, of one sign and of size between |t|/(4πu) and 1/(2π), so the partial sums are at most 8πu/|t|; then sum by parts against the decreasing weights n^(−σ).",
+        "C38",
+        "ZetaGrowth"
       ]
     ]
   ],

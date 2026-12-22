@@ -3,6 +3,34 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-22 · C35 split; C38 · Kusmin–Landau inequality
+
+- Item: Josiah asked live (03:19 UTC) to "go ahead". Main then had his commit 9d00166 (C33 and
+  supporting theorems for C28 in `Farey/ZetaRegion.lean`), so C28 was first in checklist
+  order; his branch codex/farey-zeta-region had worked on C28 ten minutes earlier, so to avoid
+  a collision this run took the next ready item, C35, and told him. C35 needs the
+  Kusmin–Landau inequality, partial summation over |t| < n ≤ 2t² and the combination with C34,
+  more than 250 lines, so it was split by rule (b) into C38 (Kusmin–Landau inequality, module
+  ZetaGrowth) and C39 (the long range by partial summation, module ZetaGrowth). C35's deps are
+  now C34 C38 C39; C38 and C39 were added after C37 in the T31, T43, T51 and T52 rows of
+  tools/results.json.
+- Done: C38 in `Farey/ZetaGrowth.lean` (about 230 added lines, of which about 35 are
+  docstrings): `kusmin_landau` (nondecreasing differences in [k + θ, k + 1 − θ], 0 < θ ≤ 1/2:
+  |∑_{n≤N} exp(2πi f(n))| ≤ 2/θ) and `kusmin_landau_antitone` (nonincreasing differences, by
+  conjugation). Proved by the identity (−1/2 − (i/2)cot(πd))(e(d) − 1) = 1, summation by parts
+  by induction, monotonicity of cot on (0, π) from sin(x′ − x) ≥ 0, and sin(πd) ≥ 2θ (Mathlib's
+  `Real.mul_le_sin`). Unconditional; nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50963741316
+  (failed: in this Mathlib `add_le_add_right h a : a + b ≤ a + c` adds on the left; use
+  `add_le_add h le_rfl`), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50964338797
+  (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/50965034578 (theorem names
+  in the config; 330 theorems audited, 53 of 72 items).
+- Next: C28 is first in checklist order (check Josiah's codex branches before starting it), then
+  C36 and C39. For C39 with t > 0, apply `kusmin_landau` with k = −1 and
+  θ = t/(4πu) to f(n) = −(t/2π) log(m + n) after shifting the index; for t < 0 use
+  `kusmin_landau_antitone` with k = 0. C36 and C37 are large and should be split when reached.
+
 ## 2026-12-22 · C32 · Zero exclusion at one height
 
 - Item: C32 was first in checklist order. Josiah asked live (03:00 UTC) to "go ahead and
