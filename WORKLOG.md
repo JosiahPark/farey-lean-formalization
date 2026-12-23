@@ -3,6 +3,44 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E15 · Residues in rectangles
+
+- Item: E15 was first in checklist order (E17, F2 and G12 were also ready). New module
+  `Farey/ResidueRect.lean` (about 400 lines with the docstring, Mathlib imports only); no split
+  was needed.
+- Done: definitions `rectIntegral f z w` (the integral over the positively oriented boundary of
+  the rectangle with lower left corner z and upper right corner w, in the exact form of Mathlib's
+  `Complex.integral_boundary_rect_eq_zero_of_differentiableOn`) and `principalPart r r' ρ s`
+  (r/(s − ρ) + r′/(s − ρ)²); theorems `rectIntegral_eq_zero_of_differentiableOn` (Cauchy),
+  `differentiableAt_principalPart`, `rectIntegral_principalPart` (2πi r for ρ in the open
+  rectangle), `rectIntegral_eq_residues` (the item: S a finite set of interior points, f complex
+  differentiable at every other point of the closed rectangle, and at each ρ ∈ S
+  f(s) − r(ρ)/(s − ρ) − r′(ρ)/(s − ρ)² agrees on 𝓝[≠] ρ with a function differentiable at ρ;
+  then the boundary integral is 2πi ∑_{ρ∈S} r(ρ)), `rectIntegral_eq_residues_of_isOpen` (the
+  roadmap wording: holomorphic on an open set containing the rectangle except at S) and
+  `rectIntegral_eq_residues_of_simple` (r′ = 0, the shape of E12's
+  `neg_logDeriv_LFunction_eq_residue_add`). All unconditional. Proof: explicit primitives
+  r log(s − ρ) − r′/(s − ρ) on the bottom, top and right sides and r log(ρ − s) − r′/(s − ρ) on the
+  left side (fundamental theorem of calculus on each side; the corners telescope to
+  r(log v − log(−v)) = ±πi r), and the regular part f − ∑ principal parts with the removable
+  singularities filled in for Cauchy's theorem. The Gaussian route of the item text (C13, C14)
+  was not needed; the config keeps C13 and C14 as deps. Nothing in the paper was contradicted or
+  weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51297892154
+  (failed: one `▸` whose equation type was not yet known; fixed by naming the implicit
+  arguments), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51301122786
+  (passed, with the theorem names in the config). A docstring line beginning with the word
+  "theorem" was reworded before that run, since audit.sh reads every line starting `theorem `.
+  584 theorems audited in 38 modules, 103 of 121 items, 9 of 17 paper results verified (Theorem
+  6.1 stays partial). README: counts, the Theorem 6.1 row, the inert-primes row of "Next proofs"
+  (ready: E17) and an E15 paragraph in "Scope of the proofs".
+- For E9: `rectIntegral f z w` = bottom − top + i·right − i·left with the vertical integrals in dy,
+  so with z = a + iT₁ and w = 2 + iT₂ the right side is i∫_{T₁}^{T₂} f(2 + iy) dy. The double pole
+  at s = 1 of L_D(s) y^(s−1)/(s(s−1)) fits `rectIntegral_eq_residues` with r′(1) ≠ 0; the zeros
+  fit the simple-pole form.
+- Next: E17 (Landau's lemma at 11/20 + it) is first in checklist order; see the design note in
+  the E16 entry below.
+
 ## 2026-12-23 · E16 · Bounds right of the critical line (split of E14)
 
 - Item: E14 (logarithmic derivatives near the critical line) was first in checklist order (E15,

@@ -35,3 +35,4 @@ import Farey.InertPerron
 import Farey.DirichletGRH
 import Farey.DirichletGrowth
 import Farey.DirichletLogDeriv
+import Farey.ResidueRect
