@@ -407,6 +407,246 @@
       "propext"
     ]
   },
+  "norm_sum_Icc_le_of_ne_one": {
+    "source": "Farey/DirichletGrowth.lean#L105",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_charPartialSum_le": {
+    "source": "Farey/DirichletGrowth.lean#L119",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "measurable_charPartialSum": {
+    "source": "Farey/DirichletGrowth.lean#L123",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrableOn_charIntegrand": {
+    "source": "Farey/DirichletGrowth.lean#L215",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_charIntegral_le": {
+    "source": "Farey/DirichletGrowth.lean#L221",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiableAt_charIntegral": {
+    "source": "Farey/DirichletGrowth.lean#L227",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "LFunction_eq_mul_charIntegral": {
+    "source": "Farey/DirichletGrowth.lean#L250",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_LFunction_le_of_ne_one": {
+    "source": "Farey/DirichletGrowth.lean#L272",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_LFunction_one_le": {
+    "source": "Farey/DirichletGrowth.lean#L284",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_LFunction_le": {
+    "source": "Farey/DirichletGrowth.lean#L312",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_LFunction_le_of_two_le_re": {
+    "source": "Farey/DirichletGrowth.lean#L353",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "two_sub_le_norm_LFunction_of_two_le_re": {
+    "source": "Farey/DirichletGrowth.lean#L359",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "zero_lt_two_sub_pi_sq_div_six": {
+    "source": "Farey/DirichletGrowth.lean#L394",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "dirichletExponent_nonneg": {
+    "source": "Farey/DirichletLogDeriv.lean#L129",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_LFunction_le_of_mem_ball": {
+    "source": "Farey/DirichletLogDeriv.lean#L177",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "LFunction_ne_zero_of_mem_ball_of_grh": {
+    "source": "Farey/DirichletLogDeriv.lean#L198",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_LFunction_ge_of_grh": {
+    "source": "Farey/DirichletLogDeriv.lean#L238",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_logDeriv_LFunction_le_of_grh": {
+    "source": "Farey/DirichletLogDeriv.lean#L272",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "dirichletExponent_le": {
+    "source": "Farey/DirichletLogDeriv.lean#L298",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_bounds_right_of_grh": {
+    "source": "Farey/DirichletLogDeriv.lean#L334",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_LFunction_le_of_mem_closedBall_landau": {
+    "source": "Farey/DirichletLogDeriv.lean#L385",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "landau_LFunction_of_grh": {
+    "source": "Farey/DirichletLogDeriv.lean#L456",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "landau_LFunction_finset_of_grh": {
+    "source": "Farey/DirichletLogDeriv.lean#L488",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_landau_of_grh": {
+    "source": "Farey/DirichletLogDeriv.lean#L546",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "finite_zeros_window": {
+    "source": "Farey/DirichletLogDeriv.lean#L571",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_zero_count_window_of_grh": {
+    "source": "Farey/DirichletLogDeriv.lean#L660",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_zeros_window_of_grh": {
+    "source": "Farey/DirichletLogDeriv.lean#L701",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_local_formula_of_grh": {
+    "source": "Farey/DirichletLogDeriv.lean#L769",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_logDeriv_bound_of_grh": {
+    "source": "Farey/DirichletLogDeriv.lean#L864",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_good_height_of_grh": {
+    "source": "Farey/DirichletShift.lean#L122",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "energy_nonneg": {
     "source": "Farey/Discrepancy.lean#L10",
     "axioms": [
@@ -3465,6 +3705,54 @@
   },
   "local_reciprocal_polynomial": {
     "source": "Farey/Reciprocal.lean#L381",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rectIntegral_eq_zero_of_differentiableOn": {
+    "source": "Farey/ResidueRect.lean#L82",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiableAt_principalPart": {
+    "source": "Farey/ResidueRect.lean#L273",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rectIntegral_principalPart": {
+    "source": "Farey/ResidueRect.lean#L281",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rectIntegral_eq_residues": {
+    "source": "Farey/ResidueRect.lean#L307",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rectIntegral_eq_residues_of_isOpen": {
+    "source": "Farey/ResidueRect.lean#L374",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rectIntegral_eq_residues_of_simple": {
+    "source": "Farey/ResidueRect.lean#L386",
     "axioms": [
       "Classical.choice",
       "Quot.sound",

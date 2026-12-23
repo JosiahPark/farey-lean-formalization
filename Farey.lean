@@ -35,3 +35,7 @@ import Farey.InertPerron
 import Farey.DirichletGRH
 import Farey.PowerSaving
 import Farey.WideRegion
+import Farey.DirichletGrowth
+import Farey.DirichletLogDeriv
+import Farey.ResidueRect
+import Farey.DirichletShift

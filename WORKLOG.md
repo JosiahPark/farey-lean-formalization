@@ -3,6 +3,244 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · Front page count and wording (live session)
+
+- README.md opens with the number of paper results proved, their names, and the theorem and item
+  counts. Update these lines together with the counts in "Lean formalization status".
+- The reports now say "formalized" where they said "verified" for work items and paper results
+  (tools/build_roadmap.py, graph.py, stealth.html, template.html). The rule is unchanged: every
+  listed item must have an audited proof. Paths, the CI workflow name and the axiom audit keep
+  their names.
+- Group H (below) merged with main up to E19; the hourly run's E20 was in progress.
+
+## 2026-12-23 · E19 · Good heights (split of E9)
+
+- Item: E9 (zero sum under GRH, the contour shift) was first in checklist order (F2 and G12 were
+  also ready). It needs far more than 250 Lean lines, so it was split: E19 (good heights), E20
+  (a uniform bound for ∑ m_ρ/|ρ(ρ − 1)| over finite sets of zeros with 0 < Re ρ < 1), E21 (the
+  line Re s = 9/20: L′/L = O(log) there and t ↦ L′/L(s, χ)/(s(s − 1)) integrable, vertical
+  integral ≤ V₀ y^(−11/20)) and E22 (the shift for one character: E15 on [9/20, 2] × [T₁, T₂] at
+  good heights, residues at the zeros and at s = 1, limits T₁ → −∞, T₂ → ∞, giving
+  |I(χ, y) − κ log y − c_χ| ≤ C y^(−1/2) for y ≥ 1) were appended to group E, all in the new
+  module `DirichletShift`; E9 now needs E19–E22 too and is the assembly over the characters ψ,
+  ψχ_D of E8. tools/results.json: the T61 row lists E19–E22.
+- Done (`Farey/DirichletShift.lean`, about 170 lines, new module): `exists_good_height_of_grh`
+  (under `DirichletGRH`, B > 0 depending only on N: for every χ modulo N and every real T with
+  |T| ≥ 4 some T′ ∈ [T, T + 1] has L(σ + iT′, χ) ≠ 0 and |L′/L(σ + iT′, χ)| ≤ B log²(|T| + 2) for
+  9/20 ≤ σ ≤ 2; pigeonhole on the K + 2 points T + j/(K + 1) against the K ordinates of the E18
+  windows at T and T + 1, then `exists_logDeriv_bound_of_grh` with δ = 1/(2K + 2);
+  B = 4A(3A₃ + 1)). Only the `DirichletGRH` hypothesis makes it conditional. Nothing in the paper
+  was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51342022219
+  (passed on the first push, no warnings in the module),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51344386460 (with the
+  theorem name in the config). 594 theorems audited in 39 modules, 107 of 125 items, 9 of 17
+  paper results verified (Theorem 6.1 stays partial). README: counts, the Theorem 6.1 row, the
+  inert-primes row of "Next proofs" (ready: E20, E21) and an E19 paragraph in "Scope of the
+  proofs".
+- Next: E20 (sum over zeros) is first in checklist order. For a finite set S of zeros with
+  0 < Re ρ < 1: the part with |Im ρ| ≤ 3 is a subset of the finite set of zeros s ≠ 1 in a
+  closed ball (E12 `finite_zeros_LFunction`; ρ = 1 is not a zero with Re ρ < 1), so bounded by
+  that set's sum; for |Im ρ| > 3 put k = round(Im ρ), so |k| ≥ 3 and |Im ρ − k| ≤ 1/2, split S
+  by k (`Finset.sum_fiberwise_of_maps_to` into a Finset of ℤ), bound each fiber by
+  `exists_zero_count_window_of_grh` at t = k, and use |ρ(ρ − 1)| = 1/4 + (Im ρ)² ≥ k²/4 for
+  Re ρ = 1/2. Summability of log(|k| + 2)/k² over ℤ: `Real.log_le_rpow_div` (log x ≤ x^ε/ε)
+  with ε = 1/2 and `Real.summable_nat_rpow`/`summable_int_of_summable_nat`-type lemmas, or bound
+  the finite sum over |k| ≥ 3 by twice a sum over ℕ. E21 is also ready.
+
+## 2026-12-23 · E14 · Logarithmic derivatives near the critical line (assembly)
+
+- Item: E14 was first in checklist order (F2 and G12 were also ready); its parts E16–E18 were
+  done in earlier runs. Appended to `Farey/DirichletLogDeriv.lean` (about 175 lines with the
+  docstring update); no split was needed.
+- Done: `exists_local_formula_of_grh` (under `DirichletGRH`, A > 0 depending only on N: for every
+  χ modulo N and |t| ≥ 3 the window Z of E18 lies on Re ρ = 1/2, ∑_{ρ∈Z} m_ρ ≤ Aℓ, and for
+  9/20 ≤ σ ≤ 2 with L(σ + it, χ) ≠ 0, |L′/L(σ + it, χ) − ∑_{ρ∈Z} m_ρ/(σ + it − ρ)| ≤ Aℓ; for
+  σ ≤ 13/20 from E17 at height t plus the zeros of Z outside the 1/5-disc, each at distance
+  ≥ 1/10; for σ > 13/20 from E16 and |σ + it − ρ| ≥ 3/20; A = A₁ + A₂ + 10A₃) and
+  `exists_logDeriv_bound_of_grh` (the E9 form: if 0 < δ ≤ 1 and every zero of the window has
+  |Im ρ − t| ≥ δ, then L(σ + it, χ) ≠ 0 and |L′/L(σ + it, χ)| ≤ Aℓ/δ for 9/20 ≤ σ ≤ 2). Only the
+  statements with `DirichletGRH` as a hypothesis are conditional. As the item text already says,
+  the paper's range 1/4 ≤ σ ≤ 2 (which needs the functional equation) is replaced by
+  9/20 ≤ σ ≤ 2; nothing in the paper was contradicted.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51329573022
+  (passed on the first push, no warnings in the module),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51332235808 (with the
+  theorem names in the config). 593 theorems audited in 38 modules, 106 of 121 items, 9 of 17
+  paper results verified (Theorem 6.1 stays partial). README: counts, the Theorem 6.1 row, the
+  inert-primes row of "Next proofs" (ready: E9) and an E14 paragraph in "Scope of the proofs".
+- Next: E9 (zero sum under GRH, the contour shift) is first in checklist order. It is large
+  (rectangles from Re s = 2 to Re s = a with 9/20 ≤ a < 1/2, residues by E15
+  `rectIntegral_eq_residues_of_simple`/`rectIntegral_eq_residues`, horizontal segments by
+  `exists_logDeriv_bound_of_grh` at heights T with gap ≫ 1/log T found by pigeonhole from
+  `exists_zeros_window_of_grh`, the vertical integral on Re s = a, and convergence of the zero
+  sum (6.8)), so split it first: e.g. E19 (good heights: for every T ≥ 3 some T′ ∈ [T, T + 1]
+  has |Im ρ − T′| ≥ c/log T for all window zeros, and |L′/L(σ + iT′, χ)| ≤ A log² T′ on
+  9/20 ≤ σ ≤ 2), E20 (one L-function: shift the contour integral I(χ) of E8 to Re s = a and
+  express it by residues at the zeros and at s = 1, with the horizontal integrals → 0), E21
+  (absolute convergence of the zero sum and the O(y^(a−1)) vertical bound), then E9 assembles.
+
+## 2026-12-23 · E18 · Zeros in windows of unit height
+
+- Item: E18 was first in checklist order (F2 and G12 were also ready). Appended to
+  `Farey/DirichletLogDeriv.lean` (about 190 lines with the docstring update); no split was needed.
+- Done: `finite_zeros_window` (unconditional, every real t: the zeros with 0 < Re ρ < 1 and
+  |Im ρ − t| ≤ 1 are, apart from ρ = 1, zeros s ≠ 1 in the compact disc |s − (11/20 + it)| ≤ 2,
+  finite by E12 `finite_zeros_LFunction`), `exists_zero_count_window_of_grh` (under
+  `DirichletGRH`, for |t| ≥ 3 every finite set S of such zeros has ∑_{ρ∈S} m_ρ ≤ Aℓ with
+  A = 42A₁, A₁ from `exists_landau_of_grh`: each ρ has Re ρ = 1/2, k = round(10(Im ρ − t)) has
+  |k| ≤ 10 and |Im ρ − (t + k/10)| ≤ 1/20, so ρ is in the 1/5-disc of E17 at height t + k/10;
+  split S by k with `Finset.sum_fiberwise_of_maps_to`, and log(|t + k/10| + 2) ≤ 2ℓ) and
+  `exists_zeros_window_of_grh` (the window as a Finset Z with the exact membership, all
+  Re ρ = 1/2, ∑_{ρ∈Z} m_ρ ≤ Aℓ and #Z ≤ Aℓ since m_ρ ≥ 1). Only the statements with
+  `DirichletGRH` as a hypothesis are conditional. Nothing in the paper was contradicted or
+  weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51318741581
+  (passed on the first push; only unused-tactic warnings from `first` fallbacks and a deprecation
+  of `Set.mem_setOf_eq`, now `Set.mem_ofPred_eq`; both fixed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51321437027 (with the
+  theorem names in the config). 591 theorems audited in 38 modules, 105 of 121 items, 9 of 17
+  paper results verified (Theorem 6.1 stays partial). README: counts, the Theorem 6.1 row, the
+  inert-primes row of "Next proofs" (ready: E14) and an E18 paragraph in "Scope of the proofs".
+- Next: E14 (the local formula for L′/L on 9/20 ≤ Re s ≤ 2) is first in checklist order. For
+  9/20 ≤ σ ≤ 13/20 the point σ + it lies in the 1/10-disc of E17 at height t itself, so
+  `exists_landau_of_grh` gives L′/L = ∑_{ρ∈Z} m_ρ/(s − ρ) + O(ℓ) with Z the zeros in the 1/5-disc;
+  Z is contained in the window |Im ρ − t| ≤ 1 (`exists_zeros_window_of_grh`), and a window zero
+  outside the 1/5-disc has |s − ρ| ≥ 1/10, so it adds at most 10 m_ρ, O(ℓ) in total. For
+  13/20 ≤ σ ≤ 2 use `exists_bounds_right_of_grh` (|L′/L| ≤ Aℓ) and bound the window sum there:
+  |s − ρ| ≥ σ − 1/2 ≥ 3/20, so it is O(ℓ) too. Expect a split if it passes ~250 lines.
+
+## 2026-12-23 · E17 · Landau's lemma at 11/20 + it
+
+- Item: E17 was first in checklist order (F2 and G12 were also ready). Appended to
+  `Farey/DirichletLogDeriv.lean` (about 230 lines with the docstring update); no split was needed.
+- Done: `norm_LFunction_le_of_mem_closedBall_landau` (unconditional: on |s − (11/20 + it)| ≤ 2/5
+  with |t| ≥ 2, Re s ≥ 3/20, |s| ≤ |t| + 2 and |s − 1| ≥ 8/5, so |L(s, χ)| ≤ 2B by E13),
+  `landau_LFunction_of_grh` (C27 `landau_zeros` with r = 2/5 and exponent 60M, using 2B ≤ e^M
+  from π > 3 and |L(11/20 + it, χ)| ≥ e^(−59M) from E16: the zeros in |s − s₁| ≤ 1/5 listed with
+  multiplicity, n ≤ 120M, and |L′/L − ∑ 1/(s − zᵢ)| ≤ 7200M on |s − s₁| ≤ 1/10 off the zeros),
+  `landau_LFunction_finset_of_grh` (the zeros as a Finset Z equal to the zero set of L in the
+  1/5-disc, orders finite by E12; the sum as ∑_{ρ∈Z} m_ρ/(s − ρ) with m_ρ = `analyticOrderNatAt`;
+  every finite subset S of the 1/5-disc has ∑_{ρ∈S} m_ρ ≤ 120M) and `exists_landau_of_grh`
+  (A = 7200(K + 1) depending only on N, both bounds ≤ Aℓ for every χ mod N and |t| ≥ 2). Only
+  the statements with `DirichletGRH` as a hypothesis are conditional. Nothing in the paper was
+  contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51307225820
+  (passed on the first push; only unused-tactic warnings from `first` fallbacks, removed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51309460024 (with the
+  theorem names in the config). 588 theorems audited in 38 modules, 104 of 121 items, 9 of 17
+  paper results verified (Theorem 6.1 stays partial). README: counts, the Theorem 6.1 row, the
+  inert-primes row of "Next proofs" (ready: E18) and an E17 paragraph in "Scope of the proofs".
+  Note: `lake build` now takes about 10–12 minutes in CI, so a branch iteration is ~13 minutes.
+- Next: E18 (zeros in windows of unit height) is first in checklist order. Use the S-form of
+  `exists_landau_of_grh` (or `landau_LFunction_finset_of_grh`) on the 21 discs centred at
+  11/20 + i(t + k/10), |k| ≤ 10 (|t + k/10| ≥ 2 needs |t| ≥ 3): a zero ρ = 1/2 + iγ with
+  |γ − t| ≤ 1 lies within 1/20 + 1/20 of some 11/20 + i(t + k/10), well inside radius 1/5; split
+  the finite window set (E12 `finite_zeros_LFunction`) by the nearest k, bound each piece by
+  Aℓ(t + k/10) ≤ A′ℓ(t), and sum the 21 pieces.
+
+## 2026-12-23 · E15 · Residues in rectangles
+
+- Item: E15 was first in checklist order (E17, F2 and G12 were also ready). New module
+  `Farey/ResidueRect.lean` (about 400 lines with the docstring, Mathlib imports only); no split
+  was needed.
+- Done: definitions `rectIntegral f z w` (the integral over the positively oriented boundary of
+  the rectangle with lower left corner z and upper right corner w, in the exact form of Mathlib's
+  `Complex.integral_boundary_rect_eq_zero_of_differentiableOn`) and `principalPart r r' ρ s`
+  (r/(s − ρ) + r′/(s − ρ)²); theorems `rectIntegral_eq_zero_of_differentiableOn` (Cauchy),
+  `differentiableAt_principalPart`, `rectIntegral_principalPart` (2πi r for ρ in the open
+  rectangle), `rectIntegral_eq_residues` (the item: S a finite set of interior points, f complex
+  differentiable at every other point of the closed rectangle, and at each ρ ∈ S
+  f(s) − r(ρ)/(s − ρ) − r′(ρ)/(s − ρ)² agrees on 𝓝[≠] ρ with a function differentiable at ρ;
+  then the boundary integral is 2πi ∑_{ρ∈S} r(ρ)), `rectIntegral_eq_residues_of_isOpen` (the
+  roadmap wording: holomorphic on an open set containing the rectangle except at S) and
+  `rectIntegral_eq_residues_of_simple` (r′ = 0, the shape of E12's
+  `neg_logDeriv_LFunction_eq_residue_add`). All unconditional. Proof: explicit primitives
+  r log(s − ρ) − r′/(s − ρ) on the bottom, top and right sides and r log(ρ − s) − r′/(s − ρ) on the
+  left side (fundamental theorem of calculus on each side; the corners telescope to
+  r(log v − log(−v)) = ±πi r), and the regular part f − ∑ principal parts with the removable
+  singularities filled in for Cauchy's theorem. The Gaussian route of the item text (C13, C14)
+  was not needed; the config keeps C13 and C14 as deps. Nothing in the paper was contradicted or
+  weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51297892154
+  (failed: one `▸` whose equation type was not yet known; fixed by naming the implicit
+  arguments), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51301122786
+  (passed, with the theorem names in the config). A docstring line beginning with the word
+  "theorem" was reworded before that run, since audit.sh reads every line starting `theorem `.
+  584 theorems audited in 38 modules, 103 of 121 items, 9 of 17 paper results verified (Theorem
+  6.1 stays partial). README: counts, the Theorem 6.1 row, the inert-primes row of "Next proofs"
+  (ready: E17) and an E15 paragraph in "Scope of the proofs".
+- For E9: `rectIntegral f z w` = bottom − top + i·right − i·left with the vertical integrals in dy,
+  so with z = a + iT₁ and w = 2 + iT₂ the right side is i∫_{T₁}^{T₂} f(2 + iy) dy. The double pole
+  at s = 1 of L_D(s) y^(s−1)/(s(s−1)) fits `rectIntegral_eq_residues` with r′(1) ≠ 0; the zeros
+  fit the simple-pole form.
+- Next: E17 (Landau's lemma at 11/20 + it) is first in checklist order; see the design note in
+  the E16 entry below.
+
+## 2026-12-23 · E16 · Bounds right of the critical line (split of E14)
+
+- Item: E14 (logarithmic derivatives near the critical line) was first in checklist order (E15,
+  F2 and G12 were also ready). It needs far more than 250 Lean lines (C26 bounds, Landau's lemma,
+  a covering argument and the local formula), so it was split: E16 (bounds from C26 on the disc
+  |s − (2 + it)| < 3/2), E17 (Landau's lemma C27 at 11/20 + it with r = 2/5), E18 (zeros with
+  0 < Re ρ < 1 and |Im ρ − t| ≤ 1 number O(ℓ), by 21 discs of E17, for |t| ≥ 3) were appended to
+  group E, all in module `DirichletLogDeriv`; E14 now needs E12, E13, C26, C27 and E16–E18 and
+  remains the assembly (the local formula on 9/20 ≤ σ ≤ 2). tools/results.json: the T61 row lists
+  E16–E18.
+- Done (`Farey/DirichletLogDeriv.lean`, about 300 lines, new module): definitions
+  `dirichletBound` (B = 2^ω(N) N (4|t| + 20)) and `dirichletExponent` (M = log(B/(2 − π²/6)));
+  theorems `norm_LFunction_le_of_mem_ball` (|L(s, χ)| ≤ B on |s − (2 + it)| < 3/2 for |t| ≥ 2,
+  unconditional), `LFunction_ne_zero_of_mem_ball_of_grh`, `dirichletExponent_nonneg`,
+  `norm_LFunction_ge_of_grh` (|L(σ + it, χ)| ≥ e^(−59M) for 11/20 ≤ σ ≤ 2),
+  `norm_logDeriv_LFunction_le_of_grh` (|L′/L(σ + it, χ)| ≤ 507M for 13/20 ≤ σ ≤ 2),
+  `dirichletExponent_le` (M ≤ log(10 · 2^ω(N) N/(2 − π²/6)) + log(|t| + 2)) and
+  `exists_bounds_right_of_grh` (A > 0 depending only on N with e^(−Aℓ) ≤ |L| and |L′/L| ≤ Aℓ).
+  Only the statements with `DirichletGRH` as a hypothesis are conditional. Nothing in the paper
+  was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51285023487
+  (passed on the first push), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51287344222
+  (with the theorem names in the config). 578 theorems audited in 37 modules, 102 of 121 items,
+  9 of 17 paper results verified (Theorem 6.1 stays partial). README: counts, the Theorem 6.1
+  row, the inert-primes row of "Next proofs" (ready: E15, E17) and an E16 paragraph in "Scope of
+  the proofs".
+- Next: E15 (residues in rectangles) is first in checklist order; E17 is also ready. For E17:
+  centre s₁ = 11/20 + it, closed disc of radius 2/5 (Re s ≥ 3/20, s ≠ 1 for |t| ≥ 2), upper bound
+  from `norm_LFunction_le` (|s| ≤ |t| + 1, |s − 1| ≥ |t| − 2/5, Re s ≥ 3/20), lower bound
+  |L(s₁, χ)| ≥ e^(−59M) from `norm_LFunction_ge_of_grh` (σ = 11/20), then `landau_zeros` in
+  `Farey/ZeroFree.lean` with r = 2/5 (48M′/r = 120M′ on |s − s₁| ≤ 1/10).
+
+## 2026-12-23 · E13 · Growth of Dirichlet L-functions
+
+- Item: E13 was first in checklist order (E15, F2 and G12 were also ready). New module
+  `Farey/DirichletGrowth.lean` (about 400 lines, imports `Farey.Strip` for C6); no split was
+  needed.
+- Done: definitions `charPartialSum` (A(x) = ∑_{1≤k≤x} χ(k)) and `charIntegral`
+  (∫₁^∞ A(x) x^(−s−1) dx); theorems `norm_sum_Icc_le_of_ne_one` (|A(n)| ≤ N for nonprincipal χ
+  modulo N), `norm_charPartialSum_le`, `measurable_charPartialSum`, `integrableOn_charIntegrand`,
+  `norm_charIntegral_le` (≤ N/Re s), `differentiableAt_charIntegral` (holomorphic on Re s > 0, as
+  a Mellin transform, the method of C6), `LFunction_eq_mul_charIntegral` (L(s, χ) = s ∫₁^∞ A(x)
+  x^(−s−1) dx for Re s > 0: Abel summation for Re s > 1, then the identity theorem),
+  `norm_LFunction_le_of_ne_one` (|L(s, χ)| ≤ N|s|/Re s), `norm_LFunction_one_le` (principal χ:
+  ≤ 2^ω(N) (|s|/|s − 1| + |s|/Re s), ω(N) = `N.primeFactors.card`), `norm_LFunction_le` (one bound
+  2^ω(N) N (|s|/|s − 1| + |s|/Re s) for every χ, Re s > 0, s ≠ 1), `norm_LFunction_le_of_two_le_re`
+  and `two_sub_le_norm_LFunction_of_two_le_re` (2 − π²/6 ≤ |L(s, χ)| ≤ π²/6 on Re s ≥ 2, ζ(2)
+  written as π²/6) and `zero_lt_two_sub_pi_sq_div_six`. All unconditional. Nothing in the paper
+  was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51274899892
+  (passed on the first push), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51277221507
+  (with the theorem names in the config; one `<;>` linter warning removed). 571 theorems audited in
+  36 modules, 101 of 118 items, 9 of 17 paper results verified (Theorem 6.1 stays partial: E14,
+  E15, E9, E5 remain). README: counts, the Theorem 6.1 row, the inert-primes row of "Next proofs"
+  (ready: E14, E15) and an E13 paragraph in "Scope of the proofs".
+- Next: E14 (logarithmic derivatives near the critical line, under `DirichletGRH`) is first in
+  checklist order. Inputs: `norm_LFunction_le` (growth on Re s > 0 away from s = 1),
+  `norm_LFunction_le_of_two_le_re`, `two_sub_le_norm_LFunction_of_two_le_re` and
+  `zero_lt_two_sub_pi_sq_div_six` (|L(2 + it, χ)| ≥ 2 − π²/6 > 0 at the Borel–Carathéodory
+  centre), C26 and C27 in `Farey/ZeroFree.lean` (`exists_log_of_zeroFree`, `card_mul_log_two_le`
+  and their neighbours), and E12's `LFunction_ne_zero_of_grh`. E14 is large (lower bound, L′/L
+  bound, zero count and local formula) and should probably be split before work starts. E15
+  (residues in rectangles) is also ready.
+
 ## 2026-12-23 · E12 · Dirichlet GRH and the poles of −L′/L (split of E9)
 
 - Item: E9 (zero sum under GRH) was first in checklist order (F2 and G12 were also ready). It
