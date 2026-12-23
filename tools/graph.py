@@ -30,7 +30,7 @@ def render(cards):
         a=cards[k]
         x,y=xy(*r[2:4])
         state='Partial' if a.get('partial') else a['state']
-        bg,fg={'Verified':('#d7eedf','#16583c'),'Partial':('#d7eedf','#16583c'),'Ready':('#ffedce','#794807'),'Waiting':('#ffffff','#475569')}[state]
+        bg,fg={'Formalized':('#d7eedf','#16583c'),'Partial':('#d7eedf','#16583c'),'Ready':('#ffedce','#794807'),'Waiting':('#ffffff','#475569')}[state]
         stroke=' stroke="#2f8a5e" stroke-width="2" stroke-dasharray="5 3"' if state=='Partial' else ' stroke="#acb7bd"'
         label=escape(a['label'])
         svg.append(f'<a data-key="{k}" href="https://josiahpark.github.io/farey-lean-formalization/#{k}" transform="translate({x:.1f} {y:.1f})" aria-label="{k} {label}, {state}"><title>{k} · {escape(a["statement"])}</title><rect x="-80" y="-25" width="160" height="50" rx="7" fill="{bg}"{stroke}/><text x="-70" y="-6" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="{fg}">{k} · {state.upper()}</text><text x="-70" y="13" font-size="13" font-weight="600" fill="#1d2430">{label}</text></a>')

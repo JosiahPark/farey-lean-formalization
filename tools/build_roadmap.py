@@ -88,7 +88,7 @@ if set(paper_refs)-set(cards): raise ValueError('Unknown item in tools/paper.jso
 for k,a in cards.items():
     unblocked=all(cards[d]['names'] for d in a['deps'])
     if a['names'] and not unblocked: raise ValueError(k)
-    a['state']='Verified' if a['names'] else ('Ready' if unblocked else 'Waiting')
+    a['state']='Formalized' if a['names'] else ('Ready' if unblocked else 'Waiting')
     # An unfinished item whose supporting lemmas are audited is shown in light green.
     a['partial']=bool(a.get('support'))
 
@@ -113,9 +113,9 @@ for row in results:
     key,name,sub,target,items,main=row
     if key in cards or target not in items or not set(items)<=cards.keys() or len(items)!=len(set(items)):
         raise ValueError(key)
-    done=[i for i in items if cards[i]['state']=='Verified']
+    done=[i for i in items if cards[i]['state']=='Formalized']
     todo=[i for i in items if i not in done]
-    state='Verified' if not todo else ('Partial' if done else 'Open')
+    state='Formalized' if not todo else ('Partial' if done else 'Open')
     result_states[state]+=1
     starts=ready_prerequisites(todo)
     place=paper_place(name)
@@ -123,20 +123,20 @@ for row in results:
     result_rows.append(f'| [{name}]({SITE}#{key}) · {sub} · [PDF]({place["pdf"]}), [web]({place["html"]}) | {state} | {item_links(done)} | {item_links(todo)} | {item_links(starts)} |')
 
 total=len(cards)
-count=sum(a['state']=='Verified' for a in cards.values())
+count=sum(a['state']=='Formalized' for a in cards.values())
 ready=[k for k,a in cards.items() if a['state']=='Ready']
 partial=[k for k,a in cards.items() if a['partial']]
 ready_shown=[k for k in ready if not cards[k]['partial']]
 waiting=total-count-len(partial)-len(ready_shown)
-headline=f'{count} of {total} work items verified'
+headline=f'{count} of {total} work items formalized'
 items_summary=(f'**{headline}**' + (f' · {len(partial)} partly proved' if partial else '')
                + f' · {len(ready_shown)} ready · {waiting} waiting')
-results_summary=(f"**{result_states['Verified']} of {len(results)} paper results verified**"
+results_summary=(f"**{result_states['Formalized']} of {len(results)} paper results formalized**"
                  f" · {result_states['Partial']} partial · {result_states['Open']} open")
 modules=Counter(v['source'].split('#')[0] for v in audit.values())
 audit_summary=f'**{len(audit)} public theorems audited** across {len(modules)} modules'
 status=[
-    '# Lean verification report', '',
+    '# Lean formalization report', '',
     f'{audit_summary} · [Audit data](STATUS.json) · [CI runs on main]({RUNS})', '',
     f'{items_summary} · [Checklist](../ROADMAP.md)', '',
     f'{results_summary} · [Remaining steps](../ROADMAP.md#paper-results)', '',
@@ -170,9 +170,9 @@ if ready:
     if len(ready)>1: md+=['',f'**Also ready** · {item_links(ready[1:], labels=True)}']
 md+=checklist+[
     '', '## Paper results', '',
-    'Verified means all listed items have audited proofs in the stated formulation. Partial means only some do. '
+    'Formalized means all listed items have audited proofs in the stated formulation. Partial means only some do. '
     'Open means none of the listed items has a proof yet. The last column traces unfinished items back to all ready prerequisites, including indirect ones.', '',
-    '| Paper result | Status | Verified items | Remaining items | Ready to start |', '| --- | --- | --- | --- | --- |',
+    '| Paper result | Status | Formalized items | Remaining items | Ready to start |', '| --- | --- | --- | --- | --- |',
     *result_rows, '', '## Updating the roadmap', '',
     'Choose a ready item and read its hypotheses in the paper. Add its proof to the indicated module, import it in `Farey.lean` '
     'and list its theorem names in [the roadmap data](docs/roadmap_config.json) once the item is complete. '
@@ -182,7 +182,7 @@ md+=checklist+[
 save('ROADMAP.md','\n'.join(md)+'\n')
 
 height=106+sum(58+68*((len(r)+3)//4) for _,_,_,r in groups)
-coverage=f"{len(audit)} audited theorems · {result_states['Verified']} of {len(results)} paper results verified"
+coverage=f"{len(audit)} audited theorems · {result_states['Formalized']} of {len(results)} paper results formalized"
 svg=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {height}" width="960" height="{height}" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Farey sequences formalization. {headline}. {coverage}. {len(partial)} partly proved, {len(ready_shown)} ready, {waiting} waiting.">']
 def rect(x,y,w,h,color,r=8):
     svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{color}"/>')
@@ -193,10 +193,10 @@ rect(0,0,960,height,'#f6f7f4')
 txt(24,35,'Farey sequences · Lean formalization',20,weight=600)
 txt(24,64,headline,16,'#156044',600)
 txt(460,35,coverage,16,weight=600)
-txt(460,64,f'{count} VERIFIED',13,'#156044',700)
-txt(575,64,f'{len(partial)} PARTIAL',13,'#2f7d55',700)
-txt(680,64,f'{len(ready_shown)} READY',13,'#91580e',700)
-txt(775,64,f'{waiting} WAITING',13,'#586473',700)
+txt(460,64,f'{count} FORMALIZED',13,'#156044',700)
+txt(592,64,f'{len(partial)} PARTIAL',13,'#2f7d55',700)
+txt(695,64,f'{len(ready_shown)} READY',13,'#91580e',700)
+txt(788,64,f'{waiting} WAITING',13,'#586473',700)
 rect(24,79,912,6,'#dfe3de')
 rect(24,79,912*(count+len(partial))/total,6,'#9fd3b6')
 rect(24,79,912*count/total,6,'#248363')
@@ -209,7 +209,7 @@ for g,title,ref,rows in groups:
         k=g+str(i+1)
         a=cards[k]
         state='Partial' if a['partial'] else a['state']
-        bg,fg={'Verified':('#d0ecde','#10583d'),'Partial':('#d0ecde','#10583d'),'Ready':('#ffedce','#834909'),'Waiting':('#ffffff','#465566')}[state]
+        bg,fg={'Formalized':('#d0ecde','#10583d'),'Partial':('#d0ecde','#10583d'),'Ready':('#ffedce','#834909'),'Waiting':('#ffffff','#465566')}[state]
         x=26+229*(i%4)
         yy=y+38+68*(i//4)
         svg.append(f'<g id="{k}"><title>{esc(a["statement"])}</title>')

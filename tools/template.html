@@ -33,7 +33,7 @@ section{margin-bottom:30px}
 .card[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:-2px;background:var(--selected)}
 .card .line{width:100%;gap:4px}
 .state{font:500 13px/1.5 var(--mono);color:var(--muted)}
-.Verified,.Partial{color:var(--green)}.Ready{color:var(--amber)}
+.Formalized,.Partial{color:var(--green)}.Ready{color:var(--amber)}
 aside,dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:22px;overflow:auto;overflow-wrap:anywhere}
 aside{position:sticky;top:16px;max-height:calc(100dvh - 32px)}
 dialog{position:fixed;inset:auto 0 0;width:100%;max-width:100%;margin:0;max-height:85dvh;padding-bottom:calc(22px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
@@ -104,11 +104,11 @@ function make(parent,tag,text,cls=''){
 }
 function status(parent,a){
  if(a.partial)return make(parent,'span','◐ Partly proved','state Partial')
- make(parent,'span',({Verified:'✓ ',Ready:'● ',Waiting:'○ '})[a.state]+a.state,'state '+a.state)
+ make(parent,'span',({Formalized:'✓ ',Ready:'● ',Waiting:'○ '})[a.state]+a.state,'state '+a.state)
 }
 const matches=(key,f)=>f==='All'||data[key].state===f
-$('#count').textContent=keys.filter(k=>matches(k,'Verified')).length+' of '+keys.length+' work items verified'
-for(const f of ['All','Ready','Verified','Waiting']){
+$('#count').textContent=keys.filter(k=>matches(k,'Formalized')).length+' of '+keys.length+' work items formalized'
+for(const f of ['All','Ready','Formalized','Waiting']){
  const b=make($('nav'),'button',f+' · '+keys.filter(k=>matches(k,f)).length)
  b.dataset.filter=f;b.onclick=()=>apply(f);$('nav').insertBefore(b,$('nav a'))
 }
@@ -117,7 +117,7 @@ for(const [id,title,ref] of groups){
  make(block,'h2',ref+'  ·  '+title)
  const grid=make(block,'div','','grid')
  for(const k of keys.filter(k=>k.startsWith(id))){
-  const a=data[k],b=make(grid,'button','',a.state==='Verified'?'card isDone':a.partial?'card isPartial':'card');b.id=k
+  const a=data[k],b=make(grid,'button','',a.state==='Formalized'?'card isDone':a.partial?'card isPartial':'card');b.id=k
   const top=make(b,'span','','line');make(top,'small',k);status(top,a)
   make(b,'span',a.label);b.onclick=()=>show(k)
   picker.add(new Option(k+' · '+a.label,k))
@@ -240,7 +240,7 @@ const hash=location.hash.slice(1)
 show(keys.includes(hash)?hash:first,keys.includes(hash)&&!graphMode)
 setView(graphMode)
 if(location.search==='?test'){
- for(const f of ['Ready','Verified','Waiting','All']){
+ for(const f of ['Ready','Formalized','Waiting','All']){
   apply(f)
   for(const k of keys)if($('#'+k).hidden===matches(k,f))throw Error(f)
  }
@@ -249,7 +249,7 @@ if(location.search==='?test'){
   if(picker.value!==k||!panel.innerText.includes(data[k].statement)||drawer.open!==mobile.matches)throw Error(k)
   if(data[k].support){
    for(const n of data[k].support)if(!panel.innerText.includes("Farey."+n))throw Error("support "+k)
-   if(data[k].state==="Verified")throw Error("premature completion "+k)
+   if(data[k].state==="Formalized")throw Error("premature completion "+k)
   }
   if(document.documentElement.scrollWidth>innerWidth||details.scrollWidth>details.clientWidth+1)throw Error('overflow '+k)
   for(const button of panel.querySelectorAll('.junction button')){

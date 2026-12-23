@@ -3,6 +3,16 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · Front page count and wording (live session)
+
+- README.md opens with the number of paper results proved, their names, and the theorem and item
+  counts. Update these lines together with the counts in "Lean formalization status".
+- The reports now say "formalized" where they said "verified" for work items and paper results
+  (tools/build_roadmap.py, graph.py, stealth.html, template.html). The rule is unchanged: every
+  listed item must have an audited proof. Paths, the CI workflow name and the axiom audit keep
+  their names.
+- Group H (below) merged with main up to E20.
+
 ## 2026-12-23 · E20 · Sum over zeros
 
 - Item: E20 was first in checklist order (E21, F2 and G12 were also ready). Appended to
@@ -299,7 +309,6 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
   `DirichletCharacter.LFunctionTrivChar_eq_mul_riemannZeta` for the principal character. E15 is
   also ready (Gaussian poles via C13 and C14).
 
-
 ## 2026-12-23 · E8 · Perron identity
 
 - Item: E8 was first in checklist order (F2 and G12 were also ready). About 170 lines appended to
@@ -382,6 +391,34 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
   equal to `jacobiSym m D` for prime D) and ψχ_D as the product of the two `changeLevel`s at level
   q·D (imprimitive, so the identity is exact at the powers of D). Then E8 is the combination with
   `inertSum_eq_contour`.
+
+## 2026-12-23 · Group H · Mertens decay without Vinogradov's method: H1–H3 (live session)
+
+- Item: Josiah asked for two shorter routes to the Mertens input of C17 to be added to the
+  roadmap. New group H, placed before G so that its ready items come first in checklist order.
+- Done: `Farey/PowerSaving.lean` (H1): `mertens_bound_of_large`, `mertens_power_saving`,
+  `mertens_rpow_saving`, `mertensDecay_of_upperBound`, `mertensDecay_of_rh`,
+  `reconstruction_of_rh`. `Farey/WideRegion.lean` (H2, H3): definitions `WideZeroFreeRegion` and
+  `SmallGrowthNearOne`; `mertensDecay_of_wideRegion`, `reconstruction_of_wideRegion`,
+  `wideZeroFreeRegion_of_growth`, `mertensDecay_of_growth`. H2 and H3 are implications; neither
+  hypothesis is proved.
+- Dependencies changed: E1 and E3 need H1 in place of C3, since both assume RH, and are now
+  ready. C3 needs H8 in place of C18. C18, C22, C29, C36, C37 and group G stay as the
+  formalization of the bound cited in the paper, but no paper result waits on them.
+  tools/results.json (T31, T51, T52) and tools/paper.json follow.
+- Checked against the TeX draft: Theorems 5.1 and 5.2 (draft 5.1 and 5.3) assume RH, and their
+  proofs use Theorem 3.1 only through (3.5), to pass from V* to J_K. H1 proves (3.5) under RH, so
+  E1 and E3 do not need C3. In the proof of Theorem 3.1 the Vinogradov–Korobov estimate enters
+  only in the linear term, where `MertensDecay` suffices (C17).
+- Not proved: H4 and H5 were tested numerically only; H6 and H7 are proof plans.
+- Branch CI (`claude/farey-mertens-decay`):
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51234417027 (passed, with
+  the theorem names in the config, before main was merged) and
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51272485189 (after merging
+  main up to E12).
+- Next: H4 (van der Corput's inequality) and H5 (second derivative test, from C38) are ready;
+  then H6, H7 and H8 give C3. The earlier note that E3, E4, F2 and F3 belong to Josiah's other
+  session still applies.
 
 ## 2026-12-23 · E7 · Higher prime powers
 

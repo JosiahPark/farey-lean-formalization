@@ -96,6 +96,14 @@
   "G6": {"at": ["Theorem 3.1"], "note": "cited"},
   "G7": {"at": ["Theorem 3.1"], "note": "cited"},
   "G8": {"at": ["Theorem 3.1"], "note": "cited"},
-  "G9": {"at": ["Theorem 3.1"], "note": "cited"}
+  "G9": {"at": ["Theorem 3.1"], "note": "cited"},
+  "H1": {"at": ["Theorem 3.1", "Theorem 5.1", "Theorem 5.2"], "note": "the reconstruction under RH"},
+  "H2": {"at": ["Theorem 3.1"], "note": "replaces the cited bound for M(t) in the proof"},
+  "H3": {"at": ["Theorem 3.1"], "note": "replaces the cited bound for M(t) in the proof"},
+  "H4": {"at": ["Theorem 3.1"], "note": "replaces the cited bound for M(t) in the proof"},
+  "H5": {"at": ["Theorem 3.1"], "note": "replaces the cited bound for M(t) in the proof"},
+  "H6": {"at": ["Theorem 3.1"], "note": "replaces the cited bound for M(t) in the proof"},
+  "H7": {"at": ["Theorem 3.1"], "note": "replaces the cited bound for M(t) in the proof"},
+  "H8": {"at": ["Theorem 3.1"], "note": "replaces the cited bound for M(t) in the proof"}
  }
 }
