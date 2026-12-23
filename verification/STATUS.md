@@ -1,8 +1,8 @@
 # Lean verification report
 
-**507 public theorems audited** across 33 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**527 public theorems audited** across 33 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**95 of 112 work items verified** · 1 partly proved · 4 ready · 12 waiting · [Checklist](../ROADMAP.md)
+**96 of 112 work items verified** · 1 partly proved · 3 ready · 12 waiting · [Checklist](../ROADMAP.md)
 
 **9 of 17 paper results verified** · 7 partial · 1 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -19,7 +19,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
 | [Exponent.lean](../Farey/Exponent.lean) | 5 |
 | [Gaussian.lean](../Farey/Gaussian.lean) | 66 |
-| [InertPrimes.lean](../Farey/InertPrimes.lean) | 11 |
+| [InertPrimes.lean](../Farey/InertPrimes.lean) | 31 |
 | [Karatsuba.lean](../Farey/Karatsuba.lean) | 27 |
 | [Landau.lean](../Farey/Landau.lean) | 6 |
 | [MeanSquare.lean](../Farey/MeanSquare.lean) | 15 |
@@ -173,17 +173,37 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.criticalI_le_quadJ](../Farey/Gaussian.lean#L2573) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_quadJ_add_smoothV_div_le_max](../Farey/Gaussian.lean#L2580) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_reconstruction_le_max](../Farey/Gaussian.lean#L2592) | Classical.choice, Quot.sound, propext |
-| [Farey.inertCoeff_nonneg](../Farey/InertPrimes.lean#L104) | Classical.choice, Quot.sound, propext |
-| [Farey.inertCoeff_le](../Farey/InertPrimes.lean#L112) | Classical.choice, Quot.sound, propext |
-| [Farey.inertPrimeCoeff_eq](../Farey/InertPrimes.lean#L123) | Classical.choice, Quot.sound, propext |
-| [Farey.weightedSum_eq_zero_of_lt_one](../Farey/InertPrimes.lean#L135) | Classical.choice, Quot.sound, propext |
-| [Farey.tendsto_weightedSum_sub_log](../Farey/InertPrimes.lean#L141) | Classical.choice, Quot.sound, propext |
-| [Farey.weightedConstant_eq_of_bound](../Farey/InertPrimes.lean#L154) | Classical.choice, Quot.sound, propext |
-| [Farey.abs_weightedRemainder_le_of_bound](../Farey/InertPrimes.lean#L161) | Classical.choice, Quot.sound, propext |
-| [Farey.abs_logGaussSmooth_le](../Farey/InertPrimes.lean#L196) | Classical.choice, Quot.sound, propext |
-| [Farey.abs_inertSmooth_le](../Farey/InertPrimes.lean#L252) | Classical.choice, Quot.sound, propext |
-| [Farey.abs_family_average_le](../Farey/InertPrimes.lean#L261) | Classical.choice, Quot.sound, propext |
-| [Farey.family_average_le_exp](../Farey/InertPrimes.lean#L282) | Classical.choice, Quot.sound, propext |
+| [Farey.inertCoeff_nonneg](../Farey/InertPrimes.lean#L105) | Classical.choice, Quot.sound, propext |
+| [Farey.inertCoeff_le](../Farey/InertPrimes.lean#L113) | Classical.choice, Quot.sound, propext |
+| [Farey.inertPrimeCoeff_eq](../Farey/InertPrimes.lean#L124) | Classical.choice, Quot.sound, propext |
+| [Farey.weightedSum_eq_zero_of_lt_one](../Farey/InertPrimes.lean#L136) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_weightedSum_sub_log](../Farey/InertPrimes.lean#L142) | Classical.choice, Quot.sound, propext |
+| [Farey.weightedConstant_eq_of_bound](../Farey/InertPrimes.lean#L155) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_weightedRemainder_le_of_bound](../Farey/InertPrimes.lean#L162) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_logGaussSmooth_le](../Farey/InertPrimes.lean#L197) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_inertSmooth_le](../Farey/InertPrimes.lean#L253) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_family_average_le](../Farey/InertPrimes.lean#L262) | Classical.choice, Quot.sound, propext |
+| [Farey.family_average_le_exp](../Farey/InertPrimes.lean#L283) | Classical.choice, Quot.sound, propext |
+| [Farey.higherVonMangoldt_nonneg](../Farey/InertPrimes.lean#L353) | Classical.choice, Quot.sound, propext |
+| [Farey.higherVonMangoldt_prime_pow](../Farey/InertPrimes.lean#L360) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_prime_pow_of_higherVonMangoldt_ne_zero](../Farey/InertPrimes.lean#L367) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_higherVonMangoldt_eq](../Farey/InertPrimes.lean#L383) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_higherVonMangoldt_le](../Farey/InertPrimes.lean#L424) | Classical.choice, Quot.sound, propext |
+| [Farey.summable_higherVonMangoldt_div](../Farey/InertPrimes.lean#L512) | Classical.choice, Quot.sound, propext |
+| [Farey.tsum_higherVonMangoldt_tail_le](../Farey/InertPrimes.lean#L520) | Classical.choice, Quot.sound, propext |
+| [Farey.summable_div_of_abs_le_higher](../Farey/InertPrimes.lean#L529) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_weightedSum_sub_tsum_le](../Farey/InertPrimes.lean#L545) | Classical.choice, Quot.sound, propext |
+| [Farey.inertHigherCoeff_eq](../Farey/InertPrimes.lean#L617) | Classical.choice, Quot.sound, propext |
+| [Farey.inertHigherCoeff_nonneg](../Farey/InertPrimes.lean#L623) | Classical.choice, Quot.sound, propext |
+| [Farey.inertHigherCoeff_le](../Farey/InertPrimes.lean#L630) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_inertHigherCoeff_le](../Farey/InertPrimes.lean#L637) | Classical.choice, Quot.sound, propext |
+| [Farey.summable_inertHigherCoeff_div](../Farey/InertPrimes.lean#L643) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_weightedSum_inertHigher_sub_le](../Farey/InertPrimes.lean#L649) | Classical.choice, Quot.sound, propext |
+| [Farey.inertSum_eq_add](../Farey/InertPrimes.lean#L655) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_inertPrimeSum_sub_le](../Farey/InertPrimes.lean#L665) | Classical.choice, Quot.sound, propext |
+| [Farey.inertPrimeConstant_eq](../Farey/InertPrimes.lean#L678) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_inertPrimeRemainder_le](../Farey/InertPrimes.lean#L685) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_inertPrimeSmooth_le](../Farey/InertPrimes.lean#L694) | Classical.choice, Quot.sound, propext |
 | [Farey.card_shift_le_fibreEnergy](../Farey/Karatsuba.lean#L97) | Classical.choice, Quot.sound, propext |
 | [Farey.fibreEnergy_le_of_cover](../Farey/Karatsuba.lean#L129) | Classical.choice, Quot.sound, propext |
 | [Farey.vinogradovJ_eq_fibreEnergy](../Farey/Karatsuba.lean#L183) | Classical.choice, Quot.sound, propext |

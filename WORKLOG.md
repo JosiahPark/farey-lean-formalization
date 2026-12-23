@@ -3,6 +3,58 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · Group H · Mertens decay without Vinogradov's method: H1–H3 (live session)
+
+- Item: Josiah asked for two shorter routes to the Mertens input of C17 to be added to the
+  roadmap. New group H, placed before G so that its ready items come first in checklist order.
+- Done: `Farey/PowerSaving.lean` (H1): `mertens_bound_of_large`, `mertens_power_saving`,
+  `mertens_rpow_saving`, `mertensDecay_of_upperBound`, `mertensDecay_of_rh`,
+  `reconstruction_of_rh`. `Farey/WideRegion.lean` (H2, H3): definitions `WideZeroFreeRegion` and
+  `SmallGrowthNearOne`; `mertensDecay_of_wideRegion`, `reconstruction_of_wideRegion`,
+  `wideZeroFreeRegion_of_growth`, `mertensDecay_of_growth`. H2 and H3 are implications; neither
+  hypothesis is proved.
+- Dependencies changed: E1 and E3 need H1 in place of C3, since both assume RH, and are now
+  ready. C3 needs H8 in place of C18. C18, C22, C29, C36, C37 and group G stay as the
+  formalization of the bound cited in the paper, but no paper result waits on them.
+  tools/results.json (T31, T51, T52) and tools/paper.json follow.
+- Not checked: arXiv was unreachable from this session, so the E1 and E3 changes rest on the
+  roadmap's statements of Theorems 5.1 and 5.2, not on a rereading of their proofs. H4 and H5
+  were tested numerically only; H6 and H7 are proof plans.
+- Branch CI (`claude/farey-mertens-decay`):
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51234417027 (passed, with
+  the theorem names in the config, before main's E7 was merged).
+- Next: H4 (van der Corput's inequality) and H5 (second derivative test, from C38) are ready;
+  then H6, H7 and H8 give C3. The earlier note that E3, E4, F2 and F3 belong to Josiah's other
+  session still applies.
+
+## 2026-12-23 · E7 · Higher prime powers
+
+- Item: E7 was first in checklist order (E8, F2 and G12 were also ready). About 410 lines appended
+  to `Farey/InertPrimes.lean`, the module E7 names (new import `Mathlib.NumberTheory.Chebyshev`).
+- Done: definitions `higherVonMangoldt` (Λ on non-primes), `inertHigherCoeff`,
+  `inertHigherConstant`, `inertPrimeSum`, `inertPrimeConstant`, `inertPrimeRemainder`,
+  `inertPrimeSmooth`; theorems `higherVonMangoldt_nonneg`, `higherVonMangoldt_prime_pow`,
+  `exists_prime_pow_of_higherVonMangoldt_ne_zero`, `sum_higherVonMangoldt_eq` (= ψ − θ),
+  `sum_higherVonMangoldt_le` (≤ 3(log 4 + 4)√x), `summable_higherVonMangoldt_div`,
+  `tsum_higherVonMangoldt_tail_le` (tail ≤ 6(log 4 + 4)/√(M+1), by discrete partial summation),
+  `summable_div_of_abs_le_higher`, `abs_weightedSum_sub_tsum_le` (≤ 18(log 4 + 4) y^(−1/2) for
+  y > 0), `inertHigherCoeff_eq`, `inertHigherCoeff_nonneg`, `inertHigherCoeff_le`,
+  `abs_inertHigherCoeff_le`, `summable_inertHigherCoeff_div`,
+  `abs_weightedSum_inertHigher_sub_le`, `inertSum_eq_add`, `abs_inertPrimeSum_sub_le`,
+  `inertPrimeConstant_eq` (c'_D = c_D − P_D), `abs_inertPrimeRemainder_le`,
+  `abs_inertPrimeSmooth_le`. Unconditional; the constant 18(log 4 + 4) is absolute, so uniform in
+  q and D. The √x bound for ψ − θ uses Mathlib's ψ − θ ≤ ψ(x^(1/2)) + ψ(x^(1/3)) + ψ(x^(1/5)) and
+  ψ(x) ≤ (log 4 + 4)x rather than θ(x) ≤ x log 4 alone; it absorbs the paper's y^(1/3) log(2y)
+  term. Nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51228046235
+  (passed on the first push), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51230278511
+  (with the theorem names in the config). 527 theorems audited in 33 modules, 96 of 112 items,
+  9 of 17 paper results verified (Theorem 6.1 stays partial: E8, E9, E5 remain).
+- Next: E8 (Perron identity) is first in checklist order. It likely needs more than 250 lines
+  (character orthogonality for (6.6) with Mathlib's `LSeries_twist_vonMangoldt_eq`, then Mellin
+  inversion of (1 − x)_+ and termwise integration on Re s = 2 for (6.7)), so split it first. A
+  full `lake build` on CI now takes about 10 minutes.
+
 ## 2026-12-23 · E6 · Inert sums and smoothing (split of E5, Theorem 6.1)
 
 - Item: E5 (Theorem 6.1) was first in checklist order. It clearly needs far more than 250 Lean
