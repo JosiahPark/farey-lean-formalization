@@ -1,8 +1,8 @@
 # Lean verification report
 
-**578 public theorems audited** across 37 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**584 public theorems audited** across 38 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**102 of 121 work items verified** · 1 partly proved · 4 ready · 14 waiting · [Checklist](../ROADMAP.md)
+**103 of 121 work items verified** · 1 partly proved · 3 ready · 14 waiting · [Checklist](../ROADMAP.md)
 
 **9 of 17 paper results verified** · 7 partial · 1 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -36,6 +36,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Quadratic.lean](../Farey/Quadratic.lean) | 11 |
 | [Quadrature.lean](../Farey/Quadrature.lean) | 85 |
 | [Reciprocal.lean](../Farey/Reciprocal.lean) | 13 |
+| [ResidueRect.lean](../Farey/ResidueRect.lean) | 6 |
 | [SampledExponent.lean](../Farey/SampledExponent.lean) | 18 |
 | [Sampling.lean](../Farey/Sampling.lean) | 2 |
 | [Sobolev.lean](../Farey/Sobolev.lean) | 15 |
@@ -508,6 +509,12 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.local_reciprocal_boundary](../Farey/Reciprocal.lean#L358) | Classical.choice, Quot.sound, propext |
 | [Farey.local_reciprocal_theta](../Farey/Reciprocal.lean#L368) | Classical.choice, Quot.sound, propext |
 | [Farey.local_reciprocal_polynomial](../Farey/Reciprocal.lean#L381) | Classical.choice, Quot.sound, propext |
+| [Farey.rectIntegral_eq_zero_of_differentiableOn](../Farey/ResidueRect.lean#L82) | Classical.choice, Quot.sound, propext |
+| [Farey.differentiableAt_principalPart](../Farey/ResidueRect.lean#L273) | Classical.choice, Quot.sound, propext |
+| [Farey.rectIntegral_principalPart](../Farey/ResidueRect.lean#L281) | Classical.choice, Quot.sound, propext |
+| [Farey.rectIntegral_eq_residues](../Farey/ResidueRect.lean#L307) | Classical.choice, Quot.sound, propext |
+| [Farey.rectIntegral_eq_residues_of_isOpen](../Farey/ResidueRect.lean#L374) | Classical.choice, Quot.sound, propext |
+| [Farey.rectIntegral_eq_residues_of_simple](../Farey/ResidueRect.lean#L386) | Classical.choice, Quot.sound, propext |
 | [Farey.riemannZeta_re_neg_of_mem_Ioo](../Farey/SampledExponent.lean#L73) | Classical.choice, Quot.sound, propext |
 | [Farey.riemannZeta_ne_zero_of_mem_Ioo](../Farey/SampledExponent.lean#L103) | Classical.choice, Quot.sound, propext |
 | [Farey.regularZeta_ofReal_ne_zero](../Farey/SampledExponent.lean#L110) | Classical.choice, Quot.sound, propext |

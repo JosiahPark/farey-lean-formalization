@@ -3631,6 +3631,54 @@
       "propext"
     ]
   },
+  "rectIntegral_eq_zero_of_differentiableOn": {
+    "source": "Farey/ResidueRect.lean#L82",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiableAt_principalPart": {
+    "source": "Farey/ResidueRect.lean#L273",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rectIntegral_principalPart": {
+    "source": "Farey/ResidueRect.lean#L281",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rectIntegral_eq_residues": {
+    "source": "Farey/ResidueRect.lean#L307",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rectIntegral_eq_residues_of_isOpen": {
+    "source": "Farey/ResidueRect.lean#L374",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rectIntegral_eq_residues_of_simple": {
+    "source": "Farey/ResidueRect.lean#L386",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "riemannZeta_re_neg_of_mem_Ioo": {
     "source": "Farey/SampledExponent.lean#L73",
     "axioms": [
