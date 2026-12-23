@@ -1226,7 +1226,14 @@
         "The line Re s = 9/20",
         "Assume `DirichletGRH` and let χ be a Dirichlet character modulo N ≥ 1. On the line Re s = 9/20, L(s, χ) ≠ 0 (GRH), so −L′/L(s, χ) is continuous there. For |t| ≥ 3 the zeros of the window of E14 lie on Re ρ = 1/2, at distance at least 1/20 from 9/20 + it, so the local formula gives |L′/L(9/20 + it, χ)| ≤ 21Aℓ with ℓ = log(|t| + 2), and the function is bounded on |t| ≤ 3. Hence t ↦ L′/L(s, χ)/(s(s − 1)) with s = 9/20 + it is integrable on ℝ (it is O(ℓ/(1 + t²))); with V₀ the integral of its norm, the vertical integral (2π)⁻¹ ∫ −L′/L(s, χ) y^(s−1)/(s(s − 1)) dt on Re s = 9/20 is at most V₀ y^(−11/20) in absolute value for every y > 0.",
         "E14",
-        "DirichletShift"
+        "DirichletShift",
+        "LFunction_ne_zero_line_of_grh",
+        "continuous_logDeriv_line_of_grh",
+        "exists_logDeriv_line_bound_of_grh",
+        "exists_logDeriv_line_le_log_of_grh",
+        "integrable_logDeriv_line_of_grh",
+        "integrable_logDeriv_line_integrand_of_grh",
+        "exists_line_integral_bound_of_grh"
       ],
       [
         "Contour shift for one character",

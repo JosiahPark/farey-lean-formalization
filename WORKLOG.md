@@ -3,6 +3,42 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E21 · The line Re s = 9/20
+
+- Item: E21. At the start of the run ROADMAP.md (not yet refreshed after the H1–H3 merge) named
+  E21 first in checklist order; the refresh that landed while main CI was running names E1
+  (Mertens transfer) first, with E3, E21, F2, G12, H4 and H5 also ready. E21 was finished since it
+  was ready and already in CI. Appended to `Farey/DirichletShift.lean` (about 340 lines with the
+  docstring update); no split was needed.
+- Done: `LFunction_ne_zero_line_of_grh` (L(9/20 + it, χ) ≠ 0 under GRH),
+  `continuous_logDeriv_line_of_grh` (t ↦ L′/L(9/20 + it, χ) continuous),
+  `exists_logDeriv_line_bound_of_grh` (A > 0 depending only on N: |L′/L(9/20 + it, χ)| ≤
+  A log(|t| + 2) for |t| ≥ 3, from `exists_local_formula_of_grh` since every window zero has
+  Re ρ = 1/2, so |s − ρ| ≥ 1/20; A = 21A₀), `exists_logDeriv_line_le_log_of_grh` (C ≥ 0
+  depending on χ, the bound for every real t, compactness on |t| ≤ 3),
+  `integrable_logDeriv_line_of_grh` (t ↦ L′/L(s, χ)/(s(s − 1)) integrable: majorant
+  40C(1 + |t|)^(−3/2) via |s(s − 1)| ≥ (9/20)² + t² and `integrable_one_add_norm`),
+  `integrable_logDeriv_line_integrand_of_grh` (the E8 integrand −L′/L(s, χ) y^(s−1)/(s(s − 1))
+  integrable for y > 0) and `exists_line_integral_bound_of_grh` (V₀ = (2π)⁻¹ ∫ |L′/L/(s(s − 1))|:
+  for every y > 0 the integrand is integrable and |(2π)⁻¹ ∫ …| ≤ V₀ y^(−11/20)). The first CI
+  run flagged `hGRH` unused in the last theorem (the Bochner bound alone holds trivially), so its
+  conclusion now also states integrability. Only the `DirichletGRH` hypothesis makes them
+  conditional. Nothing in the paper was contradicted; the line Re s = 9/20 replaces the paper's
+  Re s = 1/4, as the item already says.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51367213073
+  (passed on the first push),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51370217304 (with the strengthened statement and the theorem names in the config). 614 theorems
+  audited in 41 modules, 112 of 133 items, 9 of 17 paper results formalized (Theorem 6.1 stays
+  partial). README: counts, the Theorem 6.1 row, the inert-primes row of "Next proofs" (ready:
+  E22) and an E21 paragraph in "Scope of the proofs".
+- Next: E1 (Mertens transfer, Theorem 5.1, deps B3 H1, module Bounds) is first in checklist
+  order. E22 (the shift for one character) is now ready too: E15 `rectIntegral_eq_residues` on
+  [9/20, 2] × [T₁, T₂] at good heights from E19, residues at the zeros (bounded by
+  `exists_zero_sum_cpow_bound_of_grh`) and at s = 1, horizontal sides O(y log²|T|/T²), and the
+  vertical side on Re s = 9/20 from `exists_line_integral_bound_of_grh` and
+  `integrable_logDeriv_line_integrand_of_grh` (the interval integrals over [T₁, T₂] tend to the
+  full integral, e.g. `intervalIntegral_tendsto_integral`). It is large; split it first.
+
 ## 2026-12-23 · Front page count and wording (live session)
 
 - README.md opens with the number of paper results proved, their names, and the theorem and item
