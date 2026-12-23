@@ -8,6 +8,48 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-23 · E27 · Residues of the integrand (split of E22)
+
+- Item: ROADMAP.md named E3 first in checklist order. When this run read the work log (17:10 UTC)
+  E3 was still reserved; Josiah lifted the reservation at 17:10 UTC, which this run only saw when
+  landing. It therefore took the first ready unreserved item under the old note, E22 (contour
+  shift for one character), which the E21 run had flagged to be split first (the poles at s = 1
+  and at the zeros, the rectangle identity, the horizontal bounds and two limits are well over 250
+  Lean lines). Split: E27 (the residues of the integrand), E28
+  (the rectangle identity at finite height: E15 on [9/20, 2] × [T₁, T₂] for T₁ < 0 < T₂ with
+  L ≠ 0 on the horizontal sides) and E29 (the horizontal sides at the good heights of E19:
+  |∫_{9/20}^{2} g(x + iT′) dx| ≤ 4By log²(|T| + 2)/T² for y ≥ 1, and log²(|T| + 2)/T² → 0) were
+  appended to group E, all in `DirichletShift`; E22 now also needs E27–E29 and is the limit
+  T₁ → −∞, T₂ → ∞ along good heights. tools/results.json: the T61 row lists E27–E29.
+- Done (appended to `Farey/DirichletShift.lean`, about 200 lines): `def shiftIntegrand χ y s`
+  = −L′/L(s, χ) y^(s−1)/(s(s − 1)) (definitionally the integrand of E8 and E21 at s = c + it),
+  and, all unconditional, `analyticAt_shiftIntegrand` / `differentiableAt_shiftIntegrand`
+  (holomorphic at s ≠ 0, 1 with L(s, χ) ≠ 0), `shiftIntegrand_eq_residue_add` (at ρ ≠ 0, 1:
+  g = r/(s − ρ) + G near ρ, r = −m_ρ y^(ρ−1)/(ρ(ρ − 1)), G differentiable at ρ),
+  `shiftIntegrand_eq_residue_add_one_of_ne_one` (χ ≠ 1: r = −L′/L(1, χ) at s = 1) and
+  `shiftIntegrand_eq_residue_add_one` (principal χ₀: g = r/(s − 1) + 1/(s − 1)² + G with
+  r = log y − 1 − L₁′/L₁(1), L₁ = `LFunctionTrivChar₁`). The forms match the `hpole` hypothesis of
+  `rectIntegral_eq_residues`. Tools: `dslope` and `HasFPowerSeriesAt.has_fpower_series_dslope_fslope`
+  (dslope of an analytic function is analytic). Nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51393636617
+  (failed: the def lacked `[NeZero N]`, and `analyticAt_LFunction` needed `(s := 1)`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51396435361 (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51399250459 (with the theorem
+  names in the config). 624 theorems audited in 42 modules, 114 of 140 items, 9 of 17 paper results formalized (Theorem 6.1 stays partial).
+  README: the Theorem 6.1 row, the inert-primes row of "Next proofs" (ready: E28, E29) and an E27
+  paragraph in "Scope of the proofs".
+- Next: E3 (smoothed bound) is first in checklist order and no longer reserved, so the next run
+  should take it (see the handover entry below); E24–E26, E28, E29, F2, G12, H4 and H5 are also
+  ready. For E28: apply `rectIntegral_eq_residues` with z = 9/20 + iT₁, w = 2 + iT₂, S = {1} ∪ (zeros of L(s, χ) in the
+  closed rectangle; finite by `finite_zeros_LFunction`, the rectangle being compact), r from E27
+  (zeros, and the residue at 1 by `by_cases χ = 1`), r′ = 1 only at s = 1 for χ₀. Off S,
+  `differentiableAt_shiftIntegrand` applies (Re s ≥ 9/20 so s ≠ 0). No zero lies on the sides:
+  Re s = 9/20 by `LFunction_ne_zero_line_of_grh`, Re s = 2 by `LFunction_ne_zero_of_one_le_re`,
+  Im s = T_j by hypothesis; zeros inside have Re ρ = 1/2 (`zero_re_eq_half_of_grh`). Then
+  rectIntegral = bottom − top + i(right − left) = 2πi ∑ r; the right side is ∫ g(contourPoint 2 t)
+  up to the cast `(re w : ℂ)`. For E29 bound |y^(s−1)| ≤ y for y ≥ 1 and σ ≤ 2,
+  |s(s − 1)| ≥ (Im s)², and use `intervalIntegral.norm_integral_le_of_norm_le_const`.
+
 ## 2026-12-23 · Reservation lifted: handover for E3, E4, F2 and F3 (live session)
 
 - codex/farey-explicit-spectrum (last commit 2376a25, 22 December) is fully merged into main, so

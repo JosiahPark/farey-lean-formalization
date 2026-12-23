@@ -2,7 +2,7 @@ import Farey.DirichletLogDeriv
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 /-!
-# E19–E21 · Good heights, the sum over zeros and the line Re s = 9/20 for the contour shift of E9
+# E19–E21, E27 · Good heights, zero sum, the line Re s = 9/20 and the residues for E9
 
 Source: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero
 boundary*, arXiv:2612.25953v1 [math.NT], Section 6, proof of Theorem 6.1. The proof moves each
@@ -10,8 +10,10 @@ contour integral of (6.7) from Re s = 2 to a line left of Re s = 1/2 along heigh
 ≫ 1/log T_j away from the ordinates of the zeros, so that L′/L(s, χ) = O(log² T_j) on the
 horizontal segments and the horizontal integrals tend to zero; the residues at the zeros form the
 absolutely convergent sum (6.8). Item E9 is split into E19 (these heights), E20 (the sum over
-zeros), E21 (the line Re s = 9/20), E22 (the shift for one character) and the assembly E9;
-E19–E22 are planned for this file, and E19–E21 are proved here.
+zeros), E21 (the line Re s = 9/20), E22 (the shift for one character) and the assembly E9; E22 is
+split further into E27 (the residues of the integrand), E28 (the rectangle identity), E29 (the
+horizontal sides) and the limit E22. E19–E22 and E27–E29 are planned for this file, and E19–E21
+and E27 are proved here.
 
 ## Proved here (E19)
 
@@ -76,10 +78,41 @@ Since |s − 1| ≥ |s|, |s(s − 1)| ≥ (9/20)² + t², and log(|t| + 2) ≤ 4
 (1 + |t|)² ≤ 10((9/20)² + t²) give the integrable majorant 40C(1 + |t|)^(−3/2)
 (`integrable_one_add_norm`). Finally |y^(s−1)| = y^(−11/20).
 
+## Proved here (E27)
+
+Let χ be a Dirichlet character modulo N ≥ 1, y > 0 and
+g(s) = −L′/L(s, χ) y^(s−1)/(s(s − 1)) (`shiftIntegrand χ y`, the integrand of E8 and E21). Nothing
+in E27 assumes GRH.
+
+* `analyticAt_shiftIntegrand`, `differentiableAt_shiftIntegrand`: g is holomorphic at every
+  s ≠ 0, 1 with L(s, χ) ≠ 0.
+* `shiftIntegrand_eq_residue_add`: at every ρ ≠ 0, 1, with m the order of L(s, χ) at ρ
+  (`analyticOrderNatAt`), g(s) = r/(s − ρ) + G(s) for s ≠ ρ near ρ, with
+  r = −m y^(ρ−1)/(ρ(ρ − 1)) and G complex differentiable at ρ.
+* `shiftIntegrand_eq_residue_add_one_of_ne_one`: for nonprincipal χ, g(s) = r/(s − 1) + G(s) near
+  1 with r = −L′/L(1, χ).
+* `shiftIntegrand_eq_residue_add_one`: for the principal character χ₀,
+  g(s) = r/(s − 1) + 1/(s − 1)² + G(s) near 1 with r = log y − 1 − L₁′/L₁(1), where
+  L₁(s) = (s − 1)L(s, χ₀) is Mathlib's `DirichletCharacter.LFunctionTrivChar₁`.
+
+These are the hypotheses of E15 (`rectIntegral_eq_residues`) at the poles of g, in its form
+f(s) = r/(s − ρ) + r′/(s − ρ)² + G(s).
+
+Proof. Write v(s) = v(ρ) + (s − ρ) dslope v ρ s; dslope v ρ is analytic at ρ when v is
+(`HasFPowerSeriesAt.has_fpower_series_dslope_fslope`). At a zero, −L′/L(s, χ) = −m/(s − ρ) + h(s)
+with h holomorphic at ρ (E12, `neg_logDeriv_LFunction_eq_residue_add`) and the kernel
+v(s) = y^(s−1)/(s(s − 1)) is holomorphic at ρ, so g = −m v(ρ)/(s − ρ) + (−m dslope v ρ + hv). At
+s = 1 put u(s) = y^(s−1)/s, so g(s) = −L′/L(s, χ) u(s)/(s − 1). For nonprincipal χ,
+w = −(L′/L) u is holomorphic at 1 (L(1, χ) ≠ 0) and w(1) = r. For χ₀, near 1 L(s, χ₀) ≠ 0 and
+−L′/L(s, χ₀) = 1/(s − 1) + h(s) with h = −L₁′/L₁ holomorphic at 1 (E12), u(1) = 1 and
+u′(1) = log y − 1, so u(s) = 1 + (s − 1)(log y − 1) + (s − 1)² dslope (dslope u 1) 1 s and
+g(s) = u(s)/(s − 1)² + h(s)u(s)/(s − 1).
+
 ## Not proved here
 
-E22 (the shift for one character), E9 and Theorem 6.1 remain open. Only the statements with
-`DirichletGRH` as a hypothesis are conditional. The paper shifts to Re s = 1/4 (or any a < 1/2);
+E28 (the rectangle identity), E29 (the horizontal sides), E22 (the shift for one character), E9
+and Theorem 6.1 remain open. Only the statements with `DirichletGRH` as a hypothesis are
+conditional. The paper shifts to Re s = 1/4 (or any a < 1/2);
 the line Re s = 9/20 is used here because the local formula of E14 is proved for 9/20 ≤ σ ≤ 2.
 -/
 
@@ -776,6 +809,209 @@ theorem exists_line_integral_bound_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZer
   refine mul_le_mul_of_nonneg_left ((norm_integral_le_integral_norm _).trans (le_of_eq ?_)) hπ0
   rw [hI₀, ← integral_mul_const]
   exact integral_congr_ae (ae_of_all _ fun t => line_integrand_norm_eq χ hy t)
+
+/-! ## E27 · Residues of the integrand -/
+
+open Filter Topology
+
+/-- E27. The integrand of the contour integrals of E8 for one character χ:
+g(s) = −L′/L(s, χ) y^(s−1)/(s(s − 1)). On s = c + it it is the integrand of
+`integrable_logDeriv_contour_integrand` (c = 2) and of `exists_line_integral_bound_of_grh`
+(c = 9/20). -/
+def shiftIntegrand {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (y : ℝ) (s : ℂ) : ℂ :=
+  -(deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s) *
+    ((y : ℂ) ^ (s - 1) / (s * (s - 1)))
+
+/-- w(s) = w(ρ) + (s − ρ) dslope w ρ s. -/
+private lemma eq_add_mul_dslope (w : ℂ → ℂ) (ρ s : ℂ) :
+    w s = w ρ + (s - ρ) * dslope w ρ s := by
+  have h := sub_smul_dslope w ρ s
+  rw [smul_eq_mul] at h
+  rw [h]
+  ring
+
+/-- dslope w ρ is analytic at ρ when w is. -/
+private lemma analyticAt_dslope_self {w : ℂ → ℂ} {ρ : ℂ} (hw : AnalyticAt ℂ w ρ) :
+    AnalyticAt ℂ (dslope w ρ) ρ := by
+  obtain ⟨p, hp⟩ := hw
+  exact hp.has_fpower_series_dslope_fslope.analyticAt
+
+/-- s ↦ y^(s−1) is analytic for y > 0. -/
+private lemma analyticAt_cpow_sub_one {y : ℝ} (hy : 0 < y) (s : ℂ) :
+    AnalyticAt ℂ (fun z : ℂ => (y : ℂ) ^ (z - 1)) s :=
+  analyticAt_const.cpow (by fun_prop) (Complex.ofReal_mem_slitPlane.mpr hy)
+
+/-- The kernel y^(s−1)/(s(s − 1)) is analytic at every s ≠ 0, 1 for y > 0. -/
+private lemma analyticAt_shiftKernel {y : ℝ} (hy : 0 < y) {s : ℂ} (hs0 : s ≠ 0)
+    (hs1 : s ≠ 1) : AnalyticAt ℂ (fun z : ℂ => (y : ℂ) ^ (z - 1) / (z * (z - 1))) s :=
+  (analyticAt_cpow_sub_one hy s).fun_div (by fun_prop) (mul_ne_zero hs0 (sub_ne_zero.mpr hs1))
+
+/-- A simple pole times a holomorphic function: if F(s) = r/(s − ρ) + h(s) for s ≠ ρ near ρ with h
+analytic at ρ, and v is analytic at ρ, then F(s)v(s) = r v(ρ)/(s − ρ) + g(s) near ρ, with
+g = r · dslope v ρ + h v complex differentiable at ρ. -/
+private lemma simple_pole_mul {F h v : ℂ → ℂ} {ρ r : ℂ} (hh : AnalyticAt ℂ h ρ)
+    (hv : AnalyticAt ℂ v ρ) (hF : ∀ᶠ s in 𝓝[≠] ρ, F s = r / (s - ρ) + h s) :
+    ∃ g : ℂ → ℂ, DifferentiableAt ℂ g ρ ∧
+      ∀ᶠ s in 𝓝[≠] ρ, F s * v s = r * v ρ / (s - ρ) + g s := by
+  refine ⟨fun s => r * dslope v ρ s + h s * v s,
+    ((analyticAt_dslope_self hv).differentiableAt.const_mul r).fun_add
+      (hh.differentiableAt.fun_mul hv.differentiableAt), ?_⟩
+  filter_upwards [hF, self_mem_nhdsWithin] with s hs hsρ
+  have hsρ₀ : s ≠ ρ := hsρ
+  have hsρ' : s - ρ ≠ 0 := sub_ne_zero.mpr hsρ₀
+  have hw := eq_add_mul_dslope v ρ s
+  rw [hs]
+  calc (r / (s - ρ) + h s) * v s
+      = r / (s - ρ) * (v ρ + (s - ρ) * dslope v ρ s) + h s * v s := by rw [← hw]; ring
+    _ = r * v ρ / (s - ρ) + (r * ((s - ρ) / (s - ρ)) * dslope v ρ s + h s * v s) := by ring
+    _ = r * v ρ / (s - ρ) + (r * dslope v ρ s + h s * v s) := by rw [div_self hsρ', mul_one]
+
+/-- E27. For a Dirichlet character χ modulo N ≥ 1 and y > 0, g(s) = −L′/L(s, χ) y^(s−1)/(s(s − 1))
+is holomorphic at every s ≠ 0, 1 with L(s, χ) ≠ 0. -/
+theorem analyticAt_shiftIntegrand {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {y : ℝ}
+    (hy : 0 < y) {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1)
+    (hL : DirichletCharacter.LFunction χ s ≠ 0) : AnalyticAt ℂ (shiftIntegrand χ y) s := by
+  have hA := analyticAt_LFunction χ (Or.inr hs1)
+  exact (hA.deriv.fun_div hA hL).fun_neg.fun_mul (analyticAt_shiftKernel hy hs0 hs1)
+
+/-- E27. g is complex differentiable at every s ≠ 0, 1 with L(s, χ) ≠ 0. -/
+theorem differentiableAt_shiftIntegrand {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+    {y : ℝ} (hy : 0 < y) {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1)
+    (hL : DirichletCharacter.LFunction χ s ≠ 0) : DifferentiableAt ℂ (shiftIntegrand χ y) s :=
+  (analyticAt_shiftIntegrand χ hy hs0 hs1 hL).differentiableAt
+
+/-- E27. The poles at ρ ≠ 0, 1 (the zeros of L(s, χ)): for a Dirichlet character χ modulo N ≥ 1
+and y > 0, with m the order of L(s, χ) at ρ, g(s) − r/(s − ρ) with
+r = −m y^(ρ−1)/(ρ(ρ − 1)) agrees for s ≠ ρ near ρ with a function complex differentiable at ρ:
+−L′/L(s, χ) = −m/(s − ρ) + h(s) with h holomorphic at ρ (E12), and the kernel
+y^(s−1)/(s(s − 1)) is holomorphic at ρ. Where L(ρ, χ) ≠ 0, m = 0 and g is regular. -/
+theorem shiftIntegrand_eq_residue_add {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+    {y : ℝ} (hy : 0 < y) {ρ : ℂ} (hρ0 : ρ ≠ 0) (hρ1 : ρ ≠ 1) :
+    ∃ g : ℂ → ℂ, DifferentiableAt ℂ g ρ ∧ ∀ᶠ s in 𝓝[≠] ρ,
+      shiftIntegrand χ y s = -((analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) *
+        (y : ℂ) ^ (ρ - 1) / (ρ * (ρ - 1))) / (s - ρ) + g s := by
+  obtain ⟨h, hh, hev⟩ := neg_logDeriv_LFunction_eq_residue_add χ (Or.inr hρ1)
+  obtain ⟨g, hg, hgev⟩ := simple_pole_mul hh (analyticAt_shiftKernel hy hρ0 hρ1) hev
+  refine ⟨g, hg, ?_⟩
+  filter_upwards [hgev] with s hs
+  rw [shiftIntegrand, hs]
+  ring
+
+/-- E27. The simple pole at s = 1 for a nonprincipal character χ modulo N ≥ 1: for y > 0,
+g(s) − r/(s − 1) with r = −L′/L(1, χ) agrees for s ≠ 1 near 1 with a function complex
+differentiable at 1. Here g(s) = w(s)/(s − 1) with w(s) = −L′/L(s, χ) y^(s−1)/s holomorphic at 1
+(L(·, χ) is entire and L(1, χ) ≠ 0) and w(1) = r. -/
+theorem shiftIntegrand_eq_residue_add_one_of_ne_one {N : ℕ} [NeZero N]
+    {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1) {y : ℝ} (hy : 0 < y) :
+    ∃ g : ℂ → ℂ, DifferentiableAt ℂ g 1 ∧ ∀ᶠ s in 𝓝[≠] (1 : ℂ),
+      shiftIntegrand χ y s = -(deriv (DirichletCharacter.LFunction χ) 1 /
+        DirichletCharacter.LFunction χ 1) / (s - 1) + g s := by
+  obtain ⟨w, hw⟩ : ∃ w : ℂ → ℂ, w = fun z => -(deriv (DirichletCharacter.LFunction χ) z /
+      DirichletCharacter.LFunction χ z) * ((y : ℂ) ^ (z - 1) / z) := ⟨_, rfl⟩
+  have hA := analyticAt_LFunction χ (s := 1) (Or.inl hχ)
+  have hwA : AnalyticAt ℂ w 1 := by
+    rw [hw]
+    exact (hA.deriv.fun_div hA (DirichletCharacter.LFunction_apply_one_ne_zero hχ)).fun_neg.fun_mul
+      ((analyticAt_cpow_sub_one hy 1).fun_div (by fun_prop) one_ne_zero)
+  have hw1 : w 1 = -(deriv (DirichletCharacter.LFunction χ) 1 /
+      DirichletCharacter.LFunction χ 1) := by
+    rw [hw]
+    simp
+  refine ⟨dslope w 1, (analyticAt_dslope_self hwA).differentiableAt, ?_⟩
+  filter_upwards [self_mem_nhdsWithin] with s hs1
+  have hs1₀ : s ≠ 1 := hs1
+  have hs1' : s - 1 ≠ 0 := sub_ne_zero.mpr hs1₀
+  have hws : shiftIntegrand χ y s = w s / (s - 1) := by
+    simp only [shiftIntegrand, hw]
+    rw [mul_div_assoc, div_div]
+  have he := eq_add_mul_dslope w 1 s
+  rw [hws, ← hw1]
+  calc w s / (s - 1) = (w 1 + (s - 1) * dslope w 1 s) / (s - 1) := by rw [← he]
+    _ = w 1 / (s - 1) + (s - 1) / (s - 1) * dslope w 1 s := by ring
+    _ = w 1 / (s - 1) + dslope w 1 s := by rw [div_self hs1', one_mul]
+
+/-- E27. The double pole at s = 1 for the principal character χ₀ modulo N ≥ 1: for y > 0,
+g(s) − r/(s − 1) − 1/(s − 1)² with r = log y − 1 − L₁′/L₁(1), L₁(s) = (s − 1)L(s, χ₀) (Mathlib's
+`DirichletCharacter.LFunctionTrivChar₁`), agrees for s ≠ 1 near 1 with a function complex
+differentiable at 1. Near 1, −L′/L(s, χ₀) = 1/(s − 1) + h(s) with h = −L₁′/L₁ holomorphic at 1
+(E12), and u(s) = y^(s−1)/s = 1 + (log y − 1)(s − 1) + (s − 1)² u₂(s) with u₂ holomorphic at 1, so
+g(s) = u(s)/(s − 1)² + h(s)u(s)/(s − 1). -/
+theorem shiftIntegrand_eq_residue_add_one (N : ℕ) [NeZero N] {y : ℝ} (hy : 0 < y) :
+    ∃ g : ℂ → ℂ, DifferentiableAt ℂ g 1 ∧ ∀ᶠ s in 𝓝[≠] (1 : ℂ),
+      shiftIntegrand (1 : DirichletCharacter ℂ N) y s =
+        ((Real.log y : ℂ) - 1 - deriv (DirichletCharacter.LFunctionTrivChar₁ N) 1 /
+            DirichletCharacter.LFunctionTrivChar₁ N 1) / (s - 1) + 1 / (s - 1) ^ 2 + g s := by
+  obtain ⟨u, hu⟩ : ∃ u : ℂ → ℂ, u = fun z => (y : ℂ) ^ (z - 1) / z := ⟨_, rfl⟩
+  obtain ⟨h₁, hh₁⟩ : ∃ h₁ : ℂ → ℂ, h₁ = fun z =>
+      -(deriv (DirichletCharacter.LFunctionTrivChar₁ N) z /
+        DirichletCharacter.LFunctionTrivChar₁ N z) := ⟨_, rfl⟩
+  have hy0 : (y : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hy.ne'
+  have huA : AnalyticAt ℂ u 1 := by
+    rw [hu]
+    exact (analyticAt_cpow_sub_one hy 1).fun_div (by fun_prop) one_ne_zero
+  have hh₁A : AnalyticAt ℂ h₁ 1 := by
+    rw [hh₁]
+    exact analyticAt_neg_logDeriv_LFunctionTrivChar₁ N (Or.inl rfl)
+  have hu1 : u 1 = 1 := by
+    rw [hu]
+    simp
+  have hD : HasDerivAt u ((Real.log y : ℂ) - 1) 1 := by
+    have h := (((hasDerivAt_id' (1 : ℂ)).sub_const 1).const_cpow (Or.inl hy0)).fun_div
+      (hasDerivAt_id' (1 : ℂ)) one_ne_zero
+    rw [hu, Complex.ofReal_log hy.le]
+    convert h using 1
+    simp
+  have hd1 : dslope u 1 1 = (Real.log y : ℂ) - 1 := by
+    rw [dslope_same, hD.deriv]
+  have hd2A : AnalyticAt ℂ (dslope (dslope u 1) 1) 1 :=
+    analyticAt_dslope_self (analyticAt_dslope_self huA)
+  have heA : AnalyticAt ℂ (dslope (fun z => h₁ z * u z) 1) 1 :=
+    analyticAt_dslope_self (hh₁A.fun_mul huA)
+  have hL : ∀ᶠ s in 𝓝[≠] (1 : ℂ),
+      DirichletCharacter.LFunction (1 : DirichletCharacter ℂ N) s ≠ 0 := by
+    have h1 : ∀ᶠ s in 𝓝 (1 : ℂ), DirichletCharacter.LFunctionTrivChar₁ N s ≠ 0 :=
+      (DirichletCharacter.differentiable_LFunctionTrivChar₁ N).continuous.continuousAt.eventually_ne
+        (DirichletCharacter.LFunctionTrivChar₁_apply_one_ne_zero N)
+    filter_upwards [eventually_nhdsWithin_of_eventually_nhds h1, self_mem_nhdsWithin]
+      with s hs hs1
+    have hs1' : s ≠ 1 := hs1
+    have heq : DirichletCharacter.LFunctionTrivChar₁ N s =
+        (s - 1) * DirichletCharacter.LFunction (1 : DirichletCharacter ℂ N) s :=
+      Function.update_of_ne hs1' _ _
+    rw [heq] at hs
+    exact right_ne_zero_of_mul hs
+  refine ⟨fun s => dslope (dslope u 1) 1 s + dslope (fun z => h₁ z * u z) 1 s,
+    (hd2A.fun_add heA).differentiableAt, ?_⟩
+  filter_upwards [hL, self_mem_nhdsWithin] with s hLs hs1
+  have hs1' : s ≠ 1 := hs1
+  have ha : s - 1 ≠ 0 := sub_ne_zero.mpr hs1'
+  have e1 : u s = 1 + (s - 1) * ((Real.log y : ℂ) - 1 + (s - 1) * dslope (dslope u 1) 1 s) := by
+    have h1 := eq_add_mul_dslope u 1 s
+    have h2 := eq_add_mul_dslope (dslope u 1) 1 s
+    rw [hu1] at h1
+    rw [hd1] at h2
+    rw [h1, h2]
+  have e2 : h₁ s * u s = h₁ 1 + (s - 1) * dslope (fun z => h₁ z * u z) 1 s := by
+    have h3 := eq_add_mul_dslope (fun z => h₁ z * u z) 1 s
+    simp only [hu1, mul_one] at h3
+    exact h3
+  have e3 : -(deriv (DirichletCharacter.LFunction (1 : DirichletCharacter ℂ N)) s /
+      DirichletCharacter.LFunction (1 : DirichletCharacter ℂ N) s) = 1 / (s - 1) + h₁ s := by
+    rw [neg_logDeriv_LFunction_one_eq N hs1' hLs]
+    simp only [hh₁]
+    ring
+  have e4 : (y : ℂ) ^ (s - 1) / (s * (s - 1)) = u s / (s - 1) := by
+    simp only [hu, div_div]
+  have e5 : deriv (DirichletCharacter.LFunctionTrivChar₁ N) 1 /
+      DirichletCharacter.LFunctionTrivChar₁ N 1 = -h₁ 1 := by
+    simp only [hh₁, neg_neg]
+  have e6 : (1 / (s - 1) + h₁ s) * (u s / (s - 1)) =
+      1 / (s - 1) * (u s / (s - 1)) + h₁ s * u s / (s - 1) := by
+    ring
+  rw [shiftIntegrand, e3, e4, e6, e2, e1, e5]
+  generalize s - 1 = a at ha ⊢
+  field_simp
+  ring
 
 end
 
