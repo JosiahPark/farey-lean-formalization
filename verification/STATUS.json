@@ -407,6 +407,110 @@
       "propext"
     ]
   },
+  "norm_sum_Icc_le_of_ne_one": {
+    "source": "Farey/DirichletGrowth.lean#L105",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_charPartialSum_le": {
+    "source": "Farey/DirichletGrowth.lean#L119",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "measurable_charPartialSum": {
+    "source": "Farey/DirichletGrowth.lean#L123",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrableOn_charIntegrand": {
+    "source": "Farey/DirichletGrowth.lean#L215",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_charIntegral_le": {
+    "source": "Farey/DirichletGrowth.lean#L221",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiableAt_charIntegral": {
+    "source": "Farey/DirichletGrowth.lean#L227",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "LFunction_eq_mul_charIntegral": {
+    "source": "Farey/DirichletGrowth.lean#L250",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_LFunction_le_of_ne_one": {
+    "source": "Farey/DirichletGrowth.lean#L272",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_LFunction_one_le": {
+    "source": "Farey/DirichletGrowth.lean#L284",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_LFunction_le": {
+    "source": "Farey/DirichletGrowth.lean#L312",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_LFunction_le_of_two_le_re": {
+    "source": "Farey/DirichletGrowth.lean#L353",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "two_sub_le_norm_LFunction_of_two_le_re": {
+    "source": "Farey/DirichletGrowth.lean#L359",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "zero_lt_two_sub_pi_sq_div_six": {
+    "source": "Farey/DirichletGrowth.lean#L394",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "energy_nonneg": {
     "source": "Farey/Discrepancy.lean#L10",
     "axioms": [
