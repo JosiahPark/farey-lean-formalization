@@ -1077,7 +1077,7 @@
       [
         "Perron identity",
         "For Re s > 1 the Dirichlet series L_D(s) of the coefficients of E6 equals (6.6): φ(q)⁻¹ ∑_{ψ mod q} [−L′/L(s, ψ) + L′/L(s, ψχ_D)], with Mathlib's Dirichlet L-functions and χ_D the quadratic character modulo the prime D, by orthogonality of the characters modulo q and Mathlib's L-series of Λ twisted by a character. For y ≥ 1, (6.7): S_D(y) = (2πi)⁻¹ ∫_{(2)} L_D(s) y^(s−1)/(s(s−1)) ds. Mellin inversion of (1 − x)_+, whose Mellin transform is 1/(s(s+1)), gives the kernel, and the series is integrated term by term, absolutely on Re s = 2.",
-        "E6",
+        "E6 E10 E11",
         "InertPerron"
       ],
       [
@@ -1085,6 +1085,27 @@
         "Assume Dirichlet GRH as a named hypothesis (every zero of a Dirichlet L-function with 0 < Re s < 1 has real part 1/2), D prime and D ∤ q. Shift the contour of (6.7) to Re s = 1/4: L_D has a simple pole at 1 with residue 1/φ(q), since every twist ψχ_D is nonprincipal, and its other poles in Re s > 1/4 lie on Re s = 1/2. Along heights T_j that stay ≫ 1/log T_j from zero ordinates the horizontal integrals tend to zero, and the new vertical integral is O(y^(−3/4)). This uses, for each L-function of modulus dividing qD, the local formula for L′/L as the sum of 1/(s − ρ) over zeros with |Im ρ − t| ≤ 1 plus O(log(2 + |t|)) on 1/4 ≤ σ ≤ 2, and the unit-height zero count O(log(2 + |t|)); these standard inputs (Davenport; Montgomery–Vaughan) are not formalized for Dirichlet L-functions and need their own items. The double pole at 1 gives log y/φ(q) + b_D − 1/φ(q), and the zero sum (6.8) converges absolutely since |ρ(ρ − 1)| = 1/4 + (Im ρ)², so |S_D(y) − log y/φ(q) − c| ≤ C y^(−1/2) for y ≥ 1 with c = b_D − 1/φ(q).",
         "E8",
         "InertZeros"
+      ],
+      [
+        "Smoothed Perron identity",
+        "Equation (6.7). The kernel max(0, v⁻¹ − 1) has Mellin transform 1/(s(s−1)) for Re s > 1, so Mellin inversion gives (x − 1)_+ = (2π)⁻¹ ∫ x^s/(s(s−1)) dt on s = c + it for x > 0 and c > 1. For real coefficients a with ∑ |a(m)| m^(−c) < ∞ and every y > 0, integrating the series term by term (absolutely) gives ∑_{m ≤ y} a(m)(m⁻¹ − y⁻¹) = (2π)⁻¹ ∫ L(a, s) y^(s−1)/(s(s−1)) dt, with an absolutely integrable integrand. The Dirichlet series L_D of the coefficients of E6 converges absolutely for Re s > 1, since 0 ≤ a(m) ≤ 2Λ(m), so (6.7) holds on Re s = 2.",
+        "E6",
+        "InertPerron",
+        "mellin_inertCut",
+        "integrable_cpow_div_mul_sub_one",
+        "inertCut_eq_contour",
+        "max_sub_one_eq_contour",
+        "integrable_weightedSum_integrand",
+        "weightedSum_eq_contour",
+        "lseriesSummable_inertCoeff",
+        "inertSum_eq_contour",
+        "integrable_inertSum_integrand"
+      ],
+      [
+        "Character expansion",
+        "Equation (6.6). For q ≥ 1, a prime D and Re s > 1, L_D(s) = φ(q)⁻¹ ∑_{ψ mod q} [−L′/L(s, ψ) + L′/L(s, ψχ_D)] with Mathlib's Dirichlet L-functions, χ_D the quadratic character modulo D (its values are the Legendre symbols (m/D)) and ψχ_D the product character modulo qD, which is imprimitive, so the identity is exact also at the powers of D. The proof uses 1_{m ≡ 1 (mod q)} = φ(q)⁻¹ ∑_ψ ψ(m) (Mathlib's orthogonality of Dirichlet characters) and Mathlib's L-series of Λ twisted by a character.",
+        "E10",
+        "InertPerron"
       ]
     ]
   ],

@@ -3,6 +3,36 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E10 · Smoothed Perron identity (split of E8)
+
+- Item: E8 (Perron identity) was first in checklist order (F2 and G12 were also ready). As the
+  previous run noted, it needs well over 250 Lean lines (character orthogonality for (6.6), Mellin
+  inversion and termwise integration for (6.7)), so it was split: E10 (the smoothed Perron identity
+  (6.7)) and E11 (the character expansion (6.6), deps E10), both in module `InertPerron`, were
+  appended to group E; E8 now needs E6, E10 and E11 and only combines them. tools/results.json: the
+  T61 row lists E10 and E11.
+- Done (`Farey/InertPerron.lean`, about 450 lines, new module): definitions `inertCut`
+  (max(0, v⁻¹ − 1), Mellin transform 1/(s(s−1))) and `inertLSeries` (L_D); theorems
+  `mellin_inertCut`, `integrable_cpow_div_mul_sub_one`, `inertCut_eq_contour` (Mellin inversion),
+  `max_sub_one_eq_contour` ((x − 1)_+ = (2π)⁻¹ ∫ x^s/(s(s−1)) dt, c > 1),
+  `integrable_weightedSum_integrand`, `weightedSum_eq_contour` (any real coefficients with
+  ∑ |a(m)| m^(−c) < ∞, termwise integration), `lseriesSummable_inertCoeff`,
+  `inertSum_eq_contour` ((6.7) on Re s = 2) and `integrable_inertSum_integrand`. Unconditional.
+  The identity holds for every y > 0 (the paper takes y ≥ 1) and every q and D; the integral is
+  written (2π)⁻¹ ∫ … dt on s = 2 + it instead of (2πi)⁻¹ ∫ … ds. Nothing in the paper was
+  contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51237178941
+  (passed on the first push), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51239222471
+  (with the theorem names in the config). 536 theorems audited in 34 modules, 97 of 114 items,
+  9 of 17 paper results verified (Theorem 6.1 stays partial: E11, E8, E9, E5 remain).
+- Next: E11 (the character expansion (6.6)). Mathlib has what it needs:
+  `DirichletCharacter.sum_characters_eq` (∑_ψ ψ(m) = φ(q)·1_{m ≡ 1 (mod q)}, exactly the test in
+  `inertCoeff`), `LSeries_twist_vonMangoldt_eq` and `LSeriesSummable_vonMangoldt`. Take χ_D as
+  `(quadraticChar (ZMod D)).ringHomComp (Int.castRingHom ℂ)` (its values are `legendreSym D m`,
+  equal to `jacobiSym m D` for prime D) and ψχ_D as the product of the two `changeLevel`s at level
+  q·D (imprimitive, so the identity is exact at the powers of D). Then E8 is the combination with
+  `inertSum_eq_contour`.
+
 ## 2026-12-23 · E7 · Higher prime powers
 
 - Item: E7 was first in checklist order (E8, F2 and G12 were also ready). About 410 lines appended
