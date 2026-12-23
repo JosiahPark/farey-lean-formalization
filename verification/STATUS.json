@@ -983,6 +983,94 @@
       "propext"
     ]
   },
+  "inertCoeff_nonneg": {
+    "source": "Farey/InertPrimes.lean#L104",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inertCoeff_le": {
+    "source": "Farey/InertPrimes.lean#L112",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inertPrimeCoeff_eq": {
+    "source": "Farey/InertPrimes.lean#L123",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "weightedSum_eq_zero_of_lt_one": {
+    "source": "Farey/InertPrimes.lean#L135",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendsto_weightedSum_sub_log": {
+    "source": "Farey/InertPrimes.lean#L141",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "weightedConstant_eq_of_bound": {
+    "source": "Farey/InertPrimes.lean#L154",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_weightedRemainder_le_of_bound": {
+    "source": "Farey/InertPrimes.lean#L161",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_logGaussSmooth_le": {
+    "source": "Farey/InertPrimes.lean#L196",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_inertSmooth_le": {
+    "source": "Farey/InertPrimes.lean#L252",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_family_average_le": {
+    "source": "Farey/InertPrimes.lean#L261",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "family_average_le_exp": {
+    "source": "Farey/InertPrimes.lean#L282",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "card_shift_le_fibreEnergy": {
     "source": "Farey/Karatsuba.lean#L97",
     "axioms": [

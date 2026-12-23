@@ -1,10 +1,10 @@
 # Lean verification report
 
-**496 public theorems audited** across 32 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**507 public theorems audited** across 33 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**94 of 108 work items verified** · 1 partly proved · 3 ready · 10 waiting · [Checklist](../ROADMAP.md)
+**95 of 112 work items verified** · 1 partly proved · 4 ready · 12 waiting · [Checklist](../ROADMAP.md)
 
-**9 of 17 paper results verified** · 6 partial · 2 open · [Remaining steps](../ROADMAP.md#paper-results)
+**9 of 17 paper results verified** · 7 partial · 1 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -19,6 +19,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
 | [Exponent.lean](../Farey/Exponent.lean) | 5 |
 | [Gaussian.lean](../Farey/Gaussian.lean) | 66 |
+| [InertPrimes.lean](../Farey/InertPrimes.lean) | 11 |
 | [Karatsuba.lean](../Farey/Karatsuba.lean) | 27 |
 | [Landau.lean](../Farey/Landau.lean) | 6 |
 | [MeanSquare.lean](../Farey/MeanSquare.lean) | 15 |
@@ -172,6 +173,17 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.criticalI_le_quadJ](../Farey/Gaussian.lean#L2573) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_quadJ_add_smoothV_div_le_max](../Farey/Gaussian.lean#L2580) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_reconstruction_le_max](../Farey/Gaussian.lean#L2592) | Classical.choice, Quot.sound, propext |
+| [Farey.inertCoeff_nonneg](../Farey/InertPrimes.lean#L104) | Classical.choice, Quot.sound, propext |
+| [Farey.inertCoeff_le](../Farey/InertPrimes.lean#L112) | Classical.choice, Quot.sound, propext |
+| [Farey.inertPrimeCoeff_eq](../Farey/InertPrimes.lean#L123) | Classical.choice, Quot.sound, propext |
+| [Farey.weightedSum_eq_zero_of_lt_one](../Farey/InertPrimes.lean#L135) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_weightedSum_sub_log](../Farey/InertPrimes.lean#L141) | Classical.choice, Quot.sound, propext |
+| [Farey.weightedConstant_eq_of_bound](../Farey/InertPrimes.lean#L154) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_weightedRemainder_le_of_bound](../Farey/InertPrimes.lean#L161) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_logGaussSmooth_le](../Farey/InertPrimes.lean#L196) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_inertSmooth_le](../Farey/InertPrimes.lean#L252) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_family_average_le](../Farey/InertPrimes.lean#L261) | Classical.choice, Quot.sound, propext |
+| [Farey.family_average_le_exp](../Farey/InertPrimes.lean#L282) | Classical.choice, Quot.sound, propext |
 | [Farey.card_shift_le_fibreEnergy](../Farey/Karatsuba.lean#L97) | Classical.choice, Quot.sound, propext |
 | [Farey.fibreEnergy_le_of_cover](../Farey/Karatsuba.lean#L129) | Classical.choice, Quot.sound, propext |
 | [Farey.vinogradovJ_eq_fibreEnergy](../Farey/Karatsuba.lean#L183) | Classical.choice, Quot.sound, propext |
