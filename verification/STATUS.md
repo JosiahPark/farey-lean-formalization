@@ -1,8 +1,8 @@
 # Lean verification report
 
-**584 public theorems audited** across 38 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**588 public theorems audited** across 38 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**103 of 121 work items verified** · 1 partly proved · 3 ready · 14 waiting · [Checklist](../ROADMAP.md)
+**104 of 121 work items verified** · 1 partly proved · 3 ready · 13 waiting · [Checklist](../ROADMAP.md)
 
 **9 of 17 paper results verified** · 7 partial · 1 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -17,7 +17,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [DirichletGRH.lean](../Farey/DirichletGRH.lean) | 12 |
 | [DirichletGrowth.lean](../Farey/DirichletGrowth.lean) | 13 |
-| [DirichletLogDeriv.lean](../Farey/DirichletLogDeriv.lean) | 7 |
+| [DirichletLogDeriv.lean](../Farey/DirichletLogDeriv.lean) | 11 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
 | [Exponent.lean](../Farey/Exponent.lean) | 5 |
@@ -119,13 +119,17 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.norm_LFunction_le_of_two_le_re](../Farey/DirichletGrowth.lean#L353) | Classical.choice, Quot.sound, propext |
 | [Farey.two_sub_le_norm_LFunction_of_two_le_re](../Farey/DirichletGrowth.lean#L359) | Classical.choice, Quot.sound, propext |
 | [Farey.zero_lt_two_sub_pi_sq_div_six](../Farey/DirichletGrowth.lean#L394) | Classical.choice, Quot.sound, propext |
-| [Farey.dirichletExponent_nonneg](../Farey/DirichletLogDeriv.lean#L69) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_LFunction_le_of_mem_ball](../Farey/DirichletLogDeriv.lean#L117) | Classical.choice, Quot.sound, propext |
-| [Farey.LFunction_ne_zero_of_mem_ball_of_grh](../Farey/DirichletLogDeriv.lean#L138) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_LFunction_ge_of_grh](../Farey/DirichletLogDeriv.lean#L178) | Classical.choice, Quot.sound, propext |
-| [Farey.norm_logDeriv_LFunction_le_of_grh](../Farey/DirichletLogDeriv.lean#L212) | Classical.choice, Quot.sound, propext |
-| [Farey.dirichletExponent_le](../Farey/DirichletLogDeriv.lean#L238) | Classical.choice, Quot.sound, propext |
-| [Farey.exists_bounds_right_of_grh](../Farey/DirichletLogDeriv.lean#L274) | Classical.choice, Quot.sound, propext |
+| [Farey.dirichletExponent_nonneg](../Farey/DirichletLogDeriv.lean#L90) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_LFunction_le_of_mem_ball](../Farey/DirichletLogDeriv.lean#L138) | Classical.choice, Quot.sound, propext |
+| [Farey.LFunction_ne_zero_of_mem_ball_of_grh](../Farey/DirichletLogDeriv.lean#L159) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_LFunction_ge_of_grh](../Farey/DirichletLogDeriv.lean#L199) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_logDeriv_LFunction_le_of_grh](../Farey/DirichletLogDeriv.lean#L233) | Classical.choice, Quot.sound, propext |
+| [Farey.dirichletExponent_le](../Farey/DirichletLogDeriv.lean#L259) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_bounds_right_of_grh](../Farey/DirichletLogDeriv.lean#L295) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_LFunction_le_of_mem_closedBall_landau](../Farey/DirichletLogDeriv.lean#L346) | Classical.choice, Quot.sound, propext |
+| [Farey.landau_LFunction_of_grh](../Farey/DirichletLogDeriv.lean#L417) | Classical.choice, Quot.sound, propext |
+| [Farey.landau_LFunction_finset_of_grh](../Farey/DirichletLogDeriv.lean#L449) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_landau_of_grh](../Farey/DirichletLogDeriv.lean#L507) | Classical.choice, Quot.sound, propext |
 | [Farey.energy_nonneg](../Farey/Discrepancy.lean#L10) | Classical.choice, Quot.sound, propext |
 | [Farey.rank_error](../Farey/Discrepancy.lean#L14) | Classical.choice, Quot.sound, propext |
 | [Farey.cell_error](../Farey/Discrepancy.lean#L26) | Classical.choice, Quot.sound, propext |
