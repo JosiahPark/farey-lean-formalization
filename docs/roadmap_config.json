@@ -1199,7 +1199,10 @@
         "Zeros in windows of unit height",
         "Assume `DirichletGRH` and let χ be a Dirichlet character modulo N ≥ 1, |t| ≥ 3 and ℓ = log(|t| + 2). The zeros ρ of L(s, χ) with 0 < Re ρ < 1 and |Im ρ − t| ≤ 1 form a finite set (E12), all on Re ρ = 1/2, and their number counted with multiplicity (Mathlib's `analyticOrderNatAt`) is at most Aℓ with A depending only on N: each such zero lies within 1/20 of a point 1/2 + i(t + k/10) with |k| ≤ 10, hence in one of the 21 discs |s − (11/20 + i(t + k/10))| ≤ 1/5 of E17 (where |t + k/10| ≥ 2), and each holds O(ℓ) zeros with multiplicity.",
         "E12 E17",
-        "DirichletLogDeriv"
+        "DirichletLogDeriv",
+        "finite_zeros_window",
+        "exists_zero_count_window_of_grh",
+        "exists_zeros_window_of_grh"
       ]
     ]
   ],

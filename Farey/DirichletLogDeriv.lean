@@ -3,7 +3,7 @@ import Farey.DirichletGRH
 import Farey.DirichletGrowth
 
 /-!
-# E16, E17 · Dirichlet L-functions right of the critical line under GRH
+# E16, E17, E18 · Dirichlet L-functions right of the critical line under GRH
 
 Source: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero
 boundary*, arXiv:2612.25953v1 [math.NT], Section 6, proof of Theorem 6.1. The contour shift
@@ -54,11 +54,29 @@ Let s₁ = 11/20 + it with |t| ≥ 2 and M = `dirichletExponent N t` as above.
   |L′/L(s, χ) − ∑_{ρ ∈ Z} m_ρ/(s − ρ)| ≤ Aℓ (ℓ = log(|t| + 2)) for every χ modulo N and
   every |t| ≥ 2. This is item E17 as stated, with the explicit constants 120 and 7200 above.
 
+## Proved here (E18)
+
+Let χ be a Dirichlet character modulo N ≥ 1 and ℓ = log(|t| + 2).
+
+* `finite_zeros_window` (unconditional, every real t): the zeros ρ of L(s, χ) with
+  0 < Re ρ < 1 and |Im ρ − t| ≤ 1 form a finite set, since apart from ρ = 1 they are zeros
+  s ≠ 1 in the compact disc |s − (11/20 + it)| ≤ 2 (E12, `finite_zeros_LFunction`).
+* `exists_zero_count_window_of_grh`: under `DirichletGRH` there is A > 0, depending only on N,
+  such that for every χ modulo N and every |t| ≥ 3, every finite set S of such zeros has
+  ∑_{ρ ∈ S} m_ρ ≤ Aℓ (m_ρ = `analyticOrderNatAt`). Proof: each such ρ has Re ρ = 1/2, and with
+  k = round(10(Im ρ − t)) one has |k| ≤ 10 and |Im ρ − (t + k/10)| ≤ 1/20, so ρ lies in the disc
+  |s − (11/20 + i(t + k/10))| ≤ 1/5 of E17 (|t + k/10| ≥ 2); splitting S by k, each of the 21
+  pieces carries at most A₁ log(|t + k/10| + 2) ≤ 2A₁ℓ zeros with multiplicity
+  (`exists_landau_of_grh`), so A = 42A₁.
+* `exists_zeros_window_of_grh`: under `DirichletGRH`, with the same A, for every χ modulo N and
+  every |t| ≥ 3 the set Z of these zeros is a Finset, all its points have Re ρ = 1/2, and both
+  ∑_{ρ ∈ Z} m_ρ and the number #Z of distinct zeros are at most Aℓ (m_ρ ≥ 1 by E12). This is
+  item E18 as stated.
+
 ## Not proved here
 
-The zero count in windows of unit height (E18) and the local formula for L′/L on
-9/20 ≤ Re s ≤ 2 (E14) remain open, and so do E9 and Theorem 6.1. Only the statements with
-`DirichletGRH` as a hypothesis are conditional.
+The local formula for L′/L on 9/20 ≤ Re s ≤ 2 (the assembly E14) remains open, and so do E9 and
+Theorem 6.1. Only the statements with `DirichletGRH` as a hypothesis are conditional.
 -/
 
 namespace Farey
@@ -523,6 +541,172 @@ theorem exists_landau_of_grh (hGRH : DirichletGRH) (N : ℕ) [NeZero N] :
   have hM0 := dirichletExponent_nonneg N t
   exact ⟨Z, hZ, fun S hS' => (hS S hS').trans (by nlinarith),
     fun s hs hfs => (hlog s hs hfs).trans (by nlinarith)⟩
+
+/-! ## E18 · Zeros in windows of unit height -/
+
+/-- E18. The zeros ρ of L(s, χ) with 0 < Re ρ < 1 and |Im ρ − t| ≤ 1 form a finite set, for
+every real t (unconditional): apart from ρ = 1 they are zeros s ≠ 1 in the compact disc
+|s − (11/20 + it)| ≤ 2, and there are finitely many of those (E12, `finite_zeros_LFunction`). -/
+theorem finite_zeros_window {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (t : ℝ) :
+    {ρ : ℂ | 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im - t| ≤ 1 ∧
+      DirichletCharacter.LFunction χ ρ = 0}.Finite := by
+  refine ((finite_zeros_LFunction χ (isCompact_closedBall ((11 / 20 : ℂ) + t * I) 2)).union
+    (Set.finite_singleton 1)).subset ?_
+  intro ρ hρ
+  obtain ⟨h0, h1, him, hz⟩ := hρ
+  by_cases hρ1 : ρ = 1
+  · exact Set.mem_union_right _ (Set.mem_singleton_iff.mpr hρ1)
+  · refine Set.mem_union_left _ ⟨?_, hρ1, hz⟩
+    rw [mem_closedBall, dist_eq_norm]
+    have hre : (ρ - ((11 / 20 : ℂ) + t * I)).re = ρ.re - 11 / 20 := by simp
+    have him' : (ρ - ((11 / 20 : ℂ) + t * I)).im = ρ.im - t := by simp
+    refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
+    rw [hre, him']
+    have h2 : |ρ.re - 11 / 20| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+    linarith
+
+/-- For |γ − t| ≤ 1 the integer k = round(10(γ − t)) has −10 ≤ k ≤ 10 and
+|γ − (t + k/10)| ≤ 1/20. -/
+private lemma round_window {γ t : ℝ} (h : |γ - t| ≤ 1) :
+    round (10 * (γ - t)) ∈ Finset.Icc (-10 : ℤ) 10 ∧
+      |γ - (t + (round (10 * (γ - t)) : ℝ) / 10)| ≤ 1 / 20 := by
+  have hr := abs_sub_round (10 * (γ - t))
+  obtain ⟨h1, h2⟩ := abs_le.mp h
+  obtain ⟨h3, h4⟩ := abs_le.mp hr
+  set k := round (10 * (γ - t))
+  have hk1 : (k : ℝ) < 11 := by linarith
+  have hk2 : (-11 : ℝ) < k := by linarith
+  have hk1' : k < 11 := by exact_mod_cast hk1
+  have hk2' : -11 < k := by exact_mod_cast hk2
+  exact ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, abs_le.mpr ⟨by linarith, by linarith⟩⟩
+
+/-- A point ρ with Re ρ = 1/2 and |Im ρ − u| ≤ 1/20 lies in the disc |s − (11/20 + iu)| ≤ 1/5. -/
+private lemma mem_closedBall_of_re_eq_half {ρ : ℂ} {u : ℝ} (hre : ρ.re = 1 / 2)
+    (him : |ρ.im - u| ≤ 1 / 20) : ρ ∈ closedBall ((11 / 20 : ℂ) + u * I) (1 / 5) := by
+  rw [mem_closedBall, dist_eq_norm]
+  have h1 : (ρ - ((11 / 20 : ℂ) + u * I)).re = ρ.re - 11 / 20 := by simp
+  have h2 : (ρ - ((11 / 20 : ℂ) + u * I)).im = ρ.im - u := by simp
+  refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
+  rw [h1, h2, hre]
+  have h3 : |(1 / 2 : ℝ) - 11 / 20| ≤ 1 / 20 := abs_le.mpr ⟨by norm_num, by norm_num⟩
+  linarith
+
+/-- A zero ρ ≠ 1 of L(s, χ) has multiplicity at least 1 (its order is finite by E12). -/
+private lemma one_le_analyticOrderNatAt_LFunction {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) {ρ : ℂ} (hρ1 : ρ ≠ 1)
+    (hz : DirichletCharacter.LFunction χ ρ = 0) :
+    1 ≤ analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ := by
+  have hA := analyticAt_LFunction χ (Or.inr hρ1)
+  have htop := analyticOrderAt_LFunction_ne_top χ (Or.inr hρ1)
+  have hne : analyticOrderAt (DirichletCharacter.LFunction χ) ρ ≠ 0 :=
+    hA.analyticOrderAt_ne_zero.mpr hz
+  have hnat : analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ ≠ 0 := by
+    intro h
+    rcases ENat.toNat_eq_zero.mp h with h' | h'
+    · exact hne h'
+    · exact htop h'
+  omega
+
+/-- log(|t + j/10| + 2) ≤ 2 log(|t| + 2) for |j| ≤ 10. -/
+private lemma log_shift_le {t : ℝ} {j : ℤ} (hj1 : -10 ≤ j) (hj2 : j ≤ 10) :
+    Real.log (|t + (j : ℝ) / 10| + 2) ≤ 2 * Real.log (|t| + 2) := by
+  have hj1' : (-10 : ℝ) ≤ j := by exact_mod_cast hj1
+  have hj2' : (j : ℝ) ≤ 10 := by exact_mod_cast hj2
+  have ht0 := abs_nonneg t
+  have hu : |t + (j : ℝ) / 10| ≤ |t| + 1 :=
+    abs_le.mpr ⟨by linarith [neg_abs_le t], by linarith [le_abs_self t]⟩
+  have hpos : 0 < |t + (j : ℝ) / 10| + 2 := by positivity
+  have hle : |t + (j : ℝ) / 10| + 2 ≤ (|t| + 2) ^ 2 := by nlinarith
+  calc Real.log (|t + (j : ℝ) / 10| + 2) ≤ Real.log ((|t| + 2) ^ 2) := Real.log_le_log hpos hle
+    _ = 2 * Real.log (|t| + 2) := by rw [Real.log_pow, Nat.cast_ofNat]
+
+/-- 2 ≤ |t + j/10| for 3 ≤ |t| and |j| ≤ 10. -/
+private lemma two_le_abs_shift {t : ℝ} (ht : 3 ≤ |t|) {j : ℤ} (hj1 : -10 ≤ j) (hj2 : j ≤ 10) :
+    2 ≤ |t + (j : ℝ) / 10| := by
+  have hj1' : (-10 : ℝ) ≤ j := by exact_mod_cast hj1
+  have hj2' : (j : ℝ) ≤ 10 := by exact_mod_cast hj2
+  rcases abs_cases t with ⟨h, -⟩ | ⟨h, -⟩
+  · rw [h] at ht
+    linarith [le_abs_self (t + (j : ℝ) / 10)]
+  · rw [h] at ht
+    linarith [neg_le_abs (t + (j : ℝ) / 10)]
+
+/-- E18. Under Dirichlet GRH there is A > 0, depending only on N, such that for every character
+χ modulo N, every |t| ≥ 3 and ℓ = log(|t| + 2): every finite set S of zeros ρ of L(s, χ) with
+0 < Re ρ < 1 and |Im ρ − t| ≤ 1 has ∑_{ρ ∈ S} m_ρ ≤ Aℓ, m_ρ = `analyticOrderNatAt`. Each such
+ρ has Re ρ = 1/2 and lies in the disc |s − (11/20 + i(t + k/10))| ≤ 1/5 of E17 with
+k = round(10(Im ρ − t)), |k| ≤ 10; A is 42 times the constant of `exists_landau_of_grh`. -/
+theorem exists_zero_count_window_of_grh (hGRH : DirichletGRH) (N : ℕ) [NeZero N] :
+    ∃ A : ℝ, 0 < A ∧ ∀ (χ : DirichletCharacter ℂ N) (t : ℝ), 3 ≤ |t| →
+      ∀ S : Finset ℂ, (∀ ρ ∈ S, 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im - t| ≤ 1 ∧
+          DirichletCharacter.LFunction χ ρ = 0) →
+        (∑ ρ ∈ S, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
+          A * Real.log (|t| + 2) := by
+  obtain ⟨A, hA, hL⟩ := exists_landau_of_grh hGRH N
+  refine ⟨42 * A, by linarith, fun χ t ht S hS => ?_⟩
+  have hmaps : ∀ ρ ∈ S, round (10 * (ρ.im - t)) ∈ Finset.Icc (-10 : ℤ) 10 :=
+    fun ρ hρ => (round_window (hS ρ hρ).2.2.1).1
+  have hcard : (Finset.Icc (-10 : ℤ) 10).card = 21 := by
+    rw [Int.card_Icc]
+    rfl
+  calc (∑ ρ ∈ S, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ))
+      = ∑ j ∈ Finset.Icc (-10 : ℤ) 10, ∑ ρ ∈ S.filter (fun ρ => round (10 * (ρ.im - t)) = j),
+          (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ) :=
+        (Finset.sum_fiberwise_of_maps_to hmaps _).symm
+    _ ≤ ∑ j ∈ Finset.Icc (-10 : ℤ) 10, 2 * A * Real.log (|t| + 2) := by
+        refine Finset.sum_le_sum fun j hj => ?_
+        obtain ⟨hj1, hj2⟩ := Finset.mem_Icc.mp hj
+        obtain ⟨_, -, hcount, -⟩ := hL χ (t + (j : ℝ) / 10) (two_le_abs_shift ht hj1 hj2)
+        have hsum := hcount (S.filter fun ρ => round (10 * (ρ.im - t)) = j) (fun ρ hρ => by
+          obtain ⟨hρS, hkj⟩ := Finset.mem_filter.mp hρ
+          obtain ⟨h0, h1, him, hz⟩ := hS ρ hρS
+          have hre : ρ.re = 1 / 2 := hGRH N χ ρ h0 h1 hz
+          have hw := (round_window him).2
+          rw [hkj] at hw
+          exact mem_closedBall_of_re_eq_half hre hw)
+        refine hsum.trans ?_
+        have hlog := log_shift_le (t := t) hj1 hj2
+        nlinarith [mul_le_mul_of_nonneg_left hlog hA.le]
+    _ = 42 * A * Real.log (|t| + 2) := by
+        rw [Finset.sum_const, hcard, nsmul_eq_mul]
+        push_cast
+        ring
+
+/-- E18. Under Dirichlet GRH there is A > 0, depending only on N, such that for every character
+χ modulo N, every |t| ≥ 3 and ℓ = log(|t| + 2), the zeros ρ of L(s, χ) with 0 < Re ρ < 1 and
+|Im ρ − t| ≤ 1 form a finite set Z (`finite_zeros_window`), every ρ ∈ Z has Re ρ = 1/2, and
+both their number counted with multiplicity, ∑_{ρ ∈ Z} m_ρ with m_ρ = `analyticOrderNatAt`,
+and the number #Z of distinct zeros are at most Aℓ. -/
+theorem exists_zeros_window_of_grh (hGRH : DirichletGRH) (N : ℕ) [NeZero N] :
+    ∃ A : ℝ, 0 < A ∧ ∀ (χ : DirichletCharacter ℂ N) (t : ℝ), 3 ≤ |t| →
+      ∃ Z : Finset ℂ, (∀ ρ, ρ ∈ Z ↔ 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im - t| ≤ 1 ∧
+          DirichletCharacter.LFunction χ ρ = 0) ∧
+        (∀ ρ ∈ Z, ρ.re = 1 / 2) ∧
+        (∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
+          A * Real.log (|t| + 2) ∧
+        (Z.card : ℝ) ≤ A * Real.log (|t| + 2) := by
+  obtain ⟨A, hA, hcount⟩ := exists_zero_count_window_of_grh hGRH N
+  refine ⟨A, hA, fun χ t ht => ?_⟩
+  have hfin := finite_zeros_window χ t
+  have hmem : ∀ ρ, ρ ∈ hfin.toFinset ↔ 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im - t| ≤ 1 ∧
+      DirichletCharacter.LFunction χ ρ = 0 := fun ρ => by
+    rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
+  have hsum := hcount χ t ht hfin.toFinset fun ρ hρ => (hmem ρ).mp hρ
+  refine ⟨hfin.toFinset, hmem, fun ρ hρ => ?_, hsum, ?_⟩
+  · obtain ⟨h0, h1, -, hz⟩ := (hmem ρ).mp hρ
+    exact hGRH N χ ρ h0 h1 hz
+  · have hone : ∀ ρ ∈ hfin.toFinset,
+        (1 : ℝ) ≤ (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ) := by
+      intro ρ hρ
+      obtain ⟨-, -, him, hz⟩ := (hmem ρ).mp hρ
+      have hρ1 : ρ ≠ 1 := by
+        intro h
+        rw [h, Complex.one_im, zero_sub, abs_neg] at him
+        linarith
+      exact_mod_cast one_le_analyticOrderNatAt_LFunction χ hρ1 hz
+    have h := Finset.card_nsmul_le_sum hfin.toFinset _ (1 : ℝ) hone
+    rw [nsmul_eq_mul, mul_one] at h
+    linarith
 
 end
 

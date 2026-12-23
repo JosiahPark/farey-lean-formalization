@@ -3,6 +3,36 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E18 · Zeros in windows of unit height
+
+- Item: E18 was first in checklist order (F2 and G12 were also ready). Appended to
+  `Farey/DirichletLogDeriv.lean` (about 190 lines with the docstring update); no split was needed.
+- Done: `finite_zeros_window` (unconditional, every real t: the zeros with 0 < Re ρ < 1 and
+  |Im ρ − t| ≤ 1 are, apart from ρ = 1, zeros s ≠ 1 in the compact disc |s − (11/20 + it)| ≤ 2,
+  finite by E12 `finite_zeros_LFunction`), `exists_zero_count_window_of_grh` (under
+  `DirichletGRH`, for |t| ≥ 3 every finite set S of such zeros has ∑_{ρ∈S} m_ρ ≤ Aℓ with
+  A = 42A₁, A₁ from `exists_landau_of_grh`: each ρ has Re ρ = 1/2, k = round(10(Im ρ − t)) has
+  |k| ≤ 10 and |Im ρ − (t + k/10)| ≤ 1/20, so ρ is in the 1/5-disc of E17 at height t + k/10;
+  split S by k with `Finset.sum_fiberwise_of_maps_to`, and log(|t + k/10| + 2) ≤ 2ℓ) and
+  `exists_zeros_window_of_grh` (the window as a Finset Z with the exact membership, all
+  Re ρ = 1/2, ∑_{ρ∈Z} m_ρ ≤ Aℓ and #Z ≤ Aℓ since m_ρ ≥ 1). Only the statements with
+  `DirichletGRH` as a hypothesis are conditional. Nothing in the paper was contradicted or
+  weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51318741581
+  (passed on the first push; only unused-tactic warnings from `first` fallbacks and a deprecation
+  of `Set.mem_setOf_eq`, now `Set.mem_ofPred_eq`; both fixed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51321437027 (with the
+  theorem names in the config). 591 theorems audited in 38 modules, 105 of 121 items, 9 of 17
+  paper results verified (Theorem 6.1 stays partial). README: counts, the Theorem 6.1 row, the
+  inert-primes row of "Next proofs" (ready: E14) and an E18 paragraph in "Scope of the proofs".
+- Next: E14 (the local formula for L′/L on 9/20 ≤ Re s ≤ 2) is first in checklist order. For
+  9/20 ≤ σ ≤ 13/20 the point σ + it lies in the 1/10-disc of E17 at height t itself, so
+  `exists_landau_of_grh` gives L′/L = ∑_{ρ∈Z} m_ρ/(s − ρ) + O(ℓ) with Z the zeros in the 1/5-disc;
+  Z is contained in the window |Im ρ − t| ≤ 1 (`exists_zeros_window_of_grh`), and a window zero
+  outside the 1/5-disc has |s − ρ| ≥ 1/10, so it adds at most 10 m_ρ, O(ℓ) in total. For
+  13/20 ≤ σ ≤ 2 use `exists_bounds_right_of_grh` (|L′/L| ≤ Aℓ) and bound the window sum there:
+  |s − ρ| ≥ σ − 1/2 ≥ 3/20, so it is O(ℓ) too. Expect a split if it passes ~250 lines.
+
 ## 2026-12-23 · E17 · Landau's lemma at 11/20 + it
 
 - Item: E17 was first in checklist order (F2 and G12 were also ready). Appended to
