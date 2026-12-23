@@ -639,6 +639,14 @@
       "propext"
     ]
   },
+  "exists_good_height_of_grh": {
+    "source": "Farey/DirichletShift.lean#L122",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "energy_nonneg": {
     "source": "Farey/Discrepancy.lean#L10",
     "axioms": [
