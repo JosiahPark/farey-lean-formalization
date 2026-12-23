@@ -3,6 +3,21 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## Reserved items (read before choosing an item)
+
+- E3, E4, F2 and F3 are reserved for Josiah's other session (branch codex/farey-explicit-spectrum;
+  see the 2026-12-22 coordination note). Scheduled runs skip them even when ROADMAP.md lists one as
+  "Next in checklist order", and take the first ready item that is not reserved.
+- Only Josiah lifts a reservation. As of 2026-12-23 15:40 UTC the last commit from that session is
+  2376a25 (22 December, 05:36 UTC).
+
+## 2026-12-23 · README counts written by CI (live session)
+
+- tools/build_roadmap.py now writes the text between the `results` and `audit` markers in README.md:
+  the proved paper results, and the theorem, module and item counts. The publish step of
+  verify.yml commits README.md with the other reports. Do not edit between the markers by hand;
+  the rest of README.md is still maintained by the runs.
+
 ## 2026-12-23 · E21 · The line Re s = 9/20
 
 - Item: E21. At the start of the run ROADMAP.md (not yet refreshed after the H1–H3 merge) named
