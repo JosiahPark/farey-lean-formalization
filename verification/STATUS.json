@@ -2863,6 +2863,150 @@
       "propext"
     ]
   },
+  "riemannZeta_re_neg_of_mem_Ioo": {
+    "source": "Farey/SampledExponent.lean#L73",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "riemannZeta_ne_zero_of_mem_Ioo": {
+    "source": "Farey/SampledExponent.lean#L103",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "regularZeta_ofReal_ne_zero": {
+    "source": "Farey/SampledExponent.lean#L110",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_strip_regularZeta_ne_zero": {
+    "source": "Farey/SampledExponent.lean#L122",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "summable_sampledSeries": {
+    "source": "Farey/SampledExponent.lean#L165",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiableOn_sampledSeries": {
+    "source": "Farey/SampledExponent.lean#L172",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrableOn_negativeSample": {
+    "source": "Farey/SampledExponent.lean#L212",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiable_negativeSampleIntegral": {
+    "source": "Farey/SampledExponent.lean#L242",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_gaussConv_signedV_mul_exp": {
+    "source": "Farey/SampledExponent.lean#L304",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiableOn_sampledCorrection": {
+    "source": "Farey/SampledExponent.lean#L391",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sampled_transform_eq": {
+    "source": "Farey/SampledExponent.lean#L398",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sSup_zeroRealParts_le_of_sampled_bound": {
+    "source": "Farey/SampledExponent.lean#L481",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_reconstruction_le_rpow": {
+    "source": "Farey/SampledExponent.lean#L814",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exact_exponent_of_subpower": {
+    "source": "Farey/SampledExponent.lean#L935",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "theorem_4_3": {
+    "source": "Farey/SampledExponent.lean#L1085",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "theorem_4_3_of_subpower": {
+    "source": "Farey/SampledExponent.lean#L1101",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "corollary_4_4": {
+    "source": "Farey/SampledExponent.lean#L1115",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "corollary_4_4_violations": {
+    "source": "Farey/SampledExponent.lean#L1124",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "one_sided_iff": {
     "source": "Farey/Sampling.lean#L7",
     "axioms": [
