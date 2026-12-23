@@ -3,6 +3,41 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E19 · Good heights (split of E9)
+
+- Item: E9 (zero sum under GRH, the contour shift) was first in checklist order (F2 and G12 were
+  also ready). It needs far more than 250 Lean lines, so it was split: E19 (good heights), E20
+  (a uniform bound for ∑ m_ρ/|ρ(ρ − 1)| over finite sets of zeros with 0 < Re ρ < 1), E21 (the
+  line Re s = 9/20: L′/L = O(log) there and t ↦ L′/L(s, χ)/(s(s − 1)) integrable, vertical
+  integral ≤ V₀ y^(−11/20)) and E22 (the shift for one character: E15 on [9/20, 2] × [T₁, T₂] at
+  good heights, residues at the zeros and at s = 1, limits T₁ → −∞, T₂ → ∞, giving
+  |I(χ, y) − κ log y − c_χ| ≤ C y^(−1/2) for y ≥ 1) were appended to group E, all in the new
+  module `DirichletShift`; E9 now needs E19–E22 too and is the assembly over the characters ψ,
+  ψχ_D of E8. tools/results.json: the T61 row lists E19–E22.
+- Done (`Farey/DirichletShift.lean`, about 170 lines, new module): `exists_good_height_of_grh`
+  (under `DirichletGRH`, B > 0 depending only on N: for every χ modulo N and every real T with
+  |T| ≥ 4 some T′ ∈ [T, T + 1] has L(σ + iT′, χ) ≠ 0 and |L′/L(σ + iT′, χ)| ≤ B log²(|T| + 2) for
+  9/20 ≤ σ ≤ 2; pigeonhole on the K + 2 points T + j/(K + 1) against the K ordinates of the E18
+  windows at T and T + 1, then `exists_logDeriv_bound_of_grh` with δ = 1/(2K + 2);
+  B = 4A(3A₃ + 1)). Only the `DirichletGRH` hypothesis makes it conditional. Nothing in the paper
+  was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51342022219
+  (passed on the first push, no warnings in the module),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51344386460 (with the
+  theorem name in the config). 594 theorems audited in 39 modules, 107 of 125 items, 9 of 17
+  paper results verified (Theorem 6.1 stays partial). README: counts, the Theorem 6.1 row, the
+  inert-primes row of "Next proofs" (ready: E20, E21) and an E19 paragraph in "Scope of the
+  proofs".
+- Next: E20 (sum over zeros) is first in checklist order. For a finite set S of zeros with
+  0 < Re ρ < 1: the part with |Im ρ| ≤ 3 is a subset of the finite set of zeros s ≠ 1 in a
+  closed ball (E12 `finite_zeros_LFunction`; ρ = 1 is not a zero with Re ρ < 1), so bounded by
+  that set's sum; for |Im ρ| > 3 put k = round(Im ρ), so |k| ≥ 3 and |Im ρ − k| ≤ 1/2, split S
+  by k (`Finset.sum_fiberwise_of_maps_to` into a Finset of ℤ), bound each fiber by
+  `exists_zero_count_window_of_grh` at t = k, and use |ρ(ρ − 1)| = 1/4 + (Im ρ)² ≥ k²/4 for
+  Re ρ = 1/2. Summability of log(|k| + 2)/k² over ℤ: `Real.log_le_rpow_div` (log x ≤ x^ε/ε)
+  with ε = 1/2 and `Real.summable_nat_rpow`/`summable_int_of_summable_nat`-type lemmas, or bound
+  the finite sum over |k| ≥ 3 by twice a sum over ℕ. E21 is also ready.
+
 ## 2026-12-23 · E14 · Logarithmic derivatives near the critical line (assembly)
 
 - Item: E14 was first in checklist order (F2 and G12 were also ready); its parts E16–E18 were

@@ -1088,8 +1088,8 @@
       ],
       [
         "Zero sum under GRH",
-        "Assume Dirichlet GRH as a named hypothesis (every zero of a Dirichlet L-function with 0 < Re s < 1 has real part 1/2), D an odd prime and D ∤ q (for the paper's even q = 18480 every prime D ∤ q is odd). Shift each contour integral of E8 (one per L-function, on Re s = 2) to a line Re s = a with 0 < a < 1/2 (the paper takes a = 1/4; a = 9/20 suffices): L_D has a simple pole at 1 with residue 1/φ(q), since every twist ψχ_D is nonprincipal, and its other poles in Re s > a lie on Re s = 1/2 (E12). Along heights T_j that stay ≫ 1/log T_j from zero ordinates the horizontal integrals tend to zero, and the new vertical integral is O(y^(a−1)). This uses the local formula for L′/L as the sum of 1/(s − ρ) over zeros with |Im ρ − t| ≤ 1 plus O(log(2 + |t|)) on a ≤ σ ≤ 2 and the unit-height zero count O(log(2 + |t|)) (E14, from the growth bounds E13), and residues in rectangles (E15). The double pole at 1 gives log y/φ(q) + b_D − 1/φ(q), and the zero sum (6.8) converges absolutely since |ρ(ρ − 1)| = 1/4 + (Im ρ)², so |S_D(y) − log y/φ(q) − c| ≤ C y^(−1/2) for y ≥ 1 with c = b_D − 1/φ(q).",
-        "E8 E12 E13 E14 E15",
+        "Assume Dirichlet GRH as a named hypothesis (every zero of a Dirichlet L-function with 0 < Re s < 1 has real part 1/2), D an odd prime and D ∤ q (for the paper's even q = 18480 every prime D ∤ q is odd). Shift each contour integral of E8 (one per L-function, on Re s = 2) to a line Re s = a with 0 < a < 1/2 (the paper takes a = 1/4; a = 9/20 suffices): L_D has a simple pole at 1 with residue 1/φ(q), since every twist ψχ_D is nonprincipal, and its other poles in Re s > a lie on Re s = 1/2 (E12). Along heights T_j that stay ≫ 1/log T_j from zero ordinates the horizontal integrals tend to zero, and the new vertical integral is O(y^(a−1)). This uses the local formula for L′/L as the sum of 1/(s − ρ) over zeros with |Im ρ − t| ≤ 1 plus O(log(2 + |t|)) on a ≤ σ ≤ 2 and the unit-height zero count O(log(2 + |t|)) (E14, from the growth bounds E13), and residues in rectangles (E15). The double pole at 1 gives log y/φ(q) + b_D − 1/φ(q), and the zero sum (6.8) converges absolutely since |ρ(ρ − 1)| = 1/4 + (Im ρ)², so |S_D(y) − log y/φ(q) − c| ≤ C y^(−1/2) for y ≥ 1 with c = b_D − 1/φ(q). Split into E19 (good heights), E20 (the sum over zeros), E21 (the line Re s = 9/20) and E22 (the shift for one character); E9 is the assembly over the characters ψ and ψχ_D of E8.",
+        "E8 E12 E13 E14 E15 E19 E20 E21 E22",
         "InertZeros"
       ],
       [
@@ -1205,6 +1205,31 @@
         "finite_zeros_window",
         "exists_zero_count_window_of_grh",
         "exists_zeros_window_of_grh"
+      ],
+      [
+        "Good heights",
+        "Assume `DirichletGRH` and let χ be a Dirichlet character modulo N ≥ 1. There is B > 0, depending only on N, such that for every real T with |T| ≥ 4 some T′ ∈ [T, T + 1] has L(σ + iT′, χ) ≠ 0 and |L′/L(σ + iT′, χ)| ≤ B log²(|T| + 2) for 9/20 ≤ σ ≤ 2. The zeros with 0 < Re ρ < 1 and |Im ρ − T′| ≤ 1 lie in the windows of E18 at heights T and T + 1, so there are at most K = O(log(|T| + 2)) distinct ones; each ordinate is within 1/(2K + 2) of at most one of the K + 2 points T + j/(K + 1), 0 ≤ j ≤ K + 1 (namely j = round((Im ρ − T)(K + 1))), so one of these points keeps distance at least 1/(2K + 2) from all of them, and E14 (`exists_logDeriv_bound_of_grh` with δ = 1/(2K + 2)) gives the bound. These are the heights of E9 on which the horizontal integrals tend to zero.",
+        "E14 E18",
+        "DirichletShift",
+        "exists_good_height_of_grh"
+      ],
+      [
+        "Sum over zeros",
+        "Assume `DirichletGRH` and let χ be a Dirichlet character modulo N ≥ 1, with m_ρ the multiplicity of a zero ρ (`analyticOrderNatAt`). There is Z₀ such that ∑_{ρ ∈ S} m_ρ/|ρ(ρ − 1)| ≤ Z₀ for every finite set S of zeros of L(s, χ) with 0 < Re ρ < 1. The zeros with |Im ρ| ≤ 3 form a finite set (E18); a zero with |Im ρ| > 3 has Re ρ = 1/2 and lies in the window of E18 at the integer k = round(Im ρ), |k| ≥ 3, so |ρ(ρ − 1)| = 1/4 + (Im ρ)² ≥ k²/4; each window carries O(log(|k| + 2)) zeros with multiplicity, and ∑_k log(|k| + 2)/k² converges. Hence the zero sum (6.8) converges absolutely, and since |y^(ρ−1)| = y^(−1/2) on Re ρ = 1/2, its part over any finite set of zeros is at most Z₀ y^(−1/2) for y > 0.",
+        "E12 E18",
+        "DirichletShift"
+      ],
+      [
+        "The line Re s = 9/20",
+        "Assume `DirichletGRH` and let χ be a Dirichlet character modulo N ≥ 1. On the line Re s = 9/20, L(s, χ) ≠ 0 (GRH), so −L′/L(s, χ) is continuous there. For |t| ≥ 3 the zeros of the window of E14 lie on Re ρ = 1/2, at distance at least 1/20 from 9/20 + it, so the local formula gives |L′/L(9/20 + it, χ)| ≤ 21Aℓ with ℓ = log(|t| + 2), and the function is bounded on |t| ≤ 3. Hence t ↦ L′/L(s, χ)/(s(s − 1)) with s = 9/20 + it is integrable on ℝ (it is O(ℓ/(1 + t²))); with V₀ the integral of its norm, the vertical integral (2π)⁻¹ ∫ −L′/L(s, χ) y^(s−1)/(s(s − 1)) dt on Re s = 9/20 is at most V₀ y^(−11/20) in absolute value for every y > 0.",
+        "E14",
+        "DirichletShift"
+      ],
+      [
+        "Contour shift for one character",
+        "Assume `DirichletGRH`, let χ be a Dirichlet character modulo N ≥ 1, y ≥ 1, g(s) = −L′/L(s, χ) y^(s−1)/(s(s − 1)) and I(χ, y) = (2π)⁻¹ ∫ g(2 + it) dt (E8). For good heights T₁ ≤ −4 and T₂ ≥ 4 (E19), E15 (`rectIntegral_eq_residues`) on the rectangle [9/20, 2] × [T₁, T₂] gives 2πi times the residues of g: −m_ρ y^(ρ−1)/(ρ(ρ − 1)) at the zeros inside (finitely many, on Re ρ = 1/2, E12), and at s = 1 either −L′/L(1, χ) for nonprincipal χ or log y − 1 + h(1) for principal χ, where −L′/L(s, χ) = 1/(s − 1) + h(s) near 1 (a double pole of g, E12). The horizontal integrals are O(y log²|T_j|/T_j²) (E19) and tend to zero; letting T₁ → −∞ and T₂ → ∞, the residues at the zeros contribute at most Z₀ y^(−1/2) (E20) and the integral on Re s = 9/20 at most V₀ y^(−11/20) (E21). Hence, with κ = 1 for principal χ and κ = 0 otherwise, there are constants c_χ and C with |I(χ, y) − κ log y − c_χ| ≤ C y^(−1/2) for y ≥ 1.",
+        "E8 E12 E15 E19 E20 E21",
+        "DirichletShift"
       ]
     ]
   ],
