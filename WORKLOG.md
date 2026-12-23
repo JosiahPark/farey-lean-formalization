@@ -3,6 +3,38 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E16 · Bounds right of the critical line (split of E14)
+
+- Item: E14 (logarithmic derivatives near the critical line) was first in checklist order (E15,
+  F2 and G12 were also ready). It needs far more than 250 Lean lines (C26 bounds, Landau's lemma,
+  a covering argument and the local formula), so it was split: E16 (bounds from C26 on the disc
+  |s − (2 + it)| < 3/2), E17 (Landau's lemma C27 at 11/20 + it with r = 2/5), E18 (zeros with
+  0 < Re ρ < 1 and |Im ρ − t| ≤ 1 number O(ℓ), by 21 discs of E17, for |t| ≥ 3) were appended to
+  group E, all in module `DirichletLogDeriv`; E14 now needs E12, E13, C26, C27 and E16–E18 and
+  remains the assembly (the local formula on 9/20 ≤ σ ≤ 2). tools/results.json: the T61 row lists
+  E16–E18.
+- Done (`Farey/DirichletLogDeriv.lean`, about 300 lines, new module): definitions
+  `dirichletBound` (B = 2^ω(N) N (4|t| + 20)) and `dirichletExponent` (M = log(B/(2 − π²/6)));
+  theorems `norm_LFunction_le_of_mem_ball` (|L(s, χ)| ≤ B on |s − (2 + it)| < 3/2 for |t| ≥ 2,
+  unconditional), `LFunction_ne_zero_of_mem_ball_of_grh`, `dirichletExponent_nonneg`,
+  `norm_LFunction_ge_of_grh` (|L(σ + it, χ)| ≥ e^(−59M) for 11/20 ≤ σ ≤ 2),
+  `norm_logDeriv_LFunction_le_of_grh` (|L′/L(σ + it, χ)| ≤ 507M for 13/20 ≤ σ ≤ 2),
+  `dirichletExponent_le` (M ≤ log(10 · 2^ω(N) N/(2 − π²/6)) + log(|t| + 2)) and
+  `exists_bounds_right_of_grh` (A > 0 depending only on N with e^(−Aℓ) ≤ |L| and |L′/L| ≤ Aℓ).
+  Only the statements with `DirichletGRH` as a hypothesis are conditional. Nothing in the paper
+  was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51285023487
+  (passed on the first push), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51287344222
+  (with the theorem names in the config). 578 theorems audited in 37 modules, 102 of 121 items,
+  9 of 17 paper results verified (Theorem 6.1 stays partial). README: counts, the Theorem 6.1
+  row, the inert-primes row of "Next proofs" (ready: E15, E17) and an E16 paragraph in "Scope of
+  the proofs".
+- Next: E15 (residues in rectangles) is first in checklist order; E17 is also ready. For E17:
+  centre s₁ = 11/20 + it, closed disc of radius 2/5 (Re s ≥ 3/20, s ≠ 1 for |t| ≥ 2), upper bound
+  from `norm_LFunction_le` (|s| ≤ |t| + 1, |s − 1| ≥ |t| − 2/5, Re s ≥ 3/20), lower bound
+  |L(s₁, χ)| ≥ e^(−59M) from `norm_LFunction_ge_of_grh` (σ = 11/20), then `landau_zeros` in
+  `Farey/ZeroFree.lean` with r = 2/5 (48M′/r = 120M′ on |s − s₁| ≤ 1/10).
+
 ## 2026-12-23 · E13 · Growth of Dirichlet L-functions
 
 - Item: E13 was first in checklist order (E15, F2 and G12 were also ready). New module
