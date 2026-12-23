@@ -181,6 +181,25 @@ md+=checklist+[
     'and the [paper links](tools/paper.json).']
 save('ROADMAP.md','\n'.join(md)+'\n')
 
+# The counts on the front page. Only the text between the markers is replaced.
+def listing(items, last=' and '):
+    return items[0] if len(items)==1 else ', '.join(items[:-1])+last+items[-1]
+done_links=[f'[{r[1]}]({SITE}#{r[0]})' for r in results if r[6]=='Formalized']
+front='\n\n'.join([
+    f"**{len(done_links)} of {len(results)} paper results proved in Lean** · {len(audit)} theorems · {count} of {total} work items",
+    *(['Proved: '+listing(done_links)+'.'] if done_links else []),
+    f"Each result is proved in its stated formulation, with its stated hypotheses. Partly formalized: {result_states['Partial']}. "
+    f"Open: {result_states['Open']}. See the [full table](ROADMAP.md#paper-results)."])
+audit_line=(f'The [Lean audit](verification/STATUS.md) covers **{len(audit)} public theorems** across {len(modules)} modules '
+            f'using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **{headline}**.')
+readme=Path('README.md').read_text()
+for tag,text in [('results',front),('audit',audit_line)]:
+    start,end=f'<!-- {tag}:start (written by tools/build_roadmap.py) -->',f'<!-- {tag}:end -->'
+    if readme.count(start)!=1 or readme.count(end)!=1 or readme.index(start)>readme.index(end):
+        raise ValueError(f'README.md needs one pair of {tag} markers')
+    readme=readme[:readme.index(start)+len(start)]+'\n'+text+'\n'+readme[readme.index(end):]
+save('README.md',readme)
+
 height=106+sum(58+68*((len(r)+3)//4) for _,_,_,r in groups)
 coverage=f"{len(audit)} audited theorems · {result_states['Formalized']} of {len(results)} paper results formalized"
 svg=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {height}" width="960" height="{height}" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Farey sequences formalization. {headline}. {coverage}. {len(partial)} partly proved, {len(ready_shown)} ready, {waiting} waiting.">']

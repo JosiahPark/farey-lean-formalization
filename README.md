@@ -1,8 +1,12 @@
 # Farey sequences · Lean formalization
 
+<!-- results:start (written by tools/build_roadmap.py) -->
 **9 of 17 paper results proved in Lean** · 607 theorems · 111 of 133 work items
 
-Proved: [Equation 1.1](https://josiahpark.github.io/farey-lean-formalization/#P11), [Equation 1.2](https://josiahpark.github.io/farey-lean-formalization/#P12), [Lemma 2.1](https://josiahpark.github.io/farey-lean-formalization/#L21), [Lemma 2.2](https://josiahpark.github.io/farey-lean-formalization/#L22), [Lemma 4.1](https://josiahpark.github.io/farey-lean-formalization/#L41), [Lemma 4.2](https://josiahpark.github.io/farey-lean-formalization/#L42), [Theorem 4.3](https://josiahpark.github.io/farey-lean-formalization/#T43), [Corollary 4.4](https://josiahpark.github.io/farey-lean-formalization/#C44) and [Theorem 7.1](https://josiahpark.github.io/farey-lean-formalization/#T71). Lemma 4.2 assumes a zero-free half-plane and Theorem 7.1 is an equivalence, as in the paper. Seven more results are partly formalized and one is open; see the [full table](ROADMAP.md#paper-results).
+Proved: [Equation 1.1](https://josiahpark.github.io/farey-lean-formalization/#P11), [Equation 1.2](https://josiahpark.github.io/farey-lean-formalization/#P12), [Lemma 2.1](https://josiahpark.github.io/farey-lean-formalization/#L21), [Lemma 2.2](https://josiahpark.github.io/farey-lean-formalization/#L22), [Lemma 4.1](https://josiahpark.github.io/farey-lean-formalization/#L41), [Lemma 4.2](https://josiahpark.github.io/farey-lean-formalization/#L42), [Theorem 4.3](https://josiahpark.github.io/farey-lean-formalization/#T43), [Corollary 4.4](https://josiahpark.github.io/farey-lean-formalization/#C44) and [Theorem 7.1](https://josiahpark.github.io/farey-lean-formalization/#T71).
+
+Each result is proved in its stated formulation, with its stated hypotheses. Partly formalized: 7. Open: 1. See the [full table](ROADMAP.md#paper-results).
+<!-- results:end -->
 
 The [interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/) starts with the reduced fractions of orders 1 through 10. Select an order to see the sequence, then open [A5](https://josiahpark.github.io/farey-lean-formalization/#A5) for the Lean definitions and proofs. The discrepancy calculation uses every positive term, including 1/1.
 
@@ -13,7 +17,9 @@ Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the
 [![Verify Farey on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 **[Interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/)** · [Paper results](ROADMAP.md#paper-results) · [Axiom audit](verification/STATUS.md)
 
-The [Lean audit](verification/STATUS.md) covers **607 public theorems** across forty-one modules using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **111 of 133 work items formalized**. Of 17 paper results, nine have all their mapped items formalized, seven have partial support and one remains open.
+<!-- audit:start (written by tools/build_roadmap.py) -->
+The [Lean audit](verification/STATUS.md) covers **607 public theorems** across 41 modules using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **111 of 133 work items formalized**.
+<!-- audit:end -->
 
 ### From Farey discrepancy to Theorem 3.1
 
@@ -331,7 +337,7 @@ lake build
 bash verification/audit.sh
 ```
 
-CI runs on pushes, pull requests and manual dispatch. After a passing main build it refreshes the checklist, diagram, interactive page and [machine-readable report](verification/STATUS.json) if their contents changed.
+CI runs on pushes, pull requests and manual dispatch. After a passing main build it refreshes the counts at the top of this page, the checklist, diagram, interactive page and [machine-readable report](verification/STATUS.json) if their contents changed.
 
 Declare each public theorem at column one in namespace `Farey` in `Farey/*.lean` and import the module in `Farey.lean`. The audit allows only propext, Classical.choice and Quot.sound. Edit [the roadmap data](docs/roadmap_config.json) and [roadmap template](tools/stealth.html), [result mappings](tools/results.json) and [explorer template](tools/template.html) instead of generated pages. Run `python3 tools/build_roadmap.py` to preview using the last audit.
 
