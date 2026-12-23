@@ -984,7 +984,7 @@
     ]
   },
   "card_shift_le_fibreEnergy": {
-    "source": "Farey/Karatsuba.lean#L95",
+    "source": "Farey/Karatsuba.lean#L97",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -992,7 +992,7 @@
     ]
   },
   "fibreEnergy_le_of_cover": {
-    "source": "Farey/Karatsuba.lean#L127",
+    "source": "Farey/Karatsuba.lean#L129",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1000,7 +1000,7 @@
     ]
   },
   "vinogradovJ_eq_fibreEnergy": {
-    "source": "Farey/Karatsuba.lean#L181",
+    "source": "Farey/Karatsuba.lean#L183",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1008,7 +1008,7 @@
     ]
   },
   "vinoVec_shift_iff": {
-    "source": "Farey/Karatsuba.lean#L240",
+    "source": "Farey/Karatsuba.lean#L242",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1016,7 +1016,7 @@
     ]
   },
   "vinoCount_distinct_le": {
-    "source": "Farey/Karatsuba.lean#L411",
+    "source": "Farey/Karatsuba.lean#L413",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1024,7 +1024,7 @@
     ]
   },
   "card_fewPatterns_le": {
-    "source": "Farey/Karatsuba.lean#L541",
+    "source": "Farey/Karatsuba.lean#L543",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1032,7 +1032,7 @@
     ]
   },
   "fibreEnergy_fewPatterns_le": {
-    "source": "Farey/Karatsuba.lean#L629",
+    "source": "Farey/Karatsuba.lean#L631",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1040,7 +1040,7 @@
     ]
   },
   "fibreEnergy_manyPatterns_le": {
-    "source": "Farey/Karatsuba.lean#L699",
+    "source": "Farey/Karatsuba.lean#L701",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1048,7 +1048,7 @@
     ]
   },
   "karatsuba_step": {
-    "source": "Farey/Karatsuba.lean#L814",
+    "source": "Farey/Karatsuba.lean#L816",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1056,7 +1056,7 @@
     ]
   },
   "vinogradovJ_add_le": {
-    "source": "Farey/Karatsuba.lean#L906",
+    "source": "Farey/Karatsuba.lean#L908",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1064,7 +1064,7 @@
     ]
   },
   "vinogradovJ_mono": {
-    "source": "Farey/Karatsuba.lean#L975",
+    "source": "Farey/Karatsuba.lean#L977",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1072,7 +1072,7 @@
     ]
   },
   "card_fewPatterns_le_pow": {
-    "source": "Farey/Karatsuba.lean#L991",
+    "source": "Farey/Karatsuba.lean#L993",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1080,7 +1080,119 @@
     ]
   },
   "karatsuba_step_pow": {
-    "source": "Farey/Karatsuba.lean#L1000",
+    "source": "Farey/Karatsuba.lean#L1002",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinoEta_nonneg": {
+    "source": "Farey/Karatsuba.lean#L1061",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinoEta_le": {
+    "source": "Farey/Karatsuba.lean#L1067",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinoEta_succ": {
+    "source": "Farey/Karatsuba.lean#L1075",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinoEta_div_le": {
+    "source": "Farey/Karatsuba.lean#L1084",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinoExp_one": {
+    "source": "Farey/Karatsuba.lean#L1102",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinoExp_succ": {
+    "source": "Farey/Karatsuba.lean#L1111",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinoExp_excess": {
+    "source": "Farey/Karatsuba.lean#L1118",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "le_vinoExp": {
+    "source": "Farey/Karatsuba.lean#L1124",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinoGap_ge": {
+    "source": "Farey/Karatsuba.lean#L1135",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_step_prime": {
+    "source": "Farey/Karatsuba.lean#L1159",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "step_quotient_bounds": {
+    "source": "Farey/Karatsuba.lean#L1194",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "step_second_term_le": {
+    "source": "Farey/Karatsuba.lean#L1226",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "step_first_term_le": {
+    "source": "Farey/Karatsuba.lean#L1343",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinogradovJ_step_real": {
+    "source": "Farey/Karatsuba.lean#L1418",
     "axioms": [
       "Classical.choice",
       "Quot.sound",

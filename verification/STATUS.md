@@ -1,8 +1,8 @@
 # Lean verification report
 
-**482 public theorems audited** across 32 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**496 public theorems audited** across 32 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**93 of 108 work items verified** · 1 partly proved · 3 ready · 11 waiting · [Checklist](../ROADMAP.md)
+**94 of 108 work items verified** · 1 partly proved · 3 ready · 10 waiting · [Checklist](../ROADMAP.md)
 
 **9 of 17 paper results verified** · 6 partial · 2 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -19,7 +19,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
 | [Exponent.lean](../Farey/Exponent.lean) | 5 |
 | [Gaussian.lean](../Farey/Gaussian.lean) | 66 |
-| [Karatsuba.lean](../Farey/Karatsuba.lean) | 13 |
+| [Karatsuba.lean](../Farey/Karatsuba.lean) | 27 |
 | [Landau.lean](../Farey/Landau.lean) | 6 |
 | [MeanSquare.lean](../Farey/MeanSquare.lean) | 15 |
 | [Mellin.lean](../Farey/Mellin.lean) | 27 |
@@ -172,19 +172,33 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.criticalI_le_quadJ](../Farey/Gaussian.lean#L2573) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_quadJ_add_smoothV_div_le_max](../Farey/Gaussian.lean#L2580) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_reconstruction_le_max](../Farey/Gaussian.lean#L2592) | Classical.choice, Quot.sound, propext |
-| [Farey.card_shift_le_fibreEnergy](../Farey/Karatsuba.lean#L95) | Classical.choice, Quot.sound, propext |
-| [Farey.fibreEnergy_le_of_cover](../Farey/Karatsuba.lean#L127) | Classical.choice, Quot.sound, propext |
-| [Farey.vinogradovJ_eq_fibreEnergy](../Farey/Karatsuba.lean#L181) | Classical.choice, Quot.sound, propext |
-| [Farey.vinoVec_shift_iff](../Farey/Karatsuba.lean#L240) | Classical.choice, Quot.sound, propext |
-| [Farey.vinoCount_distinct_le](../Farey/Karatsuba.lean#L411) | Classical.choice, Quot.sound, propext |
-| [Farey.card_fewPatterns_le](../Farey/Karatsuba.lean#L541) | Classical.choice, Quot.sound, propext |
-| [Farey.fibreEnergy_fewPatterns_le](../Farey/Karatsuba.lean#L629) | Classical.choice, Quot.sound, propext |
-| [Farey.fibreEnergy_manyPatterns_le](../Farey/Karatsuba.lean#L699) | Classical.choice, Quot.sound, propext |
-| [Farey.karatsuba_step](../Farey/Karatsuba.lean#L814) | Classical.choice, Quot.sound, propext |
-| [Farey.vinogradovJ_add_le](../Farey/Karatsuba.lean#L906) | Classical.choice, Quot.sound, propext |
-| [Farey.vinogradovJ_mono](../Farey/Karatsuba.lean#L975) | Classical.choice, Quot.sound, propext |
-| [Farey.card_fewPatterns_le_pow](../Farey/Karatsuba.lean#L991) | Classical.choice, Quot.sound, propext |
-| [Farey.karatsuba_step_pow](../Farey/Karatsuba.lean#L1000) | Classical.choice, Quot.sound, propext |
+| [Farey.card_shift_le_fibreEnergy](../Farey/Karatsuba.lean#L97) | Classical.choice, Quot.sound, propext |
+| [Farey.fibreEnergy_le_of_cover](../Farey/Karatsuba.lean#L129) | Classical.choice, Quot.sound, propext |
+| [Farey.vinogradovJ_eq_fibreEnergy](../Farey/Karatsuba.lean#L183) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoVec_shift_iff](../Farey/Karatsuba.lean#L242) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoCount_distinct_le](../Farey/Karatsuba.lean#L413) | Classical.choice, Quot.sound, propext |
+| [Farey.card_fewPatterns_le](../Farey/Karatsuba.lean#L543) | Classical.choice, Quot.sound, propext |
+| [Farey.fibreEnergy_fewPatterns_le](../Farey/Karatsuba.lean#L631) | Classical.choice, Quot.sound, propext |
+| [Farey.fibreEnergy_manyPatterns_le](../Farey/Karatsuba.lean#L701) | Classical.choice, Quot.sound, propext |
+| [Farey.karatsuba_step](../Farey/Karatsuba.lean#L816) | Classical.choice, Quot.sound, propext |
+| [Farey.vinogradovJ_add_le](../Farey/Karatsuba.lean#L908) | Classical.choice, Quot.sound, propext |
+| [Farey.vinogradovJ_mono](../Farey/Karatsuba.lean#L977) | Classical.choice, Quot.sound, propext |
+| [Farey.card_fewPatterns_le_pow](../Farey/Karatsuba.lean#L993) | Classical.choice, Quot.sound, propext |
+| [Farey.karatsuba_step_pow](../Farey/Karatsuba.lean#L1002) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoEta_nonneg](../Farey/Karatsuba.lean#L1061) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoEta_le](../Farey/Karatsuba.lean#L1067) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoEta_succ](../Farey/Karatsuba.lean#L1075) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoEta_div_le](../Farey/Karatsuba.lean#L1084) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoExp_one](../Farey/Karatsuba.lean#L1102) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoExp_succ](../Farey/Karatsuba.lean#L1111) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoExp_excess](../Farey/Karatsuba.lean#L1118) | Classical.choice, Quot.sound, propext |
+| [Farey.le_vinoExp](../Farey/Karatsuba.lean#L1124) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoGap_ge](../Farey/Karatsuba.lean#L1135) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_step_prime](../Farey/Karatsuba.lean#L1159) | Classical.choice, Quot.sound, propext |
+| [Farey.step_quotient_bounds](../Farey/Karatsuba.lean#L1194) | Classical.choice, Quot.sound, propext |
+| [Farey.step_second_term_le](../Farey/Karatsuba.lean#L1226) | Classical.choice, Quot.sound, propext |
+| [Farey.step_first_term_le](../Farey/Karatsuba.lean#L1343) | Classical.choice, Quot.sound, propext |
+| [Farey.vinogradovJ_step_real](../Farey/Karatsuba.lean#L1418) | Classical.choice, Quot.sound, propext |
 | [Farey.laplace_singular_at_abscissa](../Farey/Landau.lean#L52) | Classical.choice, Quot.sound, propext |
 | [Farey.laplace_abscissa_le_of_regular](../Farey/Landau.lean#L121) | Classical.choice, Quot.sound, propext |
 | [Farey.sampled_singular_at_abscissa](../Farey/Landau.lean#L161) | Classical.choice, Quot.sound, propext |
