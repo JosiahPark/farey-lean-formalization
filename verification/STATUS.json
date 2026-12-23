@@ -311,6 +311,102 @@
       "propext"
     ]
   },
+  "inertTwist_ne_one": {
+    "source": "Farey/DirichletGRH.lean#L74",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "analyticAt_LFunction": {
+    "source": "Farey/DirichletGRH.lean#L115",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "LFunction_ne_zero_of_grh": {
+    "source": "Farey/DirichletGRH.lean#L124",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "zero_re_eq_half_of_grh": {
+    "source": "Farey/DirichletGRH.lean#L135",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "analyticAt_neg_logDeriv_LFunction_of_grh": {
+    "source": "Farey/DirichletGRH.lean#L144",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "neg_logDeriv_LFunction_one_eq": {
+    "source": "Farey/DirichletGRH.lean#L161",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "analyticAt_neg_logDeriv_LFunctionTrivChar₁": {
+    "source": "Farey/DirichletGRH.lean#L177",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "analyticAt_neg_logDeriv_LFunctionTrivChar₁_of_grh": {
+    "source": "Farey/DirichletGRH.lean#L193",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "logDeriv_eq_order_div_add": {
+    "source": "Farey/DirichletGRH.lean#L221",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "analyticOrderAt_LFunction_ne_top": {
+    "source": "Farey/DirichletGRH.lean#L241",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "neg_logDeriv_LFunction_eq_residue_add": {
+    "source": "Farey/DirichletGRH.lean#L269",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "finite_zeros_LFunction": {
+    "source": "Farey/DirichletGRH.lean#L282",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "energy_nonneg": {
     "source": "Farey/Discrepancy.lean#L10",
     "axioms": [
