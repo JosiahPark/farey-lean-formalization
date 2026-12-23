@@ -984,7 +984,7 @@
     ]
   },
   "inertCoeff_nonneg": {
-    "source": "Farey/InertPrimes.lean#L104",
+    "source": "Farey/InertPrimes.lean#L105",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -992,7 +992,7 @@
     ]
   },
   "inertCoeff_le": {
-    "source": "Farey/InertPrimes.lean#L112",
+    "source": "Farey/InertPrimes.lean#L113",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1000,7 +1000,7 @@
     ]
   },
   "inertPrimeCoeff_eq": {
-    "source": "Farey/InertPrimes.lean#L123",
+    "source": "Farey/InertPrimes.lean#L124",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1008,7 +1008,7 @@
     ]
   },
   "weightedSum_eq_zero_of_lt_one": {
-    "source": "Farey/InertPrimes.lean#L135",
+    "source": "Farey/InertPrimes.lean#L136",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1016,7 +1016,7 @@
     ]
   },
   "tendsto_weightedSum_sub_log": {
-    "source": "Farey/InertPrimes.lean#L141",
+    "source": "Farey/InertPrimes.lean#L142",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1024,7 +1024,7 @@
     ]
   },
   "weightedConstant_eq_of_bound": {
-    "source": "Farey/InertPrimes.lean#L154",
+    "source": "Farey/InertPrimes.lean#L155",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1032,7 +1032,7 @@
     ]
   },
   "abs_weightedRemainder_le_of_bound": {
-    "source": "Farey/InertPrimes.lean#L161",
+    "source": "Farey/InertPrimes.lean#L162",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1040,7 +1040,7 @@
     ]
   },
   "abs_logGaussSmooth_le": {
-    "source": "Farey/InertPrimes.lean#L196",
+    "source": "Farey/InertPrimes.lean#L197",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1048,7 +1048,7 @@
     ]
   },
   "abs_inertSmooth_le": {
-    "source": "Farey/InertPrimes.lean#L252",
+    "source": "Farey/InertPrimes.lean#L253",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1056,7 +1056,7 @@
     ]
   },
   "abs_family_average_le": {
-    "source": "Farey/InertPrimes.lean#L261",
+    "source": "Farey/InertPrimes.lean#L262",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1064,7 +1064,167 @@
     ]
   },
   "family_average_le_exp": {
-    "source": "Farey/InertPrimes.lean#L282",
+    "source": "Farey/InertPrimes.lean#L283",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "higherVonMangoldt_nonneg": {
+    "source": "Farey/InertPrimes.lean#L353",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "higherVonMangoldt_prime_pow": {
+    "source": "Farey/InertPrimes.lean#L360",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_prime_pow_of_higherVonMangoldt_ne_zero": {
+    "source": "Farey/InertPrimes.lean#L367",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sum_higherVonMangoldt_eq": {
+    "source": "Farey/InertPrimes.lean#L383",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sum_higherVonMangoldt_le": {
+    "source": "Farey/InertPrimes.lean#L424",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "summable_higherVonMangoldt_div": {
+    "source": "Farey/InertPrimes.lean#L512",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tsum_higherVonMangoldt_tail_le": {
+    "source": "Farey/InertPrimes.lean#L520",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "summable_div_of_abs_le_higher": {
+    "source": "Farey/InertPrimes.lean#L529",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_weightedSum_sub_tsum_le": {
+    "source": "Farey/InertPrimes.lean#L545",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inertHigherCoeff_eq": {
+    "source": "Farey/InertPrimes.lean#L617",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inertHigherCoeff_nonneg": {
+    "source": "Farey/InertPrimes.lean#L623",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inertHigherCoeff_le": {
+    "source": "Farey/InertPrimes.lean#L630",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_inertHigherCoeff_le": {
+    "source": "Farey/InertPrimes.lean#L637",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "summable_inertHigherCoeff_div": {
+    "source": "Farey/InertPrimes.lean#L643",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_weightedSum_inertHigher_sub_le": {
+    "source": "Farey/InertPrimes.lean#L649",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inertSum_eq_add": {
+    "source": "Farey/InertPrimes.lean#L655",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_inertPrimeSum_sub_le": {
+    "source": "Farey/InertPrimes.lean#L665",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inertPrimeConstant_eq": {
+    "source": "Farey/InertPrimes.lean#L678",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_inertPrimeRemainder_le": {
+    "source": "Farey/InertPrimes.lean#L685",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_inertPrimeSmooth_le": {
+    "source": "Farey/InertPrimes.lean#L694",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
