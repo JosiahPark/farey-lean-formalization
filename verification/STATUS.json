@@ -512,7 +512,7 @@
     ]
   },
   "dirichletExponent_nonneg": {
-    "source": "Farey/DirichletLogDeriv.lean#L90",
+    "source": "Farey/DirichletLogDeriv.lean#L108",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -520,7 +520,7 @@
     ]
   },
   "norm_LFunction_le_of_mem_ball": {
-    "source": "Farey/DirichletLogDeriv.lean#L138",
+    "source": "Farey/DirichletLogDeriv.lean#L156",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -528,7 +528,7 @@
     ]
   },
   "LFunction_ne_zero_of_mem_ball_of_grh": {
-    "source": "Farey/DirichletLogDeriv.lean#L159",
+    "source": "Farey/DirichletLogDeriv.lean#L177",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -536,7 +536,7 @@
     ]
   },
   "norm_LFunction_ge_of_grh": {
-    "source": "Farey/DirichletLogDeriv.lean#L199",
+    "source": "Farey/DirichletLogDeriv.lean#L217",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -544,7 +544,7 @@
     ]
   },
   "norm_logDeriv_LFunction_le_of_grh": {
-    "source": "Farey/DirichletLogDeriv.lean#L233",
+    "source": "Farey/DirichletLogDeriv.lean#L251",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -552,7 +552,7 @@
     ]
   },
   "dirichletExponent_le": {
-    "source": "Farey/DirichletLogDeriv.lean#L259",
+    "source": "Farey/DirichletLogDeriv.lean#L277",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -560,7 +560,7 @@
     ]
   },
   "exists_bounds_right_of_grh": {
-    "source": "Farey/DirichletLogDeriv.lean#L295",
+    "source": "Farey/DirichletLogDeriv.lean#L313",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -568,7 +568,7 @@
     ]
   },
   "norm_LFunction_le_of_mem_closedBall_landau": {
-    "source": "Farey/DirichletLogDeriv.lean#L346",
+    "source": "Farey/DirichletLogDeriv.lean#L364",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -576,7 +576,7 @@
     ]
   },
   "landau_LFunction_of_grh": {
-    "source": "Farey/DirichletLogDeriv.lean#L417",
+    "source": "Farey/DirichletLogDeriv.lean#L435",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -584,7 +584,7 @@
     ]
   },
   "landau_LFunction_finset_of_grh": {
-    "source": "Farey/DirichletLogDeriv.lean#L449",
+    "source": "Farey/DirichletLogDeriv.lean#L467",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -592,7 +592,31 @@
     ]
   },
   "exists_landau_of_grh": {
-    "source": "Farey/DirichletLogDeriv.lean#L507",
+    "source": "Farey/DirichletLogDeriv.lean#L525",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "finite_zeros_window": {
+    "source": "Farey/DirichletLogDeriv.lean#L550",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_zero_count_window_of_grh": {
+    "source": "Farey/DirichletLogDeriv.lean#L639",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_zeros_window_of_grh": {
+    "source": "Farey/DirichletLogDeriv.lean#L680",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
