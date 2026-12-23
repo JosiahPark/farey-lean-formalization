@@ -1,8 +1,8 @@
 # Lean verification report
 
-**540 public theorems audited** across 34 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**546 public theorems audited** across 34 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**98 of 114 work items verified** · 1 partly proved · 3 ready · 12 waiting · [Checklist](../ROADMAP.md)
+**99 of 114 work items verified** · 1 partly proved · 3 ready · 11 waiting · [Checklist](../ROADMAP.md)
 
 **9 of 17 paper results verified** · 7 partial · 1 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -19,7 +19,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
 | [Exponent.lean](../Farey/Exponent.lean) | 5 |
 | [Gaussian.lean](../Farey/Gaussian.lean) | 66 |
-| [InertPerron.lean](../Farey/InertPerron.lean) | 13 |
+| [InertPerron.lean](../Farey/InertPerron.lean) | 19 |
 | [InertPrimes.lean](../Farey/InertPrimes.lean) | 31 |
 | [Karatsuba.lean](../Farey/Karatsuba.lean) | 27 |
 | [Landau.lean](../Farey/Landau.lean) | 6 |
@@ -174,19 +174,25 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.criticalI_le_quadJ](../Farey/Gaussian.lean#L2573) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_quadJ_add_smoothV_div_le_max](../Farey/Gaussian.lean#L2580) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_reconstruction_le_max](../Farey/Gaussian.lean#L2592) | Classical.choice, Quot.sound, propext |
-| [Farey.mellin_inertCut](../Farey/InertPerron.lean#L106) | Classical.choice, Quot.sound, propext |
-| [Farey.integrable_cpow_div_mul_sub_one](../Farey/InertPerron.lean#L186) | Classical.choice, Quot.sound, propext |
-| [Farey.inertCut_eq_contour](../Farey/InertPerron.lean#L221) | Classical.choice, Quot.sound, propext |
-| [Farey.max_sub_one_eq_contour](../Farey/InertPerron.lean#L256) | Classical.choice, Quot.sound, propext |
-| [Farey.integrable_weightedSum_integrand](../Farey/InertPerron.lean#L298) | Classical.choice, Quot.sound, propext |
-| [Farey.weightedSum_eq_contour](../Farey/InertPerron.lean#L353) | Classical.choice, Quot.sound, propext |
-| [Farey.lseriesSummable_inertCoeff](../Farey/InertPerron.lean#L443) | Classical.choice, Quot.sound, propext |
-| [Farey.inertSum_eq_contour](../Farey/InertPerron.lean#L457) | Classical.choice, Quot.sound, propext |
-| [Farey.integrable_inertSum_integrand](../Farey/InertPerron.lean#L468) | Classical.choice, Quot.sound, propext |
-| [Farey.inertChar_apply](../Farey/InertPerron.lean#L501) | Classical.choice, Quot.sound, propext |
-| [Farey.inertTwist_apply](../Farey/InertPerron.lean#L519) | Classical.choice, Quot.sound, propext |
-| [Farey.inertCoeff_eq_sum_characters](../Farey/InertPerron.lean#L535) | Classical.choice, Quot.sound, propext |
-| [Farey.inertLSeries_eq_logDeriv](../Farey/InertPerron.lean#L557) | Classical.choice, Quot.sound, propext |
+| [Farey.mellin_inertCut](../Farey/InertPerron.lean#L129) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_cpow_div_mul_sub_one](../Farey/InertPerron.lean#L209) | Classical.choice, Quot.sound, propext |
+| [Farey.inertCut_eq_contour](../Farey/InertPerron.lean#L244) | Classical.choice, Quot.sound, propext |
+| [Farey.max_sub_one_eq_contour](../Farey/InertPerron.lean#L279) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_weightedSum_integrand](../Farey/InertPerron.lean#L321) | Classical.choice, Quot.sound, propext |
+| [Farey.weightedSum_eq_contour](../Farey/InertPerron.lean#L376) | Classical.choice, Quot.sound, propext |
+| [Farey.lseriesSummable_inertCoeff](../Farey/InertPerron.lean#L466) | Classical.choice, Quot.sound, propext |
+| [Farey.inertSum_eq_contour](../Farey/InertPerron.lean#L480) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_inertSum_integrand](../Farey/InertPerron.lean#L491) | Classical.choice, Quot.sound, propext |
+| [Farey.inertChar_apply](../Farey/InertPerron.lean#L524) | Classical.choice, Quot.sound, propext |
+| [Farey.inertTwist_apply](../Farey/InertPerron.lean#L542) | Classical.choice, Quot.sound, propext |
+| [Farey.inertCoeff_eq_sum_characters](../Farey/InertPerron.lean#L558) | Classical.choice, Quot.sound, propext |
+| [Farey.inertLSeries_eq_logDeriv](../Farey/InertPerron.lean#L580) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_LSeries_contour_integrand](../Farey/InertPerron.lean#L627) | Classical.choice, Quot.sound, propext |
+| [Farey.neg_logDeriv_LFunction_eq](../Farey/InertPerron.lean#L664) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_logDeriv_contour_integrand](../Farey/InertPerron.lean#L675) | Classical.choice, Quot.sound, propext |
+| [Farey.inertSum_eq_contour_logDeriv](../Farey/InertPerron.lean#L696) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_inertSum_logDeriv_integrand](../Farey/InertPerron.lean#L714) | Classical.choice, Quot.sound, propext |
+| [Farey.inertSum_eq_sum_character_contours](../Farey/InertPerron.lean#L734) | Classical.choice, Quot.sound, propext |
 | [Farey.inertCoeff_nonneg](../Farey/InertPrimes.lean#L105) | Classical.choice, Quot.sound, propext |
 | [Farey.inertCoeff_le](../Farey/InertPrimes.lean#L113) | Classical.choice, Quot.sound, propext |
 | [Farey.inertPrimeCoeff_eq](../Farey/InertPrimes.lean#L124) | Classical.choice, Quot.sound, propext |

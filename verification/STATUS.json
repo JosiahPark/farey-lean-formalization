@@ -984,7 +984,7 @@
     ]
   },
   "mellin_inertCut": {
-    "source": "Farey/InertPerron.lean#L106",
+    "source": "Farey/InertPerron.lean#L129",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -992,7 +992,7 @@
     ]
   },
   "integrable_cpow_div_mul_sub_one": {
-    "source": "Farey/InertPerron.lean#L186",
+    "source": "Farey/InertPerron.lean#L209",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1000,7 +1000,7 @@
     ]
   },
   "inertCut_eq_contour": {
-    "source": "Farey/InertPerron.lean#L221",
+    "source": "Farey/InertPerron.lean#L244",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1008,7 +1008,7 @@
     ]
   },
   "max_sub_one_eq_contour": {
-    "source": "Farey/InertPerron.lean#L256",
+    "source": "Farey/InertPerron.lean#L279",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1016,7 +1016,7 @@
     ]
   },
   "integrable_weightedSum_integrand": {
-    "source": "Farey/InertPerron.lean#L298",
+    "source": "Farey/InertPerron.lean#L321",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1024,7 +1024,7 @@
     ]
   },
   "weightedSum_eq_contour": {
-    "source": "Farey/InertPerron.lean#L353",
+    "source": "Farey/InertPerron.lean#L376",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1032,7 +1032,7 @@
     ]
   },
   "lseriesSummable_inertCoeff": {
-    "source": "Farey/InertPerron.lean#L443",
+    "source": "Farey/InertPerron.lean#L466",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1040,7 +1040,7 @@
     ]
   },
   "inertSum_eq_contour": {
-    "source": "Farey/InertPerron.lean#L457",
+    "source": "Farey/InertPerron.lean#L480",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1048,7 +1048,7 @@
     ]
   },
   "integrable_inertSum_integrand": {
-    "source": "Farey/InertPerron.lean#L468",
+    "source": "Farey/InertPerron.lean#L491",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1056,7 +1056,7 @@
     ]
   },
   "inertChar_apply": {
-    "source": "Farey/InertPerron.lean#L501",
+    "source": "Farey/InertPerron.lean#L524",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1064,7 +1064,7 @@
     ]
   },
   "inertTwist_apply": {
-    "source": "Farey/InertPerron.lean#L519",
+    "source": "Farey/InertPerron.lean#L542",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1072,7 +1072,7 @@
     ]
   },
   "inertCoeff_eq_sum_characters": {
-    "source": "Farey/InertPerron.lean#L535",
+    "source": "Farey/InertPerron.lean#L558",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1080,7 +1080,55 @@
     ]
   },
   "inertLSeries_eq_logDeriv": {
-    "source": "Farey/InertPerron.lean#L557",
+    "source": "Farey/InertPerron.lean#L580",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrable_LSeries_contour_integrand": {
+    "source": "Farey/InertPerron.lean#L627",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "neg_logDeriv_LFunction_eq": {
+    "source": "Farey/InertPerron.lean#L664",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrable_logDeriv_contour_integrand": {
+    "source": "Farey/InertPerron.lean#L675",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inertSum_eq_contour_logDeriv": {
+    "source": "Farey/InertPerron.lean#L696",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integrable_inertSum_logDeriv_integrand": {
+    "source": "Farey/InertPerron.lean#L714",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inertSum_eq_sum_character_contours": {
+    "source": "Farey/InertPerron.lean#L734",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
