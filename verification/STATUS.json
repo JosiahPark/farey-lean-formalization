@@ -4303,6 +4303,46 @@
       "propext"
     ]
   },
+  "zetaThreeHalves_nonneg": {
+    "source": "Farey/Transfer.lean#L52",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "const_nonneg_of_envelope": {
+    "source": "Farey/Transfer.lean#L85",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_fareyF_le_of_envelope": {
+    "source": "Farey/Transfer.lean#L97",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mertens_add_fareyF_le_of_envelope": {
+    "source": "Farey/Transfer.lean#L147",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_signedV_le_of_envelope": {
+    "source": "Farey/Transfer.lean#L164",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "integrate_cell": {
     "source": "Farey/Transport.lean#L11",
     "axioms": [

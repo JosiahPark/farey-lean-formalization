@@ -1,8 +1,8 @@
 # Lean formalization report
 
-**614 public theorems audited** across 41 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**619 public theorems audited** across 42 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**112 of 133 work items formalized** · 1 partly proved · 6 ready · 14 waiting · [Checklist](../ROADMAP.md)
+**113 of 137 work items formalized** · 1 partly proved · 8 ready · 15 waiting · [Checklist](../ROADMAP.md)
 
 **9 of 17 paper results formalized** · 7 partial · 1 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -44,6 +44,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Sobolev.lean](../Farey/Sobolev.lean) | 15 |
 | [Strip.lean](../Farey/Strip.lean) | 11 |
 | [Subpower.lean](../Farey/Subpower.lean) | 6 |
+| [Transfer.lean](../Farey/Transfer.lean) | 5 |
 | [Transport.lean](../Farey/Transport.lean) | 9 |
 | [Vinogradov.lean](../Farey/Vinogradov.lean) | 10 |
 | [VinogradovFourier.lean](../Farey/VinogradovFourier.lean) | 5 |
@@ -596,6 +597,11 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.tendsto_negativePartExponent_iff_subpower](../Farey/Subpower.lean#L93) | Classical.choice, Quot.sound, propext |
 | [Farey.limsup_negativePartExponent_iff_subpower](../Farey/Subpower.lean#L104) | Classical.choice, Quot.sound, propext |
 | [Farey.bounded_limsup_negativePartExponent_iff_subpower](../Farey/Subpower.lean#L123) | Classical.choice, Quot.sound, propext |
+| [Farey.zetaThreeHalves_nonneg](../Farey/Transfer.lean#L52) | Classical.choice, Quot.sound, propext |
+| [Farey.const_nonneg_of_envelope](../Farey/Transfer.lean#L85) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_fareyF_le_of_envelope](../Farey/Transfer.lean#L97) | Classical.choice, Quot.sound, propext |
+| [Farey.mertens_add_fareyF_le_of_envelope](../Farey/Transfer.lean#L147) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_signedV_le_of_envelope](../Farey/Transfer.lean#L164) | Classical.choice, Quot.sound, propext |
 | [Farey.integrate_cell](../Farey/Transport.lean#L11) | Classical.choice, Quot.sound, propext |
 | [Farey.farey_cell_cost](../Farey/Transport.lean#L23) | Classical.choice, Quot.sound, propext |
 | [Farey.price_step](../Farey/Transport.lean#L46) | Classical.choice, Quot.sound, propext |
