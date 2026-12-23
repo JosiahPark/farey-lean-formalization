@@ -1105,7 +1105,11 @@
         "Character expansion",
         "Equation (6.6). For q ≥ 1, a prime D and Re s > 1, L_D(s) = φ(q)⁻¹ ∑_{ψ mod q} [−L′/L(s, ψ) + L′/L(s, ψχ_D)] with Mathlib's Dirichlet L-functions, χ_D the quadratic character modulo D (its values are the Legendre symbols (m/D)) and ψχ_D the product character modulo qD, which is imprimitive, so the identity is exact also at the powers of D. The proof uses 1_{m ≡ 1 (mod q)} = φ(q)⁻¹ ∑_ψ ψ(m) (Mathlib's orthogonality of Dirichlet characters) and Mathlib's L-series of Λ twisted by a character.",
         "E10",
-        "InertPerron"
+        "InertPerron",
+        "inertChar_apply",
+        "inertTwist_apply",
+        "inertCoeff_eq_sum_characters",
+        "inertLSeries_eq_logDeriv"
       ]
     ]
   ],

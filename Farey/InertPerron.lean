@@ -2,9 +2,15 @@ import Farey.InertPrimes
 import Farey.Gaussian
 import Mathlib.Analysis.MellinInversion
 import Mathlib.NumberTheory.LSeries.Dirichlet
+import Mathlib.NumberTheory.LSeries.DirichletContinuation
+import Mathlib.NumberTheory.LSeries.Linearity
+import Mathlib.NumberTheory.LSeries.PrimesInAP
+import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
-# E10 · The smoothed Perron identity (6.7) for the inert-prime sum
+# E10, E11 · The smoothed Perron identity (6.7) and the character expansion (6.6)
 
 Source: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero
 boundary*, arXiv:2612.25953v1 [math.NT], Section 6, proof of Theorem 6.1. Writing L_D(s) for the
@@ -43,9 +49,31 @@ The paper writes (2πi)⁻¹ ∫_{(2)} … ds; with s = 2 + it and ds = i dt thi
 sum S_D(y) is empty). The identity holds for every modulus q and every D; nothing here uses that
 D is prime or that D ∤ q.
 
-Not proved here: the character expansion (6.6) of L_D(s) (item E11), the combination of (6.6)
-and (6.7) (item E8) and the contour shift to (6.8) under Dirichlet GRH (item E9). Nothing in the
-paper was contradicted or weakened.
+The last part of the file (item E11) proves the character expansion stated before (6.7),
+
+  (6.6)  L_D(s) = φ(q)⁻¹ ∑_{ψ mod q} [−L′/L(s, ψ) + L′/L(s, ψχ_D)]   (Re s > 1),
+
+with Mathlib's Dirichlet characters and their L-functions `DirichletCharacter.LFunction`:
+
+* `inertChar D` is χ_D, the quadratic character of ZMod D for a prime D (`[Fact D.Prime]`), with
+  complex values; `inertChar_apply`: χ_D(m) is the Legendre symbol (m/D), which the coefficients
+  `inertCoeff` of (6.1) write as the Jacobi symbol `jacobiSym m D`.
+* `inertTwist D ψ` is ψχ_D for a character ψ modulo q: the product of ψ and χ_D, both lifted to
+  the modulus qD (Mathlib's `DirichletCharacter.changeLevel`). This character is in general
+  imprimitive; `inertTwist_apply`: its value at every natural number m is exactly ψ(m)χ_D(m)
+  (both sides vanish when m is not coprime to qD), so the identity below is exact also at the
+  powers of D and of the primes dividing q.
+* `inertCoeff_eq_sum_characters`: for q ≥ 1, a(m) = φ(q)⁻¹ ∑_ψ (ψ(m) − ψχ_D(m)) Λ(m), by Mathlib's
+  orthogonality relation ∑_ψ ψ(m) = φ(q)·1_{m ≡ 1 (mod q)} (`DirichletCharacter.sum_characters_eq`).
+* `inertLSeries_eq_logDeriv`: (6.6) for q ≥ 1, a prime D and Re s > 1, by Mathlib's
+  L-series of Λ twisted by a character, ∑ χ(m)Λ(m) m^(−s) = −L′/L(s, χ)
+  (`DirichletCharacter.LSeries_twist_vonMangoldt_eq`), applied to ψ and to ψχ_D.
+
+The expansion holds for every q ≥ 1 and every prime D; it does not use D ∤ q (the paper's
+D ≡ 9239 (mod 18480) gives D ∤ q, which matters only for the pole structure in item E9).
+
+Not proved here: the combination of (6.6) and (6.7) (item E8) and the contour shift to (6.8)
+under Dirichlet GRH (item E9). Nothing in the paper was contradicted or weakened.
 -/
 
 namespace Farey
@@ -445,6 +473,125 @@ theorem integrable_inertSum_integrand (q D : ℕ) {y : ℝ} (hy : 0 < y) :
     exact one_lt_two
   exact integrable_weightedSum_integrand (a := inertCoeff q D) one_lt_two hy
     (lseriesSummable_inertCoeff q D hs)
+
+/-! ### The character expansion (6.6) -/
+
+section CharacterExpansion
+
+open scoped LSeries.notation ArithmeticFunction.vonMangoldt
+
+/-- E11. χ_D, the quadratic character modulo the prime D with complex values. Its value at m is
+the Legendre symbol (m/D) (`inertChar_apply`). -/
+def inertChar (D : ℕ) [Fact D.Prime] : DirichletCharacter ℂ D :=
+  (quadraticChar (ZMod D)).ringHomComp (Int.castRingHom ℂ)
+
+/-- E11. ψχ_D for a Dirichlet character ψ modulo q: the product of ψ and χ_D, both lifted to the
+modulus qD. It is in general imprimitive; its value at m is ψ(m)χ_D(m) (`inertTwist_apply`). -/
+def inertTwist (D : ℕ) [Fact D.Prime] {q : ℕ} (ψ : DirichletCharacter ℂ q) :
+    DirichletCharacter ℂ (q * D) :=
+  DirichletCharacter.changeLevel (dvd_mul_right q D) ψ *
+    DirichletCharacter.changeLevel (dvd_mul_left D q) (inertChar D)
+
+/-- The modulus qD of ψχ_D is nonzero when q is nonzero and D is prime. -/
+instance inertModulus_neZero (q D : ℕ) [NeZero q] [Fact D.Prime] : NeZero (q * D) :=
+  ⟨mul_ne_zero (NeZero.ne q) (Nat.Prime.ne_zero Fact.out)⟩
+
+/-- E11. χ_D(m) is the Legendre symbol (m/D), written as the Jacobi symbol as in the coefficients
+of (6.1). -/
+theorem inertChar_apply (D : ℕ) [Fact D.Prime] (m : ℕ) :
+    inertChar D m = (jacobiSym m D : ℂ) := by
+  have h : legendreSym D (m : ℤ) = quadraticChar (ZMod D) (m : ZMod D) :=
+    congrArg (quadraticChar (ZMod D)) (Int.cast_natCast m)
+  rw [← jacobiSym.legendreSym.to_jacobiSym, h]
+  first
+    | rfl
+    | simp only [inertChar, MulChar.ringHomComp_apply, eq_intCast]
+    | simp [inertChar]
+
+private lemma changeLevel_natCast_of_coprime {d n : ℕ} (χ : DirichletCharacter ℂ d) (hd : d ∣ n)
+    {m : ℕ} (hm : m.Coprime n) :
+    DirichletCharacter.changeLevel hd χ (m : ZMod n) = χ (m : ZMod d) := by
+  have h := DirichletCharacter.changeLevel_eq_cast_of_dvd χ hd (ZMod.unitOfCoprime m hm)
+  rwa [ZMod.coe_unitOfCoprime, ZMod.cast_natCast hd] at h
+
+/-- E11. ψχ_D(m) = ψ(m)χ_D(m) for every natural number m: both sides vanish when m is not coprime
+to qD. -/
+theorem inertTwist_apply (D : ℕ) [Fact D.Prime] {q : ℕ} (ψ : DirichletCharacter ℂ q) (m : ℕ) :
+    inertTwist D ψ m = ψ m * inertChar D m := by
+  by_cases h : m.Coprime (q * D)
+  · rw [inertTwist, MulChar.mul_apply, changeLevel_natCast_of_coprime _ _ h,
+      changeLevel_natCast_of_coprime _ _ h]
+  · have hu : ¬ IsUnit (m : ZMod (q * D)) := by rwa [ZMod.isUnit_iff_coprime]
+    rw [MulChar.map_nonunit _ hu]
+    by_cases hq : m.Coprime q
+    · have hD : ¬ m.Coprime D := fun hD => h (Nat.Coprime.mul_right hq hD)
+      have hu' : ¬ IsUnit (m : ZMod D) := by rwa [ZMod.isUnit_iff_coprime]
+      rw [MulChar.map_nonunit _ hu', mul_zero]
+    · have hu' : ¬ IsUnit (m : ZMod q) := by rwa [ZMod.isUnit_iff_coprime]
+      rw [MulChar.map_nonunit _ hu', zero_mul]
+
+/-- E11. Orthogonality for the coefficients of (6.1): for q ≥ 1 and a prime D,
+a(m) = φ(q)⁻¹ ∑_{ψ mod q} (ψ(m) − ψχ_D(m)) Λ(m). -/
+theorem inertCoeff_eq_sum_characters (q D : ℕ) [NeZero q] [Fact D.Prime] (m : ℕ) :
+    (inertCoeff q D m : ℂ) = (q.totient : ℂ)⁻¹ *
+      ∑ ψ : DirichletCharacter ℂ q, (ψ m - inertTwist D ψ m) * (Λ m : ℂ) := by
+  have hφ : (q.totient : ℂ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Nat.totient_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne q))).ne'
+  have hsum : ∑ ψ : DirichletCharacter ℂ q, (ψ m - inertTwist D ψ m) * (Λ m : ℂ) =
+      (∑ ψ : DirichletCharacter ℂ q, ψ m) * ((1 - inertChar D m) * (Λ m : ℂ)) := by
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun ψ _ => ?_
+    rw [inertTwist_apply]
+    ring
+  rw [hsum, DirichletCharacter.sum_characters_eq ℂ (m : ZMod q), inertChar_apply, inertCoeff]
+  by_cases h : (m : ZMod q) = 1
+  · rw [if_pos h, if_pos h, inv_mul_cancel_left₀ hφ]
+    push_cast
+    ring
+  · rw [if_neg h, if_neg h]
+    simp
+
+/-- E11. Equation (6.6): for q ≥ 1, a prime D and Re s > 1,
+L_D(s) = φ(q)⁻¹ ∑_{ψ mod q} [−L′/L(s, ψ) + L′/L(s, ψχ_D)], with Mathlib's Dirichlet
+L-functions. -/
+theorem inertLSeries_eq_logDeriv (q D : ℕ) [NeZero q] [Fact D.Prime] {s : ℂ} (hs : 1 < s.re) :
+    inertLSeries q D s = (q.totient : ℂ)⁻¹ * ∑ ψ : DirichletCharacter ℂ q,
+      (-(deriv (DirichletCharacter.LFunction ψ) s / DirichletCharacter.LFunction ψ s) +
+        deriv (DirichletCharacter.LFunction (inertTwist D ψ)) s /
+          DirichletCharacter.LFunction (inertTwist D ψ) s) := by
+  have hψ (ψ : DirichletCharacter ℂ q) :
+      -(deriv (DirichletCharacter.LFunction ψ) s / DirichletCharacter.LFunction ψ s) +
+        deriv (DirichletCharacter.LFunction (inertTwist D ψ)) s /
+          DirichletCharacter.LFunction (inertTwist D ψ) s =
+      LSeries (↗ψ * ↗Λ - ↗(inertTwist D ψ) * ↗Λ) s := by
+    rw [LSeries_sub (DirichletCharacter.LSeriesSummable_twist_vonMangoldt ψ hs)
+        (DirichletCharacter.LSeriesSummable_twist_vonMangoldt (inertTwist D ψ) hs),
+      DirichletCharacter.LSeries_twist_vonMangoldt_eq ψ hs,
+      DirichletCharacter.LSeries_twist_vonMangoldt_eq (inertTwist D ψ) hs,
+      DirichletCharacter.deriv_LFunction_eq_deriv_LSeries ψ hs,
+      DirichletCharacter.LFunction_eq_LSeries ψ hs,
+      DirichletCharacter.deriv_LFunction_eq_deriv_LSeries (inertTwist D ψ) hs,
+      DirichletCharacter.LFunction_eq_LSeries (inertTwist D ψ) hs]
+    ring
+  have hsum : ∀ ψ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)),
+      LSeriesSummable (↗ψ * ↗Λ - ↗(inertTwist D ψ) * ↗Λ) s := fun ψ _ =>
+    (DirichletCharacter.LSeriesSummable_twist_vonMangoldt ψ hs).sub
+      (DirichletCharacter.LSeriesSummable_twist_vonMangoldt (inertTwist D ψ) hs)
+  have hL : LSeries ((q.totient : ℂ)⁻¹ •
+      ∑ ψ : DirichletCharacter ℂ q, (↗ψ * ↗Λ - ↗(inertTwist D ψ) * ↗Λ)) s =
+      (q.totient : ℂ)⁻¹ * ∑ ψ : DirichletCharacter ℂ q,
+        LSeries (↗ψ * ↗Λ - ↗(inertTwist D ψ) * ↗Λ) s := by
+    rw [LSeries_smul, LSeries_sum hsum]
+  rw [Finset.sum_congr rfl fun ψ _ => hψ ψ, ← hL, inertLSeries]
+  refine LSeries_congr (fun {m} _ => ?_) s
+  show (inertCoeff q D m : ℂ) = _
+  rw [inertCoeff_eq_sum_characters q D m]
+  simp only [Pi.smul_apply, Finset.sum_apply, Pi.sub_apply, Pi.mul_apply, smul_eq_mul]
+  congr 1
+  refine Finset.sum_congr rfl fun ψ _ => ?_
+  ring
+
+end CharacterExpansion
 
 end
 

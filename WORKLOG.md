@@ -3,6 +3,33 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E11 · Character expansion (6.6)
+
+- Item: E11 was first in checklist order (F2 and G12 were also ready). About 130 lines appended to
+  `Farey/InertPerron.lean`, the module E11 names (new imports: Mathlib's `DirichletContinuation`,
+  `Linearity`, `PrimesInAP`, `DirichletCharacter.Orthogonality`,
+  `RootsOfUnity.AlgebraicallyClosed`, `Complex.Polynomial.Basic`).
+- Done: definitions `inertChar D` (χ_D, the quadratic character of ZMod D with complex values,
+  for `[Fact D.Prime]`) and `inertTwist D ψ` (ψχ_D: ψ and χ_D both lifted to the modulus qD by
+  `changeLevel` and multiplied; imprimitive in general), and an instance `NeZero (q * D)`;
+  theorems `inertChar_apply` (χ_D(m) = `jacobiSym m D`, via `jacobiSym.legendreSym.to_jacobiSym`),
+  `inertTwist_apply` (ψχ_D(m) = ψ(m)χ_D(m) for every natural m),
+  `inertCoeff_eq_sum_characters` (a(m) = φ(q)⁻¹ ∑_ψ (ψ(m) − ψχ_D(m)) Λ(m), by
+  `DirichletCharacter.sum_characters_eq`) and `inertLSeries_eq_logDeriv` ((6.6) for q ≥ 1, a
+  prime D and Re s > 1, with `DirichletCharacter.LFunction`, by
+  `DirichletCharacter.LSeries_twist_vonMangoldt_eq`). Unconditional; D ∤ q is not used. Nothing
+  in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51245817016
+  (failed only on the name `legendreSym.to_jacobiSym`, which is `jacobiSym.legendreSym.to_jacobiSym`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51247531915 (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51249632320 (with the theorem
+  names in the config). 540 theorems audited in 34 modules, 98 of 114 items, 9 of 17 paper results
+  verified (Theorem 6.1 stays partial: E8, E9, E5 remain).
+- Next: E8 (Perron identity) is now ready and only combines `inertSum_eq_contour` (E10) with
+  `inertLSeries_eq_logDeriv` (E11) pointwise on s = 2 + it (`contourPoint 2 t` has real part 2);
+  it needs `[NeZero q] [Fact D.Prime]`. Then E9 must be split before any work on it (Dirichlet GRH
+  as a named hypothesis, the local formula for L′/L, the unit-height zero count).
+
 ## 2026-12-23 · E10 · Smoothed Perron identity (split of E8)
 
 - Item: E8 (Perron identity) was first in checklist order (F2 and G12 were also ready). As the
