@@ -640,7 +640,7 @@
     ]
   },
   "exists_good_height_of_grh": {
-    "source": "Farey/DirichletShift.lean#L171",
+    "source": "Farey/DirichletShift.lean#L204",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -648,7 +648,7 @@
     ]
   },
   "exists_zero_sum_bound_of_grh": {
-    "source": "Farey/DirichletShift.lean#L379",
+    "source": "Farey/DirichletShift.lean#L412",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -656,7 +656,7 @@
     ]
   },
   "summable_zero_sum_of_grh": {
-    "source": "Farey/DirichletShift.lean#L422",
+    "source": "Farey/DirichletShift.lean#L455",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -664,7 +664,7 @@
     ]
   },
   "exists_zero_sum_cpow_bound_of_grh": {
-    "source": "Farey/DirichletShift.lean#L440",
+    "source": "Farey/DirichletShift.lean#L473",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -672,7 +672,7 @@
     ]
   },
   "LFunction_ne_zero_line_of_grh": {
-    "source": "Farey/DirichletShift.lean#L550",
+    "source": "Farey/DirichletShift.lean#L583",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -680,7 +680,7 @@
     ]
   },
   "continuous_logDeriv_line_of_grh": {
-    "source": "Farey/DirichletShift.lean#L561",
+    "source": "Farey/DirichletShift.lean#L594",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -688,7 +688,7 @@
     ]
   },
   "exists_logDeriv_line_bound_of_grh": {
-    "source": "Farey/DirichletShift.lean#L577",
+    "source": "Farey/DirichletShift.lean#L610",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -696,14 +696,6 @@
     ]
   },
   "exists_logDeriv_line_le_log_of_grh": {
-    "source": "Farey/DirichletShift.lean#L626",
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ]
-  },
-  "integrable_logDeriv_line_of_grh": {
     "source": "Farey/DirichletShift.lean#L659",
     "axioms": [
       "Classical.choice",
@@ -711,8 +703,16 @@
       "propext"
     ]
   },
+  "integrable_logDeriv_line_of_grh": {
+    "source": "Farey/DirichletShift.lean#L692",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "integrable_logDeriv_line_integrand_of_grh": {
-    "source": "Farey/DirichletShift.lean#L715",
+    "source": "Farey/DirichletShift.lean#L748",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -720,7 +720,47 @@
     ]
   },
   "exists_line_integral_bound_of_grh": {
-    "source": "Farey/DirichletShift.lean#L748",
+    "source": "Farey/DirichletShift.lean#L781",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "analyticAt_shiftIntegrand": {
+    "source": "Farey/DirichletShift.lean#L871",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "differentiableAt_shiftIntegrand": {
+    "source": "Farey/DirichletShift.lean#L878",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "shiftIntegrand_eq_residue_add": {
+    "source": "Farey/DirichletShift.lean#L888",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "shiftIntegrand_eq_residue_add_one_of_ne_one": {
+    "source": "Farey/DirichletShift.lean#L904",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "shiftIntegrand_eq_residue_add_one": {
+    "source": "Farey/DirichletShift.lean#L939",
     "axioms": [
       "Classical.choice",
       "Quot.sound",

@@ -1,8 +1,8 @@
 # Lean formalization report
 
-**619 public theorems audited** across 42 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**624 public theorems audited** across 42 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**113 of 137 work items formalized** · 1 partly proved · 8 ready · 15 waiting · [Checklist](../ROADMAP.md)
+**114 of 140 work items formalized** · 1 partly proved · 9 ready · 16 waiting · [Checklist](../ROADMAP.md)
 
 **9 of 17 paper results formalized** · 7 partial · 1 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -18,7 +18,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [DirichletGRH.lean](../Farey/DirichletGRH.lean) | 12 |
 | [DirichletGrowth.lean](../Farey/DirichletGrowth.lean) | 13 |
 | [DirichletLogDeriv.lean](../Farey/DirichletLogDeriv.lean) | 16 |
-| [DirichletShift.lean](../Farey/DirichletShift.lean) | 11 |
+| [DirichletShift.lean](../Farey/DirichletShift.lean) | 16 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
 | [Exponent.lean](../Farey/Exponent.lean) | 5 |
@@ -139,17 +139,22 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.exists_zeros_window_of_grh](../Farey/DirichletLogDeriv.lean#L701) | Classical.choice, Quot.sound, propext |
 | [Farey.exists_local_formula_of_grh](../Farey/DirichletLogDeriv.lean#L769) | Classical.choice, Quot.sound, propext |
 | [Farey.exists_logDeriv_bound_of_grh](../Farey/DirichletLogDeriv.lean#L864) | Classical.choice, Quot.sound, propext |
-| [Farey.exists_good_height_of_grh](../Farey/DirichletShift.lean#L171) | Classical.choice, Quot.sound, propext |
-| [Farey.exists_zero_sum_bound_of_grh](../Farey/DirichletShift.lean#L379) | Classical.choice, Quot.sound, propext |
-| [Farey.summable_zero_sum_of_grh](../Farey/DirichletShift.lean#L422) | Classical.choice, Quot.sound, propext |
-| [Farey.exists_zero_sum_cpow_bound_of_grh](../Farey/DirichletShift.lean#L440) | Classical.choice, Quot.sound, propext |
-| [Farey.LFunction_ne_zero_line_of_grh](../Farey/DirichletShift.lean#L550) | Classical.choice, Quot.sound, propext |
-| [Farey.continuous_logDeriv_line_of_grh](../Farey/DirichletShift.lean#L561) | Classical.choice, Quot.sound, propext |
-| [Farey.exists_logDeriv_line_bound_of_grh](../Farey/DirichletShift.lean#L577) | Classical.choice, Quot.sound, propext |
-| [Farey.exists_logDeriv_line_le_log_of_grh](../Farey/DirichletShift.lean#L626) | Classical.choice, Quot.sound, propext |
-| [Farey.integrable_logDeriv_line_of_grh](../Farey/DirichletShift.lean#L659) | Classical.choice, Quot.sound, propext |
-| [Farey.integrable_logDeriv_line_integrand_of_grh](../Farey/DirichletShift.lean#L715) | Classical.choice, Quot.sound, propext |
-| [Farey.exists_line_integral_bound_of_grh](../Farey/DirichletShift.lean#L748) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_good_height_of_grh](../Farey/DirichletShift.lean#L204) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_zero_sum_bound_of_grh](../Farey/DirichletShift.lean#L412) | Classical.choice, Quot.sound, propext |
+| [Farey.summable_zero_sum_of_grh](../Farey/DirichletShift.lean#L455) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_zero_sum_cpow_bound_of_grh](../Farey/DirichletShift.lean#L473) | Classical.choice, Quot.sound, propext |
+| [Farey.LFunction_ne_zero_line_of_grh](../Farey/DirichletShift.lean#L583) | Classical.choice, Quot.sound, propext |
+| [Farey.continuous_logDeriv_line_of_grh](../Farey/DirichletShift.lean#L594) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_logDeriv_line_bound_of_grh](../Farey/DirichletShift.lean#L610) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_logDeriv_line_le_log_of_grh](../Farey/DirichletShift.lean#L659) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_logDeriv_line_of_grh](../Farey/DirichletShift.lean#L692) | Classical.choice, Quot.sound, propext |
+| [Farey.integrable_logDeriv_line_integrand_of_grh](../Farey/DirichletShift.lean#L748) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_line_integral_bound_of_grh](../Farey/DirichletShift.lean#L781) | Classical.choice, Quot.sound, propext |
+| [Farey.analyticAt_shiftIntegrand](../Farey/DirichletShift.lean#L871) | Classical.choice, Quot.sound, propext |
+| [Farey.differentiableAt_shiftIntegrand](../Farey/DirichletShift.lean#L878) | Classical.choice, Quot.sound, propext |
+| [Farey.shiftIntegrand_eq_residue_add](../Farey/DirichletShift.lean#L888) | Classical.choice, Quot.sound, propext |
+| [Farey.shiftIntegrand_eq_residue_add_one_of_ne_one](../Farey/DirichletShift.lean#L904) | Classical.choice, Quot.sound, propext |
+| [Farey.shiftIntegrand_eq_residue_add_one](../Farey/DirichletShift.lean#L939) | Classical.choice, Quot.sound, propext |
 | [Farey.energy_nonneg](../Farey/Discrepancy.lean#L10) | Classical.choice, Quot.sound, propext |
 | [Farey.rank_error](../Farey/Discrepancy.lean#L14) | Classical.choice, Quot.sound, propext |
 | [Farey.cell_error](../Farey/Discrepancy.lean#L26) | Classical.choice, Quot.sound, propext |
