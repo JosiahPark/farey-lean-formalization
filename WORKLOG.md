@@ -139,12 +139,16 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
   ready. C3 needs H8 in place of C18. C18, C22, C29, C36, C37 and group G stay as the
   formalization of the bound cited in the paper, but no paper result waits on them.
   tools/results.json (T31, T51, T52) and tools/paper.json follow.
-- Not checked: arXiv was unreachable from this session, so the E1 and E3 changes rest on the
-  roadmap's statements of Theorems 5.1 and 5.2, not on a rereading of their proofs. H4 and H5
-  were tested numerically only; H6 and H7 are proof plans.
+- Checked against the TeX draft: Theorems 5.1 and 5.2 (draft 5.1 and 5.3) assume RH, and their
+  proofs use Theorem 3.1 only through (3.5), to pass from V* to J_K. H1 proves (3.5) under RH, so
+  E1 and E3 do not need C3. In the proof of Theorem 3.1 the Vinogradov–Korobov estimate enters
+  only in the linear term, where `MertensDecay` suffices (C17).
+- Not proved: H4 and H5 were tested numerically only; H6 and H7 are proof plans.
 - Branch CI (`claude/farey-mertens-decay`):
   https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51234417027 (passed, with
-  the theorem names in the config, before main's E7 was merged).
+  the theorem names in the config, before main was merged) and
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51272485189 (after merging
+  main up to E12).
 - Next: H4 (van der Corput's inequality) and H5 (second derivative test, from C38) are ready;
   then H6, H7 and H8 give C3. The earlier note that E3, E4, F2 and F3 belong to Josiah's other
   session still applies.
