@@ -1158,7 +1158,9 @@
         "Logarithmic derivatives near the critical line",
         "Assume `DirichletGRH` (E12) and let χ be a Dirichlet character modulo N ≥ 1. There are A and t₀ such that for |t| ≥ t₀ and ℓ = log(|t| + 2): Borel–Carathéodory (C26) on the zero-free disc |s − (2 + it)| < 3/2 with the bounds of E13 gives |L(s, χ)| ≥ e^(−Aℓ) for 11/20 ≤ Re s ≤ 2 at height t and |L′/L(s, χ)| ≤ Aℓ for 13/20 ≤ Re s ≤ 2; Landau's lemma (C27) on the disc of radius 2/5 about 11/20 + it, inside Re s > 0, gives at most Aℓ zeros (with multiplicity) in |s − (11/20 + it)| ≤ 1/5 and |L′/L(s, χ) − ∑ 1/(s − ρ)| ≤ Aℓ for |s − (11/20 + it)| ≤ 1/10, the sum over those zeros. Hence the zeros with |Im ρ − t| ≤ 1 number O(ℓ), and on 9/20 ≤ Re s ≤ 2 the logarithmic derivative is the sum of 1/(s − ρ) over zeros with |Im ρ − t| ≤ 1 plus O(ℓ). This replaces the paper's local formula on 1/4 ≤ σ ≤ 2, which needs the functional equation, by the range 9/20 ≤ σ ≤ 2, which suffices for E9. Split into E16 (the bounds from C26 on the disc about 2 + it), E17 (Landau's lemma at 11/20 + it) and E18 (the zero count in windows of unit height); E14 is the assembly: the local formula on 9/20 ≤ σ ≤ 2.",
         "E12 E13 C26 C27 E16 E17 E18",
-        "DirichletLogDeriv"
+        "DirichletLogDeriv",
+        "exists_local_formula_of_grh",
+        "exists_logDeriv_bound_of_grh"
       ],
       [
         "Residues in rectangles",

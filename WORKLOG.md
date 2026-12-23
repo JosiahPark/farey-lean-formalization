@@ -3,6 +3,38 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E14 · Logarithmic derivatives near the critical line (assembly)
+
+- Item: E14 was first in checklist order (F2 and G12 were also ready); its parts E16–E18 were
+  done in earlier runs. Appended to `Farey/DirichletLogDeriv.lean` (about 175 lines with the
+  docstring update); no split was needed.
+- Done: `exists_local_formula_of_grh` (under `DirichletGRH`, A > 0 depending only on N: for every
+  χ modulo N and |t| ≥ 3 the window Z of E18 lies on Re ρ = 1/2, ∑_{ρ∈Z} m_ρ ≤ Aℓ, and for
+  9/20 ≤ σ ≤ 2 with L(σ + it, χ) ≠ 0, |L′/L(σ + it, χ) − ∑_{ρ∈Z} m_ρ/(σ + it − ρ)| ≤ Aℓ; for
+  σ ≤ 13/20 from E17 at height t plus the zeros of Z outside the 1/5-disc, each at distance
+  ≥ 1/10; for σ > 13/20 from E16 and |σ + it − ρ| ≥ 3/20; A = A₁ + A₂ + 10A₃) and
+  `exists_logDeriv_bound_of_grh` (the E9 form: if 0 < δ ≤ 1 and every zero of the window has
+  |Im ρ − t| ≥ δ, then L(σ + it, χ) ≠ 0 and |L′/L(σ + it, χ)| ≤ Aℓ/δ for 9/20 ≤ σ ≤ 2). Only the
+  statements with `DirichletGRH` as a hypothesis are conditional. As the item text already says,
+  the paper's range 1/4 ≤ σ ≤ 2 (which needs the functional equation) is replaced by
+  9/20 ≤ σ ≤ 2; nothing in the paper was contradicted.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51329573022
+  (passed on the first push, no warnings in the module),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51332235808 (with the
+  theorem names in the config). 593 theorems audited in 38 modules, 106 of 121 items, 9 of 17
+  paper results verified (Theorem 6.1 stays partial). README: counts, the Theorem 6.1 row, the
+  inert-primes row of "Next proofs" (ready: E9) and an E14 paragraph in "Scope of the proofs".
+- Next: E9 (zero sum under GRH, the contour shift) is first in checklist order. It is large
+  (rectangles from Re s = 2 to Re s = a with 9/20 ≤ a < 1/2, residues by E15
+  `rectIntegral_eq_residues_of_simple`/`rectIntegral_eq_residues`, horizontal segments by
+  `exists_logDeriv_bound_of_grh` at heights T with gap ≫ 1/log T found by pigeonhole from
+  `exists_zeros_window_of_grh`, the vertical integral on Re s = a, and convergence of the zero
+  sum (6.8)), so split it first: e.g. E19 (good heights: for every T ≥ 3 some T′ ∈ [T, T + 1]
+  has |Im ρ − T′| ≥ c/log T for all window zeros, and |L′/L(σ + iT′, χ)| ≤ A log² T′ on
+  9/20 ≤ σ ≤ 2), E20 (one L-function: shift the contour integral I(χ) of E8 to Re s = a and
+  express it by residues at the zeros and at s = 1, with the horizontal integrals → 0), E21
+  (absolute convergence of the zero sum and the O(y^(a−1)) vertical bound), then E9 assembles.
+
 ## 2026-12-23 · E18 · Zeros in windows of unit height
 
 - Item: E18 was first in checklist order (F2 and G12 were also ready). Appended to

@@ -3,15 +3,15 @@ import Farey.DirichletGRH
 import Farey.DirichletGrowth
 
 /-!
-# E16, E17, E18 · Dirichlet L-functions right of the critical line under GRH
+# E14, E16, E17, E18 · Dirichlet L-functions right of the critical line under GRH
 
 Source: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero
 boundary*, arXiv:2612.25953v1 [math.NT], Section 6, proof of Theorem 6.1. The contour shift
 there uses the local formula for L′/L(s, χ) as the sum of 1/(s − ρ) over the zeros near height t
 plus O(log(2 + |t|)), and the count O(log(2 + |t|)) of zeros in a window of unit height. Item E14
 obtains both on 9/20 ≤ Re s ≤ 2 from Dirichlet GRH, the growth bounds of E13 and the disc lemmas
-C26 and C27, without the functional equation. E14 is split into E16 (this file), E17 (Landau's
-lemma at 11/20 + it), E18 (zeros in windows of unit height) and the assembly E14.
+C26 and C27, without the functional equation. E14 is split into E16, E17 (Landau's lemma at
+11/20 + it), E18 (zeros in windows of unit height) and the assembly E14, all in this file.
 
 ## Proved here (E16)
 
@@ -73,10 +73,31 @@ Let χ be a Dirichlet character modulo N ≥ 1 and ℓ = log(|t| + 2).
   ∑_{ρ ∈ Z} m_ρ and the number #Z of distinct zeros are at most Aℓ (m_ρ ≥ 1 by E12). This is
   item E18 as stated.
 
+## Proved here (E14, the assembly)
+
+Let χ be a Dirichlet character modulo N ≥ 1, |t| ≥ 3, ℓ = log(|t| + 2), Z the finite set of
+zeros ρ of L(s, χ) with 0 < Re ρ < 1 and |Im ρ − t| ≤ 1 (E18) and m_ρ = `analyticOrderNatAt`.
+
+* `exists_local_formula_of_grh`: under `DirichletGRH` there is A > 0, depending only on N, such
+  that for every χ modulo N and every |t| ≥ 3: all ρ ∈ Z have Re ρ = 1/2,
+  ∑_{ρ ∈ Z} m_ρ ≤ Aℓ, and for 9/20 ≤ σ ≤ 2 with L(σ + it, χ) ≠ 0,
+  |L′/L(σ + it, χ) − ∑_{ρ ∈ Z} m_ρ/(σ + it − ρ)| ≤ Aℓ. Proof: for σ ≤ 13/20 the point
+  s = σ + it lies in the disc |s − (11/20 + it)| ≤ 1/10, so E17 gives the formula with the zeros
+  Z₁ of the 1/5-disc; Z₁ ⊆ Z, and a zero of Z outside the 1/5-disc has |s − ρ| ≥ 1/10, so the
+  remaining terms add at most 10 ∑ m_ρ ≤ 10A₃ℓ (E18). For σ ≥ 13/20, |L′/L(s, χ)| ≤ A₂ℓ (E16) and
+  |s − ρ| ≥ σ − 1/2 ≥ 3/20 for every ρ ∈ Z, so the zero sum is at most (20/3)A₃ℓ. The constant
+  is A = A₁ + A₂ + 10A₃ with A₁, A₂, A₃ from E17, E16, E18. This is item E14: the paper's local
+  formula with the range 1/4 ≤ σ ≤ 2 replaced by 9/20 ≤ σ ≤ 2 and t₀ = 3.
+* `exists_logDeriv_bound_of_grh`: under `DirichletGRH` there is A > 0, depending only on N, such
+  that if 0 < δ ≤ 1 and every zero ρ ∈ Z has |Im ρ − t| ≥ δ, then L(σ + it, χ) ≠ 0 and
+  |L′/L(σ + it, χ)| ≤ Aℓ/δ for 9/20 ≤ σ ≤ 2. This is the form used on the horizontal segments
+  of the contour shift in E9 (heights T with distance ≫ 1/log T from every zero ordinate).
+
 ## Not proved here
 
-The local formula for L′/L on 9/20 ≤ Re s ≤ 2 (the assembly E14) remains open, and so do E9 and
-Theorem 6.1. Only the statements with `DirichletGRH` as a hypothesis are conditional.
+E9 (the contour shift and the zero sum (6.8)) and Theorem 6.1 remain open. The paper's local
+formula on 1/4 ≤ σ < 9/20, which needs the functional equation, is not proved here. Only the
+statements with `DirichletGRH` as a hypothesis are conditional.
 -/
 
 namespace Farey
@@ -707,6 +728,192 @@ theorem exists_zeros_window_of_grh (hGRH : DirichletGRH) (N : ℕ) [NeZero N] :
     have h := Finset.card_nsmul_le_sum hfin.toFinset _ (1 : ℝ) hone
     rw [nsmul_eq_mul, mul_one] at h
     linarith
+
+/-! ## E14 · The local formula on 9/20 ≤ Re s ≤ 2 -/
+
+/-- A point of the disc |s − (11/20 + it)| ≤ 1/5 has 0 < Re s < 1 and |Im s − t| ≤ 1. -/
+private lemma mem_window_of_mem_closedBall {ρ : ℂ} {t : ℝ}
+    (hρ : ρ ∈ closedBall ((11 / 20 : ℂ) + t * I) (1 / 5)) :
+    0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im - t| ≤ 1 := by
+  rw [mem_closedBall, dist_eq_norm] at hρ
+  have hre : (ρ - ((11 / 20 : ℂ) + t * I)).re = ρ.re - 11 / 20 := by simp
+  have him : (ρ - ((11 / 20 : ℂ) + t * I)).im = ρ.im - t := by simp
+  have h1 := Complex.abs_re_le_norm (ρ - ((11 / 20 : ℂ) + t * I))
+  have h2 := Complex.abs_im_le_norm (ρ - ((11 / 20 : ℂ) + t * I))
+  rw [hre] at h1
+  rw [him] at h2
+  obtain ⟨h3, h4⟩ := abs_le.mp (h1.trans hρ)
+  exact ⟨by linarith, by linarith, by linarith [h2.trans hρ]⟩
+
+/-- If |s − ρ| ≥ δ > 0 for every ρ in a finite set S, then
+|∑_{ρ ∈ S} m_ρ/(s − ρ)| ≤ (∑_{ρ ∈ S} m_ρ)/δ with m_ρ = `analyticOrderNatAt f ρ`. -/
+private lemma norm_sum_order_div_le (f : ℂ → ℂ) (S : Finset ℂ) {s : ℂ} {δ : ℝ} (hδ : 0 < δ)
+    (h : ∀ ρ ∈ S, δ ≤ ‖s - ρ‖) :
+    ‖∑ ρ ∈ S, (analyticOrderNatAt f ρ : ℂ) / (s - ρ)‖ ≤
+      (∑ ρ ∈ S, (analyticOrderNatAt f ρ : ℝ)) / δ := by
+  rw [Finset.sum_div]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun ρ hρ => ?_)
+  rw [norm_div, Complex.norm_natCast]
+  exact div_le_div_of_nonneg_left (Nat.cast_nonneg _) hδ (h ρ hρ)
+
+private lemma re_ofReal_add_mul_I (σ t : ℝ) : ((σ : ℂ) + t * I).re = σ := by simp
+
+private lemma im_ofReal_add_mul_I (σ t : ℝ) : ((σ : ℂ) + t * I).im = t := by simp
+
+/-- E14. The local formula under Dirichlet GRH. There is A > 0, depending only on N, such that
+for every character χ modulo N, every |t| ≥ 3 and ℓ = log(|t| + 2), the finite set Z of zeros ρ
+of L(s, χ) with 0 < Re ρ < 1 and |Im ρ − t| ≤ 1 lies on Re ρ = 1/2, carries
+∑_{ρ ∈ Z} m_ρ ≤ Aℓ zeros counted with multiplicity m_ρ = `analyticOrderNatAt`, and for
+9/20 ≤ σ ≤ 2 with L(σ + it, χ) ≠ 0,
+|L′/L(σ + it, χ) − ∑_{ρ ∈ Z} m_ρ/(σ + it − ρ)| ≤ Aℓ. -/
+theorem exists_local_formula_of_grh (hGRH : DirichletGRH) (N : ℕ) [NeZero N] :
+    ∃ A : ℝ, 0 < A ∧ ∀ (χ : DirichletCharacter ℂ N) (t : ℝ), 3 ≤ |t| →
+      ∃ Z : Finset ℂ, (∀ ρ, ρ ∈ Z ↔ 0 < ρ.re ∧ ρ.re < 1 ∧ |ρ.im - t| ≤ 1 ∧
+          DirichletCharacter.LFunction χ ρ = 0) ∧
+        (∀ ρ ∈ Z, ρ.re = 1 / 2) ∧
+        (∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
+          A * Real.log (|t| + 2) ∧
+        ∀ σ : ℝ, 9 / 20 ≤ σ → σ ≤ 2 →
+          DirichletCharacter.LFunction χ ((σ : ℂ) + t * I) ≠ 0 →
+          ‖deriv (DirichletCharacter.LFunction χ) ((σ : ℂ) + t * I) /
+                DirichletCharacter.LFunction χ ((σ : ℂ) + t * I) -
+              ∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) /
+                ((σ : ℂ) + t * I - ρ)‖ ≤
+            A * Real.log (|t| + 2) := by
+  obtain ⟨A₁, hA₁, hL⟩ := exists_landau_of_grh hGRH N
+  obtain ⟨A₂, hA₂, hB⟩ := exists_bounds_right_of_grh hGRH N
+  obtain ⟨A₃, hA₃, hW⟩ := exists_zeros_window_of_grh hGRH N
+  refine ⟨A₁ + A₂ + 10 * A₃, by linarith, fun χ t ht => ?_⟩
+  have ht2 : 2 ≤ |t| := by linarith
+  have hℓ : 0 ≤ Real.log (|t| + 2) := Real.log_nonneg (by linarith [abs_nonneg t])
+  have hℓ1 := mul_nonneg hA₁.le hℓ
+  have hℓ2 := mul_nonneg hA₂.le hℓ
+  have hℓ3 := mul_nonneg hA₃.le hℓ
+  obtain ⟨Z, hZ, hhalf, hsum, -⟩ := hW χ t ht
+  refine ⟨Z, hZ, hhalf, hsum.trans (by linarith), fun σ hσ1 hσ2 hne => ?_⟩
+  rcases le_or_gt σ (13 / 20) with hσ | hσ
+  · -- 9/20 ≤ σ ≤ 13/20: E17 at height t, and the zeros of Z outside the 1/5-disc.
+    obtain ⟨Z₁, hZ₁, -, hlog⟩ := hL χ t ht2
+    have hs1 : (σ : ℂ) + t * I ∈ closedBall ((11 / 20 : ℂ) + t * I) (1 / 10) := by
+      rw [mem_closedBall, dist_eq_norm]
+      have e : (σ : ℂ) + t * I - ((11 / 20 : ℂ) + t * I) = ((σ - 11 / 20 : ℝ) : ℂ) := by
+        push_cast
+        ring
+      rw [e, Complex.norm_real, Real.norm_eq_abs]
+      exact abs_le.mpr ⟨by linarith, by linarith⟩
+    have hsub : Z₁ ⊆ Z := fun ρ hρ => by
+      obtain ⟨hρb, hρ0⟩ := (hZ₁ ρ).mp hρ
+      obtain ⟨h0, h1, him⟩ := mem_window_of_mem_closedBall hρb
+      exact (hZ ρ).mpr ⟨h0, h1, him, hρ0⟩
+    have hfar : ∀ ρ ∈ Z \ Z₁, (1 / 10 : ℝ) ≤ ‖(σ : ℂ) + t * I - ρ‖ := by
+      intro ρ hρ
+      obtain ⟨hρZ, hρZ₁⟩ := Finset.mem_sdiff.mp hρ
+      have hz := ((hZ ρ).mp hρZ).2.2.2
+      have hnot : ρ ∉ closedBall ((11 / 20 : ℂ) + t * I) (1 / 5) :=
+        fun hb => hρZ₁ ((hZ₁ ρ).mpr ⟨hb, hz⟩)
+      rw [mem_closedBall, dist_eq_norm, not_le] at hnot
+      have hs1' := hs1
+      rw [mem_closedBall, dist_eq_norm] at hs1'
+      have h := norm_sub_le_norm_sub_add_norm_sub ρ ((σ : ℂ) + t * I) ((11 / 20 : ℂ) + t * I)
+      rw [norm_sub_rev ρ ((σ : ℂ) + t * I)] at h
+      linarith
+    have hfarsum := norm_sum_order_div_le (DirichletCharacter.LFunction χ) (Z \ Z₁)
+      (by norm_num : (0 : ℝ) < 1 / 10) hfar
+    have hcount : (∑ ρ ∈ Z \ Z₁, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
+        ∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ) :=
+      Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset fun _ _ _ => Nat.cast_nonneg _
+    have hfar10 : (∑ ρ ∈ Z \ Z₁, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) /
+        (1 / 10) ≤ 10 * (A₃ * Real.log (|t| + 2)) := by
+      rw [div_le_iff₀ (by norm_num)]
+      linarith
+    have hsplit : ∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) /
+          ((σ : ℂ) + t * I - ρ) =
+        ∑ ρ ∈ Z₁, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) /
+            ((σ : ℂ) + t * I - ρ) +
+          ∑ ρ ∈ Z \ Z₁, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) /
+            ((σ : ℂ) + t * I - ρ) := by
+      rw [← Finset.sum_sdiff hsub]
+      exact add_comm _ _
+    rw [hsplit, ← sub_sub]
+    refine (norm_sub_le _ _).trans ?_
+    have h1 := hlog _ hs1 hne
+    linarith
+  · -- 13/20 < σ ≤ 2: E16 bounds L′/L, and every zero of Z is at distance ≥ 3/20.
+    have hld := (hB χ t ht2).2 σ hσ.le hσ2
+    have hfar : ∀ ρ ∈ Z, (3 / 20 : ℝ) ≤ ‖(σ : ℂ) + t * I - ρ‖ := by
+      intro ρ hρ
+      have hre := hhalf ρ hρ
+      have h := Complex.abs_re_le_norm ((σ : ℂ) + t * I - ρ)
+      rw [Complex.sub_re, re_ofReal_add_mul_I, hre,
+        abs_of_nonneg (show (0 : ℝ) ≤ σ - 1 / 2 by linarith)] at h
+      linarith
+    have hfarsum := norm_sum_order_div_le (DirichletCharacter.LFunction χ) Z
+      (by norm_num : (0 : ℝ) < 3 / 20) hfar
+    have hfar7 : (∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) /
+        (3 / 20) ≤ 10 * (A₃ * Real.log (|t| + 2)) := by
+      rw [div_le_iff₀ (by norm_num)]
+      linarith
+    refine (norm_sub_le _ _).trans ?_
+    linarith
+
+/-- E14. The bound used on the horizontal segments of E9, under Dirichlet GRH. There is A > 0,
+depending only on N, such that for every character χ modulo N, every |t| ≥ 3,
+ℓ = log(|t| + 2) and 0 < δ ≤ 1: if every zero ρ of L(s, χ) with 0 < Re ρ < 1 and
+|Im ρ − t| ≤ 1 has |Im ρ − t| ≥ δ, then for 9/20 ≤ σ ≤ 2, L(σ + it, χ) ≠ 0 and
+|L′/L(σ + it, χ)| ≤ Aℓ/δ. -/
+theorem exists_logDeriv_bound_of_grh (hGRH : DirichletGRH) (N : ℕ) [NeZero N] :
+    ∃ A : ℝ, 0 < A ∧ ∀ (χ : DirichletCharacter ℂ N) (t : ℝ), 3 ≤ |t| →
+      ∀ δ : ℝ, 0 < δ → δ ≤ 1 →
+        (∀ ρ : ℂ, 0 < ρ.re → ρ.re < 1 → |ρ.im - t| ≤ 1 →
+          DirichletCharacter.LFunction χ ρ = 0 → δ ≤ |ρ.im - t|) →
+        ∀ σ : ℝ, 9 / 20 ≤ σ → σ ≤ 2 →
+          DirichletCharacter.LFunction χ ((σ : ℂ) + t * I) ≠ 0 ∧
+          ‖deriv (DirichletCharacter.LFunction χ) ((σ : ℂ) + t * I) /
+              DirichletCharacter.LFunction χ ((σ : ℂ) + t * I)‖ ≤
+            A * Real.log (|t| + 2) / δ := by
+  obtain ⟨A, hA, hF⟩ := exists_local_formula_of_grh hGRH N
+  refine ⟨2 * A, by linarith, fun χ t ht δ hδ hδ1 hgap σ hσ1 hσ2 => ?_⟩
+  have hℓ : 0 ≤ Real.log (|t| + 2) := Real.log_nonneg (by linarith [abs_nonneg t])
+  have hAℓ := mul_nonneg hA.le hℓ
+  have hne : DirichletCharacter.LFunction χ ((σ : ℂ) + t * I) ≠ 0 := by
+    intro h0
+    rcases le_or_gt 1 σ with h1 | h1
+    · have hs1 : (σ : ℂ) + t * I ≠ 1 := by
+        intro e
+        have him := congrArg Complex.im e
+        rw [im_ofReal_add_mul_I, Complex.one_im] at him
+        rw [him, abs_zero] at ht
+        linarith
+      refine DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inr hs1) ?_ h0
+      rw [re_ofReal_add_mul_I]
+      exact h1
+    · have h := hgap ((σ : ℂ) + t * I) (by rw [re_ofReal_add_mul_I]; linarith)
+        (by rw [re_ofReal_add_mul_I]; exact h1)
+        (by rw [im_ofReal_add_mul_I, sub_self, abs_zero]; norm_num) h0
+      rw [im_ofReal_add_mul_I, sub_self, abs_zero] at h
+      linarith
+  refine ⟨hne, ?_⟩
+  obtain ⟨Z, hZ, -, hsum, hloc⟩ := hF χ t ht
+  have hfar : ∀ ρ ∈ Z, δ ≤ ‖(σ : ℂ) + t * I - ρ‖ := by
+    intro ρ hρ
+    obtain ⟨h0, h1, him, hz⟩ := (hZ ρ).mp hρ
+    have h := Complex.abs_im_le_norm ((σ : ℂ) + t * I - ρ)
+    rw [Complex.sub_im, im_ofReal_add_mul_I, abs_sub_comm] at h
+    exact (hgap ρ h0 h1 him hz).trans h
+  have hfarsum := norm_sum_order_div_le (DirichletCharacter.LFunction χ) Z hδ hfar
+  have hdiv : (∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) / δ ≤
+      A * Real.log (|t| + 2) / δ := div_le_div_of_nonneg_right hsum hδ.le
+  have hself : A * Real.log (|t| + 2) ≤ A * Real.log (|t| + 2) / δ := by
+    rw [le_div_iff₀ hδ]
+    nlinarith
+  have e : 2 * A * Real.log (|t| + 2) / δ =
+      A * Real.log (|t| + 2) / δ + A * Real.log (|t| + 2) / δ := by ring
+  have htri := norm_le_norm_add_norm_sub' (deriv (DirichletCharacter.LFunction χ) ((σ : ℂ) + t * I) /
+      DirichletCharacter.LFunction χ ((σ : ℂ) + t * I))
+    (∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) /
+      ((σ : ℂ) + t * I - ρ))
+  have h1 := hloc σ hσ1 hσ2 hne
+  linarith
 
 end
 
