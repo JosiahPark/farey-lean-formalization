@@ -6,6 +6,8 @@ import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Data.Fintype.Sort
 import Mathlib.Data.Int.Interval
 import Mathlib.Tactic.Linarith
+import Mathlib.NumberTheory.Bertrand
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # G8, G6, G7, G9, G3 · Karatsuba's iteration step
@@ -1006,5 +1008,445 @@ theorem karatsuba_step_pow {p k s P : ℕ} [NeZero p] (hp : p.Prime) (hk0 : 0 < 
   have hB := Nat.pow_le_pow_left (card_fewPatterns_le_pow (p := p) (k + s) hk0 (by omega)) 2
   refine (karatsuba_step hp hk hs hP).trans (Nat.add_le_add_right ?_ _)
   exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 2 hB)
+
+/-! ## G11 · One step in real exponents
+
+Reference: arXiv:2612.25953v1, §3 (the Vinogradov–Korobov input to Theorem 3.1), through Ford's
+form of Karatsuba's iteration (arXiv:1910.08209, Lemma 6.7). For k ≥ 2 write
+η_r = k²(1 − 1/k)^r/2 (`vinoEta k r`) and E_r = 2rk − k(k+1)/2 + η_r (`vinoExp k r`). The step G10
+(`karatsuba_step_pow`) with s = rk passes from J_{rk,k} and J_{(r+1)k,k} at ⌈P/p⌉ to J_{(r+1)k,k} at
+P; this section chooses the prime p and converts the two terms into powers of P.
+
+Proved here (unconditional):
+
+* `vinoEta_nonneg`, `vinoEta_le`, `vinoEta_succ`, `vinoEta_div_le`: 0 ≤ η_r ≤ k²/2,
+  η_(r+1) = η_r − η_r/k and η_r/k ≤ (k − 1)/2 for r ≥ 1.
+* `vinoExp_one`, `vinoExp_succ`, `le_vinoExp`, `vinoExp_excess`: E₁ = k,
+  E_(r+1) = E_r + 2k − η_r/k, E_r ≥ rk for r ≥ 1 and 2rk + k(k−1)/2 − E_r = k² − η_r.
+* `vinoGap_ge`: g = E_(r+1) − 2k + 2 ≥ (k + 5)/2 + 3k(r − 1)/2 for r ≥ 1.
+* `exists_step_prime`: for k ≥ 2 and an integer P ≥ k^k there is a prime p with
+  P^(1/k) < p ≤ 4P^(1/k), k < p, P ≤ p^k and p ≤ 2P (Bertrand's postulate,
+  `Nat.exists_prime_lt_and_le_two_mul`, applied to ⌈P^(1/k)⌉).
+* `step_quotient_bounds`: for 2 ≤ p ≤ 2P and P ≥ 2, Q = ⌈P/p⌉ = (P + p − 1)/p satisfies
+  1 ≤ Q < P and Q ≤ 2P/p.
+* `step_second_term_le`: if J_{rk,k}(Q) ≤ D Q^(E_r), the second term of G10's step with s = rk is
+  at most 2 C((r+1)k, k)² k! 2^(E_r) 4^(k²) D P^(E_(r+1)), because 2rk + k(k−1)/2 − E_r = k² − η_r ≥ 0,
+  p ≤ 4P^(1/k) and P^k P^(E_r) P^(k − η_r/k) = P^(E_(r+1)).
+* `step_first_term_le`: if J_{(r+1)k,k}(Q) ≤ D′ Q^(E_(r+1)), the first term is at most
+  2(k − 1)^(2(r+1)k) 2^(E_(r+1)) D′ P^(E_(r+1) − g/k), because p > P^(1/k) and g ≥ 0.
+* `vinogradovJ_step_real`: the two bounds together. If k ≥ 2, r ≥ 1, P ≥ k^k, J_{rk,k}(Q) ≤ D Q^(E_r)
+  for every Q ≥ 1 and J_{(r+1)k,k}(Q) ≤ D′ Q^(E_(r+1)) for 1 ≤ Q < P, then
+  J_{(r+1)k,k}(P) ≤ 2(k−1)^(2(r+1)k) 2^(E_(r+1)) D′ P^(E_(r+1) − g/k)
+    + 2 C((r+1)k, k)² k! 2^(E_r) 4^(k²) D P^(E_(r+1)).
+
+Nothing in the paper or in the roadmap item was contradicted or weakened.
+
+Not proved here: the induction on P (G12) and Vinogradov's mean value theorem itself (C36).
+-/
+
+/-- G11. η_r = k²(1 − 1/k)^r/2. -/
+noncomputable def vinoEta (k r : ℕ) : ℝ := (k : ℝ) ^ 2 * (1 - 1 / (k : ℝ)) ^ r / 2
+
+/-- G11. E_r = 2rk − k(k+1)/2 + η_r. -/
+noncomputable def vinoExp (k r : ℕ) : ℝ := 2 * (r : ℝ) * k - (k : ℝ) * (k + 1) / 2 + vinoEta k r
+
+private lemma one_sub_inv_mem {k : ℕ} (hk : 1 ≤ k) :
+    0 ≤ 1 - 1 / (k : ℝ) ∧ 1 - 1 / (k : ℝ) ≤ 1 := by
+  have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have h1 : 1 / (k : ℝ) ≤ 1 := by rw [div_le_one (by linarith)]; exact hk'
+  have h0 : 0 ≤ 1 / (k : ℝ) := by positivity
+  exact ⟨by linarith, by linarith⟩
+
+/-- G11. η_r ≥ 0. -/
+theorem vinoEta_nonneg {k : ℕ} (hk : 1 ≤ k) (r : ℕ) : 0 ≤ vinoEta k r := by
+  rw [vinoEta]
+  have := pow_nonneg (one_sub_inv_mem hk).1 r
+  positivity
+
+/-- G11. η_r ≤ k²/2. -/
+theorem vinoEta_le {k : ℕ} (hk : 1 ≤ k) (r : ℕ) : vinoEta k r ≤ (k : ℝ) ^ 2 / 2 := by
+  rw [vinoEta]
+  have h := pow_le_one₀ (one_sub_inv_mem hk).1 (one_sub_inv_mem hk).2 (n := r)
+  have hk2 : 0 ≤ (k : ℝ) ^ 2 := by positivity
+  have := mul_le_mul_of_nonneg_left h hk2
+  linarith
+
+/-- G11. η_(r+1) = η_r − η_r/k. -/
+theorem vinoEta_succ {k : ℕ} (hk : 1 ≤ k) (r : ℕ) :
+    vinoEta k (r + 1) = vinoEta k r - vinoEta k r / k := by
+  have hk0 : (k : ℝ) ≠ 0 := by
+    have h1k : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    linarith
+  rw [vinoEta, vinoEta, pow_succ]
+  ring
+
+/-- G11. η_r/k ≤ (k − 1)/2 for r ≥ 1. -/
+theorem vinoEta_div_le {k r : ℕ} (hk : 1 ≤ k) (hr : 1 ≤ r) :
+    vinoEta k r / k ≤ ((k : ℝ) - 1) / 2 := by
+  have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hk0 : (0 : ℝ) < k := by linarith
+  have hm := one_sub_inv_mem hk
+  have hpow : (1 - 1 / (k : ℝ)) ^ r ≤ (1 - 1 / (k : ℝ)) ^ 1 :=
+    pow_le_pow_of_le_one hm.1 hm.2 hr
+  rw [pow_one] at hpow
+  rw [div_le_iff₀ hk0, vinoEta]
+  have hk2 : 0 ≤ (k : ℝ) ^ 2 := by positivity
+  have h := mul_le_mul_of_nonneg_left hpow hk2
+  have e : (k : ℝ) ^ 2 * (1 - 1 / (k : ℝ)) = ((k : ℝ) - 1) * k := by
+    first
+      | (field_simp; ring)
+      | field_simp
+  nlinarith
+
+/-- G11. E₁ = k. -/
+theorem vinoExp_one {k : ℕ} (hk : 1 ≤ k) : vinoExp k 1 = k := by
+  have hk0 : (k : ℝ) ≠ 0 := by
+    have h1k : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    linarith
+  rw [vinoExp, vinoEta]
+  field_simp
+  ring
+
+/-- G11. E_(r+1) = E_r + 2k − η_r/k. -/
+theorem vinoExp_succ {k : ℕ} (hk : 1 ≤ k) (r : ℕ) :
+    vinoExp k (r + 1) = vinoExp k r + 2 * k - vinoEta k r / k := by
+  rw [vinoExp, vinoExp, vinoEta_succ hk r]
+  push_cast
+  ring
+
+/-- G11. 2rk + k(k−1)/2 − E_r = k² − η_r. -/
+theorem vinoExp_excess (k r : ℕ) :
+    2 * (r : ℝ) * k + (k : ℝ) * (k - 1) / 2 - vinoExp k r = (k : ℝ) ^ 2 - vinoEta k r := by
+  rw [vinoExp]
+  ring
+
+/-- G11. E_r ≥ rk for r ≥ 1. -/
+theorem le_vinoExp {k : ℕ} (hk : 1 ≤ k) {r : ℕ} (hr : 1 ≤ r) : (r : ℝ) * k ≤ vinoExp k r := by
+  induction r, hr using Nat.le_induction with
+  | base => rw [vinoExp_one hk]; simp
+  | succ r hr ih =>
+    rw [vinoExp_succ hk r]
+    have h := vinoEta_div_le hk hr
+    have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+    push_cast
+    nlinarith
+
+/-- G11. g = E_(r+1) − 2k + 2 ≥ (k + 5)/2 + 3k(r − 1)/2 for r ≥ 1. -/
+theorem vinoGap_ge {k : ℕ} (hk : 1 ≤ k) {r : ℕ} (hr : 1 ≤ r) :
+    ((k : ℝ) + 5) / 2 + 3 * k * ((r : ℝ) - 1) / 2 ≤ vinoExp k (r + 1) - 2 * k + 2 := by
+  induction r, hr using Nat.le_induction with
+  | base =>
+    rw [vinoExp_succ hk 1, vinoExp_one hk]
+    have hk0 : (k : ℝ) ≠ 0 := by
+      have h1k : (1 : ℝ) ≤ k := by exact_mod_cast hk
+      linarith
+    have e : vinoEta k 1 / k = ((k : ℝ) - 1) / 2 := by
+      rw [vinoEta]
+      first
+        | (field_simp; ring)
+        | field_simp
+    rw [e]
+    push_cast
+    linarith
+  | succ r hr ih =>
+    rw [vinoExp_succ hk (r + 1)]
+    have h := vinoEta_div_le hk (by omega : 1 ≤ r + 1)
+    push_cast
+    nlinarith
+
+/-- G11. For k ≥ 2 and an integer P ≥ k^k there is a prime p with P^(1/k) < p ≤ 4P^(1/k); then
+k < p, P ≤ p^k and p ≤ 2P. -/
+theorem exists_step_prime {k P : ℕ} (hk : 2 ≤ k) (hP : k ^ k ≤ P) :
+    ∃ p : ℕ, p.Prime ∧ (P : ℝ) ^ ((k : ℝ)⁻¹) < p ∧ (p : ℝ) ≤ 4 * (P : ℝ) ^ ((k : ℝ)⁻¹) ∧
+      k < p ∧ P ≤ p ^ k ∧ p ≤ 2 * P := by
+  have hk0 : k ≠ 0 := by omega
+  have hkR : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hPR : ((k : ℝ)) ^ k ≤ P := by exact_mod_cast hP
+  have hP0 : (0 : ℝ) ≤ P := Nat.cast_nonneg P
+  set y : ℝ := (P : ℝ) ^ ((k : ℝ)⁻¹) with hy
+  have hyk : y ^ k = P := Real.rpow_inv_natCast_pow hP0 hk0
+  have hy0 : 0 ≤ y := Real.rpow_nonneg hP0 _
+  have hky : (k : ℝ) ≤ y := by
+    have h := Real.rpow_le_rpow (by positivity) hPR (inv_nonneg.2 (Nat.cast_nonneg k))
+    rwa [Real.pow_rpow_inv_natCast (Nat.cast_nonneg k) hk0] at h
+  set n : ℕ := ⌈y⌉₊ with hn
+  have hyn : y ≤ n := Nat.le_ceil y
+  have hny : (n : ℝ) < y + 1 := Nat.ceil_lt_add_one hy0
+  have hkn : k ≤ n := by exact_mod_cast hky.trans hyn
+  obtain ⟨p, hp, hnp, hp2n⟩ := Nat.exists_prime_lt_and_le_two_mul n (by omega)
+  have hnpR : (n : ℝ) < p := by exact_mod_cast hnp
+  have hp2nR : (p : ℝ) ≤ 2 * n := by exact_mod_cast hp2n
+  have hyp : y < p := lt_of_le_of_lt hyn hnpR
+  refine ⟨p, hp, hyp, by linarith, by omega, ?_, ?_⟩
+  · have h := pow_lt_pow_left₀ hyp hy0 hk0
+    rw [hyk] at h
+    exact_mod_cast h.le
+  · -- p < 2y + 2 ≤ 2y² ≤ 2P
+    have hy2 : y ^ 2 ≤ y ^ k := pow_le_pow_right₀ (by linarith) hk
+    have hsq : 2 * y + 2 ≤ 2 * y ^ 2 := by nlinarith
+    have hpR : (p : ℝ) ≤ 2 * P := by
+      rw [← hyk]
+      linarith
+    exact_mod_cast hpR
+
+/-- G11. For 2 ≤ p ≤ 2P and P ≥ 2, Q = ⌈P/p⌉ = (P + p − 1)/p satisfies 1 ≤ Q < P and
+Q ≤ 2P/p. -/
+theorem step_quotient_bounds {p P : ℕ} (hp : 2 ≤ p) (hP : 2 ≤ P) (hpP : p ≤ 2 * P) :
+    1 ≤ (P + p - 1) / p ∧ (P + p - 1) / p < P ∧
+      (((P + p - 1) / p : ℕ) : ℝ) ≤ 2 * P / p := by
+  have hp0 : 0 < p := by omega
+  refine ⟨?_, ?_, ?_⟩
+  · rw [Nat.le_div_iff_mul_le hp0]
+    omega
+  · rw [Nat.div_lt_iff_lt_mul hp0]
+    have h : (P : ℤ) + p ≤ P * p := by
+      have hP' : (2 : ℤ) ≤ P := by exact_mod_cast hP
+      have hp' : (2 : ℤ) ≤ p := by exact_mod_cast hp
+      nlinarith [mul_nonneg (sub_nonneg.2 hP') (sub_nonneg.2 hp')]
+    have h' : P + p ≤ P * p := by exact_mod_cast h
+    generalize P * p = m at h' ⊢
+    omega
+  · have hpR : (0 : ℝ) < p := by exact_mod_cast hp0
+    rcases le_or_gt p (P + 1) with h | h
+    · refine (Nat.cast_div_le).trans ?_
+      rw [div_le_div_iff_of_pos_right hpR]
+      have : P + p - 1 ≤ 2 * P := by omega
+      exact_mod_cast this
+    · have hQ : (P + p - 1) / p = 1 := by
+        apply Nat.div_eq_of_lt_le <;> omega
+      rw [hQ, Nat.cast_one, le_div_iff₀ hpR, one_mul]
+      exact_mod_cast hpP
+
+/-- The binomial index k + rk is (r + 1)k. -/
+private lemma add_mul_index (k r : ℕ) : k + r * k = (r + 1) * k := by ring
+
+/-- G11. The second term of G10's step with s = rk: if J_{rk,k}(Q) ≤ D Q^(E_r), Q ≤ 2P/p and
+p ≤ 4P^(1/k), then 2 C((r+1)k, k)² p^(2rk) k! p^(k(k−1)/2) P^k J_{rk,k}(Q) is at most
+2 C((r+1)k, k)² k! 2^(E_r) 4^(k²) D P^(E_(r+1)). -/
+theorem step_second_term_le {k r p P Q : ℕ} (hk : 2 ≤ k) (hr : 1 ≤ r) (hP : 1 ≤ P)
+    (hp0 : 0 < p) (hp4 : (p : ℝ) ≤ 4 * (P : ℝ) ^ ((k : ℝ)⁻¹)) (hQ : (Q : ℝ) ≤ 2 * P / p)
+    {D : ℝ} (hD : 0 ≤ D) (hJ : (vinogradovJ (r * k) k Q : ℝ) ≤ D * (Q : ℝ) ^ vinoExp k r) :
+    ((2 * ((r + 1) * k).choose k ^ 2 * p ^ (2 * (r * k)) *
+        (k.factorial * p ^ (k * (k - 1) / 2) * P ^ k * vinogradovJ (r * k) k Q) : ℕ) : ℝ) ≤
+      2 * (((r + 1) * k).choose k : ℝ) ^ 2 * k.factorial * 2 ^ vinoExp k r * 4 ^ (k ^ 2) * D *
+        (P : ℝ) ^ vinoExp k (r + 1) := by
+  have hk1 : 1 ≤ k := by omega
+  have hk0 : (k : ℝ) ≠ 0 := by
+    have h2k : (2 : ℝ) ≤ k := by exact_mod_cast hk
+    linarith
+  have hpR : (0 : ℝ) < p := by exact_mod_cast hp0
+  have hPR : (1 : ℝ) ≤ P := by exact_mod_cast hP
+  have hP0 : (0 : ℝ) < P := by linarith
+  have hEr : 0 ≤ vinoExp k r := by
+    have := le_vinoExp hk1 hr
+    have : (0 : ℝ) ≤ (r : ℝ) * k := by positivity
+    linarith
+  have hη0 := vinoEta_nonneg hk1 r
+  have hηle := vinoEta_le hk1 r
+  -- the natural exponent of p
+  have hhalf : (((k * (k - 1) / 2 : ℕ) : ℝ)) = (k : ℝ) * (k - 1) / 2 := by
+    rw [Nat.cast_div (Nat.even_mul_pred_self k).two_dvd (by norm_num), Nat.cast_mul,
+      Nat.cast_sub hk1, Nat.cast_one, Nat.cast_ofNat]
+  have hNexp : (p : ℝ) ^ (2 * (r * k)) * (p : ℝ) ^ (k * (k - 1) / 2) =
+      (p : ℝ) ^ (2 * (r : ℝ) * k + (k : ℝ) * (k - 1) / 2) := by
+    rw [← pow_add, ← Real.rpow_natCast]
+    congr 1
+    rw [Nat.cast_add, hhalf]
+    push_cast
+    ring
+  -- Q^(E_r) ≤ 2^(E_r) P^(E_r) p^(−E_r)
+  have hQ0 : (0 : ℝ) ≤ Q := Nat.cast_nonneg Q
+  have hQE : (Q : ℝ) ^ vinoExp k r ≤ 2 ^ vinoExp k r * (P : ℝ) ^ vinoExp k r *
+      (p : ℝ) ^ (-vinoExp k r) := by
+    refine (Real.rpow_le_rpow hQ0 hQ hEr).trans (le_of_eq ?_)
+    rw [Real.div_rpow (by positivity) hpR.le, Real.mul_rpow (by norm_num) hP0.le,
+      Real.rpow_neg hpR.le]
+    ring
+  -- p^(k² − η_r) ≤ 4^(k²) P^(k − η_r/k)
+  have hpow : (p : ℝ) ^ ((k : ℝ) ^ 2 - vinoEta k r) ≤
+      4 ^ (k ^ 2) * (P : ℝ) ^ ((k : ℝ) - vinoEta k r / k) := by
+    have hexp0 : 0 ≤ (k : ℝ) ^ 2 - vinoEta k r := by
+      have : (k : ℝ) ^ 2 / 2 ≤ (k : ℝ) ^ 2 := by nlinarith [sq_nonneg (k : ℝ)]
+      linarith
+    have h1 := Real.rpow_le_rpow hpR.le hp4 hexp0
+    rw [Real.mul_rpow (by norm_num) (Real.rpow_nonneg hP0.le _), ← Real.rpow_mul hP0.le] at h1
+    have h2 : (4 : ℝ) ^ ((k : ℝ) ^ 2 - vinoEta k r) ≤ 4 ^ (k ^ 2) := by
+      rw [show (4 : ℝ) ^ (k ^ 2) = (4 : ℝ) ^ (((k ^ 2 : ℕ) : ℝ)) from
+        (Real.rpow_natCast 4 (k ^ 2)).symm]
+      refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
+      push_cast
+      linarith
+    have e : (k : ℝ)⁻¹ * ((k : ℝ) ^ 2 - vinoEta k r) = (k : ℝ) - vinoEta k r / k := by
+      first
+        | (field_simp; ring)
+        | field_simp
+    rw [e] at h1
+    exact h1.trans (mul_le_mul_of_nonneg_right h2 (Real.rpow_nonneg hP0.le _))
+  -- assemble
+  have hJ' := hJ
+  have hC : 0 ≤ 2 * (((r + 1) * k).choose k : ℝ) ^ 2 * k.factorial := by positivity
+  push_cast
+  have key : (p : ℝ) ^ (2 * (r * k)) * ((k.factorial : ℝ) * (p : ℝ) ^ (k * (k - 1) / 2) *
+      (P : ℝ) ^ k * (vinogradovJ (r * k) k Q : ℝ)) ≤
+      k.factorial * 2 ^ vinoExp k r * 4 ^ (k ^ 2) * D * (P : ℝ) ^ vinoExp k (r + 1) := by
+    have hpp : (p : ℝ) ^ (2 * (r * k)) * ((k.factorial : ℝ) * (p : ℝ) ^ (k * (k - 1) / 2) *
+        (P : ℝ) ^ k * (vinogradovJ (r * k) k Q : ℝ)) =
+        (k.factorial : ℝ) * (p : ℝ) ^ (2 * (r : ℝ) * k + (k : ℝ) * (k - 1) / 2) *
+          (P : ℝ) ^ k * (vinogradovJ (r * k) k Q : ℝ) := by
+      rw [← hNexp]
+      ring
+    rw [hpp]
+    have hA : 0 ≤ (k.factorial : ℝ) * (p : ℝ) ^ (2 * (r : ℝ) * k + (k : ℝ) * (k - 1) / 2) *
+        (P : ℝ) ^ k := by positivity
+    calc (k.factorial : ℝ) * (p : ℝ) ^ (2 * (r : ℝ) * k + (k : ℝ) * (k - 1) / 2) *
+          (P : ℝ) ^ k * (vinogradovJ (r * k) k Q : ℝ)
+        ≤ (k.factorial : ℝ) * (p : ℝ) ^ (2 * (r : ℝ) * k + (k : ℝ) * (k - 1) / 2) *
+          (P : ℝ) ^ k * (D * (2 ^ vinoExp k r * (P : ℝ) ^ vinoExp k r *
+            (p : ℝ) ^ (-vinoExp k r))) :=
+          mul_le_mul_of_nonneg_left (hJ'.trans (mul_le_mul_of_nonneg_left hQE hD)) hA
+      _ = (k.factorial : ℝ) * 2 ^ vinoExp k r * D *
+          ((p : ℝ) ^ (2 * (r : ℝ) * k + (k : ℝ) * (k - 1) / 2) * (p : ℝ) ^ (-vinoExp k r)) *
+          ((P : ℝ) ^ k * (P : ℝ) ^ vinoExp k r) := by ring
+      _ = (k.factorial : ℝ) * 2 ^ vinoExp k r * D *
+          (p : ℝ) ^ ((k : ℝ) ^ 2 - vinoEta k r) *
+          ((P : ℝ) ^ k * (P : ℝ) ^ vinoExp k r) := by
+          rw [← Real.rpow_add hpR, ← vinoExp_excess k r]
+          ring_nf
+      _ ≤ (k.factorial : ℝ) * 2 ^ vinoExp k r * D *
+          (4 ^ (k ^ 2) * (P : ℝ) ^ ((k : ℝ) - vinoEta k r / k)) *
+          ((P : ℝ) ^ k * (P : ℝ) ^ vinoExp k r) := by
+          refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+          exact mul_le_mul_of_nonneg_left hpow (by positivity)
+      _ = (k.factorial : ℝ) * 2 ^ vinoExp k r * 4 ^ (k ^ 2) * D *
+          ((P : ℝ) ^ ((k : ℝ) - vinoEta k r / k) * (P : ℝ) ^ ((k : ℕ) : ℝ) *
+            (P : ℝ) ^ vinoExp k r) := by
+          rw [Real.rpow_natCast]
+          ring
+      _ = (k.factorial : ℝ) * 2 ^ vinoExp k r * 4 ^ (k ^ 2) * D *
+          (P : ℝ) ^ vinoExp k (r + 1) := by
+          rw [← Real.rpow_add hP0, ← Real.rpow_add hP0, vinoExp_succ hk1 r]
+          ring_nf
+  calc 2 * (((r + 1) * k).choose k : ℝ) ^ 2 * (p : ℝ) ^ (2 * (r * k)) *
+        ((k.factorial : ℝ) * (p : ℝ) ^ (k * (k - 1) / 2) * (P : ℝ) ^ k *
+          (vinogradovJ (r * k) k Q : ℝ))
+      = 2 * (((r + 1) * k).choose k : ℝ) ^ 2 * ((p : ℝ) ^ (2 * (r * k)) *
+        ((k.factorial : ℝ) * (p : ℝ) ^ (k * (k - 1) / 2) * (P : ℝ) ^ k *
+          (vinogradovJ (r * k) k Q : ℝ))) := by ring
+    _ ≤ 2 * (((r + 1) * k).choose k : ℝ) ^ 2 *
+        (k.factorial * 2 ^ vinoExp k r * 4 ^ (k ^ 2) * D * (P : ℝ) ^ vinoExp k (r + 1)) :=
+        mul_le_mul_of_nonneg_left key (by positivity)
+    _ = _ := by ring
+
+/-- G11. The first term of G10's step with s = rk: if J_{(r+1)k,k}(Q) ≤ D′ Q^(E_(r+1)),
+Q ≤ 2P/p and p > P^(1/k), then 2(p^(k−1)(k−1)^((r+1)k))² J_{(r+1)k,k}(Q) is at most
+2(k − 1)^(2(r+1)k) 2^(E_(r+1)) D′ P^(E_(r+1) − g/k), with g = E_(r+1) − 2k + 2. -/
+theorem step_first_term_le {k r p P Q : ℕ} (hk : 2 ≤ k) (hr : 1 ≤ r) (hP : 1 ≤ P)
+    (hp : (P : ℝ) ^ ((k : ℝ)⁻¹) < p) (hQ : (Q : ℝ) ≤ 2 * P / p) {D : ℝ} (hD : 0 ≤ D)
+    (hJ : (vinogradovJ ((r + 1) * k) k Q : ℝ) ≤ D * (Q : ℝ) ^ vinoExp k (r + 1)) :
+    ((2 * (p ^ (k - 1) * (k - 1) ^ ((r + 1) * k)) ^ 2 * vinogradovJ ((r + 1) * k) k Q : ℕ) : ℝ) ≤
+      2 * ((k : ℝ) - 1) ^ (2 * ((r + 1) * k)) * 2 ^ vinoExp k (r + 1) * D *
+        (P : ℝ) ^ (vinoExp k (r + 1) - (vinoExp k (r + 1) - 2 * k + 2) / k) := by
+  have hk1 : 1 ≤ k := by omega
+  have hkR : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hk0 : (k : ℝ) ≠ 0 := by linarith
+  have hPR : (1 : ℝ) ≤ P := by exact_mod_cast hP
+  have hP0 : (0 : ℝ) < P := by linarith
+  have hx0 : 0 < (P : ℝ) ^ ((k : ℝ)⁻¹) := Real.rpow_pos_of_pos hP0 _
+  have hpR : (0 : ℝ) < p := hx0.trans hp
+  set E := vinoExp k (r + 1) with hE
+  set g := E - 2 * k + 2 with hg
+  have hg0 : 0 ≤ g := by
+    have h := vinoGap_ge hk1 hr
+    have : (0 : ℝ) ≤ 3 * k * ((r : ℝ) - 1) / 2 := by
+      have : (1 : ℝ) ≤ r := by exact_mod_cast hr
+      have : (0 : ℝ) ≤ (r : ℝ) - 1 := by linarith
+      positivity
+    have : (0 : ℝ) ≤ ((k : ℝ) + 5) / 2 := by positivity
+    linarith
+  have hE0 : 0 ≤ E := by linarith
+  have hQ0 : (0 : ℝ) ≤ Q := Nat.cast_nonneg Q
+  have hQE : (Q : ℝ) ^ E ≤ 2 ^ E * (P : ℝ) ^ E * (p : ℝ) ^ (-E) := by
+    refine (Real.rpow_le_rpow hQ0 hQ hE0).trans (le_of_eq ?_)
+    rw [Real.div_rpow (by positivity) hpR.le, Real.mul_rpow (by norm_num) hP0.le,
+      Real.rpow_neg hpR.le]
+    ring
+  -- p^(2k − 2 − E) = p^(−g) ≤ P^(−g/k)
+  have hpg : (p : ℝ) ^ (-g) ≤ (P : ℝ) ^ (-g / k) := by
+    have h := Real.rpow_le_rpow_of_nonpos hx0 hp.le (by linarith : -g ≤ 0)
+    rwa [← Real.rpow_mul hP0.le, show (k : ℝ)⁻¹ * -g = -g / k by ring] at h
+  have hpk : ((p ^ (k - 1) : ℕ) : ℝ) ^ 2 = (p : ℝ) ^ (2 * (k : ℝ) - 2) := by
+    rw [Nat.cast_pow, ← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hpR.le]
+    congr 1
+    push_cast [Nat.cast_sub hk1]
+    ring
+  have hk1R : (((k - 1 : ℕ) : ℝ)) = (k : ℝ) - 1 := by rw [Nat.cast_sub hk1, Nat.cast_one]
+  have hcast : ((2 * (p ^ (k - 1) * (k - 1) ^ ((r + 1) * k)) ^ 2 *
+      vinogradovJ ((r + 1) * k) k Q : ℕ) : ℝ) =
+      2 * ((k : ℝ) - 1) ^ (2 * ((r + 1) * k)) * (((p ^ (k - 1) : ℕ) : ℝ) ^ 2 *
+        (vinogradovJ ((r + 1) * k) k Q : ℝ)) := by
+    push_cast [hk1R]
+    ring
+  rw [hcast, hpk]
+  have hB : 0 ≤ 2 * ((k : ℝ) - 1) ^ (2 * ((r + 1) * k)) := by
+    have : (0 : ℝ) ≤ (k : ℝ) - 1 := by linarith
+    positivity
+  calc 2 * ((k : ℝ) - 1) ^ (2 * ((r + 1) * k)) *
+        ((p : ℝ) ^ (2 * (k : ℝ) - 2) * (vinogradovJ ((r + 1) * k) k Q : ℝ))
+      ≤ 2 * ((k : ℝ) - 1) ^ (2 * ((r + 1) * k)) *
+        ((p : ℝ) ^ (2 * (k : ℝ) - 2) * (D * (2 ^ E * (P : ℝ) ^ E * (p : ℝ) ^ (-E)))) := by
+        refine mul_le_mul_of_nonneg_left ?_ hB
+        exact mul_le_mul_of_nonneg_left (hJ.trans (mul_le_mul_of_nonneg_left hQE hD))
+          (Real.rpow_nonneg hpR.le _)
+    _ = 2 * ((k : ℝ) - 1) ^ (2 * ((r + 1) * k)) * 2 ^ E * D *
+        ((p : ℝ) ^ (2 * (k : ℝ) - 2) * (p : ℝ) ^ (-E)) * (P : ℝ) ^ E := by ring
+    _ = 2 * ((k : ℝ) - 1) ^ (2 * ((r + 1) * k)) * 2 ^ E * D * (p : ℝ) ^ (-g) * (P : ℝ) ^ E := by
+        rw [← Real.rpow_add hpR, hg]
+        ring_nf
+    _ ≤ 2 * ((k : ℝ) - 1) ^ (2 * ((r + 1) * k)) * 2 ^ E * D * (P : ℝ) ^ (-g / k) *
+        (P : ℝ) ^ E := by
+        refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg hP0.le _)
+        exact mul_le_mul_of_nonneg_left hpg (by positivity)
+    _ = 2 * ((k : ℝ) - 1) ^ (2 * ((r + 1) * k)) * 2 ^ E * D * (P : ℝ) ^ (E - g / k) := by
+        rw [mul_assoc _ ((P : ℝ) ^ (-g / k)), ← Real.rpow_add hP0]
+        ring_nf
+
+/-- G11. One step in real exponents. Let k ≥ 2, r ≥ 1 and P ≥ k^k, and suppose
+J_{rk,k}(Q) ≤ D Q^(E_r) for every Q ≥ 1 and J_{(r+1)k,k}(Q) ≤ D′ Q^(E_(r+1)) for 1 ≤ Q < P, with
+D, D′ ≥ 0. Then, with g = E_(r+1) − 2k + 2,
+J_{(r+1)k,k}(P) ≤ 2(k−1)^(2(r+1)k) 2^(E_(r+1)) D′ P^(E_(r+1) − g/k)
+  + 2 C((r+1)k, k)² k! 2^(E_r) 4^(k²) D P^(E_(r+1)). -/
+theorem vinogradovJ_step_real {k r P : ℕ} (hk : 2 ≤ k) (hr : 1 ≤ r) (hP : k ^ k ≤ P) {D D' : ℝ}
+    (hD : 0 ≤ D) (hD' : 0 ≤ D')
+    (h1 : ∀ Q : ℕ, 1 ≤ Q → (vinogradovJ (r * k) k Q : ℝ) ≤ D * (Q : ℝ) ^ vinoExp k r)
+    (h2 : ∀ Q : ℕ, 1 ≤ Q → Q < P →
+      (vinogradovJ ((r + 1) * k) k Q : ℝ) ≤ D' * (Q : ℝ) ^ vinoExp k (r + 1)) :
+    (vinogradovJ ((r + 1) * k) k P : ℝ) ≤
+      2 * ((k : ℝ) - 1) ^ (2 * ((r + 1) * k)) * 2 ^ vinoExp k (r + 1) * D' *
+          (P : ℝ) ^ (vinoExp k (r + 1) - (vinoExp k (r + 1) - 2 * k + 2) / k) +
+        2 * (((r + 1) * k).choose k : ℝ) ^ 2 * k.factorial * 2 ^ vinoExp k r * 4 ^ (k ^ 2) * D *
+          (P : ℝ) ^ vinoExp k (r + 1) := by
+  obtain ⟨p, hp, hpy, hp4, hkp, hPp, hp2P⟩ := exists_step_prime hk hP
+  have hk1 : 1 ≤ k := by omega
+  have hkk : 2 ≤ k ^ k := by
+    calc 2 ≤ k := hk
+      _ = k ^ 1 := (pow_one k).symm
+      _ ≤ k ^ k := Nat.pow_le_pow_right (by omega) hk1
+  have hP2 : 2 ≤ P := hkk.trans hP
+  have hp2 : 2 ≤ p := hp.two_le
+  obtain ⟨hQ1, hQP, hQ⟩ := step_quotient_bounds hp2 hP2 hp2P
+  have : NeZero p := ⟨hp.ne_zero⟩
+  have hstep := karatsuba_step_pow (s := r * k) hp (by omega) hkp
+    (Nat.mul_pos (by omega) (by omega)) hPp
+  rw [add_mul_index k r] at hstep
+  have hstepR : (vinogradovJ ((r + 1) * k) k P : ℝ) ≤
+      ((2 * (p ^ (k - 1) * (k - 1) ^ ((r + 1) * k)) ^ 2 *
+          vinogradovJ ((r + 1) * k) k ((P + p - 1) / p) : ℕ) : ℝ) +
+        ((2 * ((r + 1) * k).choose k ^ 2 * p ^ (2 * (r * k)) *
+          (k.factorial * p ^ (k * (k - 1) / 2) * P ^ k *
+            vinogradovJ (r * k) k ((P + p - 1) / p)) : ℕ) : ℝ) := by
+    exact_mod_cast hstep
+  refine hstepR.trans (add_le_add ?_ ?_)
+  · exact step_first_term_le hk hr (by omega) hpy hQ hD' (h2 _ hQ1 hQP)
+  · exact step_second_term_le hk hr (by omega) (by omega) hp4 hQ hD (h1 _ hQ1)
 
 end Farey

@@ -3,6 +3,25 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · G11 · One step in real exponents (live session)
+
+- Item: continuing Josiah's live request; G11 was the only ready item on the Vinogradov–Korobov
+  path (E5 and F2 are the other ready items). About 410 lines appended to
+  `Farey/Karatsuba.lean` (new imports `Mathlib.NumberTheory.Bertrand` and
+  `Mathlib.Analysis.SpecialFunctions.Pow.Real`).
+- Done: definitions `vinoEta k r` (η_r = k²(1 − 1/k)^r/2) and `vinoExp k r`
+  (E_r = 2rk − k(k+1)/2 + η_r); `vinoEta_nonneg`, `vinoEta_le`, `vinoEta_succ`, `vinoEta_div_le`,
+  `vinoExp_one`, `vinoExp_succ`, `vinoExp_excess`, `le_vinoExp`, `vinoGap_ge`;
+  `exists_step_prime` (Bertrand), `step_quotient_bounds`, `step_second_term_le`,
+  `step_first_term_le` and `vinogradovJ_step_real` (both terms of G10's step with s = rk in powers
+  of P). Unconditional; nothing in the roadmap item was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51204929899
+  (failed only because `vinoEta` and `vinoExp` must be `noncomputable`), run 51207259146 (cancelled
+  by the next push's fetch check), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51207345912
+  (with the theorem names in the config). 496 theorems audited, 94 of 108 items.
+- Next: G12 (the induction on P, Ford's Lemma 6.7). Then C36 still needs an argument for r > k
+  (Stechkin's uniform constant), which the roadmap has not planned yet.
+
 ## 2026-12-22 · Theorem 4.3 and Corollary 4.4: D21–D25, D4, D6 (live session)
 
 - Item: continuing Josiah's live request. D4 (Theorem 4.3) was listed as waiting on C3, the full

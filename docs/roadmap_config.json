@@ -1172,7 +1172,21 @@
         "One step in real exponents",
         "Let k ≥ 2, r ≥ 1, η_r = k²(1 − 1/k)^r/2 and E_r = 2rk − k(k+1)/2 + η_r, so that E₁ = k, E_(r+1) = E_r + 2k − η_r/k and E_r ≥ rk. For an integer P ≥ k^k there is a prime p with P^(1/k) < p ≤ 4P^(1/k) (Nat.exists_prime_lt_and_le_two_mul applied to ⌈P^(1/k)⌉), so k < p and P ≤ p^k, and Q = ⌈P/p⌉ satisfies 1 ≤ Q < P and Q ≤ 2P/p. If J_{rk,k}(Q) ≤ D Q^(E_r), the second term of G10's step with s = rk is at most 2C((r+1)k, k)² k! 2^(E_r) 4^(k²) D P^(E_(r+1)), because 2rk + k(k−1)/2 − E_r = k² − η_r ≥ 0 and P^k P^(E_r) P^(k − η_r/k) = P^(E_(r+1)). If J_{(r+1)k,k}(Q) ≤ D′ Q^(E_(r+1)), the first term is at most 2(k−1)^(2(r+1)k) 2^(E_(r+1)) D′ P^(E_(r+1) − g/k) with g = E_(r+1) − 2k + 2 ≥ (k + 5)/2 + 3k(r − 1)/2.",
         "G10",
-        "Karatsuba"
+        "Karatsuba",
+        "vinogradovJ_step_real",
+        "exists_step_prime",
+        "step_quotient_bounds",
+        "step_second_term_le",
+        "step_first_term_le",
+        "vinoEta_nonneg",
+        "vinoEta_le",
+        "vinoEta_succ",
+        "vinoEta_div_le",
+        "vinoExp_one",
+        "vinoExp_succ",
+        "vinoExp_excess",
+        "le_vinoExp",
+        "vinoGap_ge"
       ],
       [
         "Induction on P",
