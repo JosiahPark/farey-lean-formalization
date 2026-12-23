@@ -2863,6 +2863,54 @@
       "propext"
     ]
   },
+  "mertens_bound_of_large": {
+    "source": "Farey/PowerSaving.lean#L27",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mertens_power_saving": {
+    "source": "Farey/PowerSaving.lean#L145",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mertens_rpow_saving": {
+    "source": "Farey/PowerSaving.lean#L213",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mertensDecay_of_upperBound": {
+    "source": "Farey/PowerSaving.lean#L225",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mertensDecay_of_rh": {
+    "source": "Farey/PowerSaving.lean#L255",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "reconstruction_of_rh": {
+    "source": "Farey/PowerSaving.lean#L259",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "sum_multiples": {
     "source": "Farey/Quadratic.lean#L12",
     "axioms": [
@@ -4385,6 +4433,38 @@
   },
   "vinoCount_biUnion_le": {
     "source": "Farey/VinogradovFourier.lean#L319",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mertensDecay_of_wideRegion": {
+    "source": "Farey/WideRegion.lean#L48",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "reconstruction_of_wideRegion": {
+    "source": "Farey/WideRegion.lean#L127",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "wideZeroFreeRegion_of_growth": {
+    "source": "Farey/WideRegion.lean#L271",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mertensDecay_of_growth": {
+    "source": "Farey/WideRegion.lean#L330",
     "axioms": [
       "Classical.choice",
       "Quot.sound",

@@ -1,10 +1,10 @@
-# Lean verification report
+# Lean formalization report
 
-**597 public theorems audited** across 39 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**607 public theorems audited** across 41 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**108 of 125 work items verified** · 1 partly proved · 3 ready · 13 waiting · [Checklist](../ROADMAP.md)
+**111 of 133 work items formalized** · 1 partly proved · 6 ready · 15 waiting · [Checklist](../ROADMAP.md)
 
-**9 of 17 paper results verified** · 7 partial · 1 open · [Remaining steps](../ROADMAP.md#paper-results)
+**9 of 17 paper results formalized** · 7 partial · 1 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -34,6 +34,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Parseval.lean](../Farey/Parseval.lean) | 18 |
 | [Poles.lean](../Farey/Poles.lean) | 9 |
 | [Positivity.lean](../Farey/Positivity.lean) | 2 |
+| [PowerSaving.lean](../Farey/PowerSaving.lean) | 6 |
 | [Quadratic.lean](../Farey/Quadratic.lean) | 11 |
 | [Quadrature.lean](../Farey/Quadrature.lean) | 85 |
 | [Reciprocal.lean](../Farey/Reciprocal.lean) | 13 |
@@ -46,6 +47,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Transport.lean](../Farey/Transport.lean) | 9 |
 | [Vinogradov.lean](../Farey/Vinogradov.lean) | 10 |
 | [VinogradovFourier.lean](../Farey/VinogradovFourier.lean) | 5 |
+| [WideRegion.lean](../Farey/WideRegion.lean) | 4 |
 | [ZeroFree.lean](../Farey/ZeroFree.lean) | 16 |
 | [Zeros.lean](../Farey/Zeros.lean) | 6 |
 | [ZetaGrowth.lean](../Farey/ZetaGrowth.lean) | 8 |
@@ -414,6 +416,12 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.signedTransform_eq_mellin](../Farey/Poles.lean#L142) | Classical.choice, Quot.sound, propext |
 | [Farey.lseries_singular_at_abscissa](../Farey/Positivity.lean#L77) | Classical.choice, Quot.sound, propext |
 | [Farey.lseries_abscissa_le_of_regular](../Farey/Positivity.lean#L196) | Classical.choice, Quot.sound, propext |
+| [Farey.mertens_bound_of_large](../Farey/PowerSaving.lean#L27) | Classical.choice, Quot.sound, propext |
+| [Farey.mertens_power_saving](../Farey/PowerSaving.lean#L145) | Classical.choice, Quot.sound, propext |
+| [Farey.mertens_rpow_saving](../Farey/PowerSaving.lean#L213) | Classical.choice, Quot.sound, propext |
+| [Farey.mertensDecay_of_upperBound](../Farey/PowerSaving.lean#L225) | Classical.choice, Quot.sound, propext |
+| [Farey.mertensDecay_of_rh](../Farey/PowerSaving.lean#L255) | Classical.choice, Quot.sound, propext |
+| [Farey.reconstruction_of_rh](../Farey/PowerSaving.lean#L259) | Classical.choice, Quot.sound, propext |
 | [Farey.sum_multiples](../Farey/Quadratic.lean#L12) | Classical.choice, Quot.sound, propext |
 | [Farey.mobius_mass](../Farey/Quadratic.lean#L32) | Classical.choice, Quot.sound, propext |
 | [Farey.denominator_weight](../Farey/Quadratic.lean#L59) | Classical.choice, Quot.sound, propext |
@@ -605,6 +613,10 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.card_mul_pow_eq_sum_norm_sq](../Farey/VinogradovFourier.lean#L142) | Classical.choice, Quot.sound, propext |
 | [Farey.mul_vinoCount_le_sum](../Farey/VinogradovFourier.lean#L285) | Classical.choice, Quot.sound, propext |
 | [Farey.vinoCount_biUnion_le](../Farey/VinogradovFourier.lean#L319) | Classical.choice, Quot.sound, propext |
+| [Farey.mertensDecay_of_wideRegion](../Farey/WideRegion.lean#L48) | Classical.choice, Quot.sound, propext |
+| [Farey.reconstruction_of_wideRegion](../Farey/WideRegion.lean#L127) | Classical.choice, Quot.sound, propext |
+| [Farey.wideZeroFreeRegion_of_growth](../Farey/WideRegion.lean#L271) | Classical.choice, Quot.sound, propext |
+| [Farey.mertensDecay_of_growth](../Farey/WideRegion.lean#L330) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_le_of_re_le](../Farey/ZeroFree.lean#L119) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_deriv_le_of_re_le](../Farey/ZeroFree.lean#L172) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_deriv_le_of_re_le_of_mem_ball](../Farey/ZeroFree.lean#L193) | Classical.choice, Quot.sound, propext |
