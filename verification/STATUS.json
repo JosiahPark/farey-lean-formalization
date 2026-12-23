@@ -640,7 +640,31 @@
     ]
   },
   "exists_good_height_of_grh": {
-    "source": "Farey/DirichletShift.lean#L122",
+    "source": "Farey/DirichletShift.lean#L143",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_zero_sum_bound_of_grh": {
+    "source": "Farey/DirichletShift.lean#L351",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "summable_zero_sum_of_grh": {
+    "source": "Farey/DirichletShift.lean#L394",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_zero_sum_cpow_bound_of_grh": {
+    "source": "Farey/DirichletShift.lean#L412",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
