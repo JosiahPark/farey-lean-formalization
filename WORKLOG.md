@@ -3,6 +3,34 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E6 · Inert sums and smoothing (split of E5, Theorem 6.1)
+
+- Item: E5 (Theorem 6.1) was first in checklist order. It clearly needs far more than 250 Lean
+  lines (Dirichlet L-functions, a contour shift under GRH), so it was split: E6 (definitions,
+  Gaussian smoothing and family averages), E7 (higher prime powers), E8 (the Dirichlet series (6.6)
+  and Perron identity (6.7), module `InertPerron`) and E9 (the contour shift to (6.8) under
+  Dirichlet GRH, module `InertZeros`) were appended to group E; E5 now needs E6–E9 and its module
+  is `InertZeros` (the assembly must import the zero sum). tools/results.json: the T61 row lists
+  E6–E9.
+- Done (`Farey/InertPrimes.lean`, about 290 lines): definitions `inertCoeff`, `inertPrimeCoeff`,
+  `weightedSum`, `weightedConstant` (a `limUnder`), `weightedRemainder`, `logGaussSmooth`,
+  `inertSum`, `inertConstant`, `inertRemainder`, `inertSmooth`; theorems `inertCoeff_nonneg`,
+  `inertCoeff_le`, `inertPrimeCoeff_eq`, `weightedSum_eq_zero_of_lt_one`,
+  `tendsto_weightedSum_sub_log`, `weightedConstant_eq_of_bound`,
+  `abs_weightedRemainder_le_of_bound`, `abs_logGaussSmooth_le`, `abs_inertSmooth_le`,
+  `abs_family_average_le`, `family_average_le_exp`. Unconditional. χ_D is the Jacobi symbol (m/D),
+  the Legendre symbol for prime D. Nothing in the paper was contradicted or weakened; the bound
+  |A(u)| ≤ C e^(1/8) e^(u/2) holds for every real u, not only u ≥ 0.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51217333148
+  (passed on the first push), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51219712312
+  (passed with the theorem names in the config). 507 theorems audited in 33 modules, 95 of 112
+  items, 9 of 17 paper results verified (Theorem 6.1 is now partial).
+- Next: E7 (higher prime powers: Chebyshev via `Nat.primorial_le_4_pow`, then the tail
+  ∑_{p^k > y, k ≥ 2} log p/p^k ≪ y^(−1/2)); E8 (orthogonality, Mathlib's
+  `LSeries_twist_vonMangoldt_eq` and `mellin_inversion` for (1 − x)_+). E9 must be split again: the
+  local formula for L′/L and the unit-height zero count for Dirichlet L-functions are not in
+  Mathlib, and Mathlib has no GRH, so E9 must define it as a named hypothesis.
+
 ## 2026-12-23 · G11 · One step in real exponents (live session)
 
 - Item: continuing Josiah's live request; G11 was the only ready item on the Vinogradov–Korobov

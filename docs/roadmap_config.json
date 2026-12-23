@@ -1028,8 +1028,43 @@
       [
         "Inert primes",
         "Theorem 6.1. Assuming Dirichlet GRH, prove (6.4) and (6.5), including removal of higher prime powers.",
+        "E6 E7 E8 E9",
+        "InertZeros"
+      ],
+      [
+        "Inert sums and smoothing",
+        "Define the coefficients Λ(m)(1 − χ_D(m)) on m ≡ 1 (mod q) of (6.1), with χ_D(m) the Jacobi symbol (m/D), and their restriction to primes; S(y) = ∑_{m ≤ y} a(m)(1/m − 1/y), the constant c = lim (S(y) − log y/φ(q)), R(y) = S(y) − log y/φ(q) − c (6.2) and A(u) = (2π)^(−1/2) ∫₀^∞ e^v R(e^v) e^(−(v−u)²/2) dv (6.3). Then 0 ≤ a(m) ≤ 2Λ(m). A bound |S(y) − κ log y − c| ≤ C y^(−1/2) for y ≥ 1 makes the limit exist and equal c. If |R(y)| ≤ C y^(−1/2) for y ≥ 1, then |A(u)| ≤ C e^(1/8) e^(u/2) for every real u (the Gaussian integral of the majorant over all v), and the average over a finite family is at most the mean constant times e^(1/8) e^(u/2), which gives (6.5) at u = a n^(2/3) from (6.4).",
         "",
+        "InertPrimes",
+        "inertCoeff_nonneg",
+        "inertCoeff_le",
+        "inertPrimeCoeff_eq",
+        "weightedSum_eq_zero_of_lt_one",
+        "tendsto_weightedSum_sub_log",
+        "weightedConstant_eq_of_bound",
+        "abs_weightedRemainder_le_of_bound",
+        "abs_logGaussSmooth_le",
+        "abs_inertSmooth_le",
+        "abs_family_average_le",
+        "family_average_le_exp"
+      ],
+      [
+        "Higher prime powers",
+        "Chebyshev's bound θ(x) ≤ x log 4 (Mathlib's primorial bound) gives ∑_{p^k ≤ y, k ≥ 2} log p ≤ C√y for y ≥ 1. The difference b of the full and prime-only coefficients of E6 is supported on prime powers p^k with k ≥ 2 and |b(p^k)| ≤ 2 log p, so P = ∑ b(m)/m converges absolutely and |∑_{m ≤ y} b(m)(1/m − 1/y) − P| ≤ 2∑_{p^k > y, k ≥ 2} log p/p^k + (2/y)∑_{p^k ≤ y, k ≥ 2} log p ≤ C′ y^(−1/2) for y ≥ 1, with C′ independent of D (the tail by partial summation against θ). Hence a bound C y^(−1/2) for the full remainder gives one for the prime-only remainder, whose constant is c_D − P.",
+        "E6",
         "InertPrimes"
+      ],
+      [
+        "Perron identity",
+        "For Re s > 1 the Dirichlet series L_D(s) of the coefficients of E6 equals (6.6): φ(q)⁻¹ ∑_{ψ mod q} [−L′/L(s, ψ) + L′/L(s, ψχ_D)], with Mathlib's Dirichlet L-functions and χ_D the quadratic character modulo the prime D, by orthogonality of the characters modulo q and Mathlib's L-series of Λ twisted by a character. For y ≥ 1, (6.7): S_D(y) = (2πi)⁻¹ ∫_{(2)} L_D(s) y^(s−1)/(s(s−1)) ds. Mellin inversion of (1 − x)_+, whose Mellin transform is 1/(s(s+1)), gives the kernel, and the series is integrated term by term, absolutely on Re s = 2.",
+        "E6",
+        "InertPerron"
+      ],
+      [
+        "Zero sum under GRH",
+        "Assume Dirichlet GRH as a named hypothesis (every zero of a Dirichlet L-function with 0 < Re s < 1 has real part 1/2), D prime and D ∤ q. Shift the contour of (6.7) to Re s = 1/4: L_D has a simple pole at 1 with residue 1/φ(q), since every twist ψχ_D is nonprincipal, and its other poles in Re s > 1/4 lie on Re s = 1/2. Along heights T_j that stay ≫ 1/log T_j from zero ordinates the horizontal integrals tend to zero, and the new vertical integral is O(y^(−3/4)). This uses, for each L-function of modulus dividing qD, the local formula for L′/L as the sum of 1/(s − ρ) over zeros with |Im ρ − t| ≤ 1 plus O(log(2 + |t|)) on 1/4 ≤ σ ≤ 2, and the unit-height zero count O(log(2 + |t|)); these standard inputs (Davenport; Montgomery–Vaughan) are not formalized for Dirichlet L-functions and need their own items. The double pole at 1 gives log y/φ(q) + b_D − 1/φ(q), and the zero sum (6.8) converges absolutely since |ρ(ρ − 1)| = 1/4 + (Im ρ)², so |S_D(y) − log y/φ(q) − c| ≤ C y^(−1/2) for y ≥ 1 with c = b_D − 1/φ(q).",
+        "E8",
+        "InertZeros"
       ]
     ]
   ],
