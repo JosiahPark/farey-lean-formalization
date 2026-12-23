@@ -123,7 +123,9 @@ private lemma reciprocal_near_one {β η t σ M : ℝ} (hβ : 1 / 2 ≤ β) (hβ
   rw [hnorm] at h
   have hM0 : 0 ≤ M := by
     by_contra! hn
-    have h1 := Real.exp_lt_one hn
+    have h1 : Real.exp M < 1 := by
+      rw [← Real.exp_zero]
+      exact Real.exp_lt_exp.mpr hn
     have h6 : 1 ≤ 6 * (|t| + 3) / η := by
       rw [le_div_iff₀ hη0]
       linarith
@@ -194,8 +196,8 @@ theorem mertens_power_saving {β : ℝ} (hβ : 1 / 2 ≤ β) (hβ1 : β < 1)
         rw [Real.exp_add, Real.exp_log (by positivity),
           show Real.exp (κ * ℓ) * (24 / η) = 24 * Real.exp (κ * ℓ) / η by ring]
         exact div_le_div_of_nonneg_right (by linarith) hη0.le
-      obtain ⟨h0, hb⟩ := reciprocal_near_one hβ hβ1 hub hη h2.le (by linarith [hσ.1])
-        (by linarith [hσ.2]) hM
+      obtain ⟨h0, hb⟩ := reciprocal_near_one (σ := σ) hβ hβ1 hub hη h2.le
+        (by linarith [hσ.1]) (by linarith [hσ.2]) hM
       refine ⟨h0, hb.trans ?_⟩
       rw [show (κ * ℓ + Real.log (24 / η)) / 4 = Real.log (24 / η) / 4 + κ * ℓ / 4 by ring,
         Real.exp_add, ← mul_assoc, ← hG,

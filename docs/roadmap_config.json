@@ -287,7 +287,7 @@
       [
         "Theorem 3.1",
         "For each fixed K ≥ 1, prove J_K(X) + V*(X)/√X = O_K((log X)^(−K−1/2)).",
-        "C2 C15 C16 C17 C18",
+        "C2 C15 C16 C17 H8",
         "Gaussian"
       ],
       [
@@ -471,7 +471,7 @@
       ],
       [
         "Vinogradov–Korobov bound",
-        "Prove the unconditional estimate M(t) ≪ t exp(−c(log t)^(3/5)(log log t)^(−1/5)) cited in the proof of Theorem 3.1. It needs the Vinogradov–Korobov zero-free region for ζ and a Perron-formula argument; neither is in Mathlib.",
+        "Prove the unconditional estimate M(t) ≪ t exp(−c(log t)^(3/5)(log log t)^(−1/5)) cited in the proof of Theorem 3.1. It needs the Vinogradov–Korobov zero-free region for ζ and a Perron-formula argument; neither is in Mathlib. Theorem 3.1 as stated does not need the full strength: C17 uses only MertensDecay, which H8 supplies by a shorter route, so C18, C22, C29, C36, C37 and group G formalize the cited bound itself.",
         "C19 C20 C21 C22",
         "Mertens"
       ],
@@ -985,8 +985,8 @@
     [
       [
         "Mertens transfer",
-        "Theorem 5.1. Under RH and the cited Mertens inputs, transfer each envelope to the Farey quantities.",
-        "B3 C3",
+        "Theorem 5.1. Under RH and the cited Mertens inputs, transfer each envelope to the Farey quantities. Theorem 3.1 enters only under RH, where H1 supplies it.",
+        "B3 H1",
         "Bounds"
       ],
       [
@@ -1010,8 +1010,8 @@
       ],
       [
         "Smoothed bound",
-        "Theorem 5.2. Under RH and for log X ≥ 1, prove the explicit bound (5.5) for V*(X)/√X and deduce (5.6) for J_K.",
-        "E2 C3",
+        "Theorem 5.2. Under RH and for log X ≥ 1, prove the explicit bound (5.5) for V*(X)/√X and deduce (5.6) for J_K. The step from (5.5) to (5.6) uses Theorem 3.1 only under RH, where H1 supplies it.",
+        "E2 H1",
         "Bounds",
         {
           "support": [
@@ -1111,6 +1111,71 @@
         "Corollary 7.4. Prove the pointwise estimate and track the resulting transport, quadrature, rank and counting bounds.",
         "F3 A2 A6 B6 B3",
         "Applications"
+      ]
+    ]
+  ],
+  [
+    "H",
+    "Mertens decay without Vinogradov's method",
+    "§§3, 5",
+    [
+      [
+        "Power saving and Theorem 3.1 under RH",
+        "If every nontrivial zero of ζ has real part at most β, with 1/2 ≤ β < 1, then |M(n)| ≤ C n^(1−δ) for some δ > 0 and C and all n ≥ 1. With η = (1 − β)/36, C26 on the disc of radius 18η about 1 + η + it gives |1/ζ(σ + it)| ≤ (2/η)(6(|t| + 3)/η)^(1/4) for |σ − 1| ≤ η and |t| ≥ 2; C41 covers |t| ≤ 2, and C25 applies with u = κ log x. Hence MertensDecay, the hypothesis of C17, holds under RH, and so does (3.5) for every K ≥ 0, without C18.",
+        "C6 C16 C17 C25 C26 C40 C41 D6",
+        "PowerSaving",
+        "mertens_power_saving",
+        "mertens_rpow_saving",
+        "mertensDecay_of_upperBound",
+        "mertensDecay_of_rh",
+        "reconstruction_of_rh",
+        "mertens_bound_of_large"
+      ],
+      [
+        "Decay from a wide zero-free region",
+        "WideZeroFreeRegion: for every K > 0 there are T and A with ζ(σ + it) ≠ 0 and |1/ζ(σ + it)| ≤ A log(|t| + 3) for |t| ≥ T and σ ≥ 1 − K/log(|t| + 3). It implies MertensDecay, |M(n)| ≤ C_B n exp(−B√log n) for every B > 0: apply C25 with s = √log x, u = 4Bs and a = 1 − 4B/s, using K = 16B² + 8B, and C41 at bounded heights. The region is a hypothesis here.",
+        "C17 C25 C41 H1",
+        "WideRegion",
+        "mertensDecay_of_wideRegion",
+        "reconstruction_of_wideRegion"
+      ],
+      [
+        "Wide region from growth near one",
+        "SmallGrowthNearOne: for every ε > 0 there are 0 < θ ≤ 1/2 and C ≥ 1 with |ζ(σ + it)| ≤ C|t|^(εθ) for σ ≥ 1 − θ and |t| ≥ 3. It implies WideZeroFreeRegion, by the local region of C28 with r = θ, η = 2K/log(|t| + 3) and ε = 1/(6400K). The growth bound is a hypothesis here.",
+        "C28 C40 H2",
+        "WideRegion",
+        "wideZeroFreeRegion_of_growth",
+        "mertensDecay_of_growth"
+      ],
+      [
+        "Van der Corput's inequality",
+        "For z : ℕ → ℂ and integers 1 ≤ H ≤ N, H² |∑_{n<N} z(n)|² ≤ (N + H)(H ∑_{n<N} |z(n)|² + 2 ∑_{h=1}^{H−1} (H − h) |∑_{n<N−h} z(n + h) conj(z(n))|). Extend z by zero, write H∑z(n) as a sum over N + H − 1 windows of length H, and apply Cauchy–Schwarz.",
+        "",
+        "ExponentialSums"
+      ],
+      [
+        "Second derivative test",
+        "There is an absolute constant A such that if f : ℕ → ℝ has second differences f(n + 2) − 2f(n + 1) + f(n) in [λ, αλ] for all n < N, with α ≥ 1 and 0 < λ ≤ 1 (or −f does), then |∑_{n<N} e(f(n))| ≤ A(αNλ + 1)(λ^(−1/2) + 1). The first differences are monotone with total variation at most αNλ. Remove the at most (αNλ + 2)(2λ^(−1/2) + 1) indices whose first difference is within √λ of an integer, and apply C38 on the remaining blocks.",
+        "C38",
+        "ExponentialSums"
+      ],
+      [
+        "Power saving on dyadic blocks",
+        "DyadicSaving: for every ε > 0 there are δ > 0 and C with |∑_{N<n≤R} n^(−it)| ≤ C N^(1−δ) for |t| ≥ 3, integers |t|^ε ≤ N ≤ |t| and N < R ≤ 2N. No uniformity in ε is needed. Apply H4 j times to f(n) = −(t/2π) log n with shifts up to a small power of N, then H5: the second differences of the j-th difference have size about |t|h₁⋯h_j/N^(j+2), so there is a saving for N^(j+c) ≤ |t| ≤ N^(j+2−c). These ranges with 0 ≤ j ≤ 1/ε cover N ≤ |t| ≤ N^(1/ε).",
+        "H4 H5",
+        "ExponentialSums"
+      ],
+      [
+        "Growth near one",
+        "SmallGrowthNearOne holds. By C35 it is enough to bound ∑_{n≤|t|} n^(−σ−it) for 1 − θ ≤ σ. Apply H6 with ε/2 and take θ = min(δ, 1/2). The terms n ≤ |t|^(ε/2) contribute at most |t|^(εθ/2)(1 + log|t|), and each of the O(log|t|) dyadic blocks above that is O(N^(θ−δ)) = O(1) by partial summation. The logarithm is absorbed in |t|^(εθ/2).",
+        "C35 H6",
+        "ExponentialSums"
+      ],
+      [
+        "Unconditional Mertens decay",
+        "MertensDecay holds: for every B > 0 there is C with |M(n)| ≤ C n exp(−B√log n) for all n ≥ 1. Combine H7 with mertensDecay_of_growth. This is weaker than the Vinogradov–Korobov bound C18 cited in the paper and is what C17 uses to prove Theorem 3.1.",
+        "H2 H3 H7",
+        "ExponentialSums"
       ]
     ]
   ],
