@@ -1217,7 +1217,10 @@
         "Sum over zeros",
         "Assume `DirichletGRH` and let χ be a Dirichlet character modulo N ≥ 1, with m_ρ the multiplicity of a zero ρ (`analyticOrderNatAt`). There is Z₀ such that ∑_{ρ ∈ S} m_ρ/|ρ(ρ − 1)| ≤ Z₀ for every finite set S of zeros of L(s, χ) with 0 < Re ρ < 1. The zeros with |Im ρ| ≤ 3 form a finite set (E18); a zero with |Im ρ| > 3 has Re ρ = 1/2 and lies in the window of E18 at the integer k = round(Im ρ), |k| ≥ 3, so |ρ(ρ − 1)| = 1/4 + (Im ρ)² ≥ k²/4; each window carries O(log(|k| + 2)) zeros with multiplicity, and ∑_k log(|k| + 2)/k² converges. Hence the zero sum (6.8) converges absolutely, and since |y^(ρ−1)| = y^(−1/2) on Re ρ = 1/2, its part over any finite set of zeros is at most Z₀ y^(−1/2) for y > 0.",
         "E12 E18",
-        "DirichletShift"
+        "DirichletShift",
+        "exists_zero_sum_bound_of_grh",
+        "summable_zero_sum_of_grh",
+        "exists_zero_sum_cpow_bound_of_grh"
       ],
       [
         "The line Re s = 9/20",

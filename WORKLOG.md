@@ -3,6 +3,35 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E20 · Sum over zeros
+
+- Item: E20 was first in checklist order (E21, F2 and G12 were also ready). Appended to
+  `Farey/DirichletShift.lean` (about 270 lines with the docstring update); no split was needed.
+- Done: `exists_zero_sum_bound_of_grh` (under `DirichletGRH`, for every χ modulo N ≥ 1 there is
+  Z₀ ≥ 0 with ∑_{ρ∈S} m_ρ/|ρ(ρ − 1)| ≤ Z₀ for every finite set S of zeros with 0 < Re ρ < 1;
+  the zeros with |Im ρ| ≤ 3 are zeros s ≠ 1 in the disc |s| ≤ 4, finite by E12, so Z₀ depends
+  on χ; the rest split by k = round(Im ρ), |k| ≥ 3, each fiber in the E18 window at k with
+  |ρ(ρ − 1)| ≥ (Im ρ)² ≥ k²/4, total ≤ 4A ∑_k log(|k| + 2)/k², summable via
+  log(x + 2) ≤ 4x^(1/2) and `Real.summable_abs_int_rpow`), `summable_zero_sum_of_grh`
+  (ρ ↦ m_ρ/|ρ(ρ − 1)| summable over the subtype of all such zeros, by `summable_of_sum_le`) and
+  `exists_zero_sum_cpow_bound_of_grh` (|∑_{ρ∈S} m_ρ y^(ρ−1)/(ρ(ρ − 1))| ≤ Z₀ y^(−1/2) for y > 0,
+  using Re ρ = 1/2). Only the `DirichletGRH` hypothesis makes them conditional. Nothing in the
+  paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51354814059
+  (passed on the first push, no warnings in the module),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51357793035 (with the
+  theorem names in the config). 597 theorems audited in 39 modules, 108 of 125 items, 9 of 17 paper
+  results verified (Theorem 6.1 stays partial). README: counts, the Theorem 6.1 row, the
+  inert-primes row of "Next proofs" (ready: E21) and an E20 paragraph in "Scope of the proofs".
+- Next: E21 (the line Re s = 9/20) is first in checklist order. For |t| ≥ 3 use
+  `exists_local_formula_of_grh` at σ = 9/20: every window zero has Re ρ = 1/2, so
+  |9/20 + it − ρ| ≥ 1/20 and the window sum is ≤ 20Aℓ, giving |L′/L(9/20 + it, χ)| ≤ 21Aℓ
+  (L ≠ 0 there directly from `DirichletGRH`, since 0 < 9/20 < 1 and 9/20 ≠ 1/2). On |t| ≤ 3 the
+  function is continuous on a compact segment (L analytic and nonzero on Re s = 9/20), hence
+  bounded. Integrability on ℝ: dominate by C·log(|t| + 2)/(1 + t²) (or by C(1 + |t|)^(−3/2) via
+  `Real.log_le_rpow_div`) and use `integrable_one_div_one_add_sq`-type lemmas; then
+  |(2π)⁻¹ ∫ …| ≤ V₀ y^(−11/20) since |y^(s−1)| = y^(−11/20).
+
 ## 2026-12-23 · E19 · Good heights (split of E9)
 
 - Item: E9 (zero sum under GRH, the contour shift) was first in checklist order (F2 and G12 were
