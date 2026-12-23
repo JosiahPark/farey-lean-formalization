@@ -3,6 +3,32 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E8 · Perron identity
+
+- Item: E8 was first in checklist order (F2 and G12 were also ready). About 170 lines appended to
+  `Farey/InertPerron.lean`, the module E8 names; no new imports.
+- Done: theorems `integrable_LSeries_contour_integrand` (for complex coefficients f with
+  ∑ |f(m)| m^(−c) < ∞, c > 1 and y > 0, t ↦ L(f, s) y^(s−1)/(s(s−1)) is integrable on s = c + it),
+  `neg_logDeriv_LFunction_eq` (−L′/L(s, χ) = L(χΛ, s) for χ modulo N ≥ 1 and Re s > 1, with
+  `DirichletCharacter.LFunction`), `integrable_logDeriv_contour_integrand`,
+  `inertSum_eq_contour_logDeriv` ((6.7) with L_D written by (6.6): for q ≥ 1, a prime D and y > 0,
+  S_D(y) = (2π)⁻¹ ∫ φ(q)⁻¹ ∑_ψ [−L′/L(s, ψ) + L′/L(s, ψχ_D)] y^(s−1)/(s(s−1)) dt on s = 2 + it),
+  `integrable_inertSum_logDeriv_integrand` and `inertSum_eq_sum_character_contours`
+  (S_D(y) = φ(q)⁻¹ ∑_ψ [I(ψ) − I(ψχ_D)], one absolutely convergent contour integral
+  I(χ) = (2π)⁻¹ ∫ −L′/L(s, χ) y^(s−1)/(s(s−1)) dt per L-function, the form E9 shifts).
+  Unconditional; every y > 0 (the paper takes y ≥ 1); D ∤ q is not used. Nothing in the paper was
+  contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51254479351
+  (passed on the first push), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51256420148
+  (with the theorem names in the config). 546 theorems audited in 34 modules, 99 of 114 items,
+  9 of 17 paper results verified (Theorem 6.1 stays partial: E9 and E5 remain).
+- Next: E9 (zero sum under GRH) is now first in checklist order and must be split before any work
+  on it: Dirichlet GRH as a named hypothesis (Mathlib has `DirichletCharacter.LFunction` but no GRH
+  predicate), the local formula for L′/L(s, χ) as a sum over zeros with |Im ρ − t| ≤ 1 plus
+  O(log(2 + |t|)) on 1/4 ≤ σ ≤ 2, the unit-height zero count, and the contour shift of each
+  integral I(χ) of `inertSum_eq_sum_character_contours` to Re s = 1/4 (pole at s = 1 only for the
+  principal ψ, since every ψχ_D is nonprincipal when D ∤ q).
+
 ## 2026-12-23 · E11 · Character expansion (6.6)
 
 - Item: E11 was first in checklist order (F2 and G12 were also ready). About 130 lines appended to

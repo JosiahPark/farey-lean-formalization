@@ -1078,7 +1078,13 @@
         "Perron identity",
         "For Re s > 1 the Dirichlet series L_D(s) of the coefficients of E6 equals (6.6): φ(q)⁻¹ ∑_{ψ mod q} [−L′/L(s, ψ) + L′/L(s, ψχ_D)], with Mathlib's Dirichlet L-functions and χ_D the quadratic character modulo the prime D, by orthogonality of the characters modulo q and Mathlib's L-series of Λ twisted by a character. For y ≥ 1, (6.7): S_D(y) = (2πi)⁻¹ ∫_{(2)} L_D(s) y^(s−1)/(s(s−1)) ds. Mellin inversion of (1 − x)_+, whose Mellin transform is 1/(s(s+1)), gives the kernel, and the series is integrated term by term, absolutely on Re s = 2.",
         "E6 E10 E11",
-        "InertPerron"
+        "InertPerron",
+        "integrable_LSeries_contour_integrand",
+        "neg_logDeriv_LFunction_eq",
+        "integrable_logDeriv_contour_integrand",
+        "inertSum_eq_contour_logDeriv",
+        "integrable_inertSum_logDeriv_integrand",
+        "inertSum_eq_sum_character_contours"
       ],
       [
         "Zero sum under GRH",

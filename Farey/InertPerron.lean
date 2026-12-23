@@ -10,7 +10,7 @@ import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
-# E10, E11 · The smoothed Perron identity (6.7) and the character expansion (6.6)
+# E10, E11, E8 · The Perron identity: (6.7), the character expansion (6.6) and their combination
 
 Source: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero
 boundary*, arXiv:2612.25953v1 [math.NT], Section 6, proof of Theorem 6.1. Writing L_D(s) for the
@@ -72,8 +72,31 @@ with Mathlib's Dirichlet characters and their L-functions `DirichletCharacter.LF
 The expansion holds for every q ≥ 1 and every prime D; it does not use D ∤ q (the paper's
 D ≡ 9239 (mod 18480) gives D ∤ q, which matters only for the pole structure in item E9).
 
-Not proved here: the combination of (6.6) and (6.7) (item E8) and the contour shift to (6.8)
-under Dirichlet GRH (item E9). Nothing in the paper was contradicted or weakened.
+The final part of the file (item E8) combines the two: the Perron identity (6.7) with L_D(s)
+written by (6.6) on the line Re s = 2, and the same identity split into one absolutely convergent
+contour integral for each L-function, the form in which each contour is shifted in item E9.
+
+* `integrable_LSeries_contour_integrand`: for complex coefficients f with ∑ |f(m)| m^(−c) < ∞,
+  c > 1 and y > 0, t ↦ L(f, s) y^(s−1)/(s(s−1)) is integrable on s = c + it (the complex-valued
+  form of `integrable_weightedSum_integrand`).
+* `neg_logDeriv_LFunction_eq`: −L′/L(s, χ) = ∑ χ(m)Λ(m) m^(−s) for a character χ modulo N ≥ 1 and
+  Re s > 1, with Mathlib's `DirichletCharacter.LFunction`;
+  `integrable_logDeriv_contour_integrand`: t ↦ −L′/L(s, χ) y^(s−1)/(s(s−1)) is integrable on
+  s = c + it for c > 1 and y > 0.
+* `inertSum_eq_contour_logDeriv`: for q ≥ 1, a prime D and every y > 0,
+  S_D(y) = (2π)⁻¹ ∫ φ(q)⁻¹ ∑_ψ [−L′/L(s, ψ) + L′/L(s, ψχ_D)] y^(s−1)/(s(s−1)) dt on s = 2 + it;
+  `integrable_inertSum_logDeriv_integrand`: this integrand is absolutely integrable.
+* `inertSum_eq_sum_character_contours`: for q ≥ 1, a prime D and y > 0,
+  S_D(y) = φ(q)⁻¹ ∑_ψ [I(ψ) − I(ψχ_D)] with I(χ) = (2π)⁻¹ ∫ −L′/L(s, χ) y^(s−1)/(s(s−1)) dt on
+  s = 2 + it, each integral absolutely convergent.
+
+As in E10, the integrals are written (2π)⁻¹ ∫ … dt on s = 2 + it rather than (2πi)⁻¹ ∫_{(2)} … ds,
+and the identities hold for every y > 0 (the paper takes y ≥ 1). Nothing here assumes GRH or
+D ∤ q.
+
+Not proved here: the contour shift to Re s = 1/4 and the zero sum (6.8) under Dirichlet GRH
+(item E9), which needs the local formula for L′/L and the unit-height zero count for Dirichlet
+L-functions. Nothing in the paper was contradicted or weakened.
 -/
 
 namespace Farey
@@ -592,6 +615,161 @@ theorem inertLSeries_eq_logDeriv (q D : ℕ) [NeZero q] [Fact D.Prime] {s : ℂ}
   ring
 
 end CharacterExpansion
+
+/-! ### E8 · The Perron identity: (6.7) with L_D expanded by (6.6) -/
+
+section PerronIdentity
+
+open scoped LSeries.notation ArithmeticFunction.vonMangoldt
+
+/-- E8. For c > 1, y > 0 and complex coefficients f with ∑ |f(m)| m^(−c) < ∞, the integrand
+L(f, s) y^(s−1)/(s(s−1)) is absolutely integrable on the line s = c + it. -/
+theorem integrable_LSeries_contour_integrand {f : ℕ → ℂ} {c y : ℝ} (hc : 1 < c) (hy : 0 < y)
+    (hf : LSeriesSummable f c) :
+    Integrable (fun t : ℝ => LSeries f (contourPoint c t) *
+      ((y : ℂ) ^ (contourPoint c t - 1) / (contourPoint c t * (contourPoint c t - 1)))) := by
+  have hs : Summable (fun m => ‖LSeries.term f c m‖) := summable_norm_iff.mpr hf
+  have hnorm (m : ℕ) (t : ℝ) :
+      ‖LSeries.term f (contourPoint c t) m‖ = ‖LSeries.term f c m‖ := by
+    rw [LSeries.norm_term_eq, LSeries.norm_term_eq, inert_point_re, Complex.ofReal_re]
+  have hp := continuous_inert_point c
+  have hL : Continuous (fun t : ℝ => LSeries f (contourPoint c t)) :=
+    continuous_tsum (fun m => continuous_term_contour f c m) hs (fun m t => (hnorm m t).le)
+  have hy0 : (y : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hy.ne'
+  have hcont : Continuous (fun t : ℝ => LSeries f (contourPoint c t) *
+      ((y : ℂ) ^ (contourPoint c t - 1) / (contourPoint c t * (contourPoint c t - 1)))) :=
+    hL.mul (Continuous.div₀ ((hp.sub continuous_const).const_cpow (Or.inl hy0))
+      (hp.mul (hp.sub continuous_const)) (inert_denom_ne_zero hc))
+  have hbound (t : ℝ) : ‖LSeries f (contourPoint c t) *
+      ((y : ℂ) ^ (contourPoint c t - 1) / (contourPoint c t * (contourPoint c t - 1)))‖ ≤
+      ((∑' m, ‖LSeries.term f c m‖) * y ^ (c - 1)) * ((c - 1) ^ 2 + t ^ 2)⁻¹ := by
+    have h1 : ‖LSeries f (contourPoint c t)‖ ≤ ∑' m, ‖LSeries.term f c m‖ := by
+      have h := norm_tsum_le_tsum_norm (f := fun m => LSeries.term f (contourPoint c t) m)
+        (hs.congr fun m => (hnorm m t).symm)
+      simp only [hnorm] at h
+      exact h
+    have h2 : ‖(y : ℂ) ^ (contourPoint c t - 1)‖ = y ^ (c - 1) := by
+      rw [Complex.norm_cpow_eq_rpow_re_of_pos hy, Complex.sub_re, inert_point_re,
+        Complex.one_re]
+    rw [norm_mul, div_eq_mul_inv, norm_mul, h2, mul_assoc]
+    exact mul_le_mul h1
+      (mul_le_mul_of_nonneg_left (norm_inv_mul_sub_one_le hc t) (by positivity))
+      (by positivity) (tsum_nonneg fun m => norm_nonneg _)
+  exact ((integrable_inv_sub_one_sq_add_sq hc).const_mul
+    ((∑' m, ‖LSeries.term f c m‖) * y ^ (c - 1))).mono' hcont.aestronglyMeasurable
+    (Filter.Eventually.of_forall hbound)
+
+/-- E8. −L′/L(s, χ) = ∑_{m ≥ 1} χ(m)Λ(m) m^(−s) for a Dirichlet character χ modulo N ≥ 1 and
+Re s > 1, with Mathlib's Dirichlet L-function. -/
+theorem neg_logDeriv_LFunction_eq {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {s : ℂ}
+    (hs : 1 < s.re) :
+    -(deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s) =
+      LSeries (↗χ * ↗Λ) s := by
+  rw [DirichletCharacter.LSeries_twist_vonMangoldt_eq χ hs,
+    DirichletCharacter.deriv_LFunction_eq_deriv_LSeries χ hs,
+    DirichletCharacter.LFunction_eq_LSeries χ hs]
+  ring
+
+/-- E8. For a Dirichlet character χ modulo N ≥ 1, c > 1 and y > 0, the integrand
+−L′/L(s, χ) y^(s−1)/(s(s−1)) is absolutely integrable on the line s = c + it. -/
+theorem integrable_logDeriv_contour_integrand {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+    {c y : ℝ} (hc : 1 < c) (hy : 0 < y) :
+    Integrable (fun t : ℝ =>
+      -(deriv (DirichletCharacter.LFunction χ) (contourPoint c t) /
+          DirichletCharacter.LFunction χ (contourPoint c t)) *
+        ((y : ℂ) ^ (contourPoint c t - 1) / (contourPoint c t * (contourPoint c t - 1)))) := by
+  have hc' : 1 < ((c : ℝ) : ℂ).re := by
+    rw [Complex.ofReal_re]
+    exact hc
+  refine (integrable_LSeries_contour_integrand hc hy
+    (DirichletCharacter.LSeriesSummable_twist_vonMangoldt χ hc')).congr
+    (ae_of_all _ fun t => ?_)
+  have hs : 1 < (contourPoint c t).re := by
+    rw [inert_point_re]
+    exact hc
+  dsimp only
+  rw [neg_logDeriv_LFunction_eq χ hs]
+
+/-- E8. The Perron identity, (6.7) with L_D expanded by (6.6): for q ≥ 1, a prime D and every
+y > 0, S_D(y) = (2π)⁻¹ ∫ φ(q)⁻¹ ∑_{ψ mod q} [−L′/L(s, ψ) + L′/L(s, ψχ_D)] y^(s−1)/(s(s−1)) dt on
+s = 2 + it. -/
+theorem inertSum_eq_contour_logDeriv (q D : ℕ) [NeZero q] [Fact D.Prime] {y : ℝ} (hy : 0 < y) :
+    (inertSum q D y : ℂ) = (2 * Real.pi : ℂ)⁻¹ * ∫ t : ℝ,
+      ((q.totient : ℂ)⁻¹ * ∑ ψ : DirichletCharacter ℂ q,
+        (-(deriv (DirichletCharacter.LFunction ψ) (contourPoint 2 t) /
+            DirichletCharacter.LFunction ψ (contourPoint 2 t)) +
+          deriv (DirichletCharacter.LFunction (inertTwist D ψ)) (contourPoint 2 t) /
+            DirichletCharacter.LFunction (inertTwist D ψ) (contourPoint 2 t))) *
+        ((y : ℂ) ^ (contourPoint 2 t - 1) / (contourPoint 2 t * (contourPoint 2 t - 1))) := by
+  rw [inertSum_eq_contour q D hy]
+  congr 1
+  refine integral_congr_ae (ae_of_all _ fun t => ?_)
+  have hs : 1 < (contourPoint 2 t).re := by
+    rw [inert_point_re]
+    exact one_lt_two
+  dsimp only
+  rw [inertLSeries_eq_logDeriv q D hs]
+
+/-- E8. The integral of the Perron identity converges absolutely. -/
+theorem integrable_inertSum_logDeriv_integrand (q D : ℕ) [NeZero q] [Fact D.Prime] {y : ℝ}
+    (hy : 0 < y) :
+    Integrable (fun t : ℝ =>
+      ((q.totient : ℂ)⁻¹ * ∑ ψ : DirichletCharacter ℂ q,
+        (-(deriv (DirichletCharacter.LFunction ψ) (contourPoint 2 t) /
+            DirichletCharacter.LFunction ψ (contourPoint 2 t)) +
+          deriv (DirichletCharacter.LFunction (inertTwist D ψ)) (contourPoint 2 t) /
+            DirichletCharacter.LFunction (inertTwist D ψ) (contourPoint 2 t))) *
+        ((y : ℂ) ^ (contourPoint 2 t - 1) / (contourPoint 2 t * (contourPoint 2 t - 1)))) := by
+  refine (integrable_inertSum_integrand q D hy).congr (ae_of_all _ fun t => ?_)
+  have hs : 1 < (contourPoint 2 t).re := by
+    rw [inert_point_re]
+    exact one_lt_two
+  dsimp only
+  rw [inertLSeries_eq_logDeriv q D hs]
+
+/-- E8. The Perron identity character by character: for q ≥ 1, a prime D and y > 0,
+S_D(y) = φ(q)⁻¹ ∑_{ψ mod q} [I(ψ) − I(ψχ_D)], where
+I(χ) = (2π)⁻¹ ∫ −L′/L(s, χ) y^(s−1)/(s(s−1)) dt on s = 2 + it, each integral absolutely
+convergent (`integrable_logDeriv_contour_integrand`). -/
+theorem inertSum_eq_sum_character_contours (q D : ℕ) [NeZero q] [Fact D.Prime] {y : ℝ}
+    (hy : 0 < y) :
+    (inertSum q D y : ℂ) = (q.totient : ℂ)⁻¹ * ∑ ψ : DirichletCharacter ℂ q,
+      ((2 * Real.pi : ℂ)⁻¹ * (∫ t : ℝ,
+          -(deriv (DirichletCharacter.LFunction ψ) (contourPoint 2 t) /
+              DirichletCharacter.LFunction ψ (contourPoint 2 t)) *
+            ((y : ℂ) ^ (contourPoint 2 t - 1) / (contourPoint 2 t * (contourPoint 2 t - 1)))) -
+        (2 * Real.pi : ℂ)⁻¹ * ∫ t : ℝ,
+          -(deriv (DirichletCharacter.LFunction (inertTwist D ψ)) (contourPoint 2 t) /
+              DirichletCharacter.LFunction (inertTwist D ψ) (contourPoint 2 t)) *
+            ((y : ℂ) ^ (contourPoint 2 t - 1) /
+              (contourPoint 2 t * (contourPoint 2 t - 1)))) := by
+  rw [inertSum_eq_contour_logDeriv q D hy]
+  refine Eq.trans (b := (2 * Real.pi : ℂ)⁻¹ * ∫ t : ℝ,
+      (q.totient : ℂ)⁻¹ * ∑ ψ : DirichletCharacter ℂ q,
+          (-(deriv (DirichletCharacter.LFunction ψ) (contourPoint 2 t) /
+              DirichletCharacter.LFunction ψ (contourPoint 2 t)) *
+            ((y : ℂ) ^ (contourPoint 2 t - 1) / (contourPoint 2 t * (contourPoint 2 t - 1))) -
+          -(deriv (DirichletCharacter.LFunction (inertTwist D ψ)) (contourPoint 2 t) /
+              DirichletCharacter.LFunction (inertTwist D ψ) (contourPoint 2 t)) *
+            ((y : ℂ) ^ (contourPoint 2 t - 1) /
+              (contourPoint 2 t * (contourPoint 2 t - 1))))) ?_ ?_
+  · congr 1
+    refine integral_congr_ae (ae_of_all _ fun t => ?_)
+    dsimp only
+    rw [mul_assoc (q.totient : ℂ)⁻¹, Finset.sum_mul]
+    congr 1
+    refine Finset.sum_congr rfl fun ψ _ => ?_
+    ring
+  · rw [integral_const_mul, integral_finsetSum]
+    · rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun ψ _ => ?_
+      rw [integral_sub (integrable_logDeriv_contour_integrand ψ (c := 2) one_lt_two hy)
+        (integrable_logDeriv_contour_integrand (inertTwist D ψ) (c := 2) one_lt_two hy)]
+      ring
+    · exact fun ψ _ => (integrable_logDeriv_contour_integrand ψ (c := 2) one_lt_two hy).sub
+        (integrable_logDeriv_contour_integrand (inertTwist D ψ) (c := 2) one_lt_two hy)
+
+end PerronIdentity
 
 end
 
