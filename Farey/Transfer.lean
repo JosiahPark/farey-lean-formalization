@@ -1,0 +1,193 @@
+import Farey.Mellin
+import Mathlib.Analysis.PSeries
+
+/-!
+# E23 · Transfer of a Mertens envelope to F and V (Theorem 5.1, (5.1) and part of (5.3))
+
+Source: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero
+boundary*, arXiv:2612.25953v1 [math.NT], Section 5, Theorem 5.1 and the first paragraph of its
+proof. Item E1 (Theorem 5.1) is split into E23 (this file: the transfer to F and V), E24 (the
+transfer to V* and J_K under RH), E25 (the energy bound (5.2)), E26 (the two cited envelopes) and
+the assembly E1. E24–E26 are planned for this file.
+
+The envelope B is an arbitrary function that is nondecreasing on [1, ∞) with B(1) ≥ 0 (the paper
+asks for a positive nondecreasing function), and the Mertens input is the hypothesis
+|M(n)| ≤ C √n B(n) for every n ≥ 1. The paper takes it from Balazard–de Roton or from
+Bui–Florea–Heycock under RH; here it is only a hypothesis, and RH is not used.
+F(x) = ∑_{a ≤ x} M(x/a)/a is `fareyF ⌊x⌋₊`, M(x) is `mertens ⌊x⌋₊` and V is `signedV`.
+
+## Proved here (E23)
+
+With Z = ∑_{a ≥ 1} a^(−3/2) (`zetaThreeHalves`, the value ζ(3/2), which is not computed here):
+
+* `zetaThreeHalves_nonneg`: Z ≥ 0;
+* `const_nonneg_of_envelope`: the hypothesis forces C ≥ 0 (since M(1) = 1);
+* `abs_fareyF_le_of_envelope`: |F(x)| ≤ Z C √x B(x) for every real x ≥ 1, from
+  |F(x)| ≤ ∑_{a ≤ x} |M(x/a)|/a, √⌊x/a⌋ ≤ √x/√a and B(⌊x/a⌋) ≤ B(x);
+* `mertens_add_fareyF_le_of_envelope`: (5.1) with explicit constant,
+  |M(x)| + |F(x)| ≤ (1 + Z) C √x B(x) for x ≥ 1;
+* `abs_signedV_le_of_envelope`: the V half of (5.3), |V(X)| ≤ Z C √X B(X) for X ≥ 1, by
+  averaging the bound for F(X/t) over 1 ≤ t ≤ 2 (`signedV_eq_integral`, item B9).
+
+## Not proved here
+
+The bounds for V* and J_K in (5.3) and (5.4) (E24), the energy bound (5.2) (E25), the properties
+of the envelopes B_η and B_C (E26), and the cited Mertens bounds themselves, which stay explicit
+hypotheses.
+-/
+
+namespace Farey
+noncomputable section
+
+open Finset
+
+/-- E23. The constant Z = ∑_{a ≥ 1} a^(−3/2) of the proof of Theorem 5.1 (the term a = 0 is
+zero in Lean). It equals ζ(3/2); that value is not used. -/
+def zetaThreeHalves : ℝ := ∑' a : ℕ, 1 / (a : ℝ) ^ (3 / 2 : ℝ)
+
+private lemma summable_three_halves : Summable (fun a : ℕ => 1 / (a : ℝ) ^ (3 / 2 : ℝ)) :=
+  Real.summable_one_div_nat_rpow.mpr (by norm_num)
+
+/-- E23. Z ≥ 0. -/
+theorem zetaThreeHalves_nonneg : 0 ≤ zetaThreeHalves :=
+  tsum_nonneg fun a => by positivity
+
+private lemma sum_le_zetaThreeHalves (N : ℕ) :
+    ∑ a ∈ Icc 1 N, 1 / (a : ℝ) ^ (3 / 2 : ℝ) ≤ zetaThreeHalves :=
+  summable_three_halves.sum_le_tsum _ (fun a _ => by positivity)
+
+private lemma rpow_three_halves {a : ℝ} (ha : 0 < a) : a ^ (3 / 2 : ℝ) = a * Real.sqrt a := by
+  rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add ha, Real.rpow_one,
+    Real.sqrt_eq_rpow]
+
+private lemma mertens_one : mertens 1 = 1 := by simp [mertens]
+
+private lemma fareyF_zero : fareyF 0 = 0 := by
+  rw [fareyF, Finset.Icc_eq_empty_of_lt Nat.zero_lt_one, Finset.sum_empty]
+
+private lemma envelope_nonneg {B : ℝ → ℝ} (hB : MonotoneOn B (Set.Ici 1)) (hB1 : 0 ≤ B 1)
+    {x : ℝ} (hx : 1 ≤ x) : 0 ≤ B x :=
+  hB1.trans (hB (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hx) hx)
+
+/-- C √y B(y) ≤ C √x B(x) for 1 ≤ y ≤ x. -/
+private lemma envelope_mono {B : ℝ → ℝ} {C : ℝ} (hC : 0 ≤ C) (hB : MonotoneOn B (Set.Ici 1))
+    (hB1 : 0 ≤ B 1) {y x : ℝ} (hy : 1 ≤ y) (hyx : y ≤ x) :
+    C * Real.sqrt y * B y ≤ C * Real.sqrt x * B x := by
+  have hBy := envelope_nonneg hB hB1 hy
+  have hBxy : B y ≤ B x := hB (Set.mem_Ici.mpr hy) (Set.mem_Ici.mpr (hy.trans hyx)) hyx
+  have hs : Real.sqrt y ≤ Real.sqrt x := Real.sqrt_le_sqrt hyx
+  have h := mul_le_mul hs hBxy hBy (Real.sqrt_nonneg x)
+  calc C * Real.sqrt y * B y = C * (Real.sqrt y * B y) := by ring
+    _ ≤ C * (Real.sqrt x * B x) := mul_le_mul_of_nonneg_left h hC
+    _ = C * Real.sqrt x * B x := by ring
+
+/-- E23. The hypothesis |M(n)| ≤ C √n B(n) with B(1) ≥ 0 forces C ≥ 0, since M(1) = 1. -/
+theorem const_nonneg_of_envelope {B : ℝ → ℝ} {C : ℝ} (hB1 : 0 ≤ B 1)
+    (hM : ∀ n : ℕ, 1 ≤ n → |(mertens n : ℝ)| ≤ C * Real.sqrt n * B n) : 0 ≤ C := by
+  have h := hM 1 le_rfl
+  rw [mertens_one] at h
+  norm_num at h
+  rcases le_or_gt 0 C with hC | hC
+  · exact hC
+  · nlinarith [mul_nonneg (neg_nonneg.mpr hC.le) hB1]
+
+/-- E23. Theorem 5.1, first step: if B is nondecreasing on [1, ∞) with B(1) ≥ 0 and
+|M(n)| ≤ C √n B(n) for n ≥ 1, then |F(x)| ≤ Z C √x B(x) for every real x ≥ 1, where
+F(x) = ∑_{a ≤ x} M(x/a)/a and Z = ∑_{a ≥ 1} a^(−3/2). -/
+theorem abs_fareyF_le_of_envelope {B : ℝ → ℝ} {C : ℝ} (hB : MonotoneOn B (Set.Ici 1))
+    (hB1 : 0 ≤ B 1) (hM : ∀ n : ℕ, 1 ≤ n → |(mertens n : ℝ)| ≤ C * Real.sqrt n * B n)
+    {x : ℝ} (hx : 1 ≤ x) :
+    |fareyF ⌊x⌋₊| ≤ zetaThreeHalves * C * Real.sqrt x * B x := by
+  have hC := const_nonneg_of_envelope hB1 hM
+  have hx0 : 0 < x := by linarith
+  have hBx := envelope_nonneg hB hB1 hx
+  have hNx : ((⌊x⌋₊ : ℕ) : ℝ) ≤ x := Nat.floor_le hx0.le
+  have hK : 0 ≤ C * Real.sqrt x * B x := mul_nonneg (mul_nonneg hC (Real.sqrt_nonneg x)) hBx
+  unfold fareyF
+  calc |∑ a ∈ Icc 1 ⌊x⌋₊, (mertens (⌊x⌋₊ / a) : ℝ) / a|
+      ≤ ∑ a ∈ Icc 1 ⌊x⌋₊, |(mertens (⌊x⌋₊ / a) : ℝ) / a| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ a ∈ Icc 1 ⌊x⌋₊, 1 / (a : ℝ) ^ (3 / 2 : ℝ) * (C * Real.sqrt x * B x) := by
+        refine sum_le_sum fun a ha => ?_
+        obtain ⟨ha1, haN⟩ := mem_Icc.mp ha
+        have ha0 : (0 : ℝ) < a := by exact_mod_cast ha1
+        have hsa : 0 < Real.sqrt a := Real.sqrt_pos.mpr ha0
+        have hq1 : 1 ≤ ⌊x⌋₊ / a := Nat.div_pos haN ha1
+        have hq1' : (1 : ℝ) ≤ ((⌊x⌋₊ / a : ℕ) : ℝ) := by exact_mod_cast hq1
+        have hqN : ((⌊x⌋₊ / a : ℕ) : ℝ) ≤ x :=
+          (Nat.cast_le.mpr (Nat.div_le_self ⌊x⌋₊ a)).trans hNx
+        have hqa : ((⌊x⌋₊ / a : ℕ) : ℝ) ≤ x / a := by
+          rw [le_div_iff₀ ha0]
+          have h : ((⌊x⌋₊ / a : ℕ) : ℝ) * a ≤ ((⌊x⌋₊ : ℕ) : ℝ) := by
+            exact_mod_cast Nat.div_mul_le_self ⌊x⌋₊ a
+          exact h.trans hNx
+        have hBq := envelope_nonneg hB hB1 hq1'
+        have hBqx : B ((⌊x⌋₊ / a : ℕ) : ℝ) ≤ B x :=
+          hB (Set.mem_Ici.mpr hq1') (Set.mem_Ici.mpr hx) hqN
+        have hsq : Real.sqrt ((⌊x⌋₊ / a : ℕ) : ℝ) ≤ Real.sqrt x / Real.sqrt a := by
+          rw [← Real.sqrt_div hx0.le]
+          exact Real.sqrt_le_sqrt hqa
+        rw [abs_div, abs_of_pos ha0, rpow_three_halves ha0, div_le_iff₀ ha0]
+        calc |(mertens (⌊x⌋₊ / a) : ℝ)|
+            ≤ C * Real.sqrt ((⌊x⌋₊ / a : ℕ) : ℝ) * B ((⌊x⌋₊ / a : ℕ) : ℝ) := hM _ hq1
+          _ ≤ C * (Real.sqrt x / Real.sqrt a) * B x :=
+              mul_le_mul (mul_le_mul_of_nonneg_left hsq hC) hBqx hBq
+                (mul_nonneg hC (div_nonneg (Real.sqrt_nonneg x) hsa.le))
+          _ = 1 / (a * Real.sqrt a) * (C * Real.sqrt x * B x) * a := by
+              have hane : (a : ℝ) ≠ 0 := ha0.ne'
+              have hsne : Real.sqrt a ≠ 0 := hsa.ne'
+              field_simp
+    _ = (∑ a ∈ Icc 1 ⌊x⌋₊, 1 / (a : ℝ) ^ (3 / 2 : ℝ)) * (C * Real.sqrt x * B x) := by
+        rw [sum_mul]
+    _ ≤ zetaThreeHalves * (C * Real.sqrt x * B x) :=
+        mul_le_mul_of_nonneg_right (sum_le_zetaThreeHalves _) hK
+    _ = zetaThreeHalves * C * Real.sqrt x * B x := by ring
+
+/-- E23. Equation (5.1) of Theorem 5.1 with an explicit constant: under the hypotheses of
+`abs_fareyF_le_of_envelope`, |M(x)| + |F(x)| ≤ (1 + Z) C √x B(x) for every real x ≥ 1. -/
+theorem mertens_add_fareyF_le_of_envelope {B : ℝ → ℝ} {C : ℝ} (hB : MonotoneOn B (Set.Ici 1))
+    (hB1 : 0 ≤ B 1) (hM : ∀ n : ℕ, 1 ≤ n → |(mertens n : ℝ)| ≤ C * Real.sqrt n * B n)
+    {x : ℝ} (hx : 1 ≤ x) :
+    |(mertens ⌊x⌋₊ : ℝ)| + |fareyF ⌊x⌋₊| ≤ (1 + zetaThreeHalves) * C * Real.sqrt x * B x := by
+  have hC := const_nonneg_of_envelope hB1 hM
+  have hx0 : 0 < x := by linarith
+  have hN1 : 1 ≤ ⌊x⌋₊ := (Nat.one_le_floor_iff x).mpr hx
+  have hN1' : (1 : ℝ) ≤ ((⌊x⌋₊ : ℕ) : ℝ) := by exact_mod_cast hN1
+  have hm := (hM _ hN1).trans (envelope_mono hC hB hB1 hN1' (Nat.floor_le hx0.le))
+  have hf := abs_fareyF_le_of_envelope hB hB1 hM hx
+  have he : (1 + zetaThreeHalves) * C * Real.sqrt x * B x =
+      C * Real.sqrt x * B x + zetaThreeHalves * C * Real.sqrt x * B x := by ring
+  rw [he]
+  exact add_le_add hm hf
+
+/-- E23. The V half of (5.3): under the hypotheses of `abs_fareyF_le_of_envelope`,
+|V(X)| ≤ Z C √X B(X) for every X ≥ 1, by averaging F(X/t) over 1 ≤ t ≤ 2. -/
+theorem abs_signedV_le_of_envelope {B : ℝ → ℝ} {C : ℝ} (hB : MonotoneOn B (Set.Ici 1))
+    (hB1 : 0 ≤ B 1) (hM : ∀ n : ℕ, 1 ≤ n → |(mertens n : ℝ)| ≤ C * Real.sqrt n * B n)
+    {X : ℝ} (hX : 1 ≤ X) :
+    |signedV X| ≤ zetaThreeHalves * C * Real.sqrt X * B X := by
+  have hC := const_nonneg_of_envelope hB1 hM
+  have hBX := envelope_nonneg hB hB1 hX
+  have hK : 0 ≤ zetaThreeHalves * C * Real.sqrt X * B X :=
+    mul_nonneg (mul_nonneg (mul_nonneg zetaThreeHalves_nonneg hC) (Real.sqrt_nonneg X)) hBX
+  have h : ∀ t ∈ Set.uIoc (1 : ℝ) 2,
+      ‖fareyF ⌊X / t⌋₊‖ ≤ zetaThreeHalves * C * Real.sqrt X * B X := by
+    intro t ht
+    rw [Set.uIoc_of_le one_le_two] at ht
+    obtain ⟨ht1, -⟩ := ht
+    rw [Real.norm_eq_abs]
+    rcases lt_or_ge (X / t) 1 with hlt | hge
+    · rw [Nat.floor_eq_zero.mpr hlt, fareyF_zero, abs_zero]
+      exact hK
+    · have hXt : X / t ≤ X := div_le_self (by linarith) ht1.le
+      refine (abs_fareyF_le_of_envelope hB hB1 hM hge).trans ?_
+      have hm := envelope_mono (mul_nonneg zetaThreeHalves_nonneg hC) hB hB1 hge hXt
+      exact hm
+  have hI := intervalIntegral.norm_integral_le_of_norm_le_const h
+  rw [signedV_eq_integral]
+  calc |∫ t in (1 : ℝ)..2, fareyF ⌊X / t⌋₊| = ‖∫ t in (1 : ℝ)..2, fareyF ⌊X / t⌋₊‖ :=
+        (Real.norm_eq_abs _).symm
+    _ ≤ zetaThreeHalves * C * Real.sqrt X * B X * |(2 : ℝ) - 1| := hI
+    _ = zetaThreeHalves * C * Real.sqrt X * B X := by norm_num
+
+end
+end Farey

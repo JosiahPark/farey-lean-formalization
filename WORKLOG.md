@@ -11,6 +11,39 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - Only Josiah lifts a reservation. As of 2026-12-23 15:40 UTC the last commit from that session is
   2376a25 (22 December, 05:36 UTC).
 
+## 2026-12-23 · E23 · Transfer to F and V (split of E1)
+
+- Item: ROADMAP.md named E1 (Mertens transfer, Theorem 5.1) first in checklist order; it is not
+  reserved. Theorem 5.1 needs well over 250 Lean lines (four bounds plus the analysis of the two
+  envelopes), so it was split: E23 (the transfer to F and V: (5.1) and the V half of (5.3)), E24
+  (V* and J_K: the rest of (5.3) and (5.4), under RH via H1, for envelopes with a 1/4-Lipschitz
+  profile), E25 (the energy bound (5.2): first E(n) ≪ n⁻¹ ∑_{d≤n} B(n/d)²/d from B3, E23 and F1,
+  then the integral comparison under stated profile conditions) and E26 (the envelopes B_η and B_C
+  satisfy those conditions) were appended to group E, all in the new module `Transfer`; E1 now
+  needs E23–E26 too and is the assembly. tools/results.json: the T51 row lists E23–E26.
+- Done (`Farey/Transfer.lean`, about 190 lines, new module): for any B nondecreasing on [1, ∞)
+  with B(1) ≥ 0 and the Mertens input as the hypothesis |M(n)| ≤ C√n B(n) for n ≥ 1 (no RH),
+  with Z = ∑_{a≥1} a^(−3/2) (`zetaThreeHalves`): `abs_fareyF_le_of_envelope` (|F(x)| ≤ ZC√x B(x)
+  for real x ≥ 1), `mertens_add_fareyF_le_of_envelope` ((5.1): |M(x)| + |F(x)| ≤
+  (1 + Z)C√x B(x)), `abs_signedV_le_of_envelope` (|V(X)| ≤ ZC√X B(X) for X ≥ 1, via
+  `signedV_eq_integral` and `intervalIntegral.norm_integral_le_of_norm_le_const`),
+  `zetaThreeHalves_nonneg` and `const_nonneg_of_envelope` (the hypothesis forces C ≥ 0 since
+  M(1) = 1). The paper's envelope is positive; B(1) ≥ 0 suffices here. Nothing in the paper was
+  contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51379472292
+  (passed on the first push; one unused-`ring` lint, removed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51382476530 (with the
+  theorem names in the config). 619 theorems audited in 42 modules, 113 of 137 items, 9 of 17
+  paper results formalized (Theorem 5.1 stays partial). README: the Theorem 5.1 part of the
+  "Theorems 5.1, 7.3 and Corollary 7.4" row, the conditional-bounds row of "Next proofs" and a new
+  "Theorem 5.1 and the Mertens envelopes" section in "Scope of the proofs".
+- Next: E3 is first in checklist order but reserved; E22 is the first ready unreserved item, and
+  E24–E26 are ready. For E24: under the profile hypothesis B(xe^z) ≤ e^(z/4)B(x) (x ≥ 1, z ≥ 0)
+  and B(1) > 0, bound |V(Xe^z)| by ZC√X B(X)(e^(3z/4) + e^(z/2)) (V = 0 below 1, E23), integrate
+  against `gaussianReal 0 1` with `MeasureTheory.norm_integral_le_of_norm_le` (the exponentials
+  are integrable, e.g. via the Gaussian mgf), then |J_K| ≤ C_K + |V*|/√X ≤ C′_K B(X) from
+  `reconstruction_of_rh` for log X ≥ 1.
+
 ## 2026-12-23 · README counts written by CI (live session)
 
 - tools/build_roadmap.py now writes the text between the `results` and `audit` markers in README.md:
