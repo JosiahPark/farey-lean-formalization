@@ -98,16 +98,16 @@ theorem mertensDecay_of_wideRegion (h : WideZeroFreeRegion) : MertensDecay := by
     intro σ hσ t ht hne
     have hta : |t| ≤ Real.exp (4 * B * s) := abs_le.mpr ⟨ht.1, ht.2⟩
     rcases le_or_gt T |t| with hT | hT
-    · have hλ := log_height_le hu0 hta
-      have hλ0 : 0 < Real.log (|t| + 3) := Real.log_pos (by linarith [abs_nonneg t])
+    · have hlam := log_height_le hu0 hta
+      have hlam0 : 0 < Real.log (|t| + 3) := Real.log_pos (by linarith [abs_nonneg t])
       have hw : 4 * B / s ≤ (16 * B ^ 2 + 8 * B) / Real.log (|t| + 3) := by
-        rw [div_le_div_iff₀ hs0 hλ0]
-        have h1 := mul_le_mul_of_nonneg_left hλ (show 0 ≤ 4 * B by positivity)
+        rw [div_le_div_iff₀ hs0 hlam0]
+        have h1 := mul_le_mul_of_nonneg_left hlam (show 0 ≤ 4 * B by positivity)
         have h2 := mul_nonneg hB.le (sub_nonneg.mpr hs1)
         nlinarith
       obtain ⟨h0, hb⟩ := hreg σ t hT (by linarith [hσ.1])
       refine ⟨h0, hb.trans (le_trans ?_ e2)⟩
-      exact mul_le_mul (le_abs_self A) hλ hλ0.le (abs_nonneg A)
+      exact mul_le_mul (le_abs_self A) hlam hlam0.le (abs_nonneg A)
     · have hw : 4 * B / s ≤ δ := by
         rw [div_le_iff₀ hs0]
         linarith
@@ -179,6 +179,93 @@ private lemma disc_of_small_growth {ε θ C σ₀ τ H η M ρ : ℝ} (hεθ : 0
         rw [mul_assoc _ (2 / η), hcancel, mul_one]
     _ ≤ _ := mul_le_mul hM hlow (by positivity) (Real.exp_pos _).le
 
+/-- The exponent M = log(CL/K) + 2εθL is small enough for the local region. -/
+private lemma wide_exponent {K θ C L g ε y M : ℝ} (hK : 0 < K) (hθ0 : 0 < θ) (hL0 : 0 < L)
+    (hC : 1 ≤ C) (hKL : K ≤ L) (hg : g = θ / (16000 * K)) (hε : ε = 1 / (6400 * K))
+    (hLC : C ≤ L * (K * g ^ 2)) (hy : y = C * L / K)
+    (hM : M = Real.log y + ε * θ * (2 * L)) :
+    1 ≤ y ∧ 0 ≤ M ∧ M ≤ 7 / 16000 * (L * θ / K) := by
+  have hg0 : 0 < g := by rw [hg]; positivity
+  have hε0 : 0 < ε := by rw [hε]; positivity
+  have hy1 : 1 ≤ y := by
+    rw [hy, le_div_iff₀ hK, one_mul]
+    exact hKL.trans (le_mul_of_one_le_left hL0.le hC)
+  have hy0 : 0 < y := by linarith only [hy1]
+  have hyg : y ≤ (g * L) ^ 2 := by
+    rw [hy, div_le_iff₀ hK]
+    exact (mul_le_mul_of_nonneg_right hLC hL0.le).trans_eq (by ring)
+  have hlogy : Real.log y ≤ 2 * (g * L) := by
+    refine (Real.log_le_log hy0 hyg).trans ?_
+    rw [Real.log_pow, Nat.cast_ofNat]
+    exact mul_le_mul_of_nonneg_left (Real.log_le_self (by positivity)) (by norm_num)
+  refine ⟨hy1, ?_, ?_⟩
+  · rw [hM]
+    exact add_nonneg (Real.log_nonneg hy1) (by positivity)
+  · have h1 : g * L = 1 / 16000 * (L * θ / K) := by
+      rw [hg, ← div_div]
+      ring
+    have h2 : ε * θ * (2 * L) = 2 / 6400 * (L * θ / K) := by
+      rw [hε, ← div_div]
+      ring
+    rw [hM, h2]
+    rw [h1] at hlogy
+    linarith only [hlogy]
+
+/-- The smallness condition of `zeta_local_region_of_growth` at η = 2K/L and r = θ. -/
+private lemma wide_small {K θ L a η M : ℝ} (hK : 0 < K) (hθ0 : 0 < θ) (hL0 : 0 < L)
+    (hη : η = 2 * K / L) (hLa : 600 * a * K ≤ L) (hMb : M ≤ 7 / 16000 * (L * θ / K)) :
+    η * (3 * a + 40 * M / θ) < 1 / 20 := by
+  have hη0 : 0 < η := by rw [hη]; positivity
+  have h1 : η * (3 * a) ≤ 1 / 100 := by
+    rw [hη, div_mul_eq_mul_div, div_le_iff₀ hL0]
+    linarith only [hLa]
+  have h2 : η * (40 * M / θ) ≤ 7 / 200 := by
+    have h3 : η * (40 * M / θ) ≤ η * (40 * (7 / 16000 * (L * θ / K)) / θ) :=
+      mul_le_mul_of_nonneg_left
+        (div_le_div_of_nonneg_right (by linarith only [hMb]) hθ0.le) hη0.le
+    refine h3.trans_eq ?_
+    have h4 : K * K⁻¹ = 1 := mul_inv_cancel₀ hK.ne'
+    have h5 : L * L⁻¹ = 1 := mul_inv_cancel₀ hL0.ne'
+    have h6 : θ * θ⁻¹ = 1 := mul_inv_cancel₀ hθ0.ne'
+    calc η * (40 * (7 / 16000 * (L * θ / K)) / θ)
+        = 7 / 200 * ((K * K⁻¹) * (L * L⁻¹) * (θ * θ⁻¹)) := by
+          rw [hη]
+          simp only [div_eq_mul_inv]
+          ring
+      _ = 7 / 200 := by rw [h4, h5, h6]; norm_num
+  rw [mul_add]
+  linarith only [h1, h2]
+
+/-- The three discs of `zeta_local_region_of_growth` at height t, with e^H = (|t| + 3)². -/
+private lemma wide_discs {ε θ C t H η M : ℝ} (hεθ : 0 ≤ ε * θ) (hC : 0 ≤ C)
+    (hG : ∀ σ t : ℝ, 1 - θ ≤ σ → 3 ≤ |t| →
+      ‖riemannZeta (↑σ + ↑t * I)‖ ≤ C * |t| ^ (ε * θ))
+    (hθ0 : 0 < θ) (hθ : θ ≤ 1 / 2) (hη0 : 0 < η) (hη4 : η ≤ 1 / 4) (ht5 : 5 ≤ |t|)
+    (hH : Real.exp H = (|t| + 3) ^ 2)
+    (hM : C * Real.exp (ε * θ * H) * (2 / η) ≤ Real.exp M) :
+    ZetaDiscBound (↑(1 + η : ℝ) + ↑t * I) θ M ∧
+      ∀ γ : ℝ, |γ - t| ≤ θ / 2 →
+        ZetaDiscBound (↑(1 + 4 * η : ℝ) + ↑γ * I) (θ / 2) M ∧
+        ZetaDiscBound (↑(1 + 4 * η : ℝ) + 2 * ↑γ * I) (θ / 2) M := by
+  have hbig : 2 * |t| + 3 ≤ Real.exp H := by
+    rw [hH]
+    nlinarith only [ht5]
+  refine ⟨disc_of_small_growth (H := H) hεθ hC hG le_rfl hθ hη0 hη4 le_rfl
+    (by linarith only [ht5]) (by linarith only [hbig, ht5]) hM, fun γ hγ => ?_⟩
+  have h1 := abs_sub_abs_le_abs_sub γ t
+  have h2 := abs_sub_abs_le_abs_sub t γ
+  rw [abs_sub_comm t γ] at h2
+  have h2γ : |2 * γ| = 2 * |γ| := by rw [abs_mul, abs_two]
+  have hr : θ / 2 ≤ θ := by linarith only [hθ0]
+  have hs : 1 + η ≤ 1 + 4 * η := by linarith only [hη0]
+  refine ⟨disc_of_small_growth (H := H) hεθ hC hG hr hθ hη0 hη4 hs
+    (by linarith only [h2, hγ, ht5, hθ]) (by linarith only [h1, hγ, hbig, hθ, ht5]) hM, ?_⟩
+  have h3 : ZetaDiscBound (↑(1 + 4 * η : ℝ) + ↑(2 * γ) * I) (θ / 2) M :=
+    disc_of_small_growth (H := H) hεθ hC hG hr hθ hη0 hη4 hs
+      (by rw [h2γ]; linarith only [h2, hγ, ht5, hθ])
+      (by rw [h2γ]; linarith only [h1, hγ, hbig, hθ]) hM
+  rwa [Complex.ofReal_mul, Complex.ofReal_ofNat] at h3
+
 /-- Landau's method: growth |t|^(εθ) on σ ≥ 1 − θ for every ε gives a region wider than
 every K/log t. -/
 theorem wideZeroFreeRegion_of_growth (h : SmallGrowthNearOne) : WideZeroFreeRegion := by
@@ -192,115 +279,52 @@ theorem wideZeroFreeRegion_of_growth (h : SmallGrowthNearOne) : WideZeroFreeRegi
   obtain ⟨L₀, hL₀⟩ : ∃ L₀ : ℝ,
       L₀ = 1 + 8 * K + 40 * K / θ + 600 * a * K + C / (K * g ^ 2) := ⟨_, rfl⟩
   refine ⟨Real.exp L₀ + 5, Real.exp 7 / K, fun σ t ht hσ => ?_⟩
-  have ht5 : 5 ≤ |t| := by linarith [Real.exp_pos L₀]
+  have ht5 : 5 ≤ |t| := by linarith only [ht, Real.exp_pos L₀]
   obtain ⟨L, hL⟩ : ∃ L : ℝ, L = Real.log (|t| + 3) := ⟨_, rfl⟩
   rw [← hL] at hσ ⊢
   have hexpL : Real.exp L = |t| + 3 := by rw [hL]; exact Real.exp_log (by positivity)
   have hLL : L₀ ≤ L := by
     rw [hL, Real.le_log_iff_exp_le (by positivity)]
-    linarith
+    linarith only [ht]
   have p1 : 0 ≤ 40 * K / θ := by positivity
   have p2 : 0 ≤ 600 * a * K := by positivity
   have p3 : 0 ≤ C / (K * g ^ 2) := by positivity
-  have hL1 : 1 ≤ L := by linarith
-  have hL0 : 0 < L := by linarith
-  have hL8 : 8 * K ≤ L := by linarith
-  have hLθ : 40 * K ≤ L * θ := (div_le_iff₀ hθ0).mp (by linarith)
-  have hLa : 600 * a * K ≤ L := by linarith
-  have hLC : C ≤ L * (K * g ^ 2) := (div_le_iff₀ (by positivity)).mp (by linarith)
+  have hL0 : 0 < L := by linarith only [hLL, hL₀, p1, p2, p3, hK]
+  have hL8 : 8 * K ≤ L := by linarith only [hLL, hL₀, p1, p2, p3]
+  have hLθ : 40 * K ≤ L * θ :=
+    (div_le_iff₀ hθ0).mp (by linarith only [hLL, hL₀, p2, p3, hK])
+  have hLa : 600 * a * K ≤ L := by linarith only [hLL, hL₀, p1, p3, hK]
+  have hLC : C ≤ L * (K * g ^ 2) :=
+    (div_le_iff₀ (by positivity)).mp (by linarith only [hLL, hL₀, p1, p2, hK])
   obtain ⟨η, hη⟩ : ∃ η : ℝ, η = 2 * K / L := ⟨_, rfl⟩
   have hη0 : 0 < η := by rw [hη]; positivity
   have hη4 : η ≤ 1 / 4 := by
     rw [hη, div_le_iff₀ hL0]
-    linarith
+    linarith only [hL8]
   have hη20 : 20 * η ≤ θ := by
     rw [hη, ← mul_div_assoc, div_le_iff₀ hL0]
-    linarith
-  -- the exponent M = log y + 2εθL with y = 2C/η = CL/K
+    linarith only [hLθ]
+  have h2η : 2 / η = L / K := by
+    rw [hη, div_div_eq_mul_div, mul_div_mul_left _ _ (two_ne_zero)]
   obtain ⟨y, hy⟩ : ∃ y : ℝ, y = C * L / K := ⟨_, rfl⟩
-  have hy1 : 1 ≤ y := by
-    rw [hy, le_div_iff₀ hK]
-    nlinarith
-  have hy0 : 0 < y := by linarith
-  have hyη : C * (2 / η) = y := by
-    have h1 := hK.ne'
-    have h2 := hL0.ne'
-    rw [hη, hy]
-    first
-      | (field_simp; ring)
-      | field_simp
-  have hyg : y ≤ (g * L) ^ 2 := by
-    rw [hy, div_le_iff₀ hK]
-    nlinarith [mul_le_mul_of_nonneg_right hLC hL0.le]
-  have hlogy : Real.log y ≤ 2 * (g * L) := by
-    refine (Real.log_le_log hy0 hyg).trans ?_
-    rw [Real.log_pow, Nat.cast_ofNat]
-    exact mul_le_mul_of_nonneg_left (Real.log_le_self (by positivity)) (by norm_num)
   obtain ⟨M, hM⟩ : ∃ M : ℝ, M = Real.log y + ε * θ * (2 * L) := ⟨_, rfl⟩
-  have hM0 : 0 ≤ M := by
-    rw [hM]
-    exact add_nonneg (Real.log_nonneg hy1) (by positivity)
+  obtain ⟨hy1, hM0, hMb⟩ := wide_exponent hK hθ0 hL0 hC (by linarith only [hL8, hK]) hg hε
+    hLC hy hM
   have hexpM : C * Real.exp (ε * θ * (2 * L)) * (2 / η) ≤ Real.exp M := by
-    rw [hM, Real.exp_add, Real.exp_log hy0, ← hyη]
+    rw [hM, Real.exp_add, Real.exp_log (by linarith only [hy1]), hy, h2η]
     exact le_of_eq (by ring)
-  have hMb : M ≤ 7 / 16000 * (L * θ / K) := by
-    have he : 2 * (g * L) + ε * θ * (2 * L) = 7 / 16000 * (L * θ / K) := by
-      have h1 := hK.ne'
-      rw [hg, hε]
-      first
-        | (field_simp; ring)
-        | (field_simp; norm_num)
-        | field_simp
-    linarith
-  have hsmall : η * (3 * a + 40 * M / θ) < 1 / 20 := by
-    have h1 : η * (3 * a) ≤ 1 / 100 := by
-      rw [hη, div_mul_eq_mul_div, div_le_iff₀ hL0]
-      linarith
-    have h2 : η * (40 * M / θ) ≤ 7 / 200 := by
-      have h3 : η * (40 * M / θ) ≤ η * (40 * (7 / 16000 * (L * θ / K)) / θ) :=
-        mul_le_mul_of_nonneg_left
-          (div_le_div_of_nonneg_right (by linarith) hθ0.le) hη0.le
-      refine h3.trans_eq ?_
-      have h4 := hK.ne'
-      have h5 := hL0.ne'
-      have h6 := hθ0.ne'
-      rw [hη]
-      first
-        | (field_simp; norm_num)
-        | (field_simp; ring)
-        | field_simp
-    rw [mul_add]
-    linarith
-  have hεθ : 0 ≤ ε * θ := by positivity
   have hE2 : Real.exp (2 * L) = (|t| + 3) ^ 2 := by
     rw [two_mul, Real.exp_add, hexpL, sq]
-  have hb : ZetaDiscBound (↑(1 + η : ℝ) + ↑t * I) θ M :=
-    disc_of_small_growth hεθ (by linarith) hG le_rfl hθ hη0 hη4 le_rfl (by linarith)
-      (by rw [hE2]; nlinarith) hexpM
-  have hdiscs : ∀ γ : ℝ, |γ - t| ≤ θ / 2 →
-      ZetaDiscBound (↑(1 + 4 * η : ℝ) + ↑γ * I) (θ / 2) M ∧
-      ZetaDiscBound (↑(1 + 4 * η : ℝ) + 2 * ↑γ * I) (θ / 2) M := by
-    intro γ hγ
-    have h1 := abs_sub_abs_le_abs_sub γ t
-    have h2 := abs_sub_abs_le_abs_sub t γ
-    rw [abs_sub_comm t γ] at h2
-    have h2γ : |2 * γ| = 2 * |γ| := by rw [abs_mul, abs_two]
-    refine ⟨disc_of_small_growth hεθ (by linarith) hG (by linarith) hθ hη0 hη4 (by linarith)
-      (by linarith) (by rw [hE2]; nlinarith) hexpM, ?_⟩
-    have h3 : ZetaDiscBound (↑(1 + 4 * η : ℝ) + ↑(2 * γ) * I) (θ / 2) M :=
-      disc_of_small_growth hεθ (by linarith) hG (by linarith) hθ hη0 hη4 (by linarith)
-        (by rw [h2γ]; linarith) (by rw [hE2, h2γ]; nlinarith) hexpM
-    rwa [Complex.ofReal_mul, Complex.ofReal_ofNat] at h3
-  have hη2 : η / 2 = K / L := by rw [hη]; ring
-  obtain ⟨hne, hbd⟩ := hloc hη0 hη4 hη20 (by linarith) hM0 hsmall hb hdiscs σ
-    (by rw [hη2]; exact hσ)
+  obtain ⟨hb, hdiscs⟩ := wide_discs (mul_nonneg hε0.le hθ0.le) (by linarith only [hC]) hG
+    hθ0 hθ hη0 hη4 ht5 hE2 hexpM
+  have hη2 : 1 - η / 2 ≤ σ := by
+    rw [show η / 2 = K / L by rw [hη]; ring]
+    exact hσ
+  obtain ⟨hne, hbd⟩ := hloc hη0 hη4 hη20 (by linarith only [hθ, ht5]) hM0
+    (wide_small hK hθ0 hL0 hη hLa hMb) hb hdiscs σ hη2
   refine ⟨hne, hbd.trans_eq ?_⟩
-  have h1 := hK.ne'
-  have h2 := hL0.ne'
-  rw [hη]
-  first
-    | (field_simp; ring)
-    | field_simp
+  rw [h2η]
+  ring
 
 /-- Growth of size |t|^(εθ) on σ ≥ 1 − θ for every ε gives the decay used in C17. -/
 theorem mertensDecay_of_growth (h : SmallGrowthNearOne) : MertensDecay :=
