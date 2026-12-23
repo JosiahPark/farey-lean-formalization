@@ -1,7 +1,8 @@
 import Farey.DirichletLogDeriv
+import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 /-!
-# E19, E20 · Good heights and the sum over zeros for the contour shift of E9
+# E19–E21 · Good heights, the sum over zeros and the line Re s = 9/20 for the contour shift of E9
 
 Source: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero
 boundary*, arXiv:2612.25953v1 [math.NT], Section 6, proof of Theorem 6.1. The proof moves each
@@ -10,7 +11,7 @@ contour integral of (6.7) from Re s = 2 to a line left of Re s = 1/2 along heigh
 horizontal segments and the horizontal integrals tend to zero; the residues at the zeros form the
 absolutely convergent sum (6.8). Item E9 is split into E19 (these heights), E20 (the sum over
 zeros), E21 (the line Re s = 9/20), E22 (the shift for one character) and the assembly E9;
-E19–E22 are planned for this file.
+E19–E22 are planned for this file, and E19–E21 are proved here.
 
 ## Proved here (E19)
 
@@ -49,10 +50,37 @@ E18 (`exists_zero_count_window_of_grh`, ∑ m_ρ ≤ A log(|k| + 2)) gives at mo
 4A ∑_{k ∈ ℤ} log(|k| + 2)/k², a convergent series since log(|k| + 2) ≤ 4|k|^(1/2)
 (`Real.log_le_rpow_div`) and ∑ |k|^(−3/2) converges (`Real.summable_abs_int_rpow`).
 
+## Proved here (E21)
+
+Let χ be a Dirichlet character modulo N ≥ 1 and s = 9/20 + it (`contourPoint (9 / 20) t`).
+
+* `LFunction_ne_zero_line_of_grh`: under `DirichletGRH`, L(s, χ) ≠ 0 on the line.
+* `continuous_logDeriv_line_of_grh`: t ↦ L′/L(s, χ) is continuous on ℝ.
+* `exists_logDeriv_line_bound_of_grh`: there is A > 0, depending only on N, with
+  |L′/L(s, χ)| ≤ A log(|t| + 2) for every χ modulo N and |t| ≥ 3.
+* `exists_logDeriv_line_le_log_of_grh`: for every χ there is C ≥ 0 (depending on χ) with
+  |L′/L(s, χ)| ≤ C log(|t| + 2) for every real t.
+* `integrable_logDeriv_line_of_grh`: t ↦ L′/L(s, χ)/(s(s − 1)) is integrable on ℝ.
+* `integrable_logDeriv_line_integrand_of_grh`: for y > 0, the integrand
+  −L′/L(s, χ) y^(s−1)/(s(s − 1)) of E8 is integrable on the line.
+* `exists_line_integral_bound_of_grh`: there is V₀ ≥ 0, namely (2π)⁻¹ ∫ |L′/L(s, χ)/(s(s − 1))| dt,
+  such that for every y > 0 that integrand is integrable and
+  |(2π)⁻¹ ∫ −L′/L(s, χ) y^(s−1)/(s(s − 1)) dt| ≤ V₀ y^(−11/20).
+
+Proof. A zero on the line would have 0 < Re s < 1 and so Re s = 1/2 under GRH. L(·, χ) and its
+derivative are holomorphic at s ≠ 1 (E12), so L′/L is continuous on the line. For |t| ≥ 3 the
+local formula of E14 (`exists_local_formula_of_grh`, constant A₀) applies at σ = 9/20: every zero
+ρ of its window has Re ρ = 1/2, hence |s − ρ| ≥ 1/20 and |∑_{ρ} m_ρ/(s − ρ)| ≤ 20A₀ log(|t| + 2),
+so A = 21A₀. On |t| ≤ 3 continuity bounds L′/L on a compact segment, and log(|t| + 2) ≥ log 2.
+Since |s − 1| ≥ |s|, |s(s − 1)| ≥ (9/20)² + t², and log(|t| + 2) ≤ 4(1 + |t|)^(1/2) with
+(1 + |t|)² ≤ 10((9/20)² + t²) give the integrable majorant 40C(1 + |t|)^(−3/2)
+(`integrable_one_add_norm`). Finally |y^(s−1)| = y^(−11/20).
+
 ## Not proved here
 
-E21 (the line Re s = 9/20), E22 (the shift for one character), E9 and Theorem 6.1 remain open.
-Only the statements with `DirichletGRH` as a hypothesis are conditional.
+E22 (the shift for one character), E9 and Theorem 6.1 remain open. Only the statements with
+`DirichletGRH` as a hypothesis are conditional. The paper shifts to Re s = 1/4 (or any a < 1/2);
+the line Re s = 9/20 is used here because the local formula of E14 is proved for 9/20 ≤ σ ≤ 2.
 -/
 
 namespace Farey
@@ -437,6 +465,317 @@ theorem exists_zero_sum_cpow_bound_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZer
         rw [Finset.sum_congr rfl hterm, Finset.sum_mul]
     _ ≤ Z₀ * y ^ (-(1 / 2 : ℝ)) :=
         mul_le_mul_of_nonneg_right (hb S hS) (Real.rpow_nonneg hy.le _)
+
+/-! ## E21 · The line Re s = 9/20 -/
+
+open MeasureTheory
+
+/-- The real part of c + it. -/
+private lemma line_re' (c t : ℝ) : (contourPoint c t).re = c := by
+  simp [contourPoint]
+
+/-- The real part of 9/20 + it. -/
+private lemma line_re (t : ℝ) : (contourPoint (9 / 20) t).re = 9 / 20 :=
+  line_re' _ _
+
+/-- 9/20 + it ≠ 1. -/
+private lemma line_ne_one (t : ℝ) : contourPoint (9 / 20) t ≠ 1 := by
+  intro h
+  have h' := congrArg Complex.re h
+  rw [line_re, Complex.one_re] at h'
+  norm_num at h'
+
+/-- s(s − 1) ≠ 0 for s = 9/20 + it. -/
+private lemma line_denom_ne_zero (t : ℝ) :
+    contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1) ≠ 0 := by
+  refine mul_ne_zero (fun h => ?_) (fun h => ?_)
+  · have h' := congrArg Complex.re h
+    rw [line_re, Complex.zero_re] at h'
+    norm_num at h'
+  · have h' := congrArg Complex.re h
+    rw [Complex.sub_re, line_re, Complex.one_re, Complex.zero_re] at h'
+    norm_num at h'
+
+/-- t ↦ 9/20 + it is continuous. -/
+private lemma continuous_line : Continuous (fun t : ℝ => contourPoint (9 / 20) t) := by
+  unfold contourPoint
+  fun_prop
+
+/-- |s(s − 1)| ≥ |s|² = (9/20)² + t² for s = 9/20 + it, since |s − 1| ≥ |s| when Re s ≤ 1/2. -/
+private lemma line_norm_mul_ge (t : ℝ) :
+    (9 / 20 : ℝ) ^ 2 + t ^ 2 ≤ ‖contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1)‖ := by
+  have h1 : ‖contourPoint (9 / 20) t‖ ^ 2 = (9 / 20 : ℝ) ^ 2 + t ^ 2 := by
+    rw [Complex.sq_norm, contourPoint, Complex.normSq_add_mul_I]
+  have h2 : ‖contourPoint (9 / 20) t - 1‖ ^ 2 = (-(11 / 20) : ℝ) ^ 2 + t ^ 2 := by
+    have hw : contourPoint (9 / 20) t - 1 = ((-(11 / 20) : ℝ) : ℂ) + t * Complex.I := by
+      rw [contourPoint]
+      push_cast
+      ring
+    rw [Complex.sq_norm, hw, Complex.normSq_add_mul_I]
+  have hle : ‖contourPoint (9 / 20) t‖ ≤ ‖contourPoint (9 / 20) t - 1‖ :=
+    (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp (by
+      rw [h1, h2]
+      nlinarith)
+  rw [norm_mul, ← h1, sq]
+  exact mul_le_mul_of_nonneg_left hle (norm_nonneg _)
+
+/-- log(|t| + 2)/((9/20)² + t²) ≤ 40 (1 + |t|)^(−3/2) for every real t: log(|t| + 2) ≤
+4 (1 + |t|)^(1/2) and (1 + |t|)² ≤ 10 ((9/20)² + t²). -/
+private lemma log_div_line_le (t : ℝ) :
+    Real.log (|t| + 2) / ((9 / 20 : ℝ) ^ 2 + t ^ 2) ≤ 40 * (1 + |t|) ^ (-(3 / 2 : ℝ)) := by
+  have hx : (1 : ℝ) ≤ 1 + |t| := by linarith [abs_nonneg t]
+  have hx0 : 0 < 1 + |t| := by linarith
+  have hlog : Real.log (|t| + 2) ≤ 4 * (1 + |t|) ^ (1 / 2 : ℝ) := by
+    have h1 : Real.log (|t| + 2) ≤ Real.log (1 + |t| + 2) :=
+      Real.log_le_log (by linarith [abs_nonneg t]) (by linarith)
+    exact h1.trans (log_add_two_le_rpow hx)
+  have hden : (1 + |t|) ^ 2 ≤ 10 * ((9 / 20 : ℝ) ^ 2 + t ^ 2) := by
+    nlinarith [sq_abs t, sq_nonneg (|t| - 1), sq_nonneg t, abs_nonneg t]
+  have hpos : 0 < (9 / 20 : ℝ) ^ 2 + t ^ 2 := by positivity
+  have hsq : 0 < (1 + |t|) ^ 2 := by positivity
+  have hpow : (1 + |t|) ^ (-(3 / 2 : ℝ)) = (1 + |t|) ^ (1 / 2 : ℝ) / (1 + |t|) ^ 2 := by
+    rw [show (-(3 / 2 : ℝ)) = 1 / 2 - 2 by norm_num, Real.rpow_sub hx0, Real.rpow_two]
+  rw [hpow, div_le_iff₀ hpos]
+  have hr : 0 ≤ 4 * (1 + |t|) ^ (1 / 2 : ℝ) / (1 + |t|) ^ 2 :=
+    div_nonneg (mul_nonneg (by norm_num) (Real.rpow_nonneg hx0.le _)) hsq.le
+  calc Real.log (|t| + 2) ≤ 4 * (1 + |t|) ^ (1 / 2 : ℝ) := hlog
+    _ = 4 * (1 + |t|) ^ (1 / 2 : ℝ) / (1 + |t|) ^ 2 * (1 + |t|) ^ 2 :=
+        (div_mul_cancel₀ _ hsq.ne').symm
+    _ ≤ 4 * (1 + |t|) ^ (1 / 2 : ℝ) / (1 + |t|) ^ 2 * (10 * ((9 / 20 : ℝ) ^ 2 + t ^ 2)) :=
+        mul_le_mul_of_nonneg_left hden hr
+    _ = 40 * ((1 + |t|) ^ (1 / 2 : ℝ) / (1 + |t|) ^ 2) * ((9 / 20 : ℝ) ^ 2 + t ^ 2) := by ring
+
+/-- E21. Under Dirichlet GRH, L(s, χ) ≠ 0 on the line Re s = 9/20, for every character χ modulo
+N ≥ 1: a zero s there has 0 < Re s < 1, so Re s = 1/2, which is false. -/
+theorem LFunction_ne_zero_line_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) (t : ℝ) :
+    DirichletCharacter.LFunction χ (contourPoint (9 / 20) t) ≠ 0 := by
+  intro h
+  have h1 := hGRH N χ _ (by rw [line_re]; norm_num) (by rw [line_re]; norm_num) h
+  rw [line_re] at h1
+  norm_num at h1
+
+/-- E21. Under Dirichlet GRH, t ↦ L′/L(9/20 + it, χ) is continuous on ℝ for every character χ
+modulo N ≥ 1: L(·, χ) is holomorphic at s ≠ 1 (E12), hence so is its derivative, and L does not
+vanish on the line. -/
+theorem continuous_logDeriv_line_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) :
+    Continuous (fun t : ℝ => deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+      DirichletCharacter.LFunction χ (contourPoint (9 / 20) t)) := by
+  rw [continuous_iff_continuousAt]
+  intro t
+  have hA := analyticAt_LFunction χ (Or.inr (line_ne_one t))
+  have hc : ContinuousAt (fun s => deriv (DirichletCharacter.LFunction χ) s /
+      DirichletCharacter.LFunction χ s) (contourPoint (9 / 20) t) :=
+    hA.deriv.continuousAt.div₀ hA.continuousAt (LFunction_ne_zero_line_of_grh hGRH χ t)
+  exact hc.comp continuous_line.continuousAt
+
+/-- E21. Under Dirichlet GRH there is A > 0, depending only on N, such that for every character
+χ modulo N and every |t| ≥ 3, |L′/L(9/20 + it, χ)| ≤ A log(|t| + 2). In the local formula of E14
+(`exists_local_formula_of_grh`, constant A₀) every zero ρ of the window has Re ρ = 1/2, so
+|9/20 + it − ρ| ≥ 1/20 and the window sum is at most 20A₀ log(|t| + 2); A = 21A₀. -/
+theorem exists_logDeriv_line_bound_of_grh (hGRH : DirichletGRH) (N : ℕ) [NeZero N] :
+    ∃ A : ℝ, 0 < A ∧ ∀ (χ : DirichletCharacter ℂ N) (t : ℝ), 3 ≤ |t| →
+      ‖deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+          DirichletCharacter.LFunction χ (contourPoint (9 / 20) t)‖ ≤
+        A * Real.log (|t| + 2) := by
+  obtain ⟨A, hA, hF⟩ := exists_local_formula_of_grh hGRH N
+  refine ⟨21 * A, by linarith, fun χ t ht => ?_⟩
+  obtain ⟨Z, -, hhalf, hsum, hloc⟩ := hF χ t ht
+  have hne := LFunction_ne_zero_line_of_grh hGRH χ t
+  have h1 : ‖deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+        DirichletCharacter.LFunction χ (contourPoint (9 / 20) t) -
+      ∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) /
+        (contourPoint (9 / 20) t - ρ)‖ ≤ A * Real.log (|t| + 2) :=
+    hloc (9 / 20) le_rfl (by norm_num) hne
+  have habs : |(9 / 20 : ℝ) - 1 / 2| = 1 / 20 := by
+    rw [abs_of_neg (by norm_num)]
+    norm_num
+  have hfar : ∀ ρ ∈ Z, (1 / 20 : ℝ) ≤ ‖contourPoint (9 / 20) t - ρ‖ := by
+    intro ρ hρ
+    have h := Complex.abs_re_le_norm (contourPoint (9 / 20) t - ρ)
+    rw [Complex.sub_re, line_re, hhalf ρ hρ, habs] at h
+    exact h
+  have hsumZ : ‖∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) /
+      (contourPoint (9 / 20) t - ρ)‖ ≤ 20 * (A * Real.log (|t| + 2)) := by
+    calc ‖∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) /
+          (contourPoint (9 / 20) t - ρ)‖
+        ≤ ∑ ρ ∈ Z, ‖(analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) /
+          (contourPoint (9 / 20) t - ρ)‖ := norm_sum_le _ _
+      _ ≤ ∑ ρ ∈ Z, 20 * (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ) := by
+          refine Finset.sum_le_sum fun ρ hρ => ?_
+          have hd := hfar ρ hρ
+          have hm : (0 : ℝ) ≤ (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ) :=
+            Nat.cast_nonneg _
+          rw [norm_div, Complex.norm_natCast, div_le_iff₀ (by linarith)]
+          nlinarith
+      _ = 20 * ∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ) := by
+          rw [Finset.mul_sum]
+      _ ≤ 20 * (A * Real.log (|t| + 2)) := by linarith
+  have htri := norm_le_norm_add_norm_sub'
+    (deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+      DirichletCharacter.LFunction χ (contourPoint (9 / 20) t))
+    (∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) /
+      (contourPoint (9 / 20) t - ρ))
+  linarith
+
+/-- E21. Under Dirichlet GRH, for every character χ modulo N ≥ 1 there is C ≥ 0 with
+|L′/L(9/20 + it, χ)| ≤ C log(|t| + 2) for every real t: for |t| ≥ 3 by
+`exists_logDeriv_line_bound_of_grh`, and on the compact segment |t| ≤ 3 by continuity
+(`continuous_logDeriv_line_of_grh`), using log(|t| + 2) ≥ log 2 > 0. C depends on χ. -/
+theorem exists_logDeriv_line_le_log_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ,
+      ‖deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+          DirichletCharacter.LFunction χ (contourPoint (9 / 20) t)‖ ≤
+        C * Real.log (|t| + 2) := by
+  obtain ⟨A, hA, hB⟩ := exists_logDeriv_line_bound_of_grh hGRH N
+  obtain ⟨M, hM⟩ := (isCompact_Icc (a := (-3 : ℝ)) (b := 3)).exists_bound_of_continuousOn
+    (continuous_logDeriv_line_of_grh hGRH χ).continuousOn
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hK : 0 ≤ max M 0 / Real.log 2 := div_nonneg (le_max_right _ _) hlog2.le
+  refine ⟨max A (max M 0 / Real.log 2), le_max_of_le_left hA.le, fun t => ?_⟩
+  have hℓ2 : Real.log 2 ≤ Real.log (|t| + 2) :=
+    Real.log_le_log (by norm_num) (by linarith [abs_nonneg t])
+  have hℓ : 0 ≤ Real.log (|t| + 2) := hlog2.le.trans hℓ2
+  rcases le_or_gt 3 |t| with ht | ht
+  · exact (hB χ t ht).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hℓ)
+  · have hmem : t ∈ Icc (-3 : ℝ) 3 := by
+      obtain ⟨h1, h2⟩ := abs_lt.mp ht
+      exact ⟨h1.le, h2.le⟩
+    have h1 : ‖deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+        DirichletCharacter.LFunction χ (contourPoint (9 / 20) t)‖ ≤ max M 0 :=
+      (hM t hmem).trans (le_max_left _ _)
+    have h2 : max M 0 / Real.log 2 * Real.log 2 ≤
+        max A (max M 0 / Real.log 2) * Real.log (|t| + 2) :=
+      mul_le_mul (le_max_right _ _) hℓ2 hlog2.le (hK.trans (le_max_right _ _))
+    rw [div_mul_cancel₀ _ hlog2.ne'] at h2
+    exact h1.trans h2
+
+/-- E21. Under Dirichlet GRH, for every character χ modulo N ≥ 1, t ↦ L′/L(s, χ)/(s(s − 1)) with
+s = 9/20 + it is integrable on ℝ: it is continuous, and by `exists_logDeriv_line_le_log_of_grh`
+and |s(s − 1)| ≥ |s|² = (9/20)² + t² its norm is at most 40C(1 + |t|)^(−3/2), which is
+integrable (`integrable_one_add_norm`). -/
+theorem integrable_logDeriv_line_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) :
+    Integrable (fun t : ℝ => deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+        DirichletCharacter.LFunction χ (contourPoint (9 / 20) t) /
+      (contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1))) := by
+  obtain ⟨C, hC, hb⟩ := exists_logDeriv_line_le_log_of_grh hGRH χ
+  have hint : Integrable (fun t : ℝ => (1 + ‖t‖) ^ (-(3 / 2 : ℝ))) :=
+    integrable_one_add_norm (by rw [Module.finrank_self]; norm_num)
+  have hcont : Continuous (fun t : ℝ =>
+      deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+          DirichletCharacter.LFunction χ (contourPoint (9 / 20) t) /
+        (contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1))) :=
+    (continuous_logDeriv_line_of_grh hGRH χ).div₀
+      (continuous_line.mul (continuous_line.sub continuous_const)) line_denom_ne_zero
+  have hnorm : ∀ t : ℝ,
+      ‖deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+          DirichletCharacter.LFunction χ (contourPoint (9 / 20) t) /
+        (contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1))‖ ≤
+      40 * C * (1 + ‖t‖) ^ (-(3 / 2 : ℝ)) := by
+    intro t
+    have hpos : 0 < (9 / 20 : ℝ) ^ 2 + t ^ 2 := by positivity
+    have hℓ : 0 ≤ Real.log (|t| + 2) := Real.log_nonneg (by linarith [abs_nonneg t])
+    rw [norm_div, Real.norm_eq_abs]
+    calc ‖deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+            DirichletCharacter.LFunction χ (contourPoint (9 / 20) t)‖ /
+          ‖contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1)‖
+        ≤ C * Real.log (|t| + 2) / ((9 / 20 : ℝ) ^ 2 + t ^ 2) :=
+          div_le_div₀ (mul_nonneg hC hℓ) (hb t) hpos (line_norm_mul_ge t)
+      _ = C * (Real.log (|t| + 2) / ((9 / 20 : ℝ) ^ 2 + t ^ 2)) := by ring
+      _ ≤ C * (40 * (1 + |t|) ^ (-(3 / 2 : ℝ))) :=
+          mul_le_mul_of_nonneg_left (log_div_line_le t) hC
+      _ = 40 * C * (1 + |t|) ^ (-(3 / 2 : ℝ)) := by ring
+  exact (hint.const_mul (40 * C)).mono' hcont.aestronglyMeasurable
+    (Filter.Eventually.of_forall hnorm)
+
+/-- On s = 9/20 + it, |−L′/L(s, χ) y^(s−1)/(s(s − 1))| = |L′/L(s, χ)/(s(s − 1))| y^(−11/20) for
+y > 0. -/
+private lemma line_integrand_norm_eq {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {y : ℝ}
+    (hy : 0 < y) (t : ℝ) :
+    ‖-(deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+          DirichletCharacter.LFunction χ (contourPoint (9 / 20) t)) *
+        ((y : ℂ) ^ (contourPoint (9 / 20) t - 1) /
+          (contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1)))‖ =
+      ‖deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+          DirichletCharacter.LFunction χ (contourPoint (9 / 20) t) /
+        (contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1))‖ * y ^ (-(11 / 20 : ℝ)) := by
+  have hre : (contourPoint (9 / 20) t - 1).re = -(11 / 20 : ℝ) := by
+    rw [Complex.sub_re, line_re, Complex.one_re]
+    norm_num
+  simp only [norm_mul, norm_neg, norm_div]
+  rw [Complex.norm_cpow_eq_rpow_re_of_pos hy, hre]
+  ring
+
+/-- E21. Under Dirichlet GRH, for every character χ modulo N ≥ 1 and every y > 0 the integrand
+−L′/L(s, χ) y^(s−1)/(s(s − 1)) of the contour integrals of E8 is integrable on the line
+s = 9/20 + it: its norm is y^(−11/20) times that of `integrable_logDeriv_line_of_grh`. -/
+theorem integrable_logDeriv_line_integrand_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) {y : ℝ} (hy : 0 < y) :
+    Integrable (fun t : ℝ =>
+      -(deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+          DirichletCharacter.LFunction χ (contourPoint (9 / 20) t)) *
+        ((y : ℂ) ^ (contourPoint (9 / 20) t - 1) /
+          (contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1)))) := by
+  have hcont : Continuous (fun t : ℝ =>
+      -(deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+          DirichletCharacter.LFunction χ (contourPoint (9 / 20) t)) *
+        ((y : ℂ) ^ (contourPoint (9 / 20) t - 1) /
+          (contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1)))) :=
+    (continuous_logDeriv_line_of_grh hGRH χ).neg.mul
+      (((continuous_line.sub continuous_const).const_cpow
+        (Or.inl (Complex.ofReal_ne_zero.mpr hy.ne'))).div₀
+        (continuous_line.mul (continuous_line.sub continuous_const)) line_denom_ne_zero)
+  have hnorm : ∀ t : ℝ,
+      ‖-(deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+          DirichletCharacter.LFunction χ (contourPoint (9 / 20) t)) *
+        ((y : ℂ) ^ (contourPoint (9 / 20) t - 1) /
+          (contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1)))‖ ≤
+      ‖deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+          DirichletCharacter.LFunction χ (contourPoint (9 / 20) t) /
+        (contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1))‖ * y ^ (-(11 / 20 : ℝ)) :=
+    fun t => (line_integrand_norm_eq χ hy t).le
+  exact ((integrable_logDeriv_line_of_grh hGRH χ).norm.mul_const _).mono'
+    hcont.aestronglyMeasurable (Filter.Eventually.of_forall hnorm)
+
+/-- E21. Under Dirichlet GRH, for every character χ modulo N ≥ 1 there is V₀ ≥ 0, namely (2π)⁻¹
+times the integral of |L′/L(s, χ)/(s(s − 1))| over the line s = 9/20 + it, such that for every
+y > 0 the integrand −L′/L(s, χ) y^(s−1)/(s(s − 1)) is integrable on the line and the vertical
+integral on Re s = 9/20 satisfies |(2π)⁻¹ ∫ −L′/L(s, χ) y^(s−1)/(s(s − 1)) dt| ≤ V₀ y^(−11/20),
+since |y^(s−1)| = y^(−11/20). -/
+theorem exists_line_integral_bound_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) :
+    ∃ V₀ : ℝ, 0 ≤ V₀ ∧ ∀ y : ℝ, 0 < y →
+      Integrable (fun t : ℝ =>
+        -(deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+            DirichletCharacter.LFunction χ (contourPoint (9 / 20) t)) *
+          ((y : ℂ) ^ (contourPoint (9 / 20) t - 1) /
+            (contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1)))) ∧
+      ‖(2 * Real.pi : ℂ)⁻¹ * ∫ t : ℝ,
+          -(deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+              DirichletCharacter.LFunction χ (contourPoint (9 / 20) t)) *
+            ((y : ℂ) ^ (contourPoint (9 / 20) t - 1) /
+              (contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1)))‖ ≤
+        V₀ * y ^ (-(11 / 20 : ℝ)) := by
+  obtain ⟨I₀, hI₀⟩ : ∃ I₀ : ℝ, I₀ = ∫ t : ℝ,
+      ‖deriv (DirichletCharacter.LFunction χ) (contourPoint (9 / 20) t) /
+          DirichletCharacter.LFunction χ (contourPoint (9 / 20) t) /
+        (contourPoint (9 / 20) t * (contourPoint (9 / 20) t - 1))‖ := ⟨_, rfl⟩
+  have hI₀0 : 0 ≤ I₀ := by
+    rw [hI₀]
+    exact integral_nonneg fun t => norm_nonneg _
+  have hπ0 : 0 ≤ (2 * Real.pi)⁻¹ := inv_nonneg.mpr Real.two_pi_pos.le
+  have hπ : ‖(2 * Real.pi : ℂ)⁻¹‖ = (2 * Real.pi)⁻¹ := by
+    rw [norm_inv, show (2 * (Real.pi : ℂ)) = ((2 * Real.pi : ℝ) : ℂ) by simp,
+      Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.two_pi_pos]
+  refine ⟨(2 * Real.pi)⁻¹ * I₀, mul_nonneg hπ0 hI₀0, fun y hy =>
+    ⟨integrable_logDeriv_line_integrand_of_grh hGRH χ hy, ?_⟩⟩
+  rw [norm_mul, hπ, mul_assoc]
+  refine mul_le_mul_of_nonneg_left ((norm_integral_le_integral_norm _).trans (le_of_eq ?_)) hπ0
+  rw [hI₀, ← integral_mul_const]
+  exact integral_congr_ae (ae_of_all _ fun t => line_integrand_norm_eq χ hy t)
 
 end
 
