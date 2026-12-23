@@ -1088,8 +1088,8 @@
       ],
       [
         "Zero sum under GRH",
-        "Assume Dirichlet GRH as a named hypothesis (every zero of a Dirichlet L-function with 0 < Re s < 1 has real part 1/2), D prime and D ∤ q. Shift the contour of (6.7) to Re s = 1/4: L_D has a simple pole at 1 with residue 1/φ(q), since every twist ψχ_D is nonprincipal, and its other poles in Re s > 1/4 lie on Re s = 1/2. Along heights T_j that stay ≫ 1/log T_j from zero ordinates the horizontal integrals tend to zero, and the new vertical integral is O(y^(−3/4)). This uses, for each L-function of modulus dividing qD, the local formula for L′/L as the sum of 1/(s − ρ) over zeros with |Im ρ − t| ≤ 1 plus O(log(2 + |t|)) on 1/4 ≤ σ ≤ 2, and the unit-height zero count O(log(2 + |t|)); these standard inputs (Davenport; Montgomery–Vaughan) are not formalized for Dirichlet L-functions and need their own items. The double pole at 1 gives log y/φ(q) + b_D − 1/φ(q), and the zero sum (6.8) converges absolutely since |ρ(ρ − 1)| = 1/4 + (Im ρ)², so |S_D(y) − log y/φ(q) − c| ≤ C y^(−1/2) for y ≥ 1 with c = b_D − 1/φ(q).",
-        "E8",
+        "Assume Dirichlet GRH as a named hypothesis (every zero of a Dirichlet L-function with 0 < Re s < 1 has real part 1/2), D an odd prime and D ∤ q (for the paper's even q = 18480 every prime D ∤ q is odd). Shift each contour integral of E8 (one per L-function, on Re s = 2) to a line Re s = a with 0 < a < 1/2 (the paper takes a = 1/4; a = 9/20 suffices): L_D has a simple pole at 1 with residue 1/φ(q), since every twist ψχ_D is nonprincipal, and its other poles in Re s > a lie on Re s = 1/2 (E12). Along heights T_j that stay ≫ 1/log T_j from zero ordinates the horizontal integrals tend to zero, and the new vertical integral is O(y^(a−1)). This uses the local formula for L′/L as the sum of 1/(s − ρ) over zeros with |Im ρ − t| ≤ 1 plus O(log(2 + |t|)) on a ≤ σ ≤ 2 and the unit-height zero count O(log(2 + |t|)) (E14, from the growth bounds E13), and residues in rectangles (E15). The double pole at 1 gives log y/φ(q) + b_D − 1/φ(q), and the zero sum (6.8) converges absolutely since |ρ(ρ − 1)| = 1/4 + (Im ρ)², so |S_D(y) − log y/φ(q) − c| ≤ C y^(−1/2) for y ≥ 1 with c = b_D − 1/φ(q).",
+        "E8 E12 E13 E14 E15",
         "InertZeros"
       ],
       [
@@ -1116,6 +1116,42 @@
         "inertTwist_apply",
         "inertCoeff_eq_sum_characters",
         "inertLSeries_eq_logDeriv"
+      ],
+      [
+        "Dirichlet GRH and the poles of −L′/L",
+        "Dirichlet GRH as a named hypothesis `DirichletGRH`: every zero s of a Dirichlet L-function (Mathlib's `DirichletCharacter.LFunction`, every modulus N ≥ 1) with 0 < Re s < 1 has Re s = 1/2. Under it, L(s, χ) ≠ 0 for Re s > 1/2 except at s = 1 for principal χ, every zero with Re s > 0 lies on Re s = 1/2, and −L′/L(s, χ) is holomorphic on Re s > 1/2 except at s = 1 for principal χ. Unconditionally: for an odd prime D ∤ q every twist ψχ_D is nonprincipal (χ_2 is principal); for principal χ, −L′/L(s, χ) = 1/(s − 1) − L₁′/L₁(s) with L₁(s) = (s − 1)L(s, χ) entire and L₁(1) ≠ 0; at every other point ρ the order m of L(s, χ) is finite (L(2, χ) ≠ 0) and −L′/L(s, χ) + m/(s − ρ) extends holomorphically to ρ; a compact set contains only finitely many zeros s ≠ 1.",
+        "E11",
+        "DirichletGRH",
+        "inertTwist_ne_one",
+        "analyticAt_LFunction",
+        "LFunction_ne_zero_of_grh",
+        "zero_re_eq_half_of_grh",
+        "analyticAt_neg_logDeriv_LFunction_of_grh",
+        "neg_logDeriv_LFunction_one_eq",
+        "analyticAt_neg_logDeriv_LFunctionTrivChar₁",
+        "analyticAt_neg_logDeriv_LFunctionTrivChar₁_of_grh",
+        "logDeriv_eq_order_div_add",
+        "analyticOrderAt_LFunction_ne_top",
+        "neg_logDeriv_LFunction_eq_residue_add",
+        "finite_zeros_LFunction"
+      ],
+      [
+        "Growth of Dirichlet L-functions",
+        "Unconditional bounds for a Dirichlet character χ modulo N ≥ 1. For nonprincipal χ the partial sums A(x) = ∑_{n ≤ x} χ(n) satisfy |A(x)| ≤ N, and L(s, χ) = s ∫₁^∞ A(x) x^(−s−1) dx for Re s > 0 (Abel summation for Re s > 1, then analytic continuation), so |L(s, χ)| ≤ N|s|/Re s. For principal χ, L(s, χ) = ζ(s) ∏_{p∣N} (1 − p^(−s)) and C6 give |L(s, χ)| ≤ 2^ω(N) (|s|/|s − 1| + |s|/Re s) for Re s > 0, s ≠ 1. For Re s ≥ 2, 2 − ζ(2) ≤ |L(s, χ)| ≤ ζ(2).",
+        "C6",
+        "DirichletGrowth"
+      ],
+      [
+        "Logarithmic derivatives near the critical line",
+        "Assume `DirichletGRH` (E12) and let χ be a Dirichlet character modulo N ≥ 1. There are A and t₀ such that for |t| ≥ t₀ and ℓ = log(|t| + 2): Borel–Carathéodory (C26) on the zero-free disc |s − (2 + it)| < 3/2 with the bounds of E13 gives |L(s, χ)| ≥ e^(−Aℓ) for 11/20 ≤ Re s ≤ 2 at height t and |L′/L(s, χ)| ≤ Aℓ for 13/20 ≤ Re s ≤ 2; Landau's lemma (C27) on the disc of radius 2/5 about 11/20 + it, inside Re s > 0, gives at most Aℓ zeros (with multiplicity) in |s − (11/20 + it)| ≤ 1/5 and |L′/L(s, χ) − ∑ 1/(s − ρ)| ≤ Aℓ for |s − (11/20 + it)| ≤ 1/10, the sum over those zeros. Hence the zeros with |Im ρ − t| ≤ 1 number O(ℓ), and on 9/20 ≤ Re s ≤ 2 the logarithmic derivative is the sum of 1/(s − ρ) over zeros with |Im ρ − t| ≤ 1 plus O(ℓ). This replaces the paper's local formula on 1/4 ≤ σ ≤ 2, which needs the functional equation, by the range 9/20 ≤ σ ≤ 2, which suffices for E9.",
+        "E12 E13 C26 C27",
+        "DirichletLogDeriv"
+      ],
+      [
+        "Residues in rectangles",
+        "Let a < b and T₁ < T₂, and let f be holomorphic on an open set containing the closed rectangle [a, b] × [T₁, T₂] except at finitely many points ρ₁, …, ρ_k of the open rectangle, where f(s) − r_j/(s − ρ_j) − r′_j/(s − ρ_j)² extends holomorphically to ρ_j. Then the integral of f over the positively oriented boundary of the rectangle is 2πi ∑ r_j. Subtract r_j e^((s−ρ_j)²/2)/(s − ρ_j) and the derivatives −r′_j d/ds (s − ρ_j)⁻¹, apply Mathlib's Cauchy theorem for rectangles (`integral_boundary_rect_eq_zero_of_differentiableOn`) after removing the removable singularities, and evaluate the Gaussian poles by C13 and C14 (let the rectangle grow vertically, where the Gaussian factor decays).",
+        "C13 C14",
+        "ResidueRect"
       ]
     ]
   ],

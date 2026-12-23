@@ -3,6 +3,46 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E12 · Dirichlet GRH and the poles of −L′/L (split of E9)
+
+- Item: E9 (zero sum under GRH) was first in checklist order (F2 and G12 were also ready). It
+  needs far more than 250 Lean lines, so it was split: E12 (Dirichlet GRH and the poles of −L′/L,
+  module `DirichletGRH`), E13 (growth of Dirichlet L-functions on Re s > 0, unconditional, module
+  `DirichletGrowth`), E14 (under GRH, the local formula for L′/L and the zero count near the
+  critical line from C26, C27 and E13, module `DirichletLogDeriv`) and E15 (residues in
+  rectangles, module `ResidueRect`) were appended to group E; E9 now needs E8 and E12–E15 and
+  remains the assembly. E9's statement now allows any left line Re s = a with 0 < a < 1/2 (the
+  paper takes 1/4) and requires D odd. tools/results.json: the T61 row lists E12–E15.
+- Design note for E14: Landau's lemma (C27) centred at 11/20 + it with radius 2/5 stays inside
+  Re s > 0, where E13's partial-summation bounds hold, and the lower bound for |L(11/20 + it)|
+  comes from C26 on the zero-free disc |s − (2 + it)| < 3/2 under GRH. This covers
+  9/20 ≤ Re s ≤ 2 without the functional equation; a left line at 9/20 gives O(y^(−11/20)).
+- Done (`Farey/DirichletGRH.lean`, about 290 lines, new module): definition `DirichletGRH`
+  (every zero of `DirichletCharacter.LFunction χ` with 0 < Re s < 1, any modulus N ≥ 1, has
+  Re s = 1/2); theorems `inertTwist_ne_one`, `analyticAt_LFunction`, `LFunction_ne_zero_of_grh`,
+  `zero_re_eq_half_of_grh`, `analyticAt_neg_logDeriv_LFunction_of_grh`,
+  `neg_logDeriv_LFunction_one_eq`, `analyticAt_neg_logDeriv_LFunctionTrivChar₁`,
+  `analyticAt_neg_logDeriv_LFunctionTrivChar₁_of_grh`, `logDeriv_eq_order_div_add`,
+  `analyticOrderAt_LFunction_ne_top`, `neg_logDeriv_LFunction_eq_residue_add`,
+  `finite_zeros_LFunction`. Only the statements with `DirichletGRH` as a hypothesis are
+  conditional. Nothing in the paper was contradicted or weakened; one precision: the paper's
+  "every twisted character is nonprincipal since D ∤ q" needs D odd for a general q (χ_2 is the
+  principal character modulo 2), which holds for the paper's even q = 18480.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51265688758
+  (passed on the first push), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51268022567
+  (with the theorem names in the config). 558 theorems audited in 35 modules, 100 of 118 items,
+  9 of 17 paper results verified (Theorem 6.1 stays partial: E13, E14, E15, E9, E5 remain).
+  README: counts, the Theorem 6.1 row of the result table, the inert-primes row of the "Next
+  proofs" table (ready: E13, E15) and an E12 paragraph in "Scope of the proofs" (Josiah asked
+  during the run that the front-page table be kept up to date).
+- Next: E13 (growth of Dirichlet L-functions) is first in checklist order. Mathlib's
+  `LSeries_eq_mul_integral` (NumberTheory/LSeries/SumCoeff.lean) gives Abel summation for
+  Re s > 1 with bounded partial sums; continue to Re s > 0 by the identity theorem as C6 did in
+  `Farey/Strip.lean` (`differentiableAt_fractIntegral`), and use
+  `DirichletCharacter.LFunctionTrivChar_eq_mul_riemannZeta` for the principal character. E15 is
+  also ready (Gaussian poles via C13 and C14).
+
+
 ## 2026-12-23 · E8 · Perron identity
 
 - Item: E8 was first in checklist order (F2 and G12 were also ready). About 170 lines appended to
