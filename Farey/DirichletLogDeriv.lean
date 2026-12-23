@@ -3,7 +3,7 @@ import Farey.DirichletGRH
 import Farey.DirichletGrowth
 
 /-!
-# E16 · Dirichlet L-functions right of the critical line under GRH
+# E16, E17 · Dirichlet L-functions right of the critical line under GRH
 
 Source: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero
 boundary*, arXiv:2612.25953v1 [math.NT], Section 6, proof of Theorem 6.1. The contour shift
@@ -33,11 +33,32 @@ Let χ be a Dirichlet character modulo N ≥ 1, t real with |t| ≥ 2, s₀ = 2 
   that for every χ modulo N and every |t| ≥ 2, |L(σ + it, χ)| ≥ e^(−Aℓ) for 11/20 ≤ σ ≤ 2 and
   |L′/L(σ + it, χ)| ≤ Aℓ for 13/20 ≤ σ ≤ 2. This is the first half of item E14, with t₀ = 2.
 
+## Proved here (E17)
+
+Let s₁ = 11/20 + it with |t| ≥ 2 and M = `dirichletExponent N t` as above.
+
+* `norm_LFunction_le_of_mem_closedBall_landau` (unconditional): on the closed disc
+  |s − s₁| ≤ 2/5 one has Re s ≥ 3/20, |s| ≤ |t| + 2 and |s − 1| ≥ |Im s| ≥ 8/5, so s ≠ 1 and E13
+  gives |L(s, χ)| ≤ 2B with B = `dirichletBound N t`.
+* Since 2 − π²/6 ≤ 1/2 (π > 3), 2B ≤ e^M; with |L(s₁, χ)| ≥ e^(−59M) (E16 at σ = 11/20, under
+  `DirichletGRH`) this gives |L(s, χ)| ≤ e^(60M) |L(s₁, χ)| on that disc.
+* `landau_LFunction_of_grh`: C27 (`landau_zeros`) with r = 2/5 and exponent 60M lists the zeros
+  of L(s, χ) in |s − s₁| ≤ 1/5 with multiplicity as z : Fin n → ℂ, with n log 2 ≤ 60M, hence
+  n ≤ 120M (log 2 > 1/2), and |L′/L(s, χ) − ∑ 1/(s − zᵢ)| ≤ 48 · 60M/(2/5) = 7200M for
+  |s − s₁| ≤ 1/10 with L(s, χ) ≠ 0.
+* `landau_LFunction_finset_of_grh`: the same with the zeros as a finite set Z, exactly the zeros
+  of L(s, χ) in |s − s₁| ≤ 1/5 (their orders are finite by E12), the sum written as
+  ∑_{ρ ∈ Z} m_ρ/(s − ρ) with m_ρ = `analyticOrderNatAt`, and the count in the form needed for E18:
+  every finite subset S of that disc has ∑_{ρ ∈ S} m_ρ ≤ 120M.
+* `exists_landau_of_grh`: there is A > 0, depending only on N, with ∑_{ρ ∈ S} m_ρ ≤ Aℓ and
+  |L′/L(s, χ) − ∑_{ρ ∈ Z} m_ρ/(s − ρ)| ≤ Aℓ (ℓ = log(|t| + 2)) for every χ modulo N and
+  every |t| ≥ 2. This is item E17 as stated, with the explicit constants 120 and 7200 above.
+
 ## Not proved here
 
-Landau's lemma at 11/20 + it (E17), the zero count in windows of unit height (E18) and the
-local formula for L′/L on 9/20 ≤ Re s ≤ 2 (E14) remain open, and so do E9 and Theorem 6.1. Only
-the statements with `DirichletGRH` as a hypothesis are conditional.
+The zero count in windows of unit height (E18) and the local formula for L′/L on
+9/20 ≤ Re s ≤ 2 (E14) remain open, and so do E9 and Theorem 6.1. Only the statements with
+`DirichletGRH` as a hypothesis are conditional.
 -/
 
 namespace Farey
@@ -289,6 +310,219 @@ theorem exists_bounds_right_of_grh (hGRH : DirichletGRH) (N : ℕ) [NeZero N] :
   · have hMl := hMK t ht
     refine (norm_logDeriv_LFunction_le_of_grh hGRH χ ht h1 h2).trans ?_
     nlinarith
+
+/-! ## E17 · Landau's lemma at 11/20 + it -/
+
+/-- Points of the closed disc |s − (11/20 + it)| ≤ 2/5 for |t| ≥ 2. -/
+private lemma mem_closedBall_landau {t : ℝ} (ht : 2 ≤ |t|) {s : ℂ}
+    (hs : s ∈ closedBall ((11 / 20 : ℂ) + t * I) (2 / 5)) :
+    3 / 20 ≤ s.re ∧ s ≠ 1 ∧ ‖s‖ ≤ |t| + 2 ∧ 1 ≤ ‖s - 1‖ := by
+  rw [mem_closedBall, dist_eq_norm] at hs
+  have hre : (s - ((11 / 20 : ℂ) + t * I)).re = s.re - 11 / 20 := by simp
+  have him : (s - ((11 / 20 : ℂ) + t * I)).im = s.im - t := by simp
+  have h1 := Complex.abs_re_le_norm (s - ((11 / 20 : ℂ) + t * I))
+  have h2 := Complex.abs_im_le_norm (s - ((11 / 20 : ℂ) + t * I))
+  rw [hre] at h1
+  rw [him] at h2
+  have hre1 : |s.re - 11 / 20| ≤ 2 / 5 := h1.trans hs
+  have him1 : |s.im - t| ≤ 2 / 5 := h2.trans hs
+  obtain ⟨hre2, hre3⟩ := abs_le.mp hre1
+  have hims : |t| - |s.im| ≤ 2 / 5 := by
+    have h := abs_sub_abs_le_abs_sub t s.im
+    rw [abs_sub_comm t s.im] at h
+    linarith
+  have hims2 : |s.im| - |t| ≤ 2 / 5 := (abs_sub_abs_le_abs_sub s.im t).trans him1
+  have hres : |s.re| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+  have hn := Complex.norm_le_abs_re_add_abs_im s
+  have hsub : |s.im| ≤ ‖s - 1‖ := by
+    have h := Complex.abs_im_le_norm (s - 1)
+    rwa [Complex.sub_im, Complex.one_im, sub_zero] at h
+  refine ⟨by linarith, fun heq => ?_, by linarith, by linarith⟩
+  rw [heq, Complex.one_im, abs_zero] at hims
+  linarith
+
+/-- E17. For |t| ≥ 2 and |s − (11/20 + it)| ≤ 2/5, |L(s, χ)| ≤ 2B with
+B = `dirichletBound N t` (unconditional). -/
+theorem norm_LFunction_le_of_mem_closedBall_landau {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) {t : ℝ} (ht : 2 ≤ |t|) {s : ℂ}
+    (hs : s ∈ closedBall ((11 / 20 : ℂ) + t * I) (2 / 5)) :
+    ‖DirichletCharacter.LFunction χ s‖ ≤ 2 * dirichletBound N t := by
+  obtain ⟨hre, hs1, hn, hsub⟩ := mem_closedBall_landau ht hs
+  have hre0 : 0 < s.re := by linarith
+  have hsub0 : 0 < ‖s - 1‖ := by linarith
+  have ht2 : (0 : ℝ) ≤ |t| + 2 := by positivity
+  have hn0 := norm_nonneg s
+  have h1 : ‖s‖ / ‖s - 1‖ ≤ |t| + 2 := by
+    rw [div_le_iff₀ hsub0]
+    nlinarith [mul_nonneg ht2 (sub_nonneg.mpr hsub)]
+  have h2 : ‖s‖ / s.re ≤ 7 * (|t| + 2) := by
+    rw [div_le_iff₀ hre0]
+    nlinarith [mul_nonneg ht2 (sub_nonneg.mpr hre)]
+  calc ‖DirichletCharacter.LFunction χ s‖
+      ≤ 2 ^ N.primeFactors.card * N * (‖s‖ / ‖s - 1‖ + ‖s‖ / s.re) :=
+        norm_LFunction_le χ hre0 hs1
+    _ ≤ 2 ^ N.primeFactors.card * N * (2 * (4 * |t| + 20)) :=
+        mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+    _ = 2 * dirichletBound N t := by
+        unfold dirichletBound
+        ring
+
+/-- 2B ≤ e^M: e^M = B/(2 − π²/6), and 2 − π²/6 ≤ 1/2 since π > 3. -/
+private lemma two_mul_dirichletBound_le (N : ℕ) [NeZero N] (t : ℝ) :
+    2 * dirichletBound N t ≤ Real.exp (dirichletExponent N t) := by
+  have hc := zero_lt_two_sub_pi_sq_div_six
+  have hB := twenty_le_dirichletBound N t
+  have hBpos : 0 < dirichletBound N t := by linarith
+  have hpi := Real.pi_gt_three
+  have hc2 : 2 - Real.pi ^ 2 / 6 ≤ 1 / 2 := by nlinarith
+  rw [dirichletExponent, Real.exp_log (div_pos hBpos hc), le_div_iff₀ hc]
+  nlinarith [mul_le_mul_of_nonneg_left hc2 hBpos.le]
+
+/-- The hypotheses of C27 for L(s, χ) on the closed disc |s − (11/20 + it)| ≤ 2/5 under GRH:
+holomorphy, L(11/20 + it, χ) ≠ 0 and |L(s, χ)| ≤ e^(60M) |L(11/20 + it, χ)|. -/
+private lemma landau_hyps (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) {t : ℝ} (ht : 2 ≤ |t|) :
+    DifferentiableOn ℂ (DirichletCharacter.LFunction χ)
+        (closedBall ((11 / 20 : ℂ) + t * I) (2 / 5)) ∧
+      DirichletCharacter.LFunction χ ((11 / 20 : ℂ) + t * I) ≠ 0 ∧
+      ∀ s ∈ closedBall ((11 / 20 : ℂ) + t * I) (2 / 5), ‖DirichletCharacter.LFunction χ s‖ ≤
+        Real.exp (60 * dirichletExponent N t) *
+          ‖DirichletCharacter.LFunction χ ((11 / 20 : ℂ) + t * I)‖ := by
+  have hlow : Real.exp (-(59 * dirichletExponent N t)) ≤
+      ‖DirichletCharacter.LFunction χ ((11 / 20 : ℂ) + t * I)‖ := by
+    have h := norm_LFunction_ge_of_grh hGRH χ ht (σ := 11 / 20) le_rfl (by norm_num)
+    have e : (((11 / 20 : ℝ)) : ℂ) + t * I = (11 / 20 : ℂ) + t * I := by norm_num
+    rw [e] at h
+    exact h
+  refine ⟨fun s hs => ?_, fun h0 => ?_, fun s hs => ?_⟩
+  · obtain ⟨-, hs1, -, -⟩ := mem_closedBall_landau ht hs
+    exact (analyticAt_LFunction χ (Or.inr hs1)).differentiableAt.differentiableWithinAt
+  · rw [h0, norm_zero] at hlow
+    linarith [Real.exp_pos (-(59 * dirichletExponent N t))]
+  · calc ‖DirichletCharacter.LFunction χ s‖ ≤ 2 * dirichletBound N t :=
+          norm_LFunction_le_of_mem_closedBall_landau χ ht hs
+      _ ≤ Real.exp (dirichletExponent N t) := two_mul_dirichletBound_le N t
+      _ = Real.exp (60 * dirichletExponent N t) * Real.exp (-(59 * dirichletExponent N t)) := by
+          rw [← Real.exp_add]
+          congr 1
+          ring
+      _ ≤ Real.exp (60 * dirichletExponent N t) *
+            ‖DirichletCharacter.LFunction χ ((11 / 20 : ℂ) + t * I)‖ :=
+          mul_le_mul_of_nonneg_left hlow (Real.exp_pos _).le
+
+/-- E17. Landau's lemma at 11/20 + it under Dirichlet GRH. For |t| ≥ 2 and
+M = `dirichletExponent N t`, the list z : Fin n → ℂ of zeros of L(s, χ) in
+|s − (11/20 + it)| ≤ 1/5, with multiplicity (`analyticOrderNatAt`), has n ≤ 120M, and
+|L′/L(s, χ) − ∑ 1/(s − zᵢ)| ≤ 7200M for |s − (11/20 + it)| ≤ 1/10 with L(s, χ) ≠ 0. -/
+theorem landau_LFunction_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) {t : ℝ} (ht : 2 ≤ |t|) :
+    ∃ (n : ℕ) (z : Fin n → ℂ), (∀ i, z i ∈ closedBall ((11 / 20 : ℂ) + t * I) (1 / 5)) ∧
+      (∀ ρ ∈ closedBall ((11 / 20 : ℂ) + t * I) (1 / 5),
+        analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ =
+          (Finset.univ.filter fun i => z i = ρ).card) ∧
+      (n : ℝ) ≤ 120 * dirichletExponent N t ∧
+      ∀ s ∈ closedBall ((11 / 20 : ℂ) + t * I) (1 / 10),
+        DirichletCharacter.LFunction χ s ≠ 0 →
+        ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s -
+            ∑ i, 1 / (s - z i)‖ ≤ 7200 * dirichletExponent N t := by
+  obtain ⟨hd, h0, hM⟩ := landau_hyps hGRH χ ht
+  obtain ⟨n, z, hz, hord, hn, -, hlog⟩ :=
+    landau_zeros (by norm_num : (0 : ℝ) < 2 / 5) hd h0 hM
+  have e1 : (2 / 5 : ℝ) / 2 = 1 / 5 := by norm_num
+  have e2 : (2 / 5 : ℝ) / 4 = 1 / 10 := by norm_num
+  rw [e1] at hz hord
+  rw [e2] at hlog
+  have hl : (1 / 2 : ℝ) < Real.log 2 := Real.log_two_gt_d9.trans_le' (by norm_num)
+  have hM0 := dirichletExponent_nonneg N t
+  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  refine ⟨n, z, hz, hord, ?_, fun s hs hfs => ?_⟩
+  · nlinarith [mul_le_mul_of_nonneg_left hl.le hn0]
+  · refine (hlog s hs hfs).trans (le_of_eq ?_)
+    ring
+
+/-- E17. The same under Dirichlet GRH, with the zeros as a finite set. For |t| ≥ 2 and
+M = `dirichletExponent N t` there is a finite set Z, exactly the zeros of L(s, χ) in
+|s − (11/20 + it)| ≤ 1/5, such that every finite subset S of that disc carries at most 120M
+zeros counted with multiplicity m_ρ = `analyticOrderNatAt`, and
+|L′/L(s, χ) − ∑_{ρ ∈ Z} m_ρ/(s − ρ)| ≤ 7200M for |s − (11/20 + it)| ≤ 1/10 with
+L(s, χ) ≠ 0. -/
+theorem landau_LFunction_finset_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) {t : ℝ} (ht : 2 ≤ |t|) :
+    ∃ Z : Finset ℂ, (∀ ρ, ρ ∈ Z ↔ ρ ∈ closedBall ((11 / 20 : ℂ) + t * I) (1 / 5) ∧
+        DirichletCharacter.LFunction χ ρ = 0) ∧
+      (∀ S : Finset ℂ, (∀ ρ ∈ S, ρ ∈ closedBall ((11 / 20 : ℂ) + t * I) (1 / 5)) →
+        (∑ ρ ∈ S, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
+          120 * dirichletExponent N t) ∧
+      ∀ s ∈ closedBall ((11 / 20 : ℂ) + t * I) (1 / 10),
+        DirichletCharacter.LFunction χ s ≠ 0 →
+        ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s -
+            ∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) / (s - ρ)‖ ≤
+          7200 * dirichletExponent N t := by
+  obtain ⟨n, z, hz, hord, hn, hlog⟩ := landau_LFunction_of_grh hGRH χ ht
+  refine ⟨Finset.univ.image z, fun ρ => ?_, fun S hS => ?_, fun s hs hfs => ?_⟩
+  · constructor
+    · intro hρ
+      obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hρ
+      refine ⟨hz i, ?_⟩
+      apply apply_eq_zero_of_analyticOrderNatAt_ne_zero
+      rw [hord (z i) (hz i)]
+      exact Finset.card_ne_zero.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, rfl⟩⟩
+    · rintro ⟨hρ, h0⟩
+      obtain ⟨-, hρ1, -, -⟩ :=
+        mem_closedBall_landau ht (closedBall_subset_closedBall (by norm_num) hρ)
+      have hA := analyticAt_LFunction χ (Or.inr hρ1)
+      have htop := analyticOrderAt_LFunction_ne_top χ (Or.inr hρ1)
+      have hne : analyticOrderAt (DirichletCharacter.LFunction χ) ρ ≠ 0 :=
+        hA.analyticOrderAt_ne_zero.mpr h0
+      have hnat : analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ ≠ 0 := by
+        intro h
+        rcases ENat.toNat_eq_zero.mp h with h' | h'
+        · exact hne h'
+        · exact htop h'
+      rw [hord ρ hρ] at hnat
+      obtain ⟨i, hi⟩ := Finset.card_ne_zero.mp hnat
+      exact Finset.mem_image.mpr ⟨i, Finset.mem_univ i, (Finset.mem_filter.mp hi).2⟩
+  · have h1 : ∑ ρ ∈ S, analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ ≤ n := by
+      rw [Finset.sum_congr rfl fun ρ hρ => hord ρ (hS ρ hρ),
+        Finset.sum_card_fiberwise_eq_card_filter]
+      exact (Finset.card_filter_le _ _).trans (by simp)
+    have h2 : (∑ ρ ∈ S, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤ n := by
+      exact_mod_cast h1
+    linarith
+  · have hsum : ∑ i, 1 / (s - z i) = ∑ ρ ∈ Finset.univ.image z,
+        (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) / (s - ρ) := by
+      rw [Finset.sum_comp (fun ρ => 1 / (s - ρ)) z]
+      refine Finset.sum_congr rfl fun ρ hρ => ?_
+      obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hρ
+      rw [hord (z i) (hz i)]
+      simp only [nsmul_eq_mul, mul_one_div]
+    rw [← hsum]
+    exact hlog s hs hfs
+
+/-- E17. Under Dirichlet GRH there is A > 0, depending only on N, such that for every character
+χ modulo N, every |t| ≥ 2 and ℓ = log(|t| + 2), with Z the finite set of zeros of L(s, χ) in
+|s − (11/20 + it)| ≤ 1/5 and m_ρ = `analyticOrderNatAt`: every finite subset of that disc
+carries at most Aℓ zeros counted with multiplicity, and
+|L′/L(s, χ) − ∑_{ρ ∈ Z} m_ρ/(s − ρ)| ≤ Aℓ for |s − (11/20 + it)| ≤ 1/10 with L(s, χ) ≠ 0. -/
+theorem exists_landau_of_grh (hGRH : DirichletGRH) (N : ℕ) [NeZero N] :
+    ∃ A : ℝ, 0 < A ∧ ∀ (χ : DirichletCharacter ℂ N) (t : ℝ), 2 ≤ |t| →
+      ∃ Z : Finset ℂ, (∀ ρ, ρ ∈ Z ↔ ρ ∈ closedBall ((11 / 20 : ℂ) + t * I) (1 / 5) ∧
+          DirichletCharacter.LFunction χ ρ = 0) ∧
+        (∀ S : Finset ℂ, (∀ ρ ∈ S, ρ ∈ closedBall ((11 / 20 : ℂ) + t * I) (1 / 5)) →
+          (∑ ρ ∈ S, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℝ)) ≤
+            A * Real.log (|t| + 2)) ∧
+        ∀ s ∈ closedBall ((11 / 20 : ℂ) + t * I) (1 / 10),
+          DirichletCharacter.LFunction χ s ≠ 0 →
+          ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s -
+              ∑ ρ ∈ Z, (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) / (s - ρ)‖ ≤
+            A * Real.log (|t| + 2) := by
+  obtain ⟨K, hK0, hMK⟩ := exists_exponent_le N
+  refine ⟨7200 * (K + 1), by linarith, fun χ t ht => ?_⟩
+  obtain ⟨Z, hZ, hS, hlog⟩ := landau_LFunction_finset_of_grh hGRH χ ht
+  have hMl := hMK t ht
+  have hM0 := dirichletExponent_nonneg N t
+  exact ⟨Z, hZ, fun S hS' => (hS S hS').trans (by nlinarith),
+    fun s hs hfs => (hlog s hs hfs).trans (by nlinarith)⟩
 
 end
 

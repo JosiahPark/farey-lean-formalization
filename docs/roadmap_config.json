@@ -1189,7 +1189,11 @@
         "Landau's lemma at 11/20 + it",
         "Assume `DirichletGRH` and let χ be a Dirichlet character modulo N ≥ 1, |t| ≥ 2, s₁ = 11/20 + it and ℓ = log(|t| + 2). On the closed disc |s − s₁| ≤ 2/5 one has Re s ≥ 3/20 and s ≠ 1, so L(s, χ) is holomorphic there and E13 gives |L(s, χ)| = O(2^ω(N) N (|t| + 2)); with |L(s₁, χ)| ≥ e^(−59M) from E16 this gives |L(s, χ)| ≤ e^(M′) |L(s₁, χ)| on the disc with M′ = O(ℓ). Landau's lemma (C27) with r = 2/5 lists the zeros of L(s, χ) in |s − s₁| ≤ 1/5 with multiplicity, at most M′/log 2 of them, and gives |L′/L(s, χ) − ∑ 1/(s − ρ)| ≤ 120M′ for |s − s₁| ≤ 1/10 with L(s, χ) ≠ 0, the sum over those zeros. Hence there is A depending only on N with at most Aℓ zeros in the disc and the difference at most Aℓ.",
         "E16 C27",
-        "DirichletLogDeriv"
+        "DirichletLogDeriv",
+        "norm_LFunction_le_of_mem_closedBall_landau",
+        "landau_LFunction_of_grh",
+        "landau_LFunction_finset_of_grh",
+        "exists_landau_of_grh"
       ],
       [
         "Zeros in windows of unit height",

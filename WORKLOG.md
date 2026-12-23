@@ -3,6 +3,35 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E17 · Landau's lemma at 11/20 + it
+
+- Item: E17 was first in checklist order (F2 and G12 were also ready). Appended to
+  `Farey/DirichletLogDeriv.lean` (about 230 lines with the docstring update); no split was needed.
+- Done: `norm_LFunction_le_of_mem_closedBall_landau` (unconditional: on |s − (11/20 + it)| ≤ 2/5
+  with |t| ≥ 2, Re s ≥ 3/20, |s| ≤ |t| + 2 and |s − 1| ≥ 8/5, so |L(s, χ)| ≤ 2B by E13),
+  `landau_LFunction_of_grh` (C27 `landau_zeros` with r = 2/5 and exponent 60M, using 2B ≤ e^M
+  from π > 3 and |L(11/20 + it, χ)| ≥ e^(−59M) from E16: the zeros in |s − s₁| ≤ 1/5 listed with
+  multiplicity, n ≤ 120M, and |L′/L − ∑ 1/(s − zᵢ)| ≤ 7200M on |s − s₁| ≤ 1/10 off the zeros),
+  `landau_LFunction_finset_of_grh` (the zeros as a Finset Z equal to the zero set of L in the
+  1/5-disc, orders finite by E12; the sum as ∑_{ρ∈Z} m_ρ/(s − ρ) with m_ρ = `analyticOrderNatAt`;
+  every finite subset S of the 1/5-disc has ∑_{ρ∈S} m_ρ ≤ 120M) and `exists_landau_of_grh`
+  (A = 7200(K + 1) depending only on N, both bounds ≤ Aℓ for every χ mod N and |t| ≥ 2). Only
+  the statements with `DirichletGRH` as a hypothesis are conditional. Nothing in the paper was
+  contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51307225820
+  (passed on the first push; only unused-tactic warnings from `first` fallbacks, removed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51309460024 (with the
+  theorem names in the config). 588 theorems audited in 38 modules, 104 of 121 items, 9 of 17
+  paper results verified (Theorem 6.1 stays partial). README: counts, the Theorem 6.1 row, the
+  inert-primes row of "Next proofs" (ready: E18) and an E17 paragraph in "Scope of the proofs".
+  Note: `lake build` now takes about 10–12 minutes in CI, so a branch iteration is ~13 minutes.
+- Next: E18 (zeros in windows of unit height) is first in checklist order. Use the S-form of
+  `exists_landau_of_grh` (or `landau_LFunction_finset_of_grh`) on the 21 discs centred at
+  11/20 + i(t + k/10), |k| ≤ 10 (|t + k/10| ≥ 2 needs |t| ≥ 3): a zero ρ = 1/2 + iγ with
+  |γ − t| ≤ 1 lies within 1/20 + 1/20 of some 11/20 + i(t + k/10), well inside radius 1/5; split
+  the finite window set (E12 `finite_zeros_LFunction`) by the nearest k, bound each piece by
+  Aℓ(t + k/10) ≤ A′ℓ(t), and sum the 21 pieces.
+
 ## 2026-12-23 · E15 · Residues in rectangles
 
 - Item: E15 was first in checklist order (E17, F2 and G12 were also ready). New module
