@@ -5,11 +5,22 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 
 ## Reserved items (read before choosing an item)
 
-- E3, E4, F2 and F3 are reserved for Josiah's other session (branch codex/farey-explicit-spectrum;
-  see the 2026-12-22 coordination note). Scheduled runs skip them even when ROADMAP.md lists one as
-  "Next in checklist order", and take the first ready item that is not reserved.
-- Only Josiah lifts a reservation. As of 2026-12-23 15:40 UTC the last commit from that session is
-  2376a25 (22 December, 05:36 UTC).
+- None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
+  every earlier note below that says those items belong to his other session.
+
+## 2026-12-23 · Reservation lifted: handover for E3, E4, F2 and F3 (live session)
+
+- codex/farey-explicit-spectrum (last commit 2376a25, 22 December) is fully merged into main, so
+  nothing is waiting there. Its E3 material is `Farey/Bounds.lean`.
+- E3, (5.5): the private lemmas `shifted_diff`, `shifted_bound` and `shifted_integrable` already
+  give, under RH and for 1/2 + 1/L ≤ σ ≤ 2, the bound 6e² X^σ `smoothMajor L` e^(−t²/4) for the
+  integrand of (3.1). What remains is to shift the line from Re s = 2 to 1/2 + 1/L (C13; compare
+  D17 in `Farey/Exponent.lean`) and integrate. With X^σ = e√X and ∫ e^(−t²/4) dt = 2√π the
+  constant is 6e³/√π < 68.1, below the 100 of (5.5).
+- E3, (5.6): combine (5.5) with `reconstruction_of_rh` (H1), which holds for log X ≥ 1.
+- E4: (5.5) and the truncation bound C2, at H = ⌈√X e^(2√L)⌉ and T = 4√L with L ≥ 2 × 10⁷.
+- F2, F3: RH, simplicity of zeros, (7.6) and Ng's estimates enter only as explicit named
+  hypotheses, as before.
 
 ## 2026-12-23 · E23 · Transfer to F and V (split of E1)
 
@@ -90,7 +101,7 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 ## 2026-12-23 · Front page count and wording (live session)
 
 - README.md opens with the number of paper results proved, their names, and the theorem and item
-  counts. Update these lines together with the counts in "Lean formalization status".
+  counts (written by CI since the README counts entry above).
 - The reports now say "formalized" where they said "verified" for work items and paper results
   (tools/build_roadmap.py, graph.py, stealth.html, template.html). The rule is unchanged: every
   listed item must have an audited proof. Paths, the CI workflow name and the axiom audit keep
