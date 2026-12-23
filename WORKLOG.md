@@ -3,6 +3,38 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E13 · Growth of Dirichlet L-functions
+
+- Item: E13 was first in checklist order (E15, F2 and G12 were also ready). New module
+  `Farey/DirichletGrowth.lean` (about 400 lines, imports `Farey.Strip` for C6); no split was
+  needed.
+- Done: definitions `charPartialSum` (A(x) = ∑_{1≤k≤x} χ(k)) and `charIntegral`
+  (∫₁^∞ A(x) x^(−s−1) dx); theorems `norm_sum_Icc_le_of_ne_one` (|A(n)| ≤ N for nonprincipal χ
+  modulo N), `norm_charPartialSum_le`, `measurable_charPartialSum`, `integrableOn_charIntegrand`,
+  `norm_charIntegral_le` (≤ N/Re s), `differentiableAt_charIntegral` (holomorphic on Re s > 0, as
+  a Mellin transform, the method of C6), `LFunction_eq_mul_charIntegral` (L(s, χ) = s ∫₁^∞ A(x)
+  x^(−s−1) dx for Re s > 0: Abel summation for Re s > 1, then the identity theorem),
+  `norm_LFunction_le_of_ne_one` (|L(s, χ)| ≤ N|s|/Re s), `norm_LFunction_one_le` (principal χ:
+  ≤ 2^ω(N) (|s|/|s − 1| + |s|/Re s), ω(N) = `N.primeFactors.card`), `norm_LFunction_le` (one bound
+  2^ω(N) N (|s|/|s − 1| + |s|/Re s) for every χ, Re s > 0, s ≠ 1), `norm_LFunction_le_of_two_le_re`
+  and `two_sub_le_norm_LFunction_of_two_le_re` (2 − π²/6 ≤ |L(s, χ)| ≤ π²/6 on Re s ≥ 2, ζ(2)
+  written as π²/6) and `zero_lt_two_sub_pi_sq_div_six`. All unconditional. Nothing in the paper
+  was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51274899892
+  (passed on the first push), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51277221507
+  (with the theorem names in the config; one `<;>` linter warning removed). 571 theorems audited in
+  36 modules, 101 of 118 items, 9 of 17 paper results verified (Theorem 6.1 stays partial: E14,
+  E15, E9, E5 remain). README: counts, the Theorem 6.1 row, the inert-primes row of "Next proofs"
+  (ready: E14, E15) and an E13 paragraph in "Scope of the proofs".
+- Next: E14 (logarithmic derivatives near the critical line, under `DirichletGRH`) is first in
+  checklist order. Inputs: `norm_LFunction_le` (growth on Re s > 0 away from s = 1),
+  `norm_LFunction_le_of_two_le_re`, `two_sub_le_norm_LFunction_of_two_le_re` and
+  `zero_lt_two_sub_pi_sq_div_six` (|L(2 + it, χ)| ≥ 2 − π²/6 > 0 at the Borel–Carathéodory
+  centre), C26 and C27 in `Farey/ZeroFree.lean` (`exists_log_of_zeroFree`, `card_mul_log_two_le`
+  and their neighbours), and E12's `LFunction_ne_zero_of_grh`. E14 is large (lower bound, L′/L
+  bound, zero count and local formula) and should probably be split before work starts. E15
+  (residues in rectangles) is also ready.
+
 ## 2026-12-23 · E12 · Dirichlet GRH and the poles of −L′/L (split of E9)
 
 - Item: E9 (zero sum under GRH) was first in checklist order (F2 and G12 were also ready). It

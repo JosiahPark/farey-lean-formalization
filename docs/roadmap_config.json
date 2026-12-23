@@ -1139,7 +1139,20 @@
         "Growth of Dirichlet L-functions",
         "Unconditional bounds for a Dirichlet character χ modulo N ≥ 1. For nonprincipal χ the partial sums A(x) = ∑_{n ≤ x} χ(n) satisfy |A(x)| ≤ N, and L(s, χ) = s ∫₁^∞ A(x) x^(−s−1) dx for Re s > 0 (Abel summation for Re s > 1, then analytic continuation), so |L(s, χ)| ≤ N|s|/Re s. For principal χ, L(s, χ) = ζ(s) ∏_{p∣N} (1 − p^(−s)) and C6 give |L(s, χ)| ≤ 2^ω(N) (|s|/|s − 1| + |s|/Re s) for Re s > 0, s ≠ 1. For Re s ≥ 2, 2 − ζ(2) ≤ |L(s, χ)| ≤ ζ(2).",
         "C6",
-        "DirichletGrowth"
+        "DirichletGrowth",
+        "norm_sum_Icc_le_of_ne_one",
+        "norm_charPartialSum_le",
+        "measurable_charPartialSum",
+        "integrableOn_charIntegrand",
+        "norm_charIntegral_le",
+        "differentiableAt_charIntegral",
+        "LFunction_eq_mul_charIntegral",
+        "norm_LFunction_le_of_ne_one",
+        "norm_LFunction_one_le",
+        "norm_LFunction_le",
+        "norm_LFunction_le_of_two_le_re",
+        "two_sub_le_norm_LFunction_of_two_le_re",
+        "zero_lt_two_sub_pi_sq_div_six"
       ],
       [
         "Logarithmic derivatives near the critical line",
