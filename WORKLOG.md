@@ -3,6 +3,128 @@
 Runs of the scheduled task "Farey Lean: formalize", newest first. Each entry records the item, the
 theorems added, the CI run on the `claude/farey-work` branch and anything left for the next run.
 
+## 2026-12-23 · E12 · Dirichlet GRH and the poles of −L′/L (split of E9)
+
+- Item: E9 (zero sum under GRH) was first in checklist order (F2 and G12 were also ready). It
+  needs far more than 250 Lean lines, so it was split: E12 (Dirichlet GRH and the poles of −L′/L,
+  module `DirichletGRH`), E13 (growth of Dirichlet L-functions on Re s > 0, unconditional, module
+  `DirichletGrowth`), E14 (under GRH, the local formula for L′/L and the zero count near the
+  critical line from C26, C27 and E13, module `DirichletLogDeriv`) and E15 (residues in
+  rectangles, module `ResidueRect`) were appended to group E; E9 now needs E8 and E12–E15 and
+  remains the assembly. E9's statement now allows any left line Re s = a with 0 < a < 1/2 (the
+  paper takes 1/4) and requires D odd. tools/results.json: the T61 row lists E12–E15.
+- Design note for E14: Landau's lemma (C27) centred at 11/20 + it with radius 2/5 stays inside
+  Re s > 0, where E13's partial-summation bounds hold, and the lower bound for |L(11/20 + it)|
+  comes from C26 on the zero-free disc |s − (2 + it)| < 3/2 under GRH. This covers
+  9/20 ≤ Re s ≤ 2 without the functional equation; a left line at 9/20 gives O(y^(−11/20)).
+- Done (`Farey/DirichletGRH.lean`, about 290 lines, new module): definition `DirichletGRH`
+  (every zero of `DirichletCharacter.LFunction χ` with 0 < Re s < 1, any modulus N ≥ 1, has
+  Re s = 1/2); theorems `inertTwist_ne_one`, `analyticAt_LFunction`, `LFunction_ne_zero_of_grh`,
+  `zero_re_eq_half_of_grh`, `analyticAt_neg_logDeriv_LFunction_of_grh`,
+  `neg_logDeriv_LFunction_one_eq`, `analyticAt_neg_logDeriv_LFunctionTrivChar₁`,
+  `analyticAt_neg_logDeriv_LFunctionTrivChar₁_of_grh`, `logDeriv_eq_order_div_add`,
+  `analyticOrderAt_LFunction_ne_top`, `neg_logDeriv_LFunction_eq_residue_add`,
+  `finite_zeros_LFunction`. Only the statements with `DirichletGRH` as a hypothesis are
+  conditional. Nothing in the paper was contradicted or weakened; one precision: the paper's
+  "every twisted character is nonprincipal since D ∤ q" needs D odd for a general q (χ_2 is the
+  principal character modulo 2), which holds for the paper's even q = 18480.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51265688758
+  (passed on the first push), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51268022567
+  (with the theorem names in the config). 558 theorems audited in 35 modules, 100 of 118 items,
+  9 of 17 paper results verified (Theorem 6.1 stays partial: E13, E14, E15, E9, E5 remain).
+  README: counts, the Theorem 6.1 row of the result table, the inert-primes row of the "Next
+  proofs" table (ready: E13, E15) and an E12 paragraph in "Scope of the proofs" (Josiah asked
+  during the run that the front-page table be kept up to date).
+- Next: E13 (growth of Dirichlet L-functions) is first in checklist order. Mathlib's
+  `LSeries_eq_mul_integral` (NumberTheory/LSeries/SumCoeff.lean) gives Abel summation for
+  Re s > 1 with bounded partial sums; continue to Re s > 0 by the identity theorem as C6 did in
+  `Farey/Strip.lean` (`differentiableAt_fractIntegral`), and use
+  `DirichletCharacter.LFunctionTrivChar_eq_mul_riemannZeta` for the principal character. E15 is
+  also ready (Gaussian poles via C13 and C14).
+
+## 2026-12-23 · E8 · Perron identity
+
+- Item: E8 was first in checklist order (F2 and G12 were also ready). About 170 lines appended to
+  `Farey/InertPerron.lean`, the module E8 names; no new imports.
+- Done: theorems `integrable_LSeries_contour_integrand` (for complex coefficients f with
+  ∑ |f(m)| m^(−c) < ∞, c > 1 and y > 0, t ↦ L(f, s) y^(s−1)/(s(s−1)) is integrable on s = c + it),
+  `neg_logDeriv_LFunction_eq` (−L′/L(s, χ) = L(χΛ, s) for χ modulo N ≥ 1 and Re s > 1, with
+  `DirichletCharacter.LFunction`), `integrable_logDeriv_contour_integrand`,
+  `inertSum_eq_contour_logDeriv` ((6.7) with L_D written by (6.6): for q ≥ 1, a prime D and y > 0,
+  S_D(y) = (2π)⁻¹ ∫ φ(q)⁻¹ ∑_ψ [−L′/L(s, ψ) + L′/L(s, ψχ_D)] y^(s−1)/(s(s−1)) dt on s = 2 + it),
+  `integrable_inertSum_logDeriv_integrand` and `inertSum_eq_sum_character_contours`
+  (S_D(y) = φ(q)⁻¹ ∑_ψ [I(ψ) − I(ψχ_D)], one absolutely convergent contour integral
+  I(χ) = (2π)⁻¹ ∫ −L′/L(s, χ) y^(s−1)/(s(s−1)) dt per L-function, the form E9 shifts).
+  Unconditional; every y > 0 (the paper takes y ≥ 1); D ∤ q is not used. Nothing in the paper was
+  contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51254479351
+  (passed on the first push), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51256420148
+  (with the theorem names in the config). 546 theorems audited in 34 modules, 99 of 114 items,
+  9 of 17 paper results verified (Theorem 6.1 stays partial: E9 and E5 remain).
+- Next: E9 (zero sum under GRH) is now first in checklist order and must be split before any work
+  on it: Dirichlet GRH as a named hypothesis (Mathlib has `DirichletCharacter.LFunction` but no GRH
+  predicate), the local formula for L′/L(s, χ) as a sum over zeros with |Im ρ − t| ≤ 1 plus
+  O(log(2 + |t|)) on 1/4 ≤ σ ≤ 2, the unit-height zero count, and the contour shift of each
+  integral I(χ) of `inertSum_eq_sum_character_contours` to Re s = 1/4 (pole at s = 1 only for the
+  principal ψ, since every ψχ_D is nonprincipal when D ∤ q).
+
+## 2026-12-23 · E11 · Character expansion (6.6)
+
+- Item: E11 was first in checklist order (F2 and G12 were also ready). About 130 lines appended to
+  `Farey/InertPerron.lean`, the module E11 names (new imports: Mathlib's `DirichletContinuation`,
+  `Linearity`, `PrimesInAP`, `DirichletCharacter.Orthogonality`,
+  `RootsOfUnity.AlgebraicallyClosed`, `Complex.Polynomial.Basic`).
+- Done: definitions `inertChar D` (χ_D, the quadratic character of ZMod D with complex values,
+  for `[Fact D.Prime]`) and `inertTwist D ψ` (ψχ_D: ψ and χ_D both lifted to the modulus qD by
+  `changeLevel` and multiplied; imprimitive in general), and an instance `NeZero (q * D)`;
+  theorems `inertChar_apply` (χ_D(m) = `jacobiSym m D`, via `jacobiSym.legendreSym.to_jacobiSym`),
+  `inertTwist_apply` (ψχ_D(m) = ψ(m)χ_D(m) for every natural m),
+  `inertCoeff_eq_sum_characters` (a(m) = φ(q)⁻¹ ∑_ψ (ψ(m) − ψχ_D(m)) Λ(m), by
+  `DirichletCharacter.sum_characters_eq`) and `inertLSeries_eq_logDeriv` ((6.6) for q ≥ 1, a
+  prime D and Re s > 1, with `DirichletCharacter.LFunction`, by
+  `DirichletCharacter.LSeries_twist_vonMangoldt_eq`). Unconditional; D ∤ q is not used. Nothing
+  in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51245817016
+  (failed only on the name `legendreSym.to_jacobiSym`, which is `jacobiSym.legendreSym.to_jacobiSym`),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51247531915 (passed),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51249632320 (with the theorem
+  names in the config). 540 theorems audited in 34 modules, 98 of 114 items, 9 of 17 paper results
+  verified (Theorem 6.1 stays partial: E8, E9, E5 remain).
+- Next: E8 (Perron identity) is now ready and only combines `inertSum_eq_contour` (E10) with
+  `inertLSeries_eq_logDeriv` (E11) pointwise on s = 2 + it (`contourPoint 2 t` has real part 2);
+  it needs `[NeZero q] [Fact D.Prime]`. Then E9 must be split before any work on it (Dirichlet GRH
+  as a named hypothesis, the local formula for L′/L, the unit-height zero count).
+
+## 2026-12-23 · E10 · Smoothed Perron identity (split of E8)
+
+- Item: E8 (Perron identity) was first in checklist order (F2 and G12 were also ready). As the
+  previous run noted, it needs well over 250 Lean lines (character orthogonality for (6.6), Mellin
+  inversion and termwise integration for (6.7)), so it was split: E10 (the smoothed Perron identity
+  (6.7)) and E11 (the character expansion (6.6), deps E10), both in module `InertPerron`, were
+  appended to group E; E8 now needs E6, E10 and E11 and only combines them. tools/results.json: the
+  T61 row lists E10 and E11.
+- Done (`Farey/InertPerron.lean`, about 450 lines, new module): definitions `inertCut`
+  (max(0, v⁻¹ − 1), Mellin transform 1/(s(s−1))) and `inertLSeries` (L_D); theorems
+  `mellin_inertCut`, `integrable_cpow_div_mul_sub_one`, `inertCut_eq_contour` (Mellin inversion),
+  `max_sub_one_eq_contour` ((x − 1)_+ = (2π)⁻¹ ∫ x^s/(s(s−1)) dt, c > 1),
+  `integrable_weightedSum_integrand`, `weightedSum_eq_contour` (any real coefficients with
+  ∑ |a(m)| m^(−c) < ∞, termwise integration), `lseriesSummable_inertCoeff`,
+  `inertSum_eq_contour` ((6.7) on Re s = 2) and `integrable_inertSum_integrand`. Unconditional.
+  The identity holds for every y > 0 (the paper takes y ≥ 1) and every q and D; the integral is
+  written (2π)⁻¹ ∫ … dt on s = 2 + it instead of (2πi)⁻¹ ∫ … ds. Nothing in the paper was
+  contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51237178941
+  (passed on the first push), https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51239222471
+  (with the theorem names in the config). 536 theorems audited in 34 modules, 97 of 114 items,
+  9 of 17 paper results verified (Theorem 6.1 stays partial: E11, E8, E9, E5 remain).
+- Next: E11 (the character expansion (6.6)). Mathlib has what it needs:
+  `DirichletCharacter.sum_characters_eq` (∑_ψ ψ(m) = φ(q)·1_{m ≡ 1 (mod q)}, exactly the test in
+  `inertCoeff`), `LSeries_twist_vonMangoldt_eq` and `LSeriesSummable_vonMangoldt`. Take χ_D as
+  `(quadraticChar (ZMod D)).ringHomComp (Int.castRingHom ℂ)` (its values are `legendreSym D m`,
+  equal to `jacobiSym m D` for prime D) and ψχ_D as the product of the two `changeLevel`s at level
+  q·D (imprimitive, so the identity is exact at the powers of D). Then E8 is the combination with
+  `inertSum_eq_contour`.
+
 ## 2026-12-23 · Group H · Mertens decay without Vinogradov's method: H1–H3 (live session)
 
 - Item: Josiah asked for two shorter routes to the Mertens input of C17 to be added to the
