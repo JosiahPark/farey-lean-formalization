@@ -14,7 +14,7 @@ absolutely convergent sum (6.8). Item E9 is split into E19 (these heights), E20 
 zeros), E21 (the line Re s = 9/20), E22 (the shift for one character) and the assembly E9; E22 is
 split further into E27 (the residues of the integrand), E28 (the rectangle identity), E29 (the
 horizontal sides) and the limit E22. E19–E22 and E27–E29 are planned for this file, and E19–E21
-and E27 are proved here.
+and E27–E29 are proved here.
 
 ## Proved here (E19)
 
@@ -109,9 +109,46 @@ w = −(L′/L) u is holomorphic at 1 (L(1, χ) ≠ 0) and w(1) = r. For χ₀, 
 u′(1) = log y − 1, so u(s) = 1 + (s − 1)(log y − 1) + (s − 1)² dslope (dslope u 1) 1 s and
 g(s) = u(s)/(s − 1)² + h(s)u(s)/(s − 1).
 
+## Proved here (E28)
+
+Assume `DirichletGRH`, let χ be a Dirichlet character modulo N ≥ 1, y > 0 and g as in E27, and let
+T₁ < 0 < T₂ be heights with L(σ + iT_j, χ) ≠ 0 for 9/20 ≤ σ ≤ 2 (as at the good heights of E19).
+Let R = `shiftResidueOne χ y` be the residue of g at 1 (E27): log y − 1 − L₁′/L₁(1) for the
+principal character and −L′/L(1, χ) otherwise.
+
+* `rectIntegral_shiftIntegrand_of_grh`: the zeros ρ of L(s, χ) with 0 < Re ρ < 1 and
+  T₁ < Im ρ < T₂ form a finite set S, all on Re ρ = 1/2, and the boundary integral of g over the
+  rectangle [9/20, 2] × [T₁, T₂] (`rectIntegral`) equals 2πi (R − ∑_{ρ∈S} m_ρ y^(ρ−1)/(ρ(ρ − 1))).
+* `shiftIntegrand_vertical_sub_of_grh`: equivalently, (2π)⁻¹ ∫_{T₁}^{T₂} g(2 + it) dt −
+  (2π)⁻¹ ∫_{T₁}^{T₂} g(9/20 + it) dt = R − ∑_{ρ∈S} m_ρ y^(ρ−1)/(ρ(ρ − 1)) +
+  (2πi)⁻¹ (∫_{9/20}^{2} g(x + iT₂) dx − ∫_{9/20}^{2} g(x + iT₁) dx).
+
+Proof. S is finite by E12 (`finite_zeros_LFunction`, the zeros lie in the compact rectangle
+[0, 1] × [T₁, T₂]) and lies on Re ρ = 1/2 by GRH, so inside the open rectangle. In the closed
+rectangle g is complex differentiable off S ∪ {1} (E27; s ≠ 0 since Re s ≥ 9/20): a zero s there
+has 0 < Re s < 1 (no zeros on Re s ≥ 1), hence Re s = 1/2, and Im s ≠ T₁, T₂ by hypothesis, so
+s ∈ S. E15 (`rectIntegral_eq_residues`) with the poles of E27 (`shiftIntegrand_eq_residue_add` at
+ρ ∈ S; at 1 a simple pole for χ ≠ 1 and a double pole with 1/(s − 1)² for χ₀) gives the identity;
+dividing by 2πi gives the second form.
+
+## Proved here (E29)
+
+* `norm_shiftIntegrand_le_of_logDeriv_le`: for y ≥ 1, σ ≤ 2 and T′ ≠ 0, if
+  |L′/L(σ + iT′, χ)| ≤ K then |g(σ + iT′)| ≤ K y/T′², since |y^(s−1)| = y^(σ−1) ≤ y and
+  |s(s − 1)| ≥ |s||s − 1| ≥ T′².
+* `norm_horizontal_integral_le`: for y ≥ 1, |T| ≥ 4 and T′ ∈ [T, T + 1] with
+  |L′/L(σ + iT′, χ)| ≤ B log²(|T| + 2) for 9/20 ≤ σ ≤ 2 (as in E19),
+  |∫_{9/20}^{2} g(x + iT′) dx| ≤ 4By log²(|T| + 2)/T², using T² ≤ 2T′² and 2 − 9/20 < 2.
+* `exists_good_height_horizontal_of_grh`: combined with E19, under `DirichletGRH` there is B > 0,
+  depending only on N, such that for every χ modulo N and |T| ≥ 4 some T′ ∈ [T, T + 1] has
+  L(σ + iT′, χ) ≠ 0 for 9/20 ≤ σ ≤ 2 and that bound on the horizontal integral for every y ≥ 1.
+* `tendsto_log_sq_div_sq`: log²(|T| + 2)/T² → 0 as |T| → ∞ (along `cocompact ℝ`), since
+  log(|T| + 2) ≤ 4|T|^(1/2) for |T| ≥ 1; so the horizontal integrals tend to zero along good
+  heights.
+
 ## Not proved here
 
-E28 (the rectangle identity), E29 (the horizontal sides), E22 (the shift for one character), E9
+E22 (the shift for one character: the limit T₁ → −∞, T₂ → ∞ along good heights), E9
 and Theorem 6.1 remain open. Only the statements with `DirichletGRH` as a hypothesis are
 conditional. The paper shifts to Re s = 1/4 (or any a < 1/2);
 the line Re s = 9/20 is used here because the local formula of E14 is proved for 9/20 ≤ σ ≤ 2.
@@ -1043,10 +1080,11 @@ private lemma shiftIntegrand_pole_one {N : ℕ} [NeZero N] (χ : DirichletCharac
   · subst hχ
     obtain ⟨g, hg, hev⟩ := shiftIntegrand_eq_residue_add_one N hy
     refine ⟨g, hg, hev.mono fun s hs => ?_⟩
-    rw [hs, shiftResidueOne, shiftDoublePoleOne, if_pos rfl, if_pos rfl]
+    rw [hs, shiftResidueOne, shiftDoublePoleOne, ite_eq_left rfl, ite_eq_left rfl]
   · obtain ⟨g, hg, hev⟩ := shiftIntegrand_eq_residue_add_one_of_ne_one hχ hy
     refine ⟨g, hg, hev.mono fun s hs => ?_⟩
-    rw [hs, shiftResidueOne, shiftDoublePoleOne, if_neg hχ, if_neg hχ, zero_div, add_zero]
+    rw [hs, shiftResidueOne, shiftDoublePoleOne, ite_eq_right hχ, ite_eq_right hχ, zero_div,
+      add_zero]
 
 /-- E28. The rectangle identity at finite height. Assume `DirichletGRH`, let χ be a Dirichlet
 character modulo N ≥ 1, y > 0, and let T₁ < 0 < T₂ be heights with L(σ + iT_j, χ) ≠ 0 for
@@ -1072,9 +1110,9 @@ theorem rectIntegral_shiftIntegrand_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZe
     refine (finite_zeros_LFunction χ (K := Icc (0 : ℝ) 1 ×ℂ Icc T₁ T₂)
       (isCompact_Icc.reProdIm isCompact_Icc)).subset ?_
     intro ρ hρ
-    rw [Set.mem_setOf_eq] at hρ
+    rw [Set.mem_ofPred_eq] at hρ
     obtain ⟨hz, h0, h1, hlo, hhi⟩ := hρ
-    rw [Set.mem_setOf_eq]
+    rw [Set.mem_ofPred_eq]
     refine ⟨Complex.mem_reProdIm.mpr ⟨⟨h0.le, h1.le⟩, ⟨hlo.le, hhi.le⟩⟩, ?_, hz⟩
     rintro rfl
     simp at h1
@@ -1143,7 +1181,7 @@ theorem rectIntegral_shiftIntegrand_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZe
     rcases Finset.mem_insert.mp hρ with rfl | hρS
     · obtain ⟨g, hg, hev⟩ := shiftIntegrand_pole_one χ hy
       refine ⟨g, hg, hev.mono fun s hs => ?_⟩
-      rw [if_pos rfl, if_pos rfl]
+      rw [ite_eq_left rfl, ite_eq_left rfl]
       exact hs
     · have hρ1 : ρ ≠ 1 := fun h => h1S (h ▸ hρS)
       have hρ0 : ρ ≠ 0 := by
@@ -1153,18 +1191,17 @@ theorem rectIntegral_shiftIntegrand_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZe
         norm_num at h'
       obtain ⟨g, hg, hev⟩ := shiftIntegrand_eq_residue_add χ hy hρ0 hρ1
       refine ⟨g, hg, hev.mono fun s hs => ?_⟩
-      rw [if_neg hρ1, if_neg hρ1, hs, zero_div, add_zero]
+      rw [ite_eq_right hρ1, ite_eq_right hρ1, hs, zero_div, add_zero]
   rw [rectIntegral_eq_residues (insert 1 S) hS' hf'
     (fun ρ => if ρ = 1 then shiftResidueOne χ y else
       -((analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) * (y : ℂ) ^ (ρ - 1) /
         (ρ * (ρ - 1))))
     (fun ρ => if ρ = 1 then shiftDoublePoleOne χ else 0) hpole', Finset.sum_insert h1S]
-  try dsimp only
-  rw [if_pos rfl, sub_eq_add_neg, ← Finset.sum_neg_distrib]
+  rw [ite_eq_left rfl, sub_eq_add_neg, ← Finset.sum_neg_distrib]
   congr 2
   refine Finset.sum_congr rfl fun ρ hρ => ?_
   have hρ1 : ρ ≠ 1 := fun h => h1S (h ▸ hρ)
-  rw [if_neg hρ1]
+  rw [ite_eq_right hρ1]
 
 /-- E28 in the form of the paper: with S and R as in `rectIntegral_shiftIntegrand_of_grh`,
 (2π)⁻¹ ∫_{T₁}^{T₂} g(2 + it) dt − (2π)⁻¹ ∫_{T₁}^{T₂} g(9/20 + it) dt
