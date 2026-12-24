@@ -1285,13 +1285,19 @@
         "Rectangle identity",
         "Assume `DirichletGRH`, let χ be a Dirichlet character modulo N ≥ 1, y > 0 and g as in E27. Let T₁ < 0 < T₂ be heights with L(σ + iT_j, χ) ≠ 0 for 9/20 ≤ σ ≤ 2 (as at the good heights of E19), and let S be the finite set (E12) of zeros ρ of L(s, χ) with 0 < Re ρ < 1 and T₁ < Im ρ < T₂, all on Re ρ = 1/2. E15 (`rectIntegral_eq_residues`) on [9/20, 2] × [T₁, T₂] with the poles of E27 gives (2π)⁻¹ ∫_{T₁}^{T₂} g(2 + it) dt − (2π)⁻¹ ∫_{T₁}^{T₂} g(9/20 + it) dt = R − ∑_{ρ∈S} m_ρ y^(ρ−1)/(ρ(ρ − 1)) + (2πi)⁻¹ (∫_{9/20}^{2} g(x + iT₂) dx − ∫_{9/20}^{2} g(x + iT₁) dx), with R = log y − 1 − L₁′/L₁(1) for principal χ and R = −L′/L(1, χ) otherwise.",
         "E12 E15 E27",
-        "DirichletShift"
+        "DirichletShift",
+        "rectIntegral_shiftIntegrand_of_grh",
+        "shiftIntegrand_vertical_sub_of_grh"
       ],
       [
         "Horizontal sides",
         "Assume `DirichletGRH` and let χ be a Dirichlet character modulo N ≥ 1, with B from E19 and g as in E27. For y ≥ 1, |T| ≥ 4 and T′ ∈ [T, T + 1] as in E19, |g(σ + iT′)| ≤ B y log²(|T| + 2)/T′² for 9/20 ≤ σ ≤ 2, since |y^(s−1)| ≤ y and |s(s − 1)| ≥ T′²; with T′² ≥ T²/2 this gives |∫_{9/20}^{2} g(x + iT′) dx| ≤ 4By log²(|T| + 2)/T². Since log²(|T| + 2)/T² → 0, the horizontal integrals tend to zero along good heights as |T| → ∞.",
         "E19 E27",
-        "DirichletShift"
+        "DirichletShift",
+        "norm_shiftIntegrand_le_of_logDeriv_le",
+        "norm_horizontal_integral_le",
+        "exists_good_height_horizontal_of_grh",
+        "tendsto_log_sq_div_sq"
       ]
     ]
   ],
