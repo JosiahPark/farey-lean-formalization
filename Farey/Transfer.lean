@@ -10,7 +10,7 @@ Source: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of 
 boundary*, arXiv:2612.25953v1 [math.NT], Section 5, Theorem 5.1 and the first paragraph of its
 proof. Item E1 (Theorem 5.1) is split into E23 (this file: the transfer to F and V), E24 (the
 transfer to V* and J_K under RH), E25 (the energy bound (5.2)), E26 (the two cited envelopes) and
-the assembly E1. E24 and E25 are proved below; E26 is planned for this file.
+the assembly E1. E24, E25 and E26 are proved below; E1 is assembled in `Farey/Bounds.lean`.
 
 The envelope B is an arbitrary function that is nondecreasing on [1, ∞) with B(1) ≥ 0 (the paper
 asks for a positive nondecreasing function), and the Mertens input is the hypothesis
@@ -56,11 +56,20 @@ Assume moreover the 1/4-Lipschitz profile B(x e^z) ≤ e^(z/4) B(x) for x ≥ 1 
   L = log n ≥ L₀. The sum over d ≤ √n is compared with ζ(1 + α) ≤ (1 + α)/α for
   α = 2c g(L)/L, and the rest is at most e^(2θ g(L))(1 + L).
 
+## Proved here (E26)
+
+Both cited envelopes have the profile g(u) = A √u (log u)^q (`envelopeProfile`): A = 1 and
+q = 5/2 + η for B_η (`balazardEnvelope_eq`), A = C and q = −1/2 for B_C (`bfhEnvelope_eq`).
+`envelopeOf_hypotheses` shows that for A > 0 there is U₀ such that, held constant below any
+threshold U ≥ U₀, the envelope is positive and nondecreasing on [1, ∞), satisfies the
+1/4-Lipschitz profile of E24, satisfies the hypotheses of E25 with θ = 19/25 and c = 2^(−|q|)/4,
+and log B(x) = o(log x). The proof bounds g′(u) between A(log u)^q/(4√u) and A(log u)^q/√u once
+log u ≥ 4|q|, uses (log u)^q/√u → 0 and (log(u/2)/log u)^q → 1, and applies the mean value
+inequalities. `balazardEnvelope_hypotheses` and `bfhEnvelope_hypotheses` specialize it.
+
 ## Not proved here
 
-The properties
-of the envelopes B_η and B_C (E26), and the cited Mertens bounds themselves, which stay explicit
-hypotheses.
+The cited Mertens bounds themselves, which stay explicit hypotheses.
 -/
 
 namespace Farey
