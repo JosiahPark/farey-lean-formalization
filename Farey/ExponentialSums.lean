@@ -306,7 +306,8 @@ theorem second_derivative_test {f : ℕ → ℝ} {N : ℕ} {l α : ℝ} (hl : 0 
     have := Real.sqrt_le_sqrt hl1
     rwa [Real.sqrt_one] at this
   have hrpow : l ^ (-(1 / 2 : ℝ)) = 1 / s := by
-    rw [Real.rpow_neg hl.le, hs, Real.sqrt_eq_rpow, one_div]
+    rw [Real.rpow_neg hl.le, hs, Real.sqrt_eq_rpow]
+    exact (one_div _).symm
   rw [hrpow]
   rcases Nat.eq_zero_or_pos N with hN0 | hN
   · subst hN0
@@ -427,6 +428,8 @@ theorem second_derivative_test {f : ℕ → ℝ} {N : ℕ} {l α : ℝ} (hl : 0 
   have hKcard : (K.card : ℝ) ≤ α * N * l + 2 := by
     have h1 := Finset.card_le_card hKsub
     rw [Int.card_Icc] at h1
+    have hk01 : kf 0 ≤ kf (N - 1) :=
+      Int.floor_mono (by linarith [hmono 0 (N - 1) (Nat.zero_le _) (by omega)])
     have h2 : (K.card : ℤ) ≤ kf (N - 1) + 1 - kf 0 := by omega
     have h3 : (K.card : ℝ) ≤ (kf (N - 1) : ℝ) + 1 - kf 0 := by exact_mod_cast h2
     have h4 : ((kf (N - 1) : ℤ) : ℝ) ≤ d (N - 1) + θ := Int.floor_le _
