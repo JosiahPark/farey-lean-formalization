@@ -109,8 +109,10 @@ theorem abs_integral_trigPoly_sq_sub_le (s : Finset ℝ) (c : ℝ → ℂ) (Y : 
   have hI : (((∫ u in (0 : ℝ)..Y, ‖trigPoly s c u‖ ^ 2 : ℝ)) : ℂ) =
       ∑ γ ∈ s, ∑ γ' ∈ s, c γ * (starRingEnd ℂ) (c γ') *
         ∫ u in (0 : ℝ)..Y, Complex.exp ((((γ - γ') * u : ℝ)) * Complex.I) := by
-    rw [← intervalIntegral.integral_ofReal]
-    simp_rw [hpt]
+    have h1 : (((∫ u in (0 : ℝ)..Y, ‖trigPoly s c u‖ ^ 2 : ℝ)) : ℂ) =
+        ∫ u in (0 : ℝ)..Y, (((‖trigPoly s c u‖ ^ 2 : ℝ)) : ℂ) :=
+      intervalIntegral.integral_ofReal.symm
+    rw [h1, intervalIntegral.integral_congr fun u _ => hpt u]
     rw [intervalIntegral.integral_finset_sum fun γ _ =>
       IntervalIntegrable.sum s fun γ' _ => hint γ γ']
     refine Finset.sum_congr rfl fun γ _ => ?_
@@ -163,7 +165,9 @@ theorem tendsto_mean_sq_trigPoly (s : Finset ℝ) (c : ℝ → ℂ) :
       field_simp
     rw [he, abs_div, abs_of_pos hY]
     exact div_le_div_of_nonneg_right hb hY.le
-  simpa using h0.add_const (∑ γ ∈ s, ‖c γ‖ ^ 2)
+  have h1 := h0.add_const (∑ γ ∈ s, ‖c γ‖ ^ 2)
+  rw [zero_add] at h1
+  exact h1.congr fun Y => sub_add_cancel _ _
 
 end
 end Farey
