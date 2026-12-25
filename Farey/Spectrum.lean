@@ -538,7 +538,8 @@ theorem kappaFT_le_kappaF {C : ℝ} (hC : NegativeMoment C) (T : ℝ) : kappaFT 
   have e : ∑ i ∈ (zerosUpTo T).subtype (· ∈ zetaOrdinates), ‖spectralCoeff (i : ℝ)‖ ^ 2 =
       kappaFT T := by
     rw [kappaFT, Finset.sum_subtype_eq_sum_filter (fun γ => ‖spectralCoeff γ‖ ^ 2),
-      Finset.filter_true_of_mem fun γ hγ => (mem_zerosUpTo.mp hγ).2]
+      Finset.filter_true_of_mem fun γ hγ =>
+        (show γ ∈ zetaOrdinates from (mem_zerosUpTo.mp hγ).2)]
   rw [e] at h
   exact h
 
