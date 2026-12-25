@@ -807,16 +807,16 @@ private lemma norm_sq_le_of_eta {a b : ℂ} {η : ℝ} (hη : 0 < η) :
   have e3 : (‖b‖ + ‖a - b‖) ^ 2 = ‖b‖ ^ 2 + 2 * ‖b‖ * ‖a - b‖ + ‖a - b‖ ^ 2 := by ring
   linarith
 
-/-- ∫₀^Y f(u − c) du ≤ cM + ∫₀^Y f for f ≥ 0 with f ≤ M on [−c, 0]. -/
+/-- ∫₀^Y f(u − c) du ≤ cM + ∫₀^Y f for f ≥ 0 with f ≤ M on (−∞, 0). -/
 private lemma integral_shift_le (f : ℝ → ℝ) (hf0 : ∀ v, 0 ≤ f v) {c Y M : ℝ} (hc : 0 ≤ c)
-    (hY : 0 ≤ Y) (hfi : IntervalIntegrable f MeasureTheory.volume (-c) Y)
-    (hM : ∀ v ∈ Set.Icc (-c) 0, f v ≤ M) :
+    (hY : 0 ≤ Y) (hfi : IntervalIntegrable f volume (-c) Y)
+    (hM : ∀ v < 0, f v ≤ M) :
     ∫ u in (0 : ℝ)..Y, f (u - c) ≤ c * M + ∫ u in (0 : ℝ)..Y, f u := by
   rw [intervalIntegral.integral_comp_sub_right, zero_sub]
-  have hfi1 : IntervalIntegrable f MeasureTheory.volume (-c) 0 :=
+  have hfi1 : IntervalIntegrable f volume (-c) 0 :=
     hfi.mono_set (Set.uIcc_subset_uIcc Set.left_mem_uIcc
       (Set.mem_uIcc.mpr (Or.inl ⟨by linarith, hY⟩)))
-  have hfi2 : IntervalIntegrable f MeasureTheory.volume 0 Y :=
+  have hfi2 : IntervalIntegrable f volume 0 Y :=
     hfi.mono_set (Set.uIcc_subset_uIcc (Set.mem_uIcc.mpr (Or.inl ⟨by linarith, hY⟩))
       Set.right_mem_uIcc)
   have h1 : ∫ x in -c..Y - c, f x ≤ ∫ x in -c..Y, f x :=
@@ -824,11 +824,16 @@ private lemma integral_shift_le (f : ℝ → ℝ) (hf0 : ∀ v, 0 ≤ f v) {c Y 
       (ae_of_all _ fun v => hf0 v) hfi
   have h2 : ∫ x in -c..Y, f x = (∫ x in -c..0, f x) + ∫ x in (0 : ℝ)..Y, f x :=
     (intervalIntegral.integral_add_adjacent_intervals hfi1 hfi2).symm
-  have h3 : ∫ x in -c..0, f x ≤ c * M := by
-    have := intervalIntegral.integral_mono_on (by linarith) hfi1 intervalIntegrable_const
-      (fun v hv => hM v hv)
-    rw [intervalIntegral.integral_const, smul_eq_mul] at this
-    linarith
+  have hae : ∀ᵐ x ∂(volume : Measure ℝ), x ≠ 0 := by
+    rw [ae_iff]
+    simp
+  have hg : IntervalIntegrable (fun _ : ℝ => M) volume (-c) 0 :=
+    (continuous_const : Continuous fun _ : ℝ => M).intervalIntegrable _ _
+  have hle : f ≤ᵐ[volume.restrict (Set.Icc (-c) 0)] fun _ => M := by
+    filter_upwards [ae_restrict_of_ae hae, ae_restrict_mem measurableSet_Icc] with x hx0 hxI
+    exact hM x (lt_of_le_of_ne hxI.2 hx0)
+  have h3 := intervalIntegral.integral_mono_ae_restrict (by linarith) hfi1 hg hle
+  rw [intervalIntegral.integral_const, smul_eq_mul, sub_neg_eq_add, zero_add] at h3
   linarith
 
 /-! ### F7 · The multiplier ζ(1 + ρ) -/
@@ -925,6 +930,354 @@ private lemma abs_uFarey_le (u : ℝ) : |uFarey u| ≤ (∑' n, wt n) * Real.exp
   rw [← Finset.sum_mul]
   exact mul_le_mul_of_nonneg_right
     (summable_wt.sum_le_tsum _ fun n _ => wt_nonneg n) (Real.exp_pos _).le
+
+/-! ### F7 · The transfer (7.11) -/
+
+/-- Z = ∑_{n≥0} (n + 1)^(−3/2) = ζ(3/2). -/
+private def wtSum : ℝ := ∑' n, wt n
+
+private lemma wtSum_nonneg : 0 ≤ wtSum := tsum_nonneg wt_nonneg
+
+private lemma sum_range_wt_le (A : ℕ) : ∑ n ∈ range A, wt n ≤ wtSum :=
+  summable_wt.sum_le_tsum _ fun n _ => wt_nonneg n
+
+/-- τ_A = ∑_{n≥A} (n + 1)^(−3/2). -/
+private def tailWt (A : ℕ) : ℝ := ∑' k, wt (k + A)
+
+private lemma tailWt_nonneg (A : ℕ) : 0 ≤ tailWt A := tsum_nonneg fun _ => wt_nonneg _
+
+private lemma sum_Ico_wt_le (A K : ℕ) : ∑ n ∈ Ico A K, wt n ≤ tailWt A := by
+  rw [Finset.sum_Ico_eq_sum_range]
+  calc ∑ k ∈ range (K - A), wt (A + k) = ∑ k ∈ range (K - A), wt (k + A) :=
+        Finset.sum_congr rfl fun k _ => by rw [add_comm]
+    _ ≤ tailWt A := (summable_wt_shift A).sum_le_tsum _ fun n _ => wt_nonneg _
+
+private lemma tendsto_tailWt : Tendsto tailWt atTop (𝓝 0) := by
+  first
+    | exact tendsto_sum_nat_add wt
+    | exact tendsto_sum_nat_add summable_wt
+
+/-- The error U − P_{M,T} of Ng's approximation. -/
+private def errM (T v : ℝ) : ℂ := (uMertens v : ℂ) - ngPoly T v
+
+/-- ∑_{|γ|≤T} |1/(ρζ′(ρ))|, a bound for |P_{M,T}|. -/
+private def bNg (T : ℝ) : ℝ := ∑ γ ∈ zerosUpTo T, ‖ngCoeff γ‖
+
+/-- ∑_{|γ|≤T} |c_ρ|, a bound for |P_T|. -/
+private def bSp (T : ℝ) : ℝ := ∑ γ ∈ zerosUpTo T, ‖spectralCoeff γ‖
+
+private lemma bNg_nonneg (T : ℝ) : 0 ≤ bNg T := Finset.sum_nonneg fun _ _ => norm_nonneg _
+
+private lemma norm_ngPoly_le (T v : ℝ) : ‖ngPoly T v‖ ≤ bNg T := norm_trigPoly_le _ _ _
+
+private lemma norm_spectralPoly_le (T v : ℝ) : ‖spectralPoly T v‖ ≤ bSp T :=
+  norm_trigPoly_le _ _ _
+
+private lemma measurable_ngPoly (T : ℝ) : Measurable (ngPoly T) :=
+  (continuous_trigPoly _ _).measurable
+
+private lemma measurable_spectralPoly (T : ℝ) : Measurable (spectralPoly T) :=
+  (continuous_trigPoly _ _).measurable
+
+private lemma measurable_errM (T : ℝ) : Measurable (errM T) :=
+  (Complex.measurable_ofReal.comp measurable_uMertens).sub (measurable_ngPoly T)
+
+private lemma norm_errM_le {T Y v : ℝ} (hv : v ≤ Y) :
+    ‖errM T v‖ ≤ Real.exp (Y / 2) + bNg T := by
+  refine (norm_sub_le _ _).trans (add_le_add ?_ (norm_ngPoly_le T v))
+  rw [Complex.norm_real, Real.norm_eq_abs]
+  exact (abs_uMertens_le v).trans (Real.exp_le_exp.mpr (by linarith))
+
+private lemma norm_errM_of_neg {T v : ℝ} (hv : v < 0) : ‖errM T v‖ ≤ bNg T := by
+  rw [errM, uMertens_of_neg hv, Complex.ofReal_zero, zero_sub, norm_neg]
+  exact norm_ngPoly_le T v
+
+private lemma le_of_mem_uIcc {a b v : ℝ} (hab : a ≤ b) (hv : v ∈ Set.uIcc a b) : v ≤ b := by
+  rw [Set.uIcc_of_le hab] at hv
+  exact hv.2
+
+private lemma intervalIntegrable_sq_of_bound {φ : ℝ → ℝ} (hφ : Measurable φ) {a b M : ℝ}
+    (hb : ∀ u ∈ Set.uIcc a b, |φ u| ≤ M) :
+    IntervalIntegrable (fun u => φ u ^ 2) volume a b :=
+  intervalIntegrable_of_bound (hφ.pow_const 2) fun u hu => by
+    rw [abs_of_nonneg (sq_nonneg _)]
+    calc φ u ^ 2 = |φ u| ^ 2 := (sq_abs _).symm
+      _ ≤ M ^ 2 := pow_le_pow_left₀ (abs_nonneg _) (hb u hu) 2
+
+private lemma intervalIntegrable_wsum {s : Finset ℕ} {c : ℕ → ℝ} {g : ℕ → ℝ → ℝ} {a b : ℝ}
+    (hg : ∀ i ∈ s, IntervalIntegrable (g i) volume a b) :
+    IntervalIntegrable (fun u => ∑ i ∈ s, c i * g i u) volume a b := by
+  induction s using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    exact (continuous_const : Continuous fun _ : ℝ => (0 : ℝ)).intervalIntegrable _ _
+  | @insert i s hi ih =>
+    simp only [Finset.sum_insert hi]
+    exact ((hg i (Finset.mem_insert_self i s)).const_mul (c i)).add
+      (ih fun j hj => hg j (Finset.mem_insert_of_mem hj))
+
+private lemma integral_wsum {s : Finset ℕ} {c : ℕ → ℝ} {g : ℕ → ℝ → ℝ} {a b : ℝ}
+    (hg : ∀ i ∈ s, IntervalIntegrable (g i) volume a b) :
+    ∫ u in a..b, ∑ i ∈ s, c i * g i u = ∑ i ∈ s, c i * ∫ u in a..b, g i u := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert i s hi ih =>
+    simp only [Finset.sum_insert hi]
+    rw [intervalIntegral.integral_add ((hg i (Finset.mem_insert_self i s)).const_mul (c i))
+      (intervalIntegrable_wsum fun j hj => hg j (Finset.mem_insert_of_mem hj)),
+      intervalIntegral.integral_const_mul, ih fun j hj => hg j (Finset.mem_insert_of_mem hj)]
+
+/-- ∑_{n<A} (n + 1)^(−3/2) |E(u − log(n + 1))|². -/
+private def errSum (T : ℝ) (A : ℕ) (u : ℝ) : ℝ :=
+  ∑ n ∈ range A, wt n * ‖errM T (u - Real.log ((n : ℝ) + 1))‖ ^ 2
+
+/-- ∑_{A≤n<K} (n + 1)^(−3/2) U(u − log(n + 1))². -/
+private def mSum (A K : ℕ) (u : ℝ) : ℝ :=
+  ∑ n ∈ Ico A K, wt n * uMertens (u - Real.log ((n : ℝ) + 1)) ^ 2
+
+/-- The pointwise bound: for u ≤ log K,
+|e^(−u/2)F(e^u) − P_T(u)|² ≤ 3(Z ∑_{n<A} wₙ|E(u − ℓₙ)|² + τ_A ∑_{A≤n<K} wₙU(u − ℓₙ)² + τ_A²B_T²). -/
+private lemma norm_sub_spectralPoly_sq_le (T u : ℝ) {A K : ℕ} (hAK : A ≤ K)
+    (hK : ⌊Real.exp u⌋₊ ≤ K) :
+    ‖((uFarey u : ℝ) : ℂ) - spectralPoly T u‖ ^ 2 ≤
+      3 * (wtSum * errSum T A u + tailWt A * mSum A K u + (tailWt A * bNg T) ^ 2) := by
+  have hsumm : Summable fun n : ℕ => (wt n : ℂ) * ngPoly T (u - Real.log ((n : ℝ) + 1)) := by
+    refine Summable.of_norm_bounded (g := fun n => wt n * bNg T)
+      (summable_wt.mul_right (bNg T)) fun n => ?_
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (wt_nonneg n)]
+    exact mul_le_mul_of_nonneg_left (norm_ngPoly_le _ _) (wt_nonneg n)
+  have hP : spectralPoly T u =
+      ∑ n ∈ range A, (wt n : ℂ) * ngPoly T (u - Real.log ((n : ℝ) + 1)) +
+        ∑' k, (wt (k + A) : ℂ) * ngPoly T (u - Real.log (((k + A : ℕ) : ℝ) + 1)) := by
+    rw [spectralPoly_eq_tsum]
+    first
+      | exact (hsumm.sum_add_tsum_nat_add A).symm
+      | exact (sum_add_tsum_nat_add A hsumm).symm
+  have hF : ((uFarey u : ℝ) : ℂ) =
+      ∑ n ∈ range A, (wt n : ℂ) * (uMertens (u - Real.log ((n : ℝ) + 1)) : ℂ) +
+        ∑ n ∈ Ico A K, (wt n : ℂ) * (uMertens (u - Real.log ((n : ℝ) + 1)) : ℂ) := by
+    rw [uFarey_eq_sum_range hK, ← Finset.sum_range_add_sum_Ico _ hAK]
+    simp only [Complex.ofReal_add, Complex.ofReal_sum, Complex.ofReal_mul]
+  have hdec : ((uFarey u : ℝ) : ℂ) - spectralPoly T u =
+      (∑ n ∈ range A, (wt n : ℂ) * errM T (u - Real.log ((n : ℝ) + 1))) +
+        (∑ n ∈ Ico A K, (wt n : ℂ) * (uMertens (u - Real.log ((n : ℝ) + 1)) : ℂ)) +
+        -(∑' k, (wt (k + A) : ℂ) * ngPoly T (u - Real.log (((k + A : ℕ) : ℝ) + 1))) := by
+    rw [hF, hP]
+    simp only [errM, mul_sub, Finset.sum_sub_distrib]
+    ring
+  have h1 : ‖∑ n ∈ range A, (wt n : ℂ) * errM T (u - Real.log ((n : ℝ) + 1))‖ ^ 2 ≤
+      wtSum * errSum T A u :=
+    (norm_wsum_sq_le _ _ _ fun n _ => wt_nonneg n).trans
+      (mul_le_mul_of_nonneg_right (sum_range_wt_le A)
+        (Finset.sum_nonneg fun n _ => mul_nonneg (wt_nonneg n) (sq_nonneg _)))
+  have h2 : ‖∑ n ∈ Ico A K, (wt n : ℂ) * (uMertens (u - Real.log ((n : ℝ) + 1)) : ℂ)‖ ^ 2 ≤
+      tailWt A * mSum A K u := by
+    have h := norm_wsum_sq_le (Ico A K) wt
+      (fun n => (uMertens (u - Real.log ((n : ℝ) + 1)) : ℂ)) fun n _ => wt_nonneg n
+    simp only [Complex.norm_real, Real.norm_eq_abs, sq_abs] at h
+    exact h.trans (mul_le_mul_of_nonneg_right (sum_Ico_wt_le A K)
+      (Finset.sum_nonneg fun n _ => mul_nonneg (wt_nonneg n) (sq_nonneg _)))
+  have h3 : ‖-(∑' k, (wt (k + A) : ℂ) * ngPoly T (u - Real.log (((k + A : ℕ) : ℝ) + 1)))‖ ^ 2 ≤
+      (tailWt A * bNg T) ^ 2 := by
+    rw [norm_neg]
+    refine pow_le_pow_left₀ (norm_nonneg _) ?_ 2
+    have hb : ∀ k, ‖(wt (k + A) : ℂ) * ngPoly T (u - Real.log (((k + A : ℕ) : ℝ) + 1))‖ ≤
+        wt (k + A) * bNg T := fun k => by
+      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (wt_nonneg _)]
+      exact mul_le_mul_of_nonneg_left (norm_ngPoly_le _ _) (wt_nonneg _)
+    have hs : Summable fun k => wt (k + A) * bNg T := (summable_wt_shift A).mul_right _
+    have hn : Summable fun k =>
+        ‖(wt (k + A) : ℂ) * ngPoly T (u - Real.log (((k + A : ℕ) : ℝ) + 1))‖ :=
+      Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hb hs
+    calc _ ≤ ∑' k, ‖(wt (k + A) : ℂ) * ngPoly T (u - Real.log (((k + A : ℕ) : ℝ) + 1))‖ :=
+          norm_tsum_le_tsum_norm hn
+      _ ≤ ∑' k, wt (k + A) * bNg T := by
+          first
+            | exact Summable.tsum_le_tsum hb hn hs
+            | exact tsum_le_tsum hb hn hs
+      _ = tailWt A * bNg T := tsum_mul_right
+  rw [hdec]
+  have h0 := norm_add_three_sq_le
+    (∑ n ∈ range A, (wt n : ℂ) * errM T (u - Real.log ((n : ℝ) + 1)))
+    (∑ n ∈ Ico A K, (wt n : ℂ) * (uMertens (u - Real.log ((n : ℝ) + 1)) : ℂ))
+    (-(∑' k, (wt (k + A) : ℂ) * ngPoly T (u - Real.log (((k + A : ℕ) : ℝ) + 1))))
+  linarith
+
+/-- F7, (7.11). Ng's mean-square approximation (7.8) of U(u) = e^(−u/2)M(e^u) by
+P_{M,T}(u) = ∑_{|γ|≤T} e^(iγu)/(ρζ′(ρ)), together with Ng's bound (7.7), transfers to
+e^(−u/2)F(e^u) and P_T(u) = ∑_{|γ|≤T} c_ρ e^(iγu) with c_ρ = ζ(1 + ρ)/(ρζ′(ρ)). Both of Ng's
+estimates are hypotheses. -/
+theorem farey_spectral_approx (h77 : WeakMeanSquare mertensReal)
+    (h78 : SpectralApprox uMertens ngPoly) : SpectralApprox uFarey spectralPoly := by
+  obtain ⟨B, hB0, hB⟩ := integral_uMertens_sq_le h77
+  have hZ0 : 0 ≤ wtSum := wtSum_nonneg
+  intro ε hε
+  have hε10 : 0 < ε / (9 * (wtSum ^ 2 + 1)) := by positivity
+  obtain ⟨T₀, hT₀⟩ := h78 _ hε10
+  refine ⟨T₀, fun T hT => ?_⟩
+  obtain ⟨Y₁, hY₁⟩ := hT₀ T hT
+  have hBT0 : 0 ≤ bNg T := bNg_nonneg T
+  have hδ : 0 < ε / (9 * (B + bNg T ^ 2 + 1)) := by positivity
+  obtain ⟨A, hA⟩ := ((tendsto_order.1 tendsto_tailWt).2 _ (lt_min one_pos hδ)).exists
+  have hτ0 : 0 ≤ tailWt A := tailWt_nonneg A
+  have hτ1 : tailWt A ≤ 1 := (lt_min_iff.mp hA).1.le
+  have hτδ : tailWt A ≤ ε / (9 * (B + bNg T ^ 2 + 1)) := (lt_min_iff.mp hA).2.le
+  have hL0 : 0 ≤ Real.log ((A : ℝ) + 1) :=
+    Real.log_nonneg (by linarith [(A.cast_nonneg : (0 : ℝ) ≤ A)])
+  refine ⟨max (max Y₁ 1) (9 * (wtSum ^ 2 * Real.log ((A : ℝ) + 1) * bNg T ^ 2) / ε + 1),
+    fun Y hY => ?_⟩
+  have hYY₁ : Y₁ ≤ Y := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hY
+  have hY1 : 1 ≤ Y := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hY
+  have hYL : 9 * (wtSum ^ 2 * Real.log ((A : ℝ) + 1) * bNg T ^ 2) / ε + 1 ≤ Y :=
+    le_trans (le_max_right _ _) hY
+  have hY0 : 0 < Y := by linarith
+  -- the mean square of Ng's error
+  have hIE : ∫ u in (0 : ℝ)..Y, ‖errM T u‖ ^ 2 ≤ Y * (ε / (9 * (wtSum ^ 2 + 1))) := by
+    have h := hY₁ Y hYY₁
+    have e : meanSq (fun u => (uMertens u : ℂ) - ngPoly T u) Y =
+        (1 / Y) * ∫ u in (0 : ℝ)..Y, ‖errM T u‖ ^ 2 := rfl
+    rw [e, one_div, inv_mul_le_iff₀ hY0] at h
+    exact h
+  have hIE0 : 0 ≤ ∫ u in (0 : ℝ)..Y, ‖errM T u‖ ^ 2 :=
+    intervalIntegral.integral_nonneg hY0.le fun u _ => sq_nonneg _
+  set K := A + ⌊Real.exp Y⌋₊ with hKdef
+  -- integrability
+  have hfiE : ∀ c : ℝ, 0 ≤ c → IntervalIntegrable (fun v => ‖errM T v‖ ^ 2) volume (-c) Y :=
+    fun c hc => intervalIntegrable_sq_of_bound (measurable_errM T).norm
+      (M := Real.exp (Y / 2) + bNg T) fun v hv => by
+        rw [abs_of_nonneg (norm_nonneg _)]
+        exact norm_errM_le (le_of_mem_uIcc (by linarith) hv)
+  have hfiU : ∀ c : ℝ, 0 ≤ c → IntervalIntegrable (fun v => uMertens v ^ 2) volume (-c) Y :=
+    fun c hc => intervalIntegrable_sq_of_bound measurable_uMertens
+      (M := Real.exp (Y / 2)) fun v hv =>
+        (abs_uMertens_le v).trans (Real.exp_le_exp.mpr (by
+          linarith [le_of_mem_uIcc (by linarith : -c ≤ Y) hv]))
+  have hg : ∀ n : ℕ, IntervalIntegrable
+      (fun u => ‖errM T (u - Real.log ((n : ℝ) + 1))‖ ^ 2) volume 0 Y := fun n =>
+    intervalIntegrable_sq_of_bound
+      ((measurable_errM T).comp (measurable_id.sub_const _)).norm
+      (M := Real.exp (Y / 2) + bNg T) fun u hu => by
+        have hl : 0 ≤ Real.log ((n : ℝ) + 1) :=
+          Real.log_nonneg (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+        rw [abs_of_nonneg (norm_nonneg _)]
+        exact norm_errM_le (by linarith [le_of_mem_uIcc hY0.le hu])
+  have hh : ∀ n : ℕ, IntervalIntegrable
+      (fun u => uMertens (u - Real.log ((n : ℝ) + 1)) ^ 2) volume 0 Y := fun n =>
+    intervalIntegrable_sq_of_bound (measurable_uMertens.comp (measurable_id.sub_const _))
+      (M := Real.exp (Y / 2)) fun u hu => by
+        have hl : 0 ≤ Real.log ((n : ℝ) + 1) :=
+          Real.log_nonneg (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+        exact (abs_uMertens_le _).trans (Real.exp_le_exp.mpr (by
+          linarith [le_of_mem_uIcc hY0.le hu]))
+  have hi1 : IntervalIntegrable (errSum T A) volume 0 Y :=
+    intervalIntegrable_wsum (c := wt)
+      (g := fun n u => ‖errM T (u - Real.log ((n : ℝ) + 1))‖ ^ 2) fun n _ => hg n
+  have hi2 : IntervalIntegrable (mSum A K) volume 0 Y :=
+    intervalIntegrable_wsum (c := wt)
+      (g := fun n u => uMertens (u - Real.log ((n : ℝ) + 1)) ^ 2) fun n _ => hh n
+  have hconst : IntervalIntegrable (fun _ : ℝ => (tailWt A * bNg T) ^ 2) volume 0 Y :=
+    (continuous_const : Continuous fun _ : ℝ => (tailWt A * bNg T) ^ 2).intervalIntegrable _ _
+  have hiR : IntervalIntegrable (fun u =>
+      3 * (wtSum * errSum T A u + tailWt A * mSum A K u + (tailWt A * bNg T) ^ 2)) volume 0 Y :=
+    (((hi1.const_mul wtSum).add (hi2.const_mul (tailWt A))).add hconst).const_mul 3
+  have hiD : IntervalIntegrable (fun u => ‖((uFarey u : ℝ) : ℂ) - spectralPoly T u‖ ^ 2)
+      volume 0 Y :=
+    intervalIntegrable_sq_of_bound
+      ((Complex.measurable_ofReal.comp measurable_uFarey).sub (measurable_spectralPoly T)).norm
+      (M := wtSum * Real.exp (Y / 2) + bSp T) fun u hu => by
+        rw [abs_of_nonneg (norm_nonneg _)]
+        refine (norm_sub_le _ _).trans (add_le_add ?_ (norm_spectralPoly_le T u))
+        rw [Complex.norm_real, Real.norm_eq_abs]
+        refine (abs_uFarey_le u).trans (mul_le_mul_of_nonneg_left ?_ hZ0)
+        exact Real.exp_le_exp.mpr (by linarith [le_of_mem_uIcc hY0.le hu])
+  -- the integral of the pointwise bound
+  have hmono := intervalIntegral.integral_mono_on hY0.le hiD hiR fun u hu =>
+    norm_sub_spectralPoly_sq_le T u (Nat.le_add_right A _)
+      (le_trans (Nat.floor_mono (Real.exp_le_exp.mpr hu.2)) (Nat.le_add_left _ _))
+  have hR : ∫ u in (0 : ℝ)..Y,
+      3 * (wtSum * errSum T A u + tailWt A * mSum A K u + (tailWt A * bNg T) ^ 2) =
+      3 * (wtSum * ∫ u in (0 : ℝ)..Y, errSum T A u + tailWt A * ∫ u in (0 : ℝ)..Y, mSum A K u +
+        Y * (tailWt A * bNg T) ^ 2) := by
+    rw [intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_add ((hi1.const_mul wtSum).add (hi2.const_mul (tailWt A))) hconst,
+      intervalIntegral.integral_add (hi1.const_mul wtSum) (hi2.const_mul (tailWt A)),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_const, smul_eq_mul, sub_zero]
+  -- the shifted error terms
+  have hErr : ∫ u in (0 : ℝ)..Y, errSum T A u ≤
+      wtSum * (Real.log ((A : ℝ) + 1) * bNg T ^ 2 + ∫ u in (0 : ℝ)..Y, ‖errM T u‖ ^ 2) := by
+    have e : ∫ u in (0 : ℝ)..Y, errSum T A u = ∑ n ∈ range A,
+        wt n * ∫ u in (0 : ℝ)..Y, ‖errM T (u - Real.log ((n : ℝ) + 1))‖ ^ 2 :=
+      integral_wsum (c := wt) (g := fun n u => ‖errM T (u - Real.log ((n : ℝ) + 1))‖ ^ 2)
+        fun n _ => hg n
+    rw [e]
+    have hb : ∀ n ∈ range A, ∫ u in (0 : ℝ)..Y, ‖errM T (u - Real.log ((n : ℝ) + 1))‖ ^ 2 ≤
+        Real.log ((A : ℝ) + 1) * bNg T ^ 2 + ∫ u in (0 : ℝ)..Y, ‖errM T u‖ ^ 2 := by
+      intro n hn
+      have hl : 0 ≤ Real.log ((n : ℝ) + 1) :=
+        Real.log_nonneg (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+      have hlA : Real.log ((n : ℝ) + 1) ≤ Real.log ((A : ℝ) + 1) := by
+        have : (n : ℝ) ≤ A := by exact_mod_cast (Finset.mem_range.mp hn).le
+        exact Real.log_le_log (by positivity) (by linarith)
+      have hs := integral_shift_le (fun v => ‖errM T v‖ ^ 2) (fun v => sq_nonneg _) hl hY0.le
+        (hfiE _ hl) (M := bNg T ^ 2) fun v hv =>
+          pow_le_pow_left₀ (norm_nonneg _) (norm_errM_of_neg hv) 2
+      have := mul_le_mul_of_nonneg_right hlA (sq_nonneg (bNg T))
+      linarith
+    calc ∑ n ∈ range A, wt n * ∫ u in (0 : ℝ)..Y, ‖errM T (u - Real.log ((n : ℝ) + 1))‖ ^ 2
+        ≤ ∑ n ∈ range A, wt n *
+            (Real.log ((A : ℝ) + 1) * bNg T ^ 2 + ∫ u in (0 : ℝ)..Y, ‖errM T u‖ ^ 2) :=
+          Finset.sum_le_sum fun n hn => mul_le_mul_of_nonneg_left (hb n hn) (wt_nonneg n)
+      _ = (∑ n ∈ range A, wt n) *
+            (Real.log ((A : ℝ) + 1) * bNg T ^ 2 + ∫ u in (0 : ℝ)..Y, ‖errM T u‖ ^ 2) :=
+          (Finset.sum_mul _ _ _).symm
+      _ ≤ _ := mul_le_mul_of_nonneg_right (sum_range_wt_le A) (by positivity)
+  have hM : ∫ u in (0 : ℝ)..Y, mSum A K u ≤ tailWt A * (B * Y) := by
+    have e : ∫ u in (0 : ℝ)..Y, mSum A K u = ∑ n ∈ Ico A K,
+        wt n * ∫ u in (0 : ℝ)..Y, uMertens (u - Real.log ((n : ℝ) + 1)) ^ 2 :=
+      integral_wsum (c := wt) (g := fun n u => uMertens (u - Real.log ((n : ℝ) + 1)) ^ 2)
+        fun n _ => hh n
+    rw [e]
+    have hb : ∀ n ∈ Ico A K,
+        ∫ u in (0 : ℝ)..Y, uMertens (u - Real.log ((n : ℝ) + 1)) ^ 2 ≤ B * Y := by
+      intro n _
+      have hl : 0 ≤ Real.log ((n : ℝ) + 1) :=
+        Real.log_nonneg (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+      have hs := integral_shift_le (fun v => uMertens v ^ 2) (fun v => sq_nonneg _) hl hY0.le
+        (hfiU _ hl) (M := 0) fun v hv => by rw [uMertens_of_neg hv]; norm_num
+      have := hB Y hY1
+      linarith
+    calc ∑ n ∈ Ico A K, wt n * ∫ u in (0 : ℝ)..Y, uMertens (u - Real.log ((n : ℝ) + 1)) ^ 2
+        ≤ ∑ n ∈ Ico A K, wt n * (B * Y) :=
+          Finset.sum_le_sum fun n hn => mul_le_mul_of_nonneg_left (hb n hn) (wt_nonneg n)
+      _ = (∑ n ∈ Ico A K, wt n) * (B * Y) := (Finset.sum_mul _ _ _).symm
+      _ ≤ _ := mul_le_mul_of_nonneg_right (sum_Ico_wt_le A K) (by positivity)
+  -- the three constants
+  have k1 : 9 * (wtSum ^ 2 * Real.log ((A : ℝ) + 1) * bNg T ^ 2) ≤ Y * ε := by
+    have : 9 * (wtSum ^ 2 * Real.log ((A : ℝ) + 1) * bNg T ^ 2) / ε ≤ Y := by linarith
+    rw [div_le_iff₀ hε] at this
+    linarith
+  have k2 : 9 * (wtSum ^ 2 * ∫ u in (0 : ℝ)..Y, ‖errM T u‖ ^ 2) ≤ Y * ε := by
+    have hd : ε / (9 * (wtSum ^ 2 + 1)) * (9 * (wtSum ^ 2 + 1)) = ε :=
+      div_mul_cancel₀ _ (by positivity)
+    have hz : 9 * wtSum ^ 2 * (ε / (9 * (wtSum ^ 2 + 1))) ≤ ε := by nlinarith
+    have h1 := mul_le_mul_of_nonneg_left hIE (sq_nonneg wtSum)
+    nlinarith
+  have k3 : 9 * (tailWt A ^ 2 * (B + bNg T ^ 2)) ≤ ε := by
+    have hd : ε / (9 * (B + bNg T ^ 2 + 1)) * (9 * (B + bNg T ^ 2 + 1)) = ε :=
+      div_mul_cancel₀ _ (by positivity)
+    have hS : 0 ≤ B + bNg T ^ 2 := by positivity
+    have h1 := mul_le_mul_of_nonneg_right hτδ hS
+    have h2 : tailWt A ^ 2 ≤ tailWt A := by nlinarith
+    have h3 := mul_le_mul_of_nonneg_right h2 hS
+    nlinarith
+  have k3' := mul_le_mul_of_nonneg_left k3 hY0.le
+  have hErr' := mul_le_mul_of_nonneg_left hErr hZ0
+  have hM' := mul_le_mul_of_nonneg_left hM hτ0
+  show (1 / Y) * ∫ u in (0 : ℝ)..Y, ‖((uFarey u : ℝ) : ℂ) - spectralPoly T u‖ ^ 2 ≤ ε
+  rw [one_div, inv_mul_le_iff₀ hY0]
+  rw [hR] at hmono
+  nlinarith
 
 end
 end Farey
