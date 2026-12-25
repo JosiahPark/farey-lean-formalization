@@ -4488,7 +4488,7 @@
     ]
   },
   "zetaThreeHalves_nonneg": {
-    "source": "Farey/Transfer.lean#L67",
+    "source": "Farey/Transfer.lean#L79",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4496,14 +4496,6 @@
     ]
   },
   "const_nonneg_of_envelope": {
-    "source": "Farey/Transfer.lean#L100",
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ]
-  },
-  "abs_fareyF_le_of_envelope": {
     "source": "Farey/Transfer.lean#L112",
     "axioms": [
       "Classical.choice",
@@ -4511,8 +4503,16 @@
       "propext"
     ]
   },
+  "abs_fareyF_le_of_envelope": {
+    "source": "Farey/Transfer.lean#L124",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "mertens_add_fareyF_le_of_envelope": {
-    "source": "Farey/Transfer.lean#L162",
+    "source": "Farey/Transfer.lean#L174",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4520,7 +4520,7 @@
     ]
   },
   "abs_signedV_le_of_envelope": {
-    "source": "Farey/Transfer.lean#L179",
+    "source": "Farey/Transfer.lean#L191",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4528,7 +4528,7 @@
     ]
   },
   "transferMoment_nonneg": {
-    "source": "Farey/Transfer.lean#L243",
+    "source": "Farey/Transfer.lean#L255",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4536,7 +4536,7 @@
     ]
   },
   "abs_smoothV_le_of_envelope": {
-    "source": "Farey/Transfer.lean#L257",
+    "source": "Farey/Transfer.lean#L269",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4544,7 +4544,31 @@
     ]
   },
   "abs_quadJ_le_of_envelope_of_rh": {
-    "source": "Farey/Transfer.lean#L306",
+    "source": "Farey/Transfer.lean#L318",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "energy_le_sum_of_envelope": {
+    "source": "Farey/Transfer.lean#L399",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "energy_le_log_of_envelope": {
+    "source": "Farey/Transfer.lean#L451",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "energy_le_of_envelope_profile": {
+    "source": "Farey/Transfer.lean#L491",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
