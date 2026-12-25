@@ -400,7 +400,7 @@ function stats() {
   const its = M.R.items, c = s => its.filter(i => i.status === s).length;
   const total = its.length;
   document.getElementById("stats").innerHTML =
-    `<a class="stat link" href="https://github.com/${REPO}/blob/main/verification/STATUS.md" title="Public theorems checked for dependencies on axioms"><b>${Object.keys(audit).length}</b><span>audited theorems ↗</span></a>` +
+    `<a class="stat link" href="https://github.com/${REPO}/blob/main/verification/STATUS.md" title="Theorems checked for dependencies on axioms"><b>${Object.keys(audit).length}</b><span>theorems ↗</span></a>` +
     `<div class="stat"><b>${c("done")}/${total}</b><span>items formalized</span></div>` +
     `<a class="stat link" href="https://github.com/${REPO}/blob/main/ROADMAP.md#paper-results" title="Results with all listed work items formalized"><b>${M.results.filter(r=>r.status==="proved").length}/${M.results.length}</b><span>results formalized ↗</span></a>` +
     (c("partial") ? `<div class="stat"><b style="color:var(--paper)">${c("partial")}</b><span>partly proved</span></div>` : "") +

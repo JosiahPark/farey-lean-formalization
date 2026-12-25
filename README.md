@@ -18,7 +18,7 @@ Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the
 **[Interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/)** · [Paper results](ROADMAP.md#paper-results) · [Axiom audit](verification/STATUS.md)
 
 <!-- audit:start (written by tools/build_roadmap.py) -->
-The [Lean audit](verification/STATUS.md) covers **648 public theorems** across 43 modules using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **123 of 140 work items formalized**.
+The [Lean audit](verification/STATUS.md) covers **648 theorems** across 43 modules using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **123 of 140 work items formalized**.
 <!-- audit:end -->
 
 ### From Farey discrepancy to Theorem 3.1

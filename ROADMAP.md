@@ -8,7 +8,7 @@ Each item links to its place in the paper: the numbered statement (its proof fol
 
 Follow [the ordered nodes](https://josiahpark.github.io/farey-lean-formalization/#A5) to [the quadratic identity](https://josiahpark.github.io/farey-lean-formalization/#L21), then explore [Gaussian reconstruction](https://josiahpark.github.io/farey-lean-formalization/#T31), [sparse sampling](https://josiahpark.github.io/farey-lean-formalization/#T43) or [the weak Mertens equivalence](https://josiahpark.github.io/farey-lean-formalization/#T71).
 
-**648 public theorems audited** across 43 modules · [Axiom report](verification/STATUS.md)
+**648 theorems audited** across 43 modules · [Axiom report](verification/STATUS.md)
 
 **123 of 140 work items formalized** · 5 ready · 12 waiting
 

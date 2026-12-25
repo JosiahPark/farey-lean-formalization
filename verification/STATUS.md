@@ -1,6 +1,6 @@
 # Lean formalization report
 
-**648 public theorems audited** across 43 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**648 theorems audited** across 43 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
 **123 of 140 work items formalized** · 5 ready · 12 waiting · [Checklist](../ROADMAP.md)
 
