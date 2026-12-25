@@ -601,6 +601,8 @@ theorem kappaF_pos {C : ℝ} (hC : NegativeMoment C) (hs : SimpleZeros) : 0 < ka
 
 /-! ## F7 · Transfer of Ng's approximation from M to F, (7.11) -/
 
+open MeasureTheory
+
 /-- F7. U(u) = e^(−u/2) M(e^u), with M(x) = M(⌊x⌋); U(u) = 0 for u < 0. -/
 def uMertens (u : ℝ) : ℝ := Real.exp (-u / 2) * mertensReal ⌊Real.exp u⌋₊
 
