@@ -1041,7 +1041,22 @@ Proved here (unconditional):
 
 Nothing in the paper or in the roadmap item was contradicted or weakened.
 
-Not proved here: the induction on P (G12) and Vinogradov's mean value theorem itself (C36).
+## Proved here (G12, the induction on P)
+
+* `vinoK`, `pow_le_vinoK`: K_r = 4(2k)^(5k²) C((r+1)k, k)² k! 4^(rk) ≥ (2k)^(5k²).
+* `vinogradovJ_succ_le` (Ford's Lemma 6.7, arXiv:1910.08209): if k ≥ 2, r ≥ 1, D ≥ 1 and
+  J_{rk,k}(Q) ≤ D Q^(E_r) for every Q ≥ 1, then J_{(r+1)k,k}(P) ≤ K_r D P^(E_(r+1)) for every P ≥ 1.
+  Strong induction on P. For P ≤ P₀ = (2k)^(9k), G10 gives J_{(r+1)k,k}(P) ≤ P^(2k) D P^(E_r)
+  = P^(η_r/k) D P^(E_(r+1)) with P^(η_r/k) ≤ P₀^(k/2) ≤ (2k)^(5k²) ≤ K_r. For P > P₀, G11 with
+  D′ = K_r D: the first term is at most half the bound because
+  4(k−1)^(2(r+1)k) 2^(E_(r+1)) ≤ 2^(g+2k) k^(2(r+1)k) ≤ (2k)^(9g) ≤ P^(g/k) (2k ≤ 8g and
+  2(r+1)k ≤ 9g by `vinoGap_ge`), and the second is at most half of it because E_r ≤ 2rk and
+  4^(k²) ≤ (2k)^(5k²).
+
+Nothing in the paper or in the roadmap item was contradicted or weakened.
+
+Not proved here: Vinogradov's mean value theorem itself (C36), which still needs an argument for
+r > k.
 -/
 
 /-- G11. η_r = k²(1 − 1/k)^r/2. -/
