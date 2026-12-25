@@ -1023,7 +1023,8 @@
         "Explicit cutoff",
         "Corollary 5.3. Under RH, for L = log X ≥ 2 × 10⁷ with H = ⌈√X e^(2√L)⌉ and T = 4√L, verify (5.7): |J_{H,T}(X)| ≤ e^(3√L).",
         "E3 C2",
-        "Bounds"
+        "Bounds",
+        "abs_quadJ_explicit_cutoff_of_rh"
       ],
       [
         "Inert primes",
