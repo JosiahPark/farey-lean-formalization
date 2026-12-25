@@ -629,7 +629,9 @@ def SpectralApprox (g : ℝ → ℝ) (P : ℝ → ℝ → ℂ) : Prop :=
   ∀ ε > 0, ∃ T₀ : ℝ, ∀ T ≥ T₀, ∃ Y₀ : ℝ, ∀ Y ≥ Y₀, meanSq (fun u => (g u : ℂ) - P T u) Y ≤ ε
 
 theorem uMertens_of_neg {v : ℝ} (hv : v < 0) : uMertens v = 0 := by
-  have h : ⌊Real.exp v⌋₊ = 0 := Nat.floor_eq_zero.mpr (Real.exp_lt_one.mpr hv)
+  have h : ⌊Real.exp v⌋₊ = 0 := Nat.floor_eq_zero.mpr (by
+    have := Real.exp_lt_exp.mpr hv
+    rwa [Real.exp_zero] at this)
   simp [uMertens, h, mertensReal, mertens]
 
 theorem abs_uMertens_le (v : ℝ) : |uMertens v| ≤ Real.exp (v / 2) := by
@@ -687,7 +689,11 @@ theorem uFarey_eq_sum {u : ℝ} {K : ℕ} (hK : ⌊Real.exp u⌋₊ ≤ K) :
     have ha1 : 1 ≤ a := (Finset.mem_Icc.mp ha).1
     have ha0 : (0 : ℝ) < a := by exact_mod_cast ha1
     have hfl : ⌊Real.exp (u - Real.log a)⌋₊ = ⌊Real.exp u⌋₊ / a := by
-      rw [Real.exp_sub, Real.exp_log ha0, Nat.floor_div_nat]
+      rw [Real.exp_sub, Real.exp_log ha0]
+      first
+        | exact Nat.floor_div_natCast _ _
+        | exact Nat.floor_div_nat _ _
+        | exact Nat.floor_div_eq_div _ _
     have hexp : (a : ℝ) ^ (-(3 / 2 : ℝ)) * Real.exp (-(u - Real.log a) / 2) =
         Real.exp (-u / 2) / a := by
       have e : Real.exp (-u / 2) / a = Real.exp (-u / 2 - Real.log a) := by
@@ -700,7 +706,6 @@ theorem uFarey_eq_sum {u : ℝ} {K : ℕ} (hK : ⌊Real.exp u⌋₊ ≤ K) :
     ring
   rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, uFarey, fareyF]
   congr 1
-  symm
   refine Finset.sum_subset (Finset.Icc_subset_Icc_right hK) fun a ha hna => ?_
   have hlt : ⌊Real.exp u⌋₊ < a := by
     rw [Finset.mem_Icc] at ha hna
@@ -716,7 +721,9 @@ theorem integral_sq_exp_floor (h : ℕ → ℝ) {Y : ℝ} (hY : 0 ≤ Y) :
     ext t
     constructor
     · rintro ⟨u, ⟨hu0, huY⟩, rfl⟩
-      exact ⟨Real.one_lt_exp.mpr hu0, Real.exp_le_exp.mpr huY⟩
+      refine ⟨?_, Real.exp_le_exp.mpr huY⟩
+      have := Real.exp_lt_exp.mpr hu0
+      rwa [Real.exp_zero] at this
     · rintro ⟨h1, h2⟩
       have ht0 : 0 < t := by linarith
       refine ⟨Real.log t, ⟨Real.log_pos h1, ?_⟩, Real.exp_log ht0⟩
@@ -1159,6 +1166,7 @@ theorem farey_spectral_approx (h77 : WeakMeanSquare mertensReal)
       (M := Real.exp (Y / 2) + bNg T) fun u hu => by
         have hl : 0 ≤ Real.log ((n : ℝ) + 1) :=
           Real.log_nonneg (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+        show |‖errM T (u - Real.log ((n : ℝ) + 1))‖| ≤ _
         rw [abs_of_nonneg (norm_nonneg _)]
         exact norm_errM_le (by linarith [le_of_mem_uIcc hY0.le hu])
   have hh : ∀ n : ℕ, IntervalIntegrable
@@ -1167,6 +1175,7 @@ theorem farey_spectral_approx (h77 : WeakMeanSquare mertensReal)
       (M := Real.exp (Y / 2)) fun u hu => by
         have hl : 0 ≤ Real.log ((n : ℝ) + 1) :=
           Real.log_nonneg (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+        show |uMertens (u - Real.log ((n : ℝ) + 1))| ≤ _
         exact (abs_uMertens_le _).trans (Real.exp_le_exp.mpr (by
           linarith [le_of_mem_uIcc hY0.le hu]))
   have hi1 : IntervalIntegrable (errSum T A) volume 0 Y :=
@@ -1185,6 +1194,7 @@ theorem farey_spectral_approx (h77 : WeakMeanSquare mertensReal)
     intervalIntegrable_sq_of_bound
       ((Complex.measurable_ofReal.comp measurable_uFarey).sub (measurable_spectralPoly T)).norm
       (M := wtSum * Real.exp (Y / 2) + bSp T) fun u hu => by
+        show |‖((uFarey u : ℝ) : ℂ) - spectralPoly T u‖| ≤ _
         rw [abs_of_nonneg (norm_nonneg _)]
         refine (norm_sub_le _ _).trans (add_le_add ?_ (norm_spectralPoly_le T u))
         rw [Complex.norm_real, Real.norm_eq_abs]
@@ -1196,7 +1206,7 @@ theorem farey_spectral_approx (h77 : WeakMeanSquare mertensReal)
       (le_trans (Nat.floor_mono (Real.exp_le_exp.mpr hu.2)) (Nat.le_add_left _ _))
   have hR : ∫ u in (0 : ℝ)..Y,
       3 * (wtSum * errSum T A u + tailWt A * mSum A K u + (tailWt A * bNg T) ^ 2) =
-      3 * (wtSum * ∫ u in (0 : ℝ)..Y, errSum T A u + tailWt A * ∫ u in (0 : ℝ)..Y, mSum A K u +
+      3 * (wtSum * (∫ u in (0 : ℝ)..Y, errSum T A u) + tailWt A * (∫ u in (0 : ℝ)..Y, mSum A K u) +
         Y * (tailWt A * bNg T) ^ 2) := by
     rw [intervalIntegral.integral_const_mul,
       intervalIntegral.integral_add ((hi1.const_mul wtSum).add (hi2.const_mul (tailWt A))) hconst,
@@ -1278,6 +1288,155 @@ theorem farey_spectral_approx (h77 : WeakMeanSquare mertensReal)
   rw [one_div, inv_mul_le_iff₀ hY0]
   rw [hR] at hmono
   nlinarith
+
+/-! ## F2 · Lemma 7.2 -/
+
+private lemma meanSq_le_of_eta {g P : ℝ → ℂ} {Y η : ℝ} (hY : 0 ≤ Y) (hη : 0 < η)
+    (hg : IntervalIntegrable (fun u => ‖g u‖ ^ 2) volume 0 Y)
+    (hP : IntervalIntegrable (fun u => ‖P u‖ ^ 2) volume 0 Y)
+    (hE : IntervalIntegrable (fun u => ‖g u - P u‖ ^ 2) volume 0 Y) :
+    meanSq g Y ≤ (1 + η) * meanSq P Y + (1 + 1 / η) * meanSq (fun u => g u - P u) Y := by
+  have hmono := intervalIntegral.integral_mono_on hY hg
+    ((hP.const_mul (1 + η)).add (hE.const_mul (1 + 1 / η))) fun u _ => norm_sq_le_of_eta hη
+  rw [intervalIntegral.integral_add (hP.const_mul _) (hE.const_mul _),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hmono
+  have h0 : 0 ≤ 1 / Y := one_div_nonneg.mpr hY
+  have := mul_le_mul_of_nonneg_left hmono h0
+  simp only [meanSq]
+  nlinarith
+
+private lemma meanSq_sub_comm (g P : ℝ → ℂ) (Y : ℝ) :
+    meanSq (fun u => P u - g u) Y = meanSq (fun u => g u - P u) Y := by
+  simp only [meanSq, norm_sub_rev]
+
+private lemma meanSq_nonneg (h : ℝ → ℂ) {Y : ℝ} (hY : 0 ≤ Y) : 0 ≤ meanSq h Y :=
+  mul_nonneg (one_div_nonneg.mpr hY)
+    (intervalIntegral.integral_nonneg hY fun _ _ => sq_nonneg _)
+
+private lemma intervalIntegrable_normSq {h : ℝ → ℂ} (hm : Measurable h) {Y M : ℝ} (hY : 0 ≤ Y)
+    (hb : ∀ u, u ≤ Y → ‖h u‖ ≤ M) :
+    IntervalIntegrable (fun u => ‖h u‖ ^ 2) volume 0 Y :=
+  intervalIntegrable_sq_of_bound hm.norm fun u hu => by
+    rw [abs_of_nonneg (norm_nonneg _)]
+    exact hb u (le_of_mem_uIcc hY hu)
+
+private lemma kappaF_nonneg : 0 ≤ kappaF := tsum_nonneg fun _ => sq_nonneg _
+
+/-- F2, the mean square form of Lemma 7.2: under (7.6), (7.7) and (7.8),
+(1/Y) ∫₀^Y (e^(−u/2)F(e^u))² du → κ_F. -/
+theorem tendsto_meanSq_uFarey {C : ℝ} (hC : NegativeMoment C)
+    (h77 : WeakMeanSquare mertensReal) (h78 : SpectralApprox uMertens ngPoly) :
+    Tendsto (fun Y => meanSq (fun u => (uFarey u : ℂ)) Y) atTop (𝓝 kappaF) := by
+  have happ := farey_spectral_approx h77 h78
+  have hκ0 := kappaF_nonneg
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨e, he0, he1, heε⟩ : ∃ e : ℝ, 0 < e ∧ e ≤ 1 ∧ e ≤ ε :=
+    ⟨min ε 1, lt_min hε one_pos, min_le_right _ _, min_le_left _ _⟩
+  have hη : 0 < e / (8 * (kappaF + 1)) := by positivity
+  have hηeq : e / (8 * (kappaF + 1)) * (kappaF + 1) = e / 8 := by
+    have key : ∀ k : ℝ, 0 < k → e / (8 * k) * k = e / 8 := fun k hk => by
+      have := hk.ne'
+      first
+        | (field_simp; ring)
+        | field_simp
+    exact key _ (by linarith)
+  have hc : 0 < 1 + 1 / (e / (8 * (kappaF + 1))) := by positivity
+  have hδ : 0 < e / (16 * (1 + 1 / (e / (8 * (kappaF + 1))))) := by positivity
+  have hcδ : (1 + 1 / (e / (8 * (kappaF + 1)))) *
+      (e / (16 * (1 + 1 / (e / (8 * (kappaF + 1)))))) = e / 16 := by
+    have key : ∀ k : ℝ, 0 < k → k * (e / (16 * k)) = e / 16 := fun k hk => by
+      have := hk.ne'
+      first
+        | (field_simp; ring)
+        | field_simp
+    exact key _ hc
+  obtain ⟨T₀, hT₀⟩ := happ _ hδ
+  obtain ⟨T₁, hT₁⟩ := Metric.tendsto_atTop.mp (tendsto_kappaFT hC) (e / 8) (by positivity)
+  set T := max T₀ T₁ with hTdef
+  obtain ⟨Y₁, hY₁⟩ := hT₀ T (le_max_left _ _)
+  have hκT := hT₁ T (le_max_right _ _)
+  rw [Real.dist_eq] at hκT
+  obtain ⟨Y₂, hY₂⟩ := Metric.tendsto_atTop.mp
+    (tendsto_mean_sq_trigPoly (zerosUpTo T) spectralCoeff) (e / 8) (by positivity)
+  refine ⟨max (max Y₁ Y₂) 1, fun Y hY => ?_⟩
+  have hYY₁ : Y₁ ≤ Y := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hY
+  have hYY₂ : Y₂ ≤ Y := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hY
+  have hY1 : 1 ≤ Y := le_trans (le_max_right _ _) hY
+  have hY0 : 0 ≤ Y := by linarith
+  have hE := hY₁ Y hYY₁
+  have hP := hY₂ Y hYY₂
+  rw [Real.dist_eq] at hP
+  have hPe : meanSq (spectralPoly T) Y = (1 / Y) * ∫ u in (0 : ℝ)..Y,
+      ‖trigPoly (zerosUpTo T) spectralCoeff u‖ ^ 2 := rfl
+  have hkT : kappaFT T = ∑ γ ∈ zerosUpTo T, ‖spectralCoeff γ‖ ^ 2 := rfl
+  rw [← hPe, ← hkT] at hP
+  -- integrability
+  have hgI : IntervalIntegrable (fun u => ‖((uFarey u : ℝ) : ℂ)‖ ^ 2) volume 0 Y :=
+    intervalIntegrable_normSq (Complex.measurable_ofReal.comp measurable_uFarey) hY0
+      (M := wtSum * Real.exp (Y / 2)) fun u hu => by
+        show ‖((uFarey u : ℝ) : ℂ)‖ ≤ _
+        rw [Complex.norm_real, Real.norm_eq_abs]
+        exact (abs_uFarey_le u).trans (mul_le_mul_of_nonneg_left
+          (Real.exp_le_exp.mpr (by linarith)) wtSum_nonneg)
+  have hPI : IntervalIntegrable (fun u => ‖spectralPoly T u‖ ^ 2) volume 0 Y :=
+    intervalIntegrable_normSq (measurable_spectralPoly T) hY0 (M := bSp T)
+      fun u _ => norm_spectralPoly_le T u
+  have hEI : IntervalIntegrable (fun u => ‖((uFarey u : ℝ) : ℂ) - spectralPoly T u‖ ^ 2)
+      volume 0 Y :=
+    intervalIntegrable_normSq
+      ((Complex.measurable_ofReal.comp measurable_uFarey).sub (measurable_spectralPoly T)) hY0
+      (M := wtSum * Real.exp (Y / 2) + bSp T) fun u hu => by
+        show ‖((uFarey u : ℝ) : ℂ) - spectralPoly T u‖ ≤ _
+        refine (norm_sub_le _ _).trans (add_le_add ?_ (norm_spectralPoly_le T u))
+        rw [Complex.norm_real, Real.norm_eq_abs]
+        exact (abs_uFarey_le u).trans (mul_le_mul_of_nonneg_left
+          (Real.exp_le_exp.mpr (by linarith)) wtSum_nonneg)
+  have hEI' : IntervalIntegrable (fun u => ‖spectralPoly T u - ((uFarey u : ℝ) : ℂ)‖ ^ 2)
+      volume 0 Y := by
+    simp only [norm_sub_rev (spectralPoly T _)]
+    exact hEI
+  have hup := meanSq_le_of_eta (g := fun u => ((uFarey u : ℝ) : ℂ)) (P := spectralPoly T)
+    hY0 hη hgI hPI hEI
+  have hlow := meanSq_le_of_eta (g := spectralPoly T) (P := fun u => ((uFarey u : ℝ) : ℂ))
+    hY0 hη hPI hgI hEI'
+  rw [meanSq_sub_comm (fun u => ((uFarey u : ℝ) : ℂ)) (spectralPoly T) Y] at hlow
+  -- names for the three mean squares
+  have hg0 := meanSq_nonneg (fun u => ((uFarey u : ℝ) : ℂ)) hY0
+  have hP0 := meanSq_nonneg (spectralPoly T) hY0
+  have hcE := mul_le_mul_of_nonneg_left hE hc.le
+  rw [hcδ] at hcE
+  have hPκ : meanSq (spectralPoly T) Y ≤ kappaF + 1 := by
+    rw [abs_lt] at hP hκT
+    linarith
+  have hηP := mul_le_mul_of_nonneg_left hPκ hη.le
+  have hgup : meanSq (fun u => ((uFarey u : ℝ) : ℂ)) Y ≤ kappaF + 1 := by
+    rw [abs_lt] at hP hκT
+    nlinarith
+  have hηg := mul_le_mul_of_nonneg_left hgup hη.le
+  rw [Real.dist_eq, abs_lt]
+  rw [abs_lt] at hP hκT
+  constructor <;> nlinarith
+
+/-- F2, Lemma 7.2 in the variable X: under (7.6), (7.7) and (7.8),
+I_F(X)/log X → κ_F, where I_F(X) = ∫₁^X F(t)²/t² dt. -/
+theorem tendsto_fareyIntegral_div_log {C : ℝ} (hC : NegativeMoment C)
+    (h77 : WeakMeanSquare mertensReal) (h78 : SpectralApprox uMertens ngPoly) :
+    Tendsto (fun X => squareIntegral fareyF X / Real.log X) atTop (𝓝 kappaF) := by
+  refine ((tendsto_meanSq_uFarey hC h77 h78).comp Real.tendsto_log_atTop).congr' ?_
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with X hX
+  have hX0 : 0 < X := by linarith
+  have e := integral_sq_exp_floor fareyF (Real.log_nonneg hX)
+  rw [Real.exp_log hX0] at e
+  simp only [Function.comp, meanSq, Complex.norm_real, Real.norm_eq_abs, sq_abs, uFarey]
+  rw [e, one_div_mul_eq_div]
+
+/-- F2, Lemma 7.2: under (7.6), (7.7), (7.8) and simplicity of the zeros,
+I_F(X) ~ κ_F log X with 0 < κ_F < ∞, written as I_F(X)/log X → κ_F and κ_F > 0. -/
+theorem lemma_7_2 {C : ℝ} (hC : NegativeMoment C) (hs : SimpleZeros)
+    (h77 : WeakMeanSquare mertensReal) (h78 : SpectralApprox uMertens ngPoly) :
+    Tendsto (fun X => squareIntegral fareyF X / Real.log X) atTop (𝓝 kappaF) ∧ 0 < kappaF :=
+  ⟨tendsto_fareyIntegral_div_log hC h77 h78, kappaF_pos hC hs⟩
 
 end
 end Farey
