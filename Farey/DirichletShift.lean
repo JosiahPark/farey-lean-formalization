@@ -1245,7 +1245,7 @@ theorem shiftIntegrand_vertical_sub_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZe
   rw [rectIntegral, hzre, hzim, hwre, hwim, smul_eq_mul, smul_eq_mul] at h
   have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   have hI : I ≠ 0 := Complex.I_ne_zero
-  linear_combination (norm := (field_simp; ring)) (2 * (Real.pi : ℂ) * I)⁻¹ * h
+  linear_combination (norm := (field_simp; ring_nf)) (2 * (Real.pi : ℂ) * I)⁻¹ * h
 
 /-! ## E29 · The horizontal sides -/
 
@@ -1477,9 +1477,7 @@ theorem exists_shift_bound_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
   have hsig : Tendsto (fun k : ℕ => ∑ ρ ∈ S k,
       (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) * (y : ℂ) ^ (ρ - 1) /
         (ρ * (ρ - 1))) atTop _ :=
-    Tendsto.congr (fun k => by
-        try dsimp only
-        linear_combination -(hid k))
+    Tendsto.congr (fun k => by linear_combination -(hid k))
       (((tendsto_const_nhds : Tendsto (fun _ : ℕ => shiftResidueOne χ y) atTop
         (𝓝 (shiftResidueOne χ y))).sub (hA.sub hB)).add hH)
   have hsigb : ∀ k : ℕ, ‖∑ ρ ∈ S k,

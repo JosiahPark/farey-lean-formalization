@@ -8,6 +8,28 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-25 · E22 and E9 · Shift for one character and the assembly (live session)
+
+- Item: E22 (ready after E28/E29), then E9 (ready once E22 is), both at Josiah's request in chat.
+  Branch `claude/farey-e22`, opened as a pull request.
+- Done: E22 in `Farey/DirichletShift.lean`: `exists_shift_bound_of_grh`
+  (|(2π)⁻¹ ∫ g(2 + it) dt − R(y)| ≤ C y^(−1/2), C = Z₀ + V₀) and `exists_shift_log_bound_of_grh`
+  (the κ log y + c_χ form, c_χ = R(1)); the limit of E28 at good heights T₁(k) ∈ [−k − 4, −k − 3],
+  T₂(k) ∈ [k + 4, k + 5], using `intervalIntegral_tendsto_integral` for the vertical integrals,
+  E29 for the horizontal ones, and `le_of_tendsto` for the zero sums (no tsum needed). A private
+  `tendsto_log_sq_div_sq_of_abs` generalizes E29's limit to any filter with |f| → ∞
+  (`Real.cocompact_eq` does not exist in this Mathlib). E9 in the new module
+  `Farey/InertZeros.lean`: `exists_inertSum_bound_of_grh`, `exists_inertRemainder_bound_of_grh`
+  (via `abs_weightedRemainder_le_of_bound`) and `exists_inertSmooth_bound_of_grh` (via
+  `abs_inertSmooth_le`). Nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51696172703
+  (failed: `Real.cocompact_eq` unknown, and `Σ` is a token, so `hΣ` is not an identifier),
+  https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51697915674 (passed, with
+  E9; 118 of 140 items).
+- Next: E5 (Theorem 6.1: (6.4) and (6.5) with the higher prime powers removed) needs only E6–E9
+  and is ready: combine `exists_inertSmooth_bound_of_grh` with `abs_inertPrimeSmooth_le` and
+  `family_average_le_exp` in `Farey/InertPrimes.lean`.
+
 ## 2026-12-24 · E28 and E29 · Rectangle identity and horizontal sides (live session)
 
 - Item: started from a chat request while the scheduled runs are paused. E3 was first in checklist
