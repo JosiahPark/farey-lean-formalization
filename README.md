@@ -1,7 +1,7 @@
 # Farey sequences · Lean formalization
 
 <!-- results:start (written by tools/build_roadmap.py) -->
-**9 of 17 paper results proved in Lean** · 630 theorems · 116 of 140 work items
+**9 of 17 paper results proved in Lean** · 635 theorems · 118 of 140 work items
 
 Proved: [Equation 1.1](https://josiahpark.github.io/farey-lean-formalization/#P11), [Equation 1.2](https://josiahpark.github.io/farey-lean-formalization/#P12), [Lemma 2.1](https://josiahpark.github.io/farey-lean-formalization/#L21), [Lemma 2.2](https://josiahpark.github.io/farey-lean-formalization/#L22), [Lemma 4.1](https://josiahpark.github.io/farey-lean-formalization/#L41), [Lemma 4.2](https://josiahpark.github.io/farey-lean-formalization/#L42), [Theorem 4.3](https://josiahpark.github.io/farey-lean-formalization/#T43), [Corollary 4.4](https://josiahpark.github.io/farey-lean-formalization/#C44) and [Theorem 7.1](https://josiahpark.github.io/farey-lean-formalization/#T71).
 
@@ -18,7 +18,7 @@ Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the
 **[Interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/)** · [Paper results](ROADMAP.md#paper-results) · [Axiom audit](verification/STATUS.md)
 
 <!-- audit:start (written by tools/build_roadmap.py) -->
-The [Lean audit](verification/STATUS.md) covers **630 public theorems** across 42 modules using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **116 of 140 work items formalized**.
+The [Lean audit](verification/STATUS.md) covers **635 public theorems** across 43 modules using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **118 of 140 work items formalized**.
 <!-- audit:end -->
 
 ### From Farey discrepancy to Theorem 3.1
