@@ -8,6 +8,21 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-25 · E25 · Energy transfer, (5.2) (live session)
+
+- Item: E25, next in checklist order after E24 merged. Branch `claude/farey-e25-energy`, opened
+  as a pull request. `Farey/Transfer.lean` now also imports `Farey.MeanSquare` (for
+  `node_card_bounds`).
+- Done: `energy_le_sum_of_envelope` (E(n) ≤ Z²C² n⁻¹ ∑_{d≤n} B(n/d)²/d), `energy_le_log_of_envelope`
+  (E(n) ≤ Z²C² B(n)²(1 + log n)/n) and `energy_le_of_envelope_profile` ((5.2) under the profile
+  hypotheses on g(u) = log B(e^u), with explicit A = Z²C²((1 + 1/(2c)) + (1 + 1/(2(1 − θ))))),
+  with private `sum_one_div_rpow_le` (∑_{d≤n} d^(−σ) ≤ σ/(σ − 1) from the existing ζ bound).
+  The profile hypotheses are taken for L ≥ L₀ with L₀ > 0, as the roadmap's "for large u".
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51815811146
+  (passed; 123 of 140 items, standard axioms only). Two earlier runs failed on a renamed Mathlib
+  lemma for ⌊n/d⌋, `le_or_lt` (now `le_or_gt`) and a slow `nlinarith`.
+- Next: E26 (the cited envelopes B_η and B_C), then the assembly E1.
+
 ## 2026-12-25 · E24 · Transfer to V* and J_K (live session)
 
 - Item: E24, next in checklist order, at Josiah's request to prove the next tasks. Branch

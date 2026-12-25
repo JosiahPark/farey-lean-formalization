@@ -10,7 +10,7 @@ Source: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of 
 boundary*, arXiv:2612.25953v1 [math.NT], Section 5, Theorem 5.1 and the first paragraph of its
 proof. Item E1 (Theorem 5.1) is split into E23 (this file: the transfer to F and V), E24 (the
 transfer to V* and J_K under RH), E25 (the energy bound (5.2)), E26 (the two cited envelopes) and
-the assembly E1. E24 is proved below; E25 and E26 are planned for this file.
+the assembly E1. E24 and E25 are proved below; E26 is planned for this file.
 
 The envelope B is an arbitrary function that is nondecreasing on [1, ∞) with B(1) ≥ 0 (the paper
 asks for a positive nondecreasing function), and the Mertens input is the hypothesis
@@ -45,9 +45,20 @@ Assume moreover the 1/4-Lipschitz profile B(x e^z) ≤ e^(z/4) B(x) for x ≥ 1 
   every K ≥ 0 there is C_K with |J_K(X)| ≤ C_K B(X) whenever log X ≥ 1, from Theorem 3.1 under
   RH (H1, `reconstruction_of_rh`).
 
+## Proved here (E25)
+
+* `energy_le_sum_of_envelope`: E(n) ≤ Z²C² n⁻¹ ∑_{d≤n} B(n/d)²/d for n ≥ 1, from Lemma 2.1 in
+  the form 12mE(n) + 1 = ∑_{d≤n} w(d) F(n/d)² (B3), w ≤ 1, E23 and n² ≤ 12m (F1);
+* `energy_le_log_of_envelope`: hence E(n) ≤ Z²C² B(n)²(1 + log n)/n;
+* `energy_le_of_envelope_profile`: (5.2). If B is positive and g(u) = log B(e^u) satisfies, for
+  some c > 0, θ < 1, L₀ > 0 and every L ≥ L₀, g(L) > 0, g(L/2) ≤ θ g(L) and
+  g(u) − g(v) ≥ c(u − v) g(L)/L for L/2 ≤ v ≤ u ≤ L, then E(n) ≤ A B(n)²(1 + L/g(L))/n for
+  L = log n ≥ L₀. The sum over d ≤ √n is compared with ζ(1 + α) ≤ (1 + α)/α for
+  α = 2c g(L)/L, and the rest is at most e^(2θ g(L))(1 + L).
+
 ## Not proved here
 
-The energy bound (5.2) (E25), the properties
+The properties
 of the envelopes B_η and B_C (E26), and the cited Mertens bounds themselves, which stay explicit
 hypotheses.
 -/
