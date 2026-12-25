@@ -1,5 +1,13 @@
 # Farey sequences · Lean formalization
 
+[![Formalization progress by paper section. Select the image for the ordered checklist.](docs/roadmap.svg)](ROADMAP.md)
+
+[![Dependency graph of the work items and paper results. Select the image for the interactive graph.](docs/dependencies.svg)](https://josiahpark.github.io/farey-lean-formalization/?view=graph#D4)
+
+**[Dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph#D4)** · [Full SVG](docs/dependencies.svg) · [Work items](https://josiahpark.github.io/farey-lean-formalization/explorer.html) · [Ordered proof checklist](ROADMAP.md) · [Theorems and axioms](verification/STATUS.md) · [Verification runs](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml)
+
+Solid lines connect prerequisites and dashed lines connect work items to paper results. The dependency graph traces prerequisites in teal and consequences in purple. Green indicates a formalized work item. Green with a dashed border marks an unfinished item whose supporting lemmas are already audited (none at present). Amber means all listed prerequisites are formalized, and white means at least one is missing. Every audited theorem is listed under a green item. The counts describe coverage of the roadmap. The remaining items vary in difficulty.
+
 <!-- results:start (written by tools/build_roadmap.py) -->
 **13 of 17 paper results proved in Lean** · 656 theorems · 125 of 140 work items
 
@@ -11,6 +19,19 @@ Each result is proved in its stated formulation, with its stated hypotheses. Par
 The [interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/) starts with the reduced fractions of orders 1 through 10. Select an order to see the sequence, then open [A5](https://josiahpark.github.io/farey-lean-formalization/#A5) for the Lean definitions and proofs. The discrepancy calculation uses every positive term, including 1/1.
 
 Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero boundary*](https://arxiv.org/abs/2612.25953v1), arXiv:2612.25953v1 [math.NT], 16 December 2026. Result and equation numbers in this repository follow the arXiv version.
+
+## Outside Lean developments
+
+Checked on 22 December 2026 against their own repositories, without building them. All are Apache-2.0.
+
+| Repository | Relevant result | Decision |
+| --- | --- | --- |
+| [QuantQJ/palomar-powerful-numbers](https://github.com/QuantQJ/palomar-powerful-numbers) (Lean and Mathlib v4.35.0) | `Kerr.PowerfulNumbers.mertens_bound_quasi`: if ζ(s) ≠ 0 for Re s > σ₀ with 1/2 ≤ σ₀ < 1, then M(x) = O(x^(σ₀+ε)). | An alternative route to the upper half of Theorem 4.3. Not imported: its import closure is 26 modules (about 25,700 lines, mostly a copy of PrimeNumberTheoremAnd). D17 now proves the bound by the paper's own contour route, reusing C1, C13 and E2. |
+| [QuantQJ/kerr-zeta-lean](https://github.com/QuantQJ/kerr-zeta-lean) (v4.35.0) | RH ⇒ M(x) = O(x^(1/2+ε)) (`RH_implies_Mertens_growth`), Perron's formula, the explicit formula for ψ, the Hadamard product for ξ and the Riemann–von Mangoldt formula. | **Used** for B13: a Lake dependency pinned to commit `eb80688`, plus two files copied into [Vendor/](Vendor/README.md), whose `Kerr.FirstZero.exists_zero` shows without RH that ζ has a zero 1/2 + iγ with 14 ≤ γ < 15. Perron, the explicit formula and Riemann–von Mangoldt are candidates for F2 later. Theorem 5.1 (E1) needs the sharper cited envelopes, which stay explicit hypotheses. Nothing that uses the claimed Lean proof of RH in its `unconditional/` folder is imported. |
+| [finndoolan-m/rh-lindelof](https://github.com/finndoolan-m/rh-lindelof) | RH ⇒ Lindelöf, with Phragmén–Lindelöf convexity and three circles. | Not needed by any item now. |
+| [EricCoronel/mertens-quadrant-lean4](https://github.com/EricCoronel/mertens-quadrant-lean4) | A quadrant L² equivalence for M. | Not used: Lean v4.38.0-rc1, and it works with Rademacher square waves on [0, 1/4], not Franel's sawtooth on [0, 1]. |
+
+The quadratic identity needs nothing from outside: Lemma 2.1 (`lemma_2_1`, B1–B3) is already formalized, including ∫₀¹ D² = mE + 1/12 (`integral_discrepancy_sq`) and ∫₀¹ D² = vᵀGv/12 (`integral_discrepancy_sq_eq_gcdForm`). Josiah approved outside Lean dependencies on 22 December 2026. kerr-zeta-lean is the only one so far; it is pinned to one commit, and the audit covers the code it supplies through `#print axioms` for the theorems of `Farey/Zeros.lean`. The scheduled runs still do not add dependencies themselves.
 
 ## Lean formalization status
 
@@ -55,12 +76,6 @@ The [checklist by result](ROADMAP.md#paper-results) traces each unfinished resul
 | Vinogradov–Korobov bound cited in the paper | [G12 induction on P](https://josiahpark.github.io/farey-lean-formalization/#G12) | G12, C36, C37 and C29 give C22 and C18. C36 still needs an argument for r > k. No paper result in the table depends on this. |
 | Mean squares and applications | [F2 spectral approximation](https://josiahpark.github.io/farey-lean-formalization/#F2) | Keep RH, simplicity and (7.6) explicit in F2. Combine F2 with B3 and F1 for F3, then derive F4. |
 | Conditional bounds and inert primes | [E24 transfer to V* and J_K](https://josiahpark.github.io/farey-lean-formalization/#E24), [E25 energy transfer](https://josiahpark.github.io/farey-lean-formalization/#E25), [E26 the cited envelopes](https://josiahpark.github.io/farey-lean-formalization/#E26) | E2 supplies the reciprocal estimate, and with H1 in place of C3, E3 (Theorem 5.2 under RH) is done. Theorem 5.1 (E1) is split into E23–E26: E23 (the transfer of a Mertens envelope to F and V) is done, and E24 (V* and J_K under RH), E25 (the energy bound (5.2)) and E26 (the envelopes B_η and B_C) are ready; E1 assembles them. E4 (Corollary 5.3 under RH, from E3 and C2) is done. Theorem 6.1 (E5) is split into E6–E9 under Dirichlet GRH: E6, E7 and E8 (with its parts E10 and E11) are done, so (6.7) holds with L_D written by (6.6), one contour integral for each L-function. E9 (the contour shift) is split into E12–E15: E12 (GRH as a named hypothesis and the poles of −L′/L) and E13 (growth of L(s, χ) on Re s > 0 and two-sided bounds on Re s ≥ 2) are done. E14 (under GRH, the local formula for L′/L and the zero count on 9/20 ≤ Re s ≤ 2, from C26, C27 and E13) was split into E16–E18 (bounds from C26 on the disc about 2 + it, Landau's lemma at 11/20 + it, zeros in windows of unit height) and is done, as is E15 (residues in rectangles), so E9 (the contour shift on Re s = 9/20, giving (6.8) and the bound C y^(−1/2) for R_D) was split into E19 (good heights, done), E20 (a uniform bound for ∑ m_ρ/\|ρ(ρ − 1)\| over finite sets of zeros, done), E21 (integrability of L′/L(s, χ)/(s(s − 1)) on Re s = 9/20, done), E22 (the shift for one character) and the assembly E9 over the characters of E8. E22 is split into E27 (the residues of the integrand), E28 (the rectangle identity at finite height, from E15 and E27) and E29 (the horizontal sides, from E19 and E27), all done; E22, the limit along good heights, and the assembly E9 are done, and E5 assembles Theorem 6.1, which is now formalized under Dirichlet GRH. |
-
-[![Formalization progress by paper section. Select the image for the ordered checklist.](docs/roadmap.svg)](ROADMAP.md)
-
-**[Dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph#D4)** · [Full SVG](docs/dependencies.svg) · [Work items](https://josiahpark.github.io/farey-lean-formalization/explorer.html) · [Ordered proof checklist](ROADMAP.md) · [Theorems and axioms](verification/STATUS.md) · [Verification runs](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml)
-
-Solid lines connect prerequisites and dashed lines connect work items to paper results. The dependency graph traces prerequisites in teal and consequences in purple. Green indicates a formalized work item. Green with a dashed border marks an unfinished item whose supporting lemmas are already audited (none at present). Amber means all listed prerequisites are formalized, and white means at least one is missing. Every audited theorem is listed under a green item. The counts describe coverage of the roadmap. The remaining items vary in difficulty.
 
 ## Scope of the proofs
 
@@ -329,19 +344,6 @@ The dyadic step groups terms in Lemma 2.1 by the quotient ⌊n/d⌋. Counting de
 ### Lemma 7.2 and the spectral constant
 
 Lemma 7.2 (F2) is split into F5 (mean values of trigonometric polynomials), F6 (the spectral constant κ_F), F7 (the transfer of Ng's mean-square approximation from M to F, (7.11)) and the assembly F2 ((7.12), I_F(X) ~ κ_F log X). [F5](https://josiahpark.github.io/farey-lean-formalization/#F5) in [Spectrum.lean](Farey/Spectrum.lean) is the step "distinct frequencies in each finite polynomial satisfy lim ‖P_T‖_Y² = κ_{F,T}". For a finite set s of real frequencies and coefficients c, with P(u) = ∑_{γ∈s} c(γ) e^(iγu) (`trigPoly`), `abs_integral_trigPoly_sq_sub_le` bounds \|∫₀^Y \|P\|² − Y ∑ \|c(γ)\|²\| by ∑_{γ≠γ'} \|c(γ)\| \|c(γ')\| · 2/\|γ − γ'\| for every Y, because \|∫₀^Y e^(iδu) du\| ≤ 2/\|δ\| for δ ≠ 0, and `tendsto_mean_sq_trigPoly` gives (1/Y) ∫₀^Y \|P\|² → ∑ \|c(γ)\|². F6, F7 and the assembly are not yet formalized; Ng's estimates (7.7) and (7.8) will enter as hypotheses.
-
-### Outside Lean developments
-
-Checked on 22 December 2026 against their own repositories, without building them. All are Apache-2.0.
-
-| Repository | Relevant result | Decision |
-| --- | --- | --- |
-| [QuantQJ/palomar-powerful-numbers](https://github.com/QuantQJ/palomar-powerful-numbers) (Lean and Mathlib v4.35.0) | `Kerr.PowerfulNumbers.mertens_bound_quasi`: if ζ(s) ≠ 0 for Re s > σ₀ with 1/2 ≤ σ₀ < 1, then M(x) = O(x^(σ₀+ε)). | An alternative route to the upper half of Theorem 4.3. Not imported: its import closure is 26 modules (about 25,700 lines, mostly a copy of PrimeNumberTheoremAnd). D17 now proves the bound by the paper's own contour route, reusing C1, C13 and E2. |
-| [QuantQJ/kerr-zeta-lean](https://github.com/QuantQJ/kerr-zeta-lean) (v4.35.0) | RH ⇒ M(x) = O(x^(1/2+ε)) (`RH_implies_Mertens_growth`), Perron's formula, the explicit formula for ψ, the Hadamard product for ξ and the Riemann–von Mangoldt formula. | **Used** for B13: a Lake dependency pinned to commit `eb80688`, plus two files copied into [Vendor/](Vendor/README.md), whose `Kerr.FirstZero.exists_zero` shows without RH that ζ has a zero 1/2 + iγ with 14 ≤ γ < 15. Perron, the explicit formula and Riemann–von Mangoldt are candidates for F2 later. Theorem 5.1 (E1) needs the sharper cited envelopes, which stay explicit hypotheses. Nothing that uses the claimed Lean proof of RH in its `unconditional/` folder is imported. |
-| [finndoolan-m/rh-lindelof](https://github.com/finndoolan-m/rh-lindelof) | RH ⇒ Lindelöf, with Phragmén–Lindelöf convexity and three circles. | Not needed by any item now. |
-| [EricCoronel/mertens-quadrant-lean4](https://github.com/EricCoronel/mertens-quadrant-lean4) | A quadrant L² equivalence for M. | Not used: Lean v4.38.0-rc1, and it works with Rademacher square waves on [0, 1/4], not Franel's sawtooth on [0, 1]. |
-
-The quadratic identity needs nothing from outside: Lemma 2.1 (`lemma_2_1`, B1–B3) is already formalized, including ∫₀¹ D² = mE + 1/12 (`integral_discrepancy_sq`) and ∫₀¹ D² = vᵀGv/12 (`integral_discrepancy_sq_eq_gcdForm`). Josiah approved outside Lean dependencies on 22 December 2026. kerr-zeta-lean is the only one so far; it is pinned to one commit, and the audit covers the code it supplies through `#print axioms` for the theorems of `Farey/Zeros.lean`. The scheduled runs still do not add dependencies themselves.
 
 ### Arithmetic checks
 
