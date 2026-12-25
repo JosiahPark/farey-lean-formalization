@@ -1,5 +1,6 @@
 import Farey.Reciprocal
 import Farey.PowerSaving
+import Farey.Transfer
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.Real.Pi.Bounds
 
@@ -24,6 +25,10 @@ With L = log X, B(L) = 16 + 9 log(4L) (`smoothBexp`), M(L) = 2B(L) + 1 (`smoothM
   with H = ⌈√X e^(2√L)⌉ and T = 4√L, |J_{H,T}(X)| ≤ e^(3√L). From C2 with |M(n)| ≤ n ≤ H and
   A = 4√L the reconstruction error is at most 4(L + 2)e^(2√L) + 14, and (5.5) gives
   |V*(X)|/√X ≤ e^(3√L − 1).
+
+* `mertens_transfer_of_profile` (E1, Theorem 5.1): under RH, for any envelope with the profile
+  hypotheses of E24 and E25 and the Mertens input |M(n)| ≤ C √n B(n), (5.1)–(5.4);
+  `mertens_transfer_balazard` and `mertens_transfer_bfh` for B_η and B_C (E26).
 
 Proof. Under RH the integrand e^(s²/2) V̂(s) X^s of the Gaussian Mellin inversion (C1) is
 holomorphic on Re s > 1/2 and, by the local reciprocal bound (E2) and `gaussian_power_bound`, at
@@ -639,6 +644,86 @@ theorem abs_quadJ_explicit_cutoff_of_rh (hrh : RiemannHypothesis) {X : ℝ} (hX 
     linarith [le_abs_self (quadJ X H (4 * r) + smoothV X / Real.sqrt X),
       neg_abs_le (quadJ X H (4 * r) + smoothV X / Real.sqrt X),
       le_abs_self (smoothV X / Real.sqrt X), neg_abs_le (smoothV X / Real.sqrt X)]
+
+
+/-! ## E1 · Theorem 5.1, the Mertens transfer under RH -/
+
+/-- E1 (Theorem 5.1) for any envelope with the profile hypotheses of E24 and E25. Let B be
+positive and nondecreasing on [1, ∞) with |M(n)| ≤ C √n B(n) for n ≥ 1, the 1/4-Lipschitz
+profile B(x e^z) ≤ e^(z/4) B(x), and the hypotheses of E25 on g(u) = log B(e^u) for L ≥ L₀.
+Under RH:
+(5.1) |M(x)| + |F(x)| ≤ (1 + Z) C √x B(x) for x ≥ 1;
+(5.2) E(n) ≤ A B(n)² (1 + L/g(L))/n for L = log n ≥ L₀;
+(5.3) |V(X)| + |V*(X)| ≤ Z C (1 + E[e^(Z/2 + Z₊/4)]) √X B(X) for X ≥ 1;
+(5.4) for every K ≥ 0, |J_K(X)| ≤ C_K B(X) for log X ≥ 1. -/
+theorem mertens_transfer_of_profile (hrh : RiemannHypothesis) {B : ℝ → ℝ} {C c θ L₀ : ℝ}
+    (hB : MonotoneOn B (Set.Ici 1)) (hBpos : ∀ x : ℝ, 1 ≤ x → 0 < B x)
+    (hM : ∀ n : ℕ, 1 ≤ n → |(mertens n : ℝ)| ≤ C * Real.sqrt n * B n)
+    (hprof : ∀ x : ℝ, 1 ≤ x → ∀ z : ℝ, 0 ≤ z → B (x * Real.exp z) ≤ Real.exp (z / 4) * B x)
+    (hc : 0 < c) (hθ : θ < 1) (hL₀ : 0 < L₀)
+    (hg : ∀ L : ℝ, L₀ ≤ L → 0 < Real.log (B (Real.exp L)) ∧
+      Real.log (B (Real.exp (L / 2))) ≤ θ * Real.log (B (Real.exp L)) ∧
+      ∀ u v : ℝ, L / 2 ≤ v → v ≤ u → u ≤ L →
+        c * (u - v) * Real.log (B (Real.exp L)) / L ≤
+          Real.log (B (Real.exp u)) - Real.log (B (Real.exp v))) :
+    (∀ x : ℝ, 1 ≤ x → |(mertens ⌊x⌋₊ : ℝ)| + |fareyF ⌊x⌋₊| ≤
+      (1 + zetaThreeHalves) * C * Real.sqrt x * B x) ∧
+    (∃ A : ℝ, ∀ n : ℕ, 1 ≤ n → L₀ ≤ Real.log n →
+      energy (positiveNodes n).card (node n) ≤
+        A * B n ^ 2 * (1 + Real.log n / Real.log (B n)) / n) ∧
+    (∀ X : ℝ, 1 ≤ X → |signedV X| + |smoothV X| ≤
+      zetaThreeHalves * C * (1 + transferMoment) * Real.sqrt X * B X) ∧
+    (∀ K : ℝ, 0 ≤ K → ∃ CK : ℝ, ∀ X : ℝ, 0 < X → 1 ≤ Real.log X →
+      |quadJ X (cutoffH K X) (cutoffT K X)| ≤ CK * B X) := by
+  have hB1 : 0 ≤ B 1 := (hBpos 1 le_rfl).le
+  refine ⟨fun x hx => mertens_add_fareyF_le_of_envelope hB hB1 hM hx,
+    energy_le_of_envelope_profile hB hBpos hM hc hθ hL₀ hg, fun X hX => ?_,
+    fun K hK => abs_quadJ_le_of_envelope_of_rh hrh hB (hBpos 1 le_rfl) hM hprof hK⟩
+  have h1 := abs_signedV_le_of_envelope hB hB1 hM hX
+  have h2 := abs_smoothV_le_of_envelope hB hB1 hM hprof hX
+  linarith
+
+/-- E1 (Theorem 5.1) with the Balazard–de Roton envelope B_η: there is U₀ such that for every
+threshold U ≥ U₀ and every C with |M(n)| ≤ C √n B_η(n) (the cited input, a hypothesis here),
+(5.1)–(5.4) hold under RH. -/
+theorem mertens_transfer_balazard (hrh : RiemannHypothesis) (η : ℝ) :
+    ∃ U₀ : ℝ, 0 < U₀ ∧ ∀ U : ℝ, U₀ ≤ U → ∀ C : ℝ,
+      (∀ n : ℕ, 1 ≤ n → |(mertens n : ℝ)| ≤ C * Real.sqrt n * balazardEnvelope η U n) →
+      ∃ L₀ : ℝ, 0 < L₀ ∧
+        (∀ x : ℝ, 1 ≤ x → |(mertens ⌊x⌋₊ : ℝ)| + |fareyF ⌊x⌋₊| ≤
+          (1 + zetaThreeHalves) * C * Real.sqrt x * balazardEnvelope η U x) ∧
+        (∃ A : ℝ, ∀ n : ℕ, 1 ≤ n → L₀ ≤ Real.log n →
+          energy (positiveNodes n).card (node n) ≤ A * balazardEnvelope η U n ^ 2 *
+            (1 + Real.log n / Real.log (balazardEnvelope η U n)) / n) ∧
+        (∀ X : ℝ, 1 ≤ X → |signedV X| + |smoothV X| ≤
+          zetaThreeHalves * C * (1 + transferMoment) * Real.sqrt X * balazardEnvelope η U X) ∧
+        (∀ K : ℝ, 0 ≤ K → ∃ CK : ℝ, ∀ X : ℝ, 0 < X → 1 ≤ Real.log X →
+          |quadJ X (cutoffH K X) (cutoffT K X)| ≤ CK * balazardEnvelope η U X) := by
+  obtain ⟨U₀, hU₀, h⟩ := balazardEnvelope_hypotheses η
+  refine ⟨U₀, hU₀, fun U hU C hM => ?_⟩
+  obtain ⟨hpos, hmono, hprof, ⟨c, θ, L₀, hc, hθ, hL₀, hg⟩, -⟩ := h U hU
+  exact ⟨L₀, hL₀, mertens_transfer_of_profile hrh hmono (fun x _ => hpos x) hM hprof hc hθ hL₀ hg⟩
+
+/-- E1 (Theorem 5.1) with the Bui–Florea–Heycock envelope B_C, C > 0: there is U₀ such that for
+every threshold U ≥ U₀ and every C' with |M(n)| ≤ C' √n B_C(n) (the cited input, a hypothesis
+here), (5.1)–(5.4) hold under RH. -/
+theorem mertens_transfer_bfh (hrh : RiemannHypothesis) {C : ℝ} (hC : 0 < C) :
+    ∃ U₀ : ℝ, 0 < U₀ ∧ ∀ U : ℝ, U₀ ≤ U → ∀ C' : ℝ,
+      (∀ n : ℕ, 1 ≤ n → |(mertens n : ℝ)| ≤ C' * Real.sqrt n * bfhEnvelope C U n) →
+      ∃ L₀ : ℝ, 0 < L₀ ∧
+        (∀ x : ℝ, 1 ≤ x → |(mertens ⌊x⌋₊ : ℝ)| + |fareyF ⌊x⌋₊| ≤
+          (1 + zetaThreeHalves) * C' * Real.sqrt x * bfhEnvelope C U x) ∧
+        (∃ A : ℝ, ∀ n : ℕ, 1 ≤ n → L₀ ≤ Real.log n →
+          energy (positiveNodes n).card (node n) ≤ A * bfhEnvelope C U n ^ 2 *
+            (1 + Real.log n / Real.log (bfhEnvelope C U n)) / n) ∧
+        (∀ X : ℝ, 1 ≤ X → |signedV X| + |smoothV X| ≤
+          zetaThreeHalves * C' * (1 + transferMoment) * Real.sqrt X * bfhEnvelope C U X) ∧
+        (∀ K : ℝ, 0 ≤ K → ∃ CK : ℝ, ∀ X : ℝ, 0 < X → 1 ≤ Real.log X →
+          |quadJ X (cutoffH K X) (cutoffT K X)| ≤ CK * bfhEnvelope C U X) := by
+  obtain ⟨U₀, hU₀, h⟩ := bfhEnvelope_hypotheses hC
+  refine ⟨U₀, hU₀, fun U hU C' hM => ?_⟩
+  obtain ⟨hpos, hmono, hprof, ⟨c, θ, L₀, hc, hθ, hL₀, hg⟩, -⟩ := h U hU
+  exact ⟨L₀, hL₀, mertens_transfer_of_profile hrh hmono (fun x _ => hpos x) hM hprof hc hθ hL₀ hg⟩
 
 end
 end Farey

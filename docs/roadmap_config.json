@@ -987,7 +987,10 @@
         "Mertens transfer",
         "Theorem 5.1. Under RH and the cited Mertens inputs, transfer each envelope to the Farey quantities. Theorem 3.1 enters only under RH, where H1 supplies it.",
         "B3 H1 E23 E24 E25 E26",
-        "Bounds"
+        "Bounds",
+        "mertens_transfer_of_profile",
+        "mertens_transfer_balazard",
+        "mertens_transfer_bfh"
       ],
       [
         "Local reciprocal",
