@@ -8,6 +8,40 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-25 · H4 · Van der Corput's inequality (live session)
+
+- Item: H4, at Josiah's request. Branch `claude/farey-h4-van-der-corput`, opened as a pull
+  request.
+- Done (new `Farey/ExponentialSums.lean`, imported in `Farey.lean`): `van_der_corput`. The
+  hypothesis 1 ≤ H ≤ N of the roadmap item is not needed, so the theorem holds for all N, H.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51832803365
+  (passed, standard axioms only).
+- Next: H5 (second derivative test) on top of this branch.
+
+## 2026-12-25 · F5 · Trigonometric mean values (live session)
+
+- Item: F2 (Lemma 7.2), at Josiah's request, split into F5 (trigonometric mean values), F6 (the
+  spectral constant), F7 (the transfer to F, (7.11)) and the assembly F2 ((7.12)); the config,
+  `tools/results.json` and `tools/paper.json` list the new items. Branch
+  `claude/farey-f5-mean-values`, opened as a pull request.
+- Done (new `Farey/Spectrum.lean`, imported in `Farey.lean`): `trigPoly`, `trigPolyBound`,
+  `abs_integral_trigPoly_sq_sub_le`, `tendsto_mean_sq_trigPoly`.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51832805568
+  (passed, standard axioms only).
+- Next: F6 (finiteness of the zeros up to height T, the tail bound from (7.6), 0 < κ_F < ∞), then
+  F7 and the assembly.
+
+## 2026-12-25 · G12 · Induction on P (live session)
+
+- Item: G12, at Josiah's request. Branch `claude/farey-g12-induction`, opened as a pull request.
+- Done (appended to `Farey/Karatsuba.lean`): `vinoK`, `pow_le_vinoK` and `vinogradovJ_succ_le`
+  (Ford's Lemma 6.7 with K_r = 4(2k)^(5k²) C((r+1)k, k)² k! 4^(rk), by strong induction on P from
+  G10 below P₀ = (2k)^(9k) and G11 above it).
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51831457723
+  (passed, standard axioms only).
+- Next: C36 by induction on r from G1, which gives Stechkin's constant for r ≤ k; r > k still
+  needs an argument.
+
 ## 2026-12-25 · E1 · Theorem 5.1, the Mertens transfer (live session)
 
 - Item: E1, the last E item, at Josiah's request. Branch `claude/farey-e1-theorem51` (on top of
