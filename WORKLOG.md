@@ -8,6 +8,20 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-25 · E1 · Theorem 5.1, the Mertens transfer (live session)
+
+- Item: E1, the last E item, at Josiah's request. Branch `claude/farey-e1-theorem51` (on top of
+  the E26 branch), opened as a pull request. `Farey/Bounds.lean` now imports `Farey.Transfer`
+  (no cycle: Transfer's imports do not reach Bounds or Exponent).
+- Done (appended to `Farey/Bounds.lean`): `mertens_transfer_of_profile` ((5.1)–(5.4) under RH for
+  any envelope with the E24 and E25 hypotheses and |M(n)| ≤ C √n B(n)),
+  `mertens_transfer_balazard` and `mertens_transfer_bfh` (the same for B_η and B_C, from
+  E26, for every threshold U ≥ U₀). The cited Mertens bounds remain hypotheses. The remark
+  |J_K(X)| ≪ X^ε is not stated separately (it follows from (5.4) and log B = o(log X)).
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51821021355
+  (passed; 125 of 140 items, standard axioms only).
+- Next: the remaining open items are F2–F4 (Section 7) and the Vinogradov–Korobov chain.
+
 ## 2026-12-25 · E26 · The cited envelopes (live session)
 
 - Item: E26, next after E25. Branch `claude/farey-e26-envelopes` (on top of the E25 branch),
