@@ -1547,7 +1547,9 @@
         "Induction on P",
         "Ford's Lemma 6.7 (arXiv:1910.08209). Let k ≥ 2, r ≥ 1 and D ≥ 1 with J_{rk,k}(Q) ≤ D Q^(E_r) for every integer Q ≥ 1 (notation of G11). Then J_{(r+1)k,k}(P) ≤ K_r D P^(E_(r+1)) for every integer P ≥ 1, with K_r = 4(2k)^(5k²) C((r+1)k, k)² k! 4^(rk). For P ≤ P₀ = (2k)^(9k), G10 gives J_{(r+1)k,k}(P) ≤ P^(2k) J_{rk,k}(P) ≤ P₀^(η_r/k) D P^(E_(r+1)) with η_r/k ≤ k/2. For P > P₀ use strong induction on P and G11: the first term is at most half the bound because P^(g/k) ≥ (2k)^(9g) ≥ 4(k−1)^(2(r+1)k) 2^(E_(r+1)), and the second is at most half of it.",
         "G10 G11",
-        "Karatsuba"
+        "Karatsuba",
+        "pow_le_vinoK",
+        "vinogradovJ_succ_le"
       ]
     ]
   ]
