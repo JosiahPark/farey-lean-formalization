@@ -134,7 +134,7 @@ items_summary=(f'**{headline}**' + (f' · {len(partial)} partly proved' if parti
 results_summary=(f"**{result_states['Formalized']} of {len(results)} paper results formalized**"
                  f" · {result_states['Partial']} partial · {result_states['Open']} open")
 modules=Counter(v['source'].split('#')[0] for v in audit.values())
-audit_summary=f'**{len(audit)} public theorems audited** across {len(modules)} modules'
+audit_summary=f'**{len(audit)} theorems audited** across {len(modules)} modules'
 status=[
     '# Lean formalization report', '',
     f'{audit_summary} · [Audit data](STATUS.json) · [CI runs on main]({RUNS})', '',
@@ -190,7 +190,7 @@ front='\n\n'.join([
     *(['Proved: '+listing(done_links)+'.'] if done_links else []),
     f"Each result is proved in its stated formulation, with its stated hypotheses. Partly formalized: {result_states['Partial']}. "
     f"Open: {result_states['Open']}. See the [full table](ROADMAP.md#paper-results)."])
-audit_line=(f'The [Lean audit](verification/STATUS.md) covers **{len(audit)} public theorems** across {len(modules)} modules '
+audit_line=(f'The [Lean audit](verification/STATUS.md) covers **{len(audit)} theorems** across {len(modules)} modules '
             f'using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **{headline}**.')
 readme=Path('README.md').read_text()
 for tag,text in [('results',front),('audit',audit_line)]:
