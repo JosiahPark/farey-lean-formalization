@@ -1,10 +1,10 @@
 # Lean formalization report
 
-**656 theorems audited** across 43 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**661 theorems audited** across 45 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**125 of 140 work items formalized** · 4 ready · 11 waiting · [Checklist](../ROADMAP.md)
+**128 of 143 work items formalized** · 4 ready · 11 waiting · [Checklist](../ROADMAP.md)
 
-**13 of 17 paper results formalized** · 3 partial · 1 open · [Remaining steps](../ROADMAP.md#paper-results)
+**13 of 17 paper results formalized** · 4 partial · 0 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -22,11 +22,12 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
 | [Exponent.lean](../Farey/Exponent.lean) | 5 |
+| [ExponentialSums.lean](../Farey/ExponentialSums.lean) | 1 |
 | [Gaussian.lean](../Farey/Gaussian.lean) | 66 |
 | [InertPerron.lean](../Farey/InertPerron.lean) | 19 |
 | [InertPrimes.lean](../Farey/InertPrimes.lean) | 31 |
 | [InertZeros.lean](../Farey/InertZeros.lean) | 5 |
-| [Karatsuba.lean](../Farey/Karatsuba.lean) | 27 |
+| [Karatsuba.lean](../Farey/Karatsuba.lean) | 29 |
 | [Landau.lean](../Farey/Landau.lean) | 6 |
 | [MeanSquare.lean](../Farey/MeanSquare.lean) | 15 |
 | [Mellin.lean](../Farey/Mellin.lean) | 27 |
@@ -43,6 +44,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [SampledExponent.lean](../Farey/SampledExponent.lean) | 18 |
 | [Sampling.lean](../Farey/Sampling.lean) | 2 |
 | [Sobolev.lean](../Farey/Sobolev.lean) | 15 |
+| [Spectrum.lean](../Farey/Spectrum.lean) | 2 |
 | [Strip.lean](../Farey/Strip.lean) | 11 |
 | [Subpower.lean](../Farey/Subpower.lean) | 6 |
 | [Transfer.lean](../Farey/Transfer.lean) | 16 |
@@ -190,6 +192,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.smoothV_le_rpow_of_theta](../Farey/Exponent.lean#L315) | Classical.choice, Quot.sound, propext |
 | [Farey.smoothV_le_rpow_of_one_le](../Farey/Exponent.lean#L327) | Classical.choice, Quot.sound, propext |
 | [Farey.smoothV_upper_exponent](../Farey/Exponent.lean#L334) | Classical.choice, Quot.sound, propext |
+| [Farey.van_der_corput](../Farey/ExponentialSums.lean#L133) | Classical.choice, Quot.sound, propext |
 | [Farey.smoothV_majorant](../Farey/Gaussian.lean#L24) | Classical.choice, Quot.sound, propext |
 | [Farey.smoothV_hasSum](../Farey/Gaussian.lean#L73) | Classical.choice, Quot.sound, propext |
 | [Farey.integrable_smoothIntegrand](../Farey/Gaussian.lean#L206) | Classical.choice, Quot.sound, propext |
@@ -324,20 +327,22 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.vinogradovJ_mono](../Farey/Karatsuba.lean#L977) | Classical.choice, Quot.sound, propext |
 | [Farey.card_fewPatterns_le_pow](../Farey/Karatsuba.lean#L993) | Classical.choice, Quot.sound, propext |
 | [Farey.karatsuba_step_pow](../Farey/Karatsuba.lean#L1002) | Classical.choice, Quot.sound, propext |
-| [Farey.vinoEta_nonneg](../Farey/Karatsuba.lean#L1061) | Classical.choice, Quot.sound, propext |
-| [Farey.vinoEta_le](../Farey/Karatsuba.lean#L1067) | Classical.choice, Quot.sound, propext |
-| [Farey.vinoEta_succ](../Farey/Karatsuba.lean#L1075) | Classical.choice, Quot.sound, propext |
-| [Farey.vinoEta_div_le](../Farey/Karatsuba.lean#L1084) | Classical.choice, Quot.sound, propext |
-| [Farey.vinoExp_one](../Farey/Karatsuba.lean#L1102) | Classical.choice, Quot.sound, propext |
-| [Farey.vinoExp_succ](../Farey/Karatsuba.lean#L1111) | Classical.choice, Quot.sound, propext |
-| [Farey.vinoExp_excess](../Farey/Karatsuba.lean#L1118) | Classical.choice, Quot.sound, propext |
-| [Farey.le_vinoExp](../Farey/Karatsuba.lean#L1124) | Classical.choice, Quot.sound, propext |
-| [Farey.vinoGap_ge](../Farey/Karatsuba.lean#L1135) | Classical.choice, Quot.sound, propext |
-| [Farey.exists_step_prime](../Farey/Karatsuba.lean#L1159) | Classical.choice, Quot.sound, propext |
-| [Farey.step_quotient_bounds](../Farey/Karatsuba.lean#L1194) | Classical.choice, Quot.sound, propext |
-| [Farey.step_second_term_le](../Farey/Karatsuba.lean#L1226) | Classical.choice, Quot.sound, propext |
-| [Farey.step_first_term_le](../Farey/Karatsuba.lean#L1343) | Classical.choice, Quot.sound, propext |
-| [Farey.vinogradovJ_step_real](../Farey/Karatsuba.lean#L1418) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoEta_nonneg](../Farey/Karatsuba.lean#L1076) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoEta_le](../Farey/Karatsuba.lean#L1082) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoEta_succ](../Farey/Karatsuba.lean#L1090) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoEta_div_le](../Farey/Karatsuba.lean#L1099) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoExp_one](../Farey/Karatsuba.lean#L1117) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoExp_succ](../Farey/Karatsuba.lean#L1126) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoExp_excess](../Farey/Karatsuba.lean#L1133) | Classical.choice, Quot.sound, propext |
+| [Farey.le_vinoExp](../Farey/Karatsuba.lean#L1139) | Classical.choice, Quot.sound, propext |
+| [Farey.vinoGap_ge](../Farey/Karatsuba.lean#L1150) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_step_prime](../Farey/Karatsuba.lean#L1174) | Classical.choice, Quot.sound, propext |
+| [Farey.step_quotient_bounds](../Farey/Karatsuba.lean#L1209) | Classical.choice, Quot.sound, propext |
+| [Farey.step_second_term_le](../Farey/Karatsuba.lean#L1241) | Classical.choice, Quot.sound, propext |
+| [Farey.step_first_term_le](../Farey/Karatsuba.lean#L1358) | Classical.choice, Quot.sound, propext |
+| [Farey.vinogradovJ_step_real](../Farey/Karatsuba.lean#L1433) | Classical.choice, Quot.sound, propext |
+| [Farey.pow_le_vinoK](../Farey/Karatsuba.lean#L1474) | Classical.choice, Quot.sound, propext |
+| [Farey.vinogradovJ_succ_le](../Farey/Karatsuba.lean#L1619) | Classical.choice, Quot.sound, propext |
 | [Farey.laplace_singular_at_abscissa](../Farey/Landau.lean#L52) | Classical.choice, Quot.sound, propext |
 | [Farey.laplace_abscissa_le_of_regular](../Farey/Landau.lean#L121) | Classical.choice, Quot.sound, propext |
 | [Farey.sampled_singular_at_abscissa](../Farey/Landau.lean#L161) | Classical.choice, Quot.sound, propext |
@@ -607,6 +612,8 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.abs_integral_deriv_mul_kernel_le](../Farey/Sobolev.lean#L319) | Classical.choice, Quot.sound, propext |
 | [Farey.sobolev_worst_case](../Farey/Sobolev.lean#L395) | Classical.choice, Quot.sound, propext |
 | [Farey.sobolev_eq_transport](../Farey/Sobolev.lean#L446) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_integral_trigPoly_sq_sub_le](../Farey/Spectrum.lean#L90) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_mean_sq_trigPoly](../Farey/Spectrum.lean#L164) | Classical.choice, Quot.sound, propext |
 | [Farey.integrableOn_fractIntegrand](../Farey/Strip.lean#L59) | Classical.choice, Quot.sound, propext |
 | [Farey.differentiableAt_fractIntegral](../Farey/Strip.lean#L155) | Classical.choice, Quot.sound, propext |
 | [Farey.zeta_eq_fractIntegral](../Farey/Strip.lean#L164) | Classical.choice, Quot.sound, propext |
