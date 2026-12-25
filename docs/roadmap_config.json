@@ -1013,11 +1013,10 @@
         "Theorem 5.2. Under RH and for log X ≥ 1, prove the explicit bound (5.5) for V*(X)/√X and deduce (5.6) for J_K. The step from (5.5) to (5.6) uses Theorem 3.1 only under RH, where H1 supplies it.",
         "E2 H1",
         "Bounds",
-        {
-          "support": [
-            "gaussian_power_bound"
-          ]
-        }
+        "gaussian_power_bound",
+        "abs_smoothV_le_of_rh",
+        "abs_smoothV_div_sqrt_le_of_rh",
+        "abs_quadJ_le_of_rh"
       ],
       [
         "Explicit cutoff",
