@@ -8,6 +8,21 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-25 · F6 · The spectral constant (live session)
+
+- Item: F6, the second part of Lemma 7.2. Branch `claude/farey-f6-spectral-constant`, opened as
+  a pull request.
+- Done (appended to `Farey/Spectrum.lean`, which now imports `Farey.Zeros`): `zetaOrdinates`,
+  `spectralCoeff`, `finite_zeta_zeros`, `finite_ordinates`, `zerosUpTo`, `mem_zerosUpTo`,
+  `SimpleZeros`, `NegativeMoment` (the hypothesis (7.6), stated for T ≥ 1),
+  `norm_spectralCoeff_sq_le`, `spectral_tail_le` (36C/T), `neg_mem_zetaOrdinates`,
+  `norm_spectralCoeff_neg`, `spectral_tail_abs_le`, `kappaFT`, `kappaF`, `sum_zerosUpTo_le`,
+  `summable_spectralCoeff`, `kappaFT_le_kappaF`, `kappaF_le`, `tendsto_kappaFT`, `kappaF_pos`.
+  The roadmap's tail bound for T ≥ 2 holds here for T ≥ 1; |ζ(1 + ρ)| ≤ 3 replaces ζ(3/2).
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51839787173
+  (passed, standard axioms only).
+- Next: F7 ((7.11) from Ng's (7.7) and (7.8) as hypotheses) and the assembly (7.12).
+
 ## 2026-12-25 · H5 · The second derivative test (live session)
 
 - Item: H5, at Josiah's request. Branch `claude/farey-h5-second-derivative`, opened as a pull

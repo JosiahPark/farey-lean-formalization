@@ -1,4 +1,5 @@
 import Farey.MeanSquare
+import Farey.Zeros
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
@@ -180,6 +181,423 @@ theorem tendsto_mean_sq_trigPoly (s : Finset ℝ) (c : ℝ → ℂ) :
   have h1 := h0.add_const (∑ γ ∈ s, ‖c γ‖ ^ 2)
   rw [zero_add] at h1
   exact h1.congr fun Y => sub_add_cancel _ _
+
+/-! ## F6 · The spectral constant -/
+
+/-- F6. The ordinates γ of the zeros ρ = 1/2 + iγ of ζ on the critical line. Under RH these are
+all the nontrivial zeros. -/
+def zetaOrdinates : Set ℝ := {γ | riemannZeta (1 / 2 + (γ : ℂ) * I) = 0}
+
+/-- F6. c_ρ = ζ(1 + ρ)/(ρ ζ′(ρ)) of (7.9), with ρ = 1/2 + iγ. -/
+def spectralCoeff (γ : ℝ) : ℂ :=
+  riemannZeta (1 + (1 / 2 + (γ : ℂ) * I)) /
+    ((1 / 2 + (γ : ℂ) * I) * deriv riemannZeta (1 / 2 + (γ : ℂ) * I))
+
+/-- F6. A compact set K in Re s > 0 that avoids 1 contains only finitely many zeros of ζ. -/
+theorem finite_zeta_zeros {K : Set ℂ} (hK : IsCompact K) (hK1 : ∀ s ∈ K, 0 < s.re ∧ s ≠ 1) :
+    {s : ℂ | s ∈ K ∧ riemannZeta s = 0}.Finite := by
+  -- E(s) = s(1 − s)Λ₀(s) − 1 is entire, E(0) = −1, and it vanishes at the zeros of ζ in K
+  have hEd : Differentiable ℂ (fun s : ℂ => s * (1 - s) * completedRiemannZeta₀ s - 1) := by
+    have hΛ := differentiable_completedZeta₀
+    first
+      | fun_prop
+      | exact ((differentiable_id.mul ((differentiable_const _).sub differentiable_id)).mul
+          hΛ).sub (differentiable_const _)
+  have hE0 : (fun s : ℂ => s * (1 - s) * completedRiemannZeta₀ s - 1) 0 ≠ 0 := by simp
+  have hsub : ∀ s ∈ K, riemannZeta s = 0 → s * (1 - s) * completedRiemannZeta₀ s - 1 = 0 := by
+    intro s hs hz
+    obtain ⟨hre, hs1⟩ := hK1 s hs
+    have hs0 : s ≠ 0 := by
+      intro h
+      rw [h, Complex.zero_re] at hre
+      exact lt_irrefl 0 hre
+    have hg : Gammaℝ s ≠ 0 := Gammaℝ_ne_zero_of_re_pos hre
+    rw [riemannZeta_def_of_ne_zero hs0, div_eq_zero_iff] at hz
+    have hΛ := hz.resolve_right hg
+    rw [completedRiemannZeta_eq] at hΛ
+    have h1s : (1 : ℂ) - s ≠ 0 := sub_ne_zero.mpr (Ne.symm hs1)
+    have hΛ0 : completedRiemannZeta₀ s = 1 / s + 1 / (1 - s) := by linear_combination hΛ
+    have ha : s * (1 - s) * (1 / s) = 1 - s := by
+      rw [mul_comm s, mul_assoc, mul_one_div_cancel hs0, mul_one]
+    have hb : s * (1 - s) * (1 / (1 - s)) = s := by
+      rw [mul_assoc, mul_one_div_cancel h1s, mul_one]
+    rw [hΛ0, mul_add, ha, hb]
+    ring
+  have hcod := AnalyticOnNhd.preimage_zero_mem_codiscrete
+    (fun z _ => hEd.analyticAt z :
+      AnalyticOnNhd ℂ (fun s : ℂ => s * (1 - s) * completedRiemannZeta₀ s - 1) Set.univ) hE0
+  obtain ⟨hopen, hdisc⟩ := mem_codiscrete'.mp hcod
+  rw [Set.preimage_compl, compl_compl] at hdisc
+  rw [Set.preimage_compl, isOpen_compl_iff] at hopen
+  refine ((hK.inter_right hopen).finite (hdisc.mono Set.inter_subset_right)).subset ?_
+  rintro s ⟨hsK, hz⟩
+  exact ⟨hsK, hsub s hsK hz⟩
+
+/-- F6. Only finitely many ordinates satisfy |γ| ≤ T. -/
+theorem finite_ordinates (T : ℝ) :
+    {γ : ℝ | |γ| ≤ T ∧ riemannZeta (1 / 2 + (γ : ℂ) * I) = 0}.Finite := by
+  have hcont : Continuous (fun γ : ℝ => (1 / 2 + (γ : ℂ) * I)) := by fun_prop
+  have hK : IsCompact ((fun γ : ℝ => (1 / 2 + (γ : ℂ) * I)) '' Set.Icc (-T) T) :=
+    isCompact_Icc.image hcont
+  have hK1 : ∀ s ∈ (fun γ : ℝ => (1 / 2 + (γ : ℂ) * I)) '' Set.Icc (-T) T,
+      0 < s.re ∧ s ≠ 1 := by
+    rintro s ⟨γ, -, rfl⟩
+    have hre : (1 / 2 + (γ : ℂ) * I).re = 1 / 2 := by simp
+    refine ⟨by rw [hre]; norm_num, fun h => ?_⟩
+    have := congrArg Complex.re h
+    rw [hre, Complex.one_re] at this
+    norm_num at this
+  have hfin := finite_zeta_zeros hK hK1
+  have hinj : Function.Injective (fun γ : ℝ => (1 / 2 + (γ : ℂ) * I)) := by
+    intro a b hab
+    have := congrArg Complex.im hab
+    simpa using this
+  refine (hfin.preimage hinj.injOn).subset ?_
+  rintro γ ⟨hγ, hz⟩
+  exact ⟨⟨γ, abs_le.mp hγ, rfl⟩, hz⟩
+
+/-- F6. The ordinates with |γ| ≤ T, as a finite set. -/
+def zerosUpTo (T : ℝ) : Finset ℝ := (finite_ordinates T).toFinset
+
+theorem mem_zerosUpTo {T γ : ℝ} :
+    γ ∈ zerosUpTo T ↔ |γ| ≤ T ∧ riemannZeta (1 / 2 + (γ : ℂ) * I) = 0 := by
+  rw [zerosUpTo, Set.Finite.mem_toFinset, Set.mem_setOf_eq]
+
+/-- F6. Simplicity of the zeros on the critical line. -/
+def SimpleZeros : Prop := ∀ γ ∈ zetaOrdinates, deriv riemannZeta (1 / 2 + (γ : ℂ) * I) ≠ 0
+
+/-- F6. The negative-moment hypothesis (7.6) with constant C:
+J₋₁(T) = ∑_{0<γ≤T} 1/|ζ′(ρ)|² ≤ C T for T ≥ 1. -/
+def NegativeMoment (C : ℝ) : Prop :=
+  ∀ T : ℝ, 1 ≤ T → ∑ γ ∈ (zerosUpTo T).filter (fun γ => 0 < γ),
+    1 / ‖deriv riemannZeta (1 / 2 + (γ : ℂ) * I)‖ ^ 2 ≤ C * T
+
+/-- F6. |c_ρ|² ≤ 9/(γ² |ζ′(ρ)|²) for γ ≠ 0, from |ζ(1 + ρ)| ≤ 3 (C6) and |ρ| ≥ |γ|. -/
+theorem norm_spectralCoeff_sq_le {γ : ℝ} (hγ : γ ≠ 0) :
+    ‖spectralCoeff γ‖ ^ 2 ≤ 9 / γ ^ 2 * (1 / ‖deriv riemannZeta (1 / 2 + (γ : ℂ) * I)‖ ^ 2) := by
+  have h3 : ‖riemannZeta (1 + (1 / 2 + (γ : ℂ) * I))‖ ≤ 3 := by
+    rw [add_comm]
+    exact norm_zeta_add_one_le_three (by simp)
+  have hρ : |γ| ≤ ‖(1 / 2 + (γ : ℂ) * I)‖ := by
+    have := Complex.abs_im_le_norm (1 / 2 + (γ : ℂ) * I)
+    simpa using this
+  rw [spectralCoeff, norm_div, norm_mul, div_pow, mul_pow]
+  by_cases hd : ‖deriv riemannZeta (1 / 2 + (γ : ℂ) * I)‖ = 0
+  · rw [hd]
+    simp
+  have hd0 : 0 < ‖deriv riemannZeta (1 / 2 + (γ : ℂ) * I)‖ :=
+    lt_of_le_of_ne (norm_nonneg _) (Ne.symm hd)
+  have hγ2 : 0 < γ ^ 2 := lt_of_le_of_ne (sq_nonneg γ) (Ne.symm (pow_ne_zero 2 hγ))
+  have hz2 : ‖riemannZeta (1 + (1 / 2 + (γ : ℂ) * I))‖ ^ 2 ≤ 9 := by
+    have := pow_le_pow_left₀ (norm_nonneg _) h3 2
+    norm_num at this
+    exact this
+  have hρ2 : γ ^ 2 ≤ ‖(1 / 2 + (γ : ℂ) * I)‖ ^ 2 := by
+    rw [← sq_abs γ]
+    exact pow_le_pow_left₀ (abs_nonneg γ) hρ 2
+  calc ‖riemannZeta (1 + (1 / 2 + (γ : ℂ) * I))‖ ^ 2 /
+        (‖(1 / 2 + (γ : ℂ) * I)‖ ^ 2 * ‖deriv riemannZeta (1 / 2 + (γ : ℂ) * I)‖ ^ 2)
+      ≤ 9 / (γ ^ 2 * ‖deriv riemannZeta (1 / 2 + (γ : ℂ) * I)‖ ^ 2) :=
+        div_le_div₀ (by norm_num) hz2 (mul_pos hγ2 (pow_pos hd0 2))
+          (mul_le_mul_of_nonneg_right hρ2 (sq_nonneg _))
+    _ = 9 / γ ^ 2 * (1 / ‖deriv riemannZeta (1 / 2 + (γ : ℂ) * I)‖ ^ 2) := by
+        rw [div_mul_div_comm, mul_one]
+
+/-- F6. The tail: under (7.6) with constant C, ∑_{T<γ} |c_ρ|² ≤ 36C/T for T ≥ 1 (dyadic summation
+over (2^j T, 2^(j+1) T]). The sum runs over the finitely many ordinates up to any height U. -/
+theorem spectral_tail_le {C : ℝ} (hC : NegativeMoment C) {T : ℝ} (hT : 1 ≤ T) (U : ℝ) :
+    ∑ γ ∈ (zerosUpTo U).filter (fun γ => T < γ), ‖spectralCoeff γ‖ ^ 2 ≤ 36 * C / T := by
+  have hT0 : 0 < T := by linarith
+  have hTne : T ≠ 0 := hT0.ne'
+  have hw0 : ∀ γ : ℝ, 0 ≤ 1 / ‖deriv riemannZeta (1 / 2 + (γ : ℂ) * I)‖ ^ 2 :=
+    fun γ => by positivity
+  have hC0 : 0 ≤ C := by
+    have h := hC 1 le_rfl
+    have : 0 ≤ ∑ γ ∈ (zerosUpTo 1).filter (fun γ => 0 < γ),
+        1 / ‖deriv riemannZeta (1 / 2 + (γ : ℂ) * I)‖ ^ 2 :=
+      Finset.sum_nonneg fun γ _ => hw0 γ
+    linarith
+  -- one dyadic block (2^J T, 2^(J+1) T]
+  have hblock : ∀ J : ℕ, ∑ γ ∈ (((zerosUpTo U).filter (fun γ => T < γ)).filter
+      (fun γ => γ ≤ 2 ^ (J + 1) * T)).filter (fun γ => ¬ γ ≤ 2 ^ J * T),
+        ‖spectralCoeff γ‖ ^ 2 ≤ 18 * C / (2 ^ J * T) := by
+    intro J
+    have h2J : (0 : ℝ) < 2 ^ J * T := mul_pos (pow_pos two_pos J) hT0
+    have hmemB : ∀ γ ∈ (((zerosUpTo U).filter (fun γ => T < γ)).filter
+        (fun γ => γ ≤ 2 ^ (J + 1) * T)).filter (fun γ => ¬ γ ≤ 2 ^ J * T),
+        2 ^ J * T < γ ∧ γ ≤ 2 ^ (J + 1) * T ∧ riemannZeta (1 / 2 + (γ : ℂ) * I) = 0 := by
+      intro γ hγ
+      simp only [Finset.mem_filter, mem_zerosUpTo] at hγ
+      exact ⟨not_le.mp hγ.2, hγ.1.2, hγ.1.1.1.2⟩
+    have hpt : ∀ γ ∈ (((zerosUpTo U).filter (fun γ => T < γ)).filter
+        (fun γ => γ ≤ 2 ^ (J + 1) * T)).filter (fun γ => ¬ γ ≤ 2 ^ J * T),
+        ‖spectralCoeff γ‖ ^ 2 ≤
+          9 / (2 ^ J * T) ^ 2 * (1 / ‖deriv riemannZeta (1 / 2 + (γ : ℂ) * I)‖ ^ 2) := by
+      intro γ hγ
+      obtain ⟨h1, -, -⟩ := hmemB γ hγ
+      have hγ0 : 0 < γ := h2J.trans h1
+      have h := norm_spectralCoeff_sq_le hγ0.ne'
+      have hsq : (2 ^ J * T) ^ 2 ≤ γ ^ 2 := pow_le_pow_left₀ h2J.le h1.le 2
+      have h9 : 9 / γ ^ 2 ≤ 9 / (2 ^ J * T) ^ 2 :=
+        div_le_div_of_nonneg_left (by norm_num) (pow_pos h2J 2) hsq
+      exact h.trans (mul_le_mul_of_nonneg_right h9 (hw0 γ))
+    have hsub : (((zerosUpTo U).filter (fun γ => T < γ)).filter
+        (fun γ => γ ≤ 2 ^ (J + 1) * T)).filter (fun γ => ¬ γ ≤ 2 ^ J * T) ⊆
+          (zerosUpTo (2 ^ (J + 1) * T)).filter (fun γ => 0 < γ) := by
+      intro γ hγ
+      obtain ⟨h1, h2, h3⟩ := hmemB γ hγ
+      have hγ0 : 0 < γ := h2J.trans h1
+      rw [Finset.mem_filter, mem_zerosUpTo, abs_of_pos hγ0]
+      exact ⟨⟨h2, h3⟩, hγ0⟩
+    have hmom := hC (2 ^ (J + 1) * T) (by
+      have : (1 : ℝ) ≤ 2 ^ (J + 1) := one_le_pow₀ (by norm_num)
+      nlinarith)
+    have hsumw := (Finset.sum_le_sum_of_subset_of_nonneg hsub fun γ _ _ => hw0 γ).trans hmom
+    calc ∑ γ ∈ (((zerosUpTo U).filter (fun γ => T < γ)).filter
+          (fun γ => γ ≤ 2 ^ (J + 1) * T)).filter (fun γ => ¬ γ ≤ 2 ^ J * T),
+          ‖spectralCoeff γ‖ ^ 2
+        ≤ ∑ γ ∈ (((zerosUpTo U).filter (fun γ => T < γ)).filter
+          (fun γ => γ ≤ 2 ^ (J + 1) * T)).filter (fun γ => ¬ γ ≤ 2 ^ J * T),
+          9 / (2 ^ J * T) ^ 2 * (1 / ‖deriv riemannZeta (1 / 2 + (γ : ℂ) * I)‖ ^ 2) :=
+          Finset.sum_le_sum hpt
+      _ = 9 / (2 ^ J * T) ^ 2 * ∑ γ ∈ (((zerosUpTo U).filter (fun γ => T < γ)).filter
+          (fun γ => γ ≤ 2 ^ (J + 1) * T)).filter (fun γ => ¬ γ ≤ 2 ^ J * T),
+          (1 / ‖deriv riemannZeta (1 / 2 + (γ : ℂ) * I)‖ ^ 2) := by rw [Finset.mul_sum]
+      _ ≤ 9 / (2 ^ J * T) ^ 2 * (C * (2 ^ (J + 1) * T)) :=
+          mul_le_mul_of_nonneg_left hsumw (by positivity)
+      _ = 18 * C / (2 ^ J * T) := by
+          rw [pow_succ]
+          first
+            | (field_simp; ring)
+            | field_simp
+  -- the blocks up to 2^J T
+  have hcum : ∀ J : ℕ, ∑ γ ∈ ((zerosUpTo U).filter (fun γ => T < γ)).filter
+      (fun γ => γ ≤ 2 ^ J * T), ‖spectralCoeff γ‖ ^ 2 ≤ 36 * C / T * (1 - 1 / 2 ^ J) := by
+    intro J
+    induction J with
+    | zero =>
+      have hempty : ((zerosUpTo U).filter (fun γ => T < γ)).filter
+          (fun γ => γ ≤ 2 ^ 0 * T) = ∅ := by
+        rw [Finset.filter_eq_empty_iff]
+        intro γ hγ
+        rw [Finset.mem_filter] at hγ
+        rw [pow_zero, one_mul, not_le]
+        exact hγ.2
+      rw [hempty, Finset.sum_empty]
+      simp
+    | succ J ih =>
+      have hsplit := Finset.sum_filter_add_sum_filter_not
+        (((zerosUpTo U).filter (fun γ => T < γ)).filter (fun γ => γ ≤ 2 ^ (J + 1) * T))
+        (fun γ => γ ≤ 2 ^ J * T) (fun γ => ‖spectralCoeff γ‖ ^ 2)
+      have hle : (2 : ℝ) ^ J * T ≤ 2 ^ (J + 1) * T := by
+        have := pow_pos (two_pos : (0 : ℝ) < 2) J
+        rw [pow_succ]
+        nlinarith
+      have hff : (((zerosUpTo U).filter (fun γ => T < γ)).filter
+          (fun γ => γ ≤ 2 ^ (J + 1) * T)).filter (fun γ => γ ≤ 2 ^ J * T) =
+          ((zerosUpTo U).filter (fun γ => T < γ)).filter (fun γ => γ ≤ 2 ^ J * T) := by
+        rw [Finset.filter_filter]
+        exact Finset.filter_congr fun γ _ => ⟨fun h => h.2, fun h => ⟨h.trans hle, h⟩⟩
+      rw [hff] at hsplit
+      rw [← hsplit]
+      have e : 36 * C / T * (1 - 1 / 2 ^ (J + 1)) =
+          36 * C / T * (1 - 1 / 2 ^ J) + 18 * C / (2 ^ J * T) := by
+        rw [pow_succ]
+        first
+          | (field_simp; ring)
+          | field_simp
+      rw [e]
+      exact add_le_add ih (hblock J)
+  obtain ⟨J, hJ⟩ := pow_unbounded_of_one_lt (U / T) (by norm_num : (1 : ℝ) < 2)
+  have hall : ((zerosUpTo U).filter (fun γ => T < γ)).filter (fun γ => γ ≤ 2 ^ J * T) =
+      (zerosUpTo U).filter (fun γ => T < γ) := by
+    refine Finset.filter_true_of_mem fun γ hγ => ?_
+    rw [Finset.mem_filter, mem_zerosUpTo] at hγ
+    have h1 : γ ≤ U := (le_abs_self γ).trans hγ.1.1
+    have h2 : U < 2 ^ J * T := by rwa [div_lt_iff₀ hT0] at hJ
+    linarith
+  have h := hcum J
+  rw [hall] at h
+  have h3 : 0 ≤ 36 * C / T := div_nonneg (by linarith) hT0.le
+  have h4 : 0 ≤ 1 / (2 : ℝ) ^ J := by positivity
+  have h5 : 36 * C / T * (1 - 1 / 2 ^ J) ≤ 36 * C / T := by nlinarith
+  exact h.trans h5
+
+/-- ζ′(s̄) = conj ζ′(s) for s ≠ 1. -/
+private lemma deriv_riemannZeta_conj {s : ℂ} (hs : s ≠ 1) :
+    deriv riemannZeta ((starRingEnd ℂ) s) = (starRingEnd ℂ) (deriv riemannZeta s) := by
+  have hd : HasDerivAt riemannZeta (deriv riemannZeta s) s :=
+    (differentiableAt_riemannZeta hs).hasDerivAt
+  have h := hd.conj_conj
+  have hf : ((starRingEnd ℂ) ∘ riemannZeta ∘ (starRingEnd ℂ)) = riemannZeta := by
+    funext z
+    simp [Function.comp, riemannZeta_conj]
+  rw [hf] at h
+  exact h.deriv
+
+private lemma conj_half_line (γ : ℝ) :
+    (1 / 2 + ((-γ : ℝ) : ℂ) * I) = (starRingEnd ℂ) (1 / 2 + (γ : ℂ) * I) := by
+  apply Complex.ext <;> simp
+
+/-- F6. The ordinates are symmetric: γ ∈ zeros ⇒ −γ ∈ zeros (ζ(s̄) = conj ζ(s)). -/
+theorem neg_mem_zetaOrdinates {γ : ℝ} (h : γ ∈ zetaOrdinates) : -γ ∈ zetaOrdinates := by
+  show riemannZeta (1 / 2 + ((-γ : ℝ) : ℂ) * I) = 0
+  rw [conj_half_line, riemannZeta_conj, show riemannZeta (1 / 2 + (γ : ℂ) * I) = 0 from h,
+    map_zero]
+
+/-- F6. |c_{ρ̄}| = |c_ρ|. -/
+theorem norm_spectralCoeff_neg (γ : ℝ) : ‖spectralCoeff (-γ)‖ = ‖spectralCoeff γ‖ := by
+  have hρ1 : (1 / 2 + (γ : ℂ) * I) ≠ 1 := by
+    intro h
+    have := congrArg Complex.re h
+    norm_num at this
+  have hc1 : (1 + (1 / 2 + ((-γ : ℝ) : ℂ) * I)) = (starRingEnd ℂ) (1 + (1 / 2 + (γ : ℂ) * I)) := by
+    apply Complex.ext <;> simp
+  rw [spectralCoeff, spectralCoeff, hc1, conj_half_line, riemannZeta_conj,
+    deriv_riemannZeta_conj hρ1, ← map_mul, ← map_div₀, Complex.norm_conj]
+
+/-- F6. Both tails: ∑_{T<|γ|} |c_ρ|² ≤ 72C/T for T ≥ 1. -/
+theorem spectral_tail_abs_le {C : ℝ} (hC : NegativeMoment C) {T : ℝ} (hT : 1 ≤ T) (U : ℝ) :
+    ∑ γ ∈ (zerosUpTo U).filter (fun γ => T < |γ|), ‖spectralCoeff γ‖ ^ 2 ≤ 72 * C / T := by
+  have hpos := spectral_tail_le hC hT U
+  have hnn : ∀ γ, 0 ≤ ‖spectralCoeff γ‖ ^ 2 := fun γ => sq_nonneg _
+  rw [← Finset.sum_filter_add_sum_filter_not _ (fun γ => 0 < γ)]
+  have h1 : ∑ γ ∈ ((zerosUpTo U).filter (fun γ => T < |γ|)).filter (fun γ => 0 < γ),
+      ‖spectralCoeff γ‖ ^ 2 ≤ 36 * C / T := by
+    refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg ?_ fun γ _ _ => hnn γ) hpos
+    intro γ hγ
+    simp only [Finset.mem_filter] at hγ ⊢
+    refine ⟨hγ.1.1, ?_⟩
+    rw [abs_of_pos hγ.2] at hγ
+    exact hγ.1.2
+  have h2 : ∑ γ ∈ ((zerosUpTo U).filter (fun γ => T < |γ|)).filter (fun γ => ¬ 0 < γ),
+      ‖spectralCoeff γ‖ ^ 2 ≤ 36 * C / T := by
+    set N := ((zerosUpTo U).filter (fun γ => T < |γ|)).filter (fun γ => ¬ 0 < γ) with hN
+    have hneg : ∑ γ ∈ N, ‖spectralCoeff γ‖ ^ 2 = ∑ γ ∈ N.image (fun γ => -γ),
+        ‖spectralCoeff γ‖ ^ 2 := by
+      rw [Finset.sum_image fun a _ b _ h => neg_injective h]
+      exact Finset.sum_congr rfl fun γ _ => by rw [norm_spectralCoeff_neg]
+    rw [hneg]
+    refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg ?_ fun γ _ _ => hnn γ) hpos
+    intro δ hδ
+    rw [Finset.mem_image] at hδ
+    obtain ⟨γ, hγ, rfl⟩ := hδ
+    rw [hN] at hγ
+    simp only [Finset.mem_filter, mem_zerosUpTo, not_lt] at hγ
+    rw [Finset.mem_filter, mem_zerosUpTo, abs_neg]
+    obtain ⟨⟨⟨hU, hz⟩, hTγ⟩, hγ0⟩ := hγ
+    rw [abs_of_nonpos hγ0] at hTγ
+    exact ⟨⟨hU, neg_mem_zetaOrdinates hz⟩, hTγ⟩
+  have : 72 * C / T = 36 * C / T + 36 * C / T := by ring
+  rw [this]
+  exact add_le_add h1 h2
+
+/-- F6. κ_{F,T} = ∑_{|γ|≤T} |c_ρ|². -/
+def kappaFT (T : ℝ) : ℝ := ∑ γ ∈ zerosUpTo T, ‖spectralCoeff γ‖ ^ 2
+
+/-- F6. κ_F = ∑_ρ |c_ρ|² of (7.10). -/
+def kappaF : ℝ := ∑' γ : zetaOrdinates, ‖spectralCoeff γ‖ ^ 2
+
+/-- F6. Every partial sum up to height R is at most κ_{F,T} + 72C/T for T ≥ 1. -/
+theorem sum_zerosUpTo_le {C : ℝ} (hC : NegativeMoment C) {T : ℝ} (hT : 1 ≤ T) (R : ℝ) :
+    ∑ γ ∈ zerosUpTo R, ‖spectralCoeff γ‖ ^ 2 ≤ kappaFT T + 72 * C / T := by
+  rw [kappaFT, ← Finset.sum_filter_add_sum_filter_not _ (fun γ => |γ| ≤ T)]
+  refine add_le_add ?_ ?_
+  · refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun γ _ _ => sq_nonneg _
+    intro γ hγ
+    simp only [Finset.mem_filter, mem_zerosUpTo] at hγ ⊢
+    exact ⟨hγ.2, hγ.1.2⟩
+  · have h := spectral_tail_abs_le hC hT R
+    refine le_of_eq_of_le ?_ h
+    refine Finset.sum_congr ?_ fun _ _ => rfl
+    exact Finset.filter_congr fun γ _ => not_le
+
+/-- F6. Under (7.6), ∑_ρ |c_ρ|² converges, so κ_F < ∞. -/
+theorem summable_spectralCoeff {C : ℝ} (hC : NegativeMoment C) :
+    Summable (fun γ : zetaOrdinates => ‖spectralCoeff γ‖ ^ 2) := by
+  refine summable_of_sum_le (fun _ => sq_nonneg _) (c := kappaFT 1 + 72 * C / 1) fun u => ?_
+  rw [show ∑ x ∈ u, ‖spectralCoeff (x : ℝ)‖ ^ 2 = ∑ γ ∈ u.map
+      (Function.Embedding.subtype (· ∈ zetaOrdinates)), ‖spectralCoeff γ‖ ^ 2 from
+    (Finset.sum_map u (Function.Embedding.subtype (· ∈ zetaOrdinates))
+      (fun γ => ‖spectralCoeff γ‖ ^ 2)).symm]
+  refine le_trans ?_ (sum_zerosUpTo_le hC le_rfl (∑ x ∈ u, |(x : ℝ)|))
+  refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun γ _ _ => sq_nonneg _
+  intro γ hγ
+  rw [Finset.mem_map] at hγ
+  obtain ⟨x, hx, rfl⟩ := hγ
+  rw [mem_zerosUpTo]
+  exact ⟨Finset.single_le_sum (f := fun x : zetaOrdinates => |(x : ℝ)|)
+    (fun _ _ => abs_nonneg _) hx, x.2⟩
+
+/-- F6. κ_{F,T} ≤ κ_F. -/
+theorem kappaFT_le_kappaF {C : ℝ} (hC : NegativeMoment C) (T : ℝ) : kappaFT T ≤ kappaF := by
+  classical
+  have hs := summable_spectralCoeff hC
+  have h := hs.sum_le_tsum ((zerosUpTo T).subtype (· ∈ zetaOrdinates))
+    (fun _ _ => sq_nonneg _)
+  have e : ∑ i ∈ (zerosUpTo T).subtype (· ∈ zetaOrdinates), ‖spectralCoeff (i : ℝ)‖ ^ 2 =
+      kappaFT T := by
+    rw [kappaFT, Finset.sum_subtype_eq_sum_filter (fun γ => ‖spectralCoeff γ‖ ^ 2),
+      Finset.filter_true_of_mem fun γ hγ =>
+        (show γ ∈ zetaOrdinates from (mem_zerosUpTo.mp hγ).2)]
+  rw [e] at h
+  exact h
+
+/-- F6. κ_F ≤ κ_{F,T} + 72C/T for T ≥ 1. -/
+theorem kappaF_le {C : ℝ} (hC : NegativeMoment C) {T : ℝ} (hT : 1 ≤ T) :
+    kappaF ≤ kappaFT T + 72 * C / T := by
+  have hbound : ∀ u : Finset zetaOrdinates,
+      ∑ x ∈ u, ‖spectralCoeff (x : ℝ)‖ ^ 2 ≤ kappaFT T + 72 * C / T := by
+    intro u
+    rw [show ∑ x ∈ u, ‖spectralCoeff (x : ℝ)‖ ^ 2 = ∑ γ ∈ u.map
+        (Function.Embedding.subtype (· ∈ zetaOrdinates)), ‖spectralCoeff γ‖ ^ 2 from
+      (Finset.sum_map u (Function.Embedding.subtype (· ∈ zetaOrdinates))
+        (fun γ => ‖spectralCoeff γ‖ ^ 2)).symm]
+    refine le_trans ?_ (sum_zerosUpTo_le hC hT (∑ x ∈ u, |(x : ℝ)|))
+    refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun γ _ _ => sq_nonneg _
+    intro γ hγ
+    rw [Finset.mem_map] at hγ
+    obtain ⟨x, hx, rfl⟩ := hγ
+    rw [mem_zerosUpTo]
+    exact ⟨Finset.single_le_sum (f := fun x : zetaOrdinates => |(x : ℝ)|)
+      (fun _ _ => abs_nonneg _) hx, x.2⟩
+  first
+    | exact (summable_spectralCoeff hC).tsum_le_of_sum_le hbound
+    | exact Real.tsum_le_of_sum_le (fun _ => sq_nonneg _) hbound
+
+/-- F6. κ_{F,T} → κ_F as T → ∞. -/
+theorem tendsto_kappaFT {C : ℝ} (hC : NegativeMoment C) :
+    Tendsto kappaFT atTop (𝓝 kappaF) := by
+  have hlow : Tendsto (fun T : ℝ => kappaF - 72 * C / T) atTop (𝓝 kappaF) := by
+    have h0 := (tendsto_const_nhds : Tendsto (fun _ : ℝ => 72 * C) atTop (𝓝 (72 * C))).div_atTop
+      tendsto_id
+    have h1 := (tendsto_const_nhds : Tendsto (fun _ : ℝ => kappaF) atTop (𝓝 kappaF)).sub h0
+    simpa using h1
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_ ?_
+  · filter_upwards [eventually_ge_atTop (1 : ℝ)] with T hT
+    have := kappaF_le hC hT
+    linarith
+  · exact Filter.Eventually.of_forall fun T => kappaFT_le_kappaF hC T
+
+/-- F6. Under simplicity and (7.6), 0 < κ_F: the zero with 14 ≤ γ < 15 has
+c_ρ ≠ 0, since ζ(1 + ρ) ≠ 0 (Re(1 + ρ) = 3/2), ρ ≠ 0 and ζ′(ρ) ≠ 0. -/
+theorem kappaF_pos {C : ℝ} (hC : NegativeMoment C) (hs : SimpleZeros) : 0 < kappaF := by
+  obtain ⟨γ, h14, h15, hz⟩ := exists_zeta_zero_critical
+  have hc : spectralCoeff γ ≠ 0 := by
+    rw [spectralCoeff]
+    refine div_ne_zero ?_ (mul_ne_zero ?_ (hs γ hz))
+    · apply riemannZeta_ne_zero_of_one_lt_re
+      norm_num
+    · intro h
+      have := congrArg Complex.re h
+      simp at this
+  have hmem : γ ∈ zerosUpTo 15 := by
+    rw [mem_zerosUpTo, abs_of_nonneg (by linarith)]
+    exact ⟨h15.le, hz⟩
+  have h1 : 0 < ‖spectralCoeff γ‖ ^ 2 := pow_pos (norm_pos_iff.mpr hc) 2
+  have h2 : ‖spectralCoeff γ‖ ^ 2 ≤ kappaFT 15 :=
+    Finset.single_le_sum (f := fun γ => ‖spectralCoeff γ‖ ^ 2) (fun _ _ => sq_nonneg _) hmem
+  exact h1.trans_le (h2.trans (kappaFT_le_kappaF hC 15))
 
 end
 end Farey

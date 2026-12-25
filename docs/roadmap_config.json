@@ -1379,7 +1379,21 @@
         "Spectral constant",
         "Under RH, simplicity and (7.6), with c_ρ = ζ(1+ρ)/(ρζ′(ρ)) as in (7.9): the zeros with |γ| ≤ T are finite, dyadic summation and |ζ(1+ρ)| ≤ ζ(3/2) give ∑_{γ>T} |c_ρ|² ≪ 1/T for T ≥ 2, and κ_F = ∑_ρ |c_ρ|² of (7.10) satisfies 0 < κ_F < ∞ (ζ(1+ρ) ≠ 0 and a zero exists).",
         "",
-        "Spectrum"
+        "Spectrum",
+        "finite_zeta_zeros",
+        "finite_ordinates",
+        "mem_zerosUpTo",
+        "norm_spectralCoeff_sq_le",
+        "spectral_tail_le",
+        "neg_mem_zetaOrdinates",
+        "norm_spectralCoeff_neg",
+        "spectral_tail_abs_le",
+        "sum_zerosUpTo_le",
+        "summable_spectralCoeff",
+        "kappaFT_le_kappaF",
+        "kappaF_le",
+        "tendsto_kappaFT",
+        "kappaF_pos"
       ],
       [
         "Transfer to F",
