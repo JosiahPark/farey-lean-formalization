@@ -1433,7 +1433,10 @@
         "Second derivative test",
         "There is an absolute constant A such that if f : ℕ → ℝ has second differences f(n + 2) − 2f(n + 1) + f(n) in [λ, αλ] for all n < N, with α ≥ 1 and 0 < λ ≤ 1 (or −f does), then |∑_{n<N} e(f(n))| ≤ A(αNλ + 1)(λ^(−1/2) + 1). The first differences are monotone with total variation at most αNλ. Remove the at most (αNλ + 2)(2λ^(−1/2) + 1) indices whose first difference is within √λ of an integer, and apply C38 on the remaining blocks.",
         "C38",
-        "ExponentialSums"
+        "ExponentialSums",
+        "second_derivative_test",
+        "second_derivative_test_neg",
+        "exists_second_derivative_test"
       ],
       [
         "Power saving on dyadic blocks",

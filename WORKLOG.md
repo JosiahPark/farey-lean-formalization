@@ -8,6 +8,16 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-25 · H5 · The second derivative test (live session)
+
+- Item: H5, at Josiah's request. Branch `claude/farey-h5-second-derivative`, opened as a pull
+  request.
+- Done (appended to `Farey/ExponentialSums.lean`): `second_derivative_test` (constant 10),
+  `second_derivative_test_neg` and `exists_second_derivative_test` (the roadmap statement).
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51835779823
+  (passed, standard axioms only).
+- Next: H6 (a power saving for ∑ n^(−it) on dyadic blocks) from H4 and H5.
+
 ## 2026-12-25 · H4 · Van der Corput's inequality (live session)
 
 - Item: H4, at Josiah's request. Branch `claude/farey-h4-van-der-corput`, opened as a pull
