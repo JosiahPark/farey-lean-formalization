@@ -599,5 +599,164 @@ theorem kappaF_pos {C : ℝ} (hC : NegativeMoment C) (hs : SimpleZeros) : 0 < ka
     Finset.single_le_sum (f := fun γ => ‖spectralCoeff γ‖ ^ 2) (fun _ _ => sq_nonneg _) hmem
   exact h1.trans_le (h2.trans (kappaFT_le_kappaF hC 15))
 
+/-! ## F7 · Transfer of Ng's approximation from M to F, (7.11) -/
+
+/-- F7. U(u) = e^(−u/2) M(e^u), with M(x) = M(⌊x⌋); U(u) = 0 for u < 0. -/
+def uMertens (u : ℝ) : ℝ := Real.exp (-u / 2) * mertensReal ⌊Real.exp u⌋₊
+
+/-- F7. e^(−u/2) F(e^u), with F(x) = F(⌊x⌋). -/
+def uFarey (u : ℝ) : ℝ := Real.exp (-u / 2) * fareyF ⌊Real.exp u⌋₊
+
+/-- F7. The coefficients 1/(ρζ′(ρ)) of Ng's polynomial. -/
+def ngCoeff (γ : ℝ) : ℂ :=
+  1 / ((1 / 2 + (γ : ℂ) * I) * deriv riemannZeta (1 / 2 + (γ : ℂ) * I))
+
+/-- F7. P_{M,T}(u) = ∑_{|γ|≤T} e^(iγu)/(ρζ′(ρ)) of (7.8). -/
+def ngPoly (T u : ℝ) : ℂ := trigPoly (zerosUpTo T) ngCoeff u
+
+/-- F7. P_T(u) = ∑_{|γ|≤T} c_ρ e^(iγu) of (7.9). -/
+def spectralPoly (T u : ℝ) : ℂ := trigPoly (zerosUpTo T) spectralCoeff u
+
+/-- F7. The mean square ‖h‖_Y² = (1/Y) ∫₀^Y |h(u)|² du. -/
+def meanSq (h : ℝ → ℂ) (Y : ℝ) : ℝ := (1 / Y) * ∫ u in (0 : ℝ)..Y, ‖h u‖ ^ 2
+
+/-- F7. lim_{T→∞} limsup_{Y→∞} ‖g − P_T‖_Y = 0, written with ε: for every ε > 0 there is T₀ such
+that for every T ≥ T₀ the mean square ‖g − P_T‖_Y² is at most ε for all large Y. This is the form of
+(7.8) (g = U, P_T = P_{M,T}) and of (7.11) (g = e^(−u/2)F(e^u), P_T as in (7.9)). -/
+def SpectralApprox (g : ℝ → ℝ) (P : ℝ → ℝ → ℂ) : Prop :=
+  ∀ ε > 0, ∃ T₀ : ℝ, ∀ T ≥ T₀, ∃ Y₀ : ℝ, ∀ Y ≥ Y₀, meanSq (fun u => (g u : ℂ) - P T u) Y ≤ ε
+
+theorem uMertens_of_neg {v : ℝ} (hv : v < 0) : uMertens v = 0 := by
+  have h : ⌊Real.exp v⌋₊ = 0 := Nat.floor_eq_zero.mpr (Real.exp_lt_one.mpr hv)
+  simp [uMertens, h, mertensReal, mertens]
+
+theorem abs_uMertens_le (v : ℝ) : |uMertens v| ≤ Real.exp (v / 2) := by
+  rw [uMertens, abs_mul, abs_of_pos (Real.exp_pos _)]
+  have h1 : |mertensReal ⌊Real.exp v⌋₊| ≤ (⌊Real.exp v⌋₊ : ℝ) := abs_mertens_le _
+  have h2 : (⌊Real.exp v⌋₊ : ℝ) ≤ Real.exp v := Nat.floor_le (Real.exp_pos v).le
+  calc Real.exp (-v / 2) * |mertensReal ⌊Real.exp v⌋₊| ≤ Real.exp (-v / 2) * Real.exp v :=
+        mul_le_mul_of_nonneg_left (h1.trans h2) (Real.exp_pos _).le
+    _ = Real.exp (v / 2) := by
+        rw [← Real.exp_add]
+        congr 1
+        ring
+
+theorem abs_uMertens_le_one {v : ℝ} (hv : v ≤ 0) : |uMertens v| ≤ 1 :=
+  (abs_uMertens_le v).trans (Real.exp_le_one_iff.mpr (by linarith))
+
+theorem measurable_uMertens : Measurable uMertens :=
+  (Real.measurable_exp.comp (measurable_id.neg.div_const 2)).mul
+    ((measurable_from_nat (f := mertensReal)).comp
+      ((Nat.measurable_floor (R := ℝ)).comp Real.measurable_exp))
+
+theorem measurable_uFarey : Measurable uFarey :=
+  (Real.measurable_exp.comp (measurable_id.neg.div_const 2)).mul
+    ((measurable_from_nat (f := fareyF)).comp
+      ((Nat.measurable_floor (R := ℝ)).comp Real.measurable_exp))
+
+theorem continuous_trigPoly (s : Finset ℝ) (c : ℝ → ℂ) : Continuous (trigPoly s c) := by
+  unfold trigPoly
+  exact continuous_finset_sum _ fun γ _ => continuous_const.mul (continuous_exp_freq γ)
+
+theorem norm_trigPoly_le (s : Finset ℝ) (c : ℝ → ℂ) (u : ℝ) :
+    ‖trigPoly s c u‖ ≤ ∑ γ ∈ s, ‖c γ‖ := by
+  refine (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun γ _ => ?_))
+  rw [norm_mul, norm_exp_ofReal_mul_I', mul_one]
+
+/-- An interval integral of a measurable function bounded on the interval. -/
+private lemma intervalIntegrable_of_bound {f : ℝ → ℝ} (hf : Measurable f) {a b M : ℝ}
+    (hb : ∀ u ∈ Set.uIcc a b, |f u| ≤ M) : IntervalIntegrable f MeasureTheory.volume a b := by
+  rw [intervalIntegrable_iff]
+  refine Measure.integrableOn_of_bounded (M := M) ?_ hf.aestronglyMeasurable ?_
+  · first
+      | exact measure_Ioc_lt_top.ne
+      | simp [Set.uIoc, Real.volume_Ioc]
+  · refine (ae_restrict_iff' measurableSet_uIoc).mpr (ae_of_all _ fun u hu => ?_)
+    rw [Real.norm_eq_abs]
+    exact hb u (Set.uIoc_subset_uIcc hu)
+
+/-- F7. The convolution e^(−u/2)F(e^u) = ∑_{a≥1} a^(−3/2) U(u − log a); the terms with a > e^u
+vanish, so any K ≥ ⌊e^u⌋ may be used as the cutoff. -/
+theorem uFarey_eq_sum {u : ℝ} {K : ℕ} (hK : ⌊Real.exp u⌋₊ ≤ K) :
+    uFarey u = ∑ a ∈ Icc 1 K, (a : ℝ) ^ (-(3 / 2 : ℝ)) * uMertens (u - Real.log a) := by
+  have hterm : ∀ a ∈ Icc 1 K, (a : ℝ) ^ (-(3 / 2 : ℝ)) * uMertens (u - Real.log a) =
+      Real.exp (-u / 2) * ((mertens (⌊Real.exp u⌋₊ / a) : ℝ) / a) := by
+    intro a ha
+    have ha1 : 1 ≤ a := (Finset.mem_Icc.mp ha).1
+    have ha0 : (0 : ℝ) < a := by exact_mod_cast ha1
+    have hfl : ⌊Real.exp (u - Real.log a)⌋₊ = ⌊Real.exp u⌋₊ / a := by
+      rw [Real.exp_sub, Real.exp_log ha0, Nat.floor_div_nat]
+    have hexp : (a : ℝ) ^ (-(3 / 2 : ℝ)) * Real.exp (-(u - Real.log a) / 2) =
+        Real.exp (-u / 2) / a := by
+      have e : Real.exp (-u / 2) / a = Real.exp (-u / 2 - Real.log a) := by
+        rw [Real.exp_sub, Real.exp_log ha0]
+      rw [e, Real.rpow_def_of_pos ha0, ← Real.exp_add]
+      congr 1
+      ring
+    rw [uMertens, hfl, ← mul_assoc, hexp]
+    simp only [mertensReal]
+    ring
+  rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, uFarey, fareyF]
+  congr 1
+  symm
+  refine Finset.sum_subset (Finset.Icc_subset_Icc_right hK) fun a ha hna => ?_
+  have hlt : ⌊Real.exp u⌋₊ < a := by
+    rw [Finset.mem_Icc] at ha hna
+    omega
+  rw [Nat.div_eq_of_lt hlt]
+  simp [mertens]
+
+/-- F7. The substitution t = e^u: ∫₀^Y (e^(−u/2) h(⌊e^u⌋))² du = ∫₁^(e^Y) (h(⌊t⌋)/t)² dt. -/
+theorem integral_sq_exp_floor (h : ℕ → ℝ) {Y : ℝ} (hY : 0 ≤ Y) :
+    ∫ u in (0 : ℝ)..Y, (Real.exp (-u / 2) * h ⌊Real.exp u⌋₊) ^ 2 =
+      squareIntegral h (Real.exp Y) := by
+  have himg : Real.exp '' Set.Ioc 0 Y = Set.Ioc 1 (Real.exp Y) := by
+    ext t
+    constructor
+    · rintro ⟨u, ⟨hu0, huY⟩, rfl⟩
+      exact ⟨Real.one_lt_exp.mpr hu0, Real.exp_le_exp.mpr huY⟩
+    · rintro ⟨h1, h2⟩
+      have ht0 : 0 < t := by linarith
+      refine ⟨Real.log t, ⟨Real.log_pos h1, ?_⟩, Real.exp_log ht0⟩
+      rw [← Real.exp_le_exp, Real.exp_log ht0]
+      exact h2
+  rw [squareIntegral, intervalIntegral.integral_of_le (Real.one_le_exp hY), ← himg,
+    integral_image_eq_integral_abs_deriv_smul measurableSet_Ioc
+      (fun u _ => (Real.hasDerivAt_exp u).hasDerivWithinAt) Real.exp_injective.injOn,
+    intervalIntegral.integral_of_le hY]
+  have hpt : Set.EqOn (fun u : ℝ => (Real.exp (-u / 2) * h ⌊Real.exp u⌋₊) ^ 2)
+      (fun u : ℝ => |Real.exp u| • momentDensity h (Real.exp u)) (Set.Ioc 0 Y) := by
+    intro u _
+    have hne : Real.exp u ≠ 0 := (Real.exp_pos u).ne'
+    have e1 : Real.exp (-u / 2) ^ 2 = (Real.exp u)⁻¹ := by
+      rw [sq, ← Real.exp_add, ← Real.exp_neg]
+      congr 1
+      ring
+    simp only [momentDensity, smul_eq_mul, abs_of_pos (Real.exp_pos u)]
+    rw [mul_pow, e1]
+    first
+      | (field_simp; ring)
+      | field_simp
+  first
+    | exact MeasureTheory.setIntegral_congr_fun measurableSet_Ioc hpt
+    | exact MeasureTheory.setIntegral_congr measurableSet_Ioc hpt
+
+/-- F7. (7.7) in the variable u: I_M(X) ≪ log(2X) gives ∫₀^Y U² ≤ BY for Y ≥ 1. -/
+theorem integral_uMertens_sq_le (h77 : WeakMeanSquare mertensReal) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ Y : ℝ, 1 ≤ Y → ∫ u in (0 : ℝ)..Y, uMertens u ^ 2 ≤ B * Y := by
+  obtain ⟨C, hC0, hC⟩ := h77
+  refine ⟨2 * C, by linarith, fun Y hY => ?_⟩
+  have h := hC (Real.exp Y) (Real.one_le_exp (by linarith))
+  have e : ∫ u in (0 : ℝ)..Y, uMertens u ^ 2 = squareIntegral mertensReal (Real.exp Y) :=
+    integral_sq_exp_floor mertensReal (by linarith)
+  rw [e]
+  have hlog : Real.log (2 * Real.exp Y) = Real.log 2 + Y := by
+    rw [Real.log_mul two_ne_zero (Real.exp_pos Y).ne', Real.log_exp]
+  rw [hlog] at h
+  have h2 : Real.log 2 ≤ Y := by
+    have := Real.log_two_lt_d9
+    linarith
+  nlinarith
+
 end
 end Farey
