@@ -10,7 +10,7 @@ Source: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of 
 boundary*, arXiv:2612.25953v1 [math.NT], Section 5, Theorem 5.1 and the first paragraph of its
 proof. Item E1 (Theorem 5.1) is split into E23 (this file: the transfer to F and V), E24 (the
 transfer to V* and J_K under RH), E25 (the energy bound (5.2)), E26 (the two cited envelopes) and
-the assembly E1. E24 and E25 are proved below; E26 is planned for this file.
+the assembly E1. E24, E25 and E26 are proved below; E1 is assembled in `Farey/Bounds.lean`.
 
 The envelope B is an arbitrary function that is nondecreasing on [1, ∞) with B(1) ≥ 0 (the paper
 asks for a positive nondecreasing function), and the Mertens input is the hypothesis
@@ -56,11 +56,20 @@ Assume moreover the 1/4-Lipschitz profile B(x e^z) ≤ e^(z/4) B(x) for x ≥ 1 
   L = log n ≥ L₀. The sum over d ≤ √n is compared with ζ(1 + α) ≤ (1 + α)/α for
   α = 2c g(L)/L, and the rest is at most e^(2θ g(L))(1 + L).
 
+## Proved here (E26)
+
+Both cited envelopes have the profile g(u) = A √u (log u)^q (`envelopeProfile`): A = 1 and
+q = 5/2 + η for B_η (`balazardEnvelope_eq`), A = C and q = −1/2 for B_C (`bfhEnvelope_eq`).
+`envelopeOf_hypotheses` shows that for A > 0 there is U₀ such that, held constant below any
+threshold U ≥ U₀, the envelope is positive and nondecreasing on [1, ∞), satisfies the
+1/4-Lipschitz profile of E24, satisfies the hypotheses of E25 with θ = 19/25 and c = 2^(−|q|)/4,
+and log B(x) = o(log x). The proof bounds g′(u) between A(log u)^q/(4√u) and A(log u)^q/√u once
+log u ≥ 4|q|, uses (log u)^q/√u → 0 and (log(u/2)/log u)^q → 1, and applies the mean value
+inequalities. `balazardEnvelope_hypotheses` and `bfhEnvelope_hypotheses` specialize it.
+
 ## Not proved here
 
-The properties
-of the envelopes B_η and B_C (E26), and the cited Mertens bounds themselves, which stay explicit
-hypotheses.
+The cited Mertens bounds themselves, which stay explicit hypotheses.
 -/
 
 namespace Farey
@@ -627,6 +636,354 @@ theorem energy_le_of_envelope_profile {B : ℝ → ℝ} {C c θ L₀ : ℝ}
   ring
 
 end E25
+
+
+/-! ## E26 · The cited envelopes -/
+
+section E26
+
+open Filter Topology
+
+/-- E26. The profile g(u) = A √u (log u)^q. With A = 1 and q = 5/2 + η it is log B_η(e^u); with
+A = C and q = −1/2 it is log B_C(e^u) = C √(u / log u). -/
+def envelopeProfile (A q u : ℝ) : ℝ := A * (Real.sqrt u * Real.log u ^ q)
+
+/-- E26. The envelope exp(g(max(log x, U))): exp(g(log x)) for log x ≥ U, held constant below. -/
+def envelopeOf (A q U x : ℝ) : ℝ := Real.exp (envelopeProfile A q (max (Real.log x) U))
+
+/-- E26. B_η(x) = exp((log x)^(1/2) (log log x)^(5/2+η)) (Balazard–de Roton), held constant below
+log x = U. -/
+def balazardEnvelope (η U x : ℝ) : ℝ :=
+  Real.exp (Real.sqrt (max (Real.log x) U) * Real.log (max (Real.log x) U) ^ (5 / 2 + η))
+
+/-- E26. B_C(x) = exp(C √(log x / log log x)) (Bui–Florea–Heycock), held constant below
+log x = U. -/
+def bfhEnvelope (C U x : ℝ) : ℝ :=
+  Real.exp (C * Real.sqrt (max (Real.log x) U / Real.log (max (Real.log x) U)))
+
+/-- E26. B_η is the envelope of the profile with A = 1 and q = 5/2 + η. -/
+theorem balazardEnvelope_eq (η U x : ℝ) :
+    balazardEnvelope η U x = envelopeOf 1 (5 / 2 + η) U x := by
+  unfold balazardEnvelope envelopeOf envelopeProfile
+  rw [one_mul]
+
+/-- E26. For U > 1, B_C is the envelope of the profile with A = C and q = −1/2. -/
+theorem bfhEnvelope_eq (C : ℝ) {U : ℝ} (hU : 1 < U) (x : ℝ) :
+    bfhEnvelope C U x = envelopeOf C (-(1 / 2)) U x := by
+  have hm : 1 < max (Real.log x) U := lt_of_lt_of_le hU (le_max_right _ _)
+  unfold bfhEnvelope envelopeOf envelopeProfile
+  rw [Real.rpow_neg (Real.log_pos hm).le, ← Real.sqrt_eq_rpow, Real.sqrt_div (by linarith),
+    div_eq_mul_inv]
+
+private lemma hasDerivAt_envelopeProfile (A q : ℝ) {u : ℝ} (hu : 1 < u) :
+    HasDerivAt (envelopeProfile A q)
+      (A * (1 / (2 * Real.sqrt u) * Real.log u ^ q +
+        Real.sqrt u * (u⁻¹ * q * Real.log u ^ (q - 1)))) u := by
+  have hu0 : u ≠ 0 := (by linarith : (0 : ℝ) < u).ne'
+  have hl : Real.log u ≠ 0 := (Real.log_pos hu).ne'
+  have h1 := Real.hasDerivAt_sqrt hu0
+  have h2 := (Real.hasDerivAt_log hu0).rpow_const (p := q) (Or.inl hl)
+  exact (h1.mul h2).const_mul A
+
+/-- g′(u) lies between A (log u)^q/(4√u) and A (log u)^q/√u once log u ≥ 4|q|. -/
+private lemma deriv_envelopeProfile_bounds {A q u : ℝ} (hA : 0 < A) (hu : 1 < u)
+    (hq : 4 * |q| ≤ Real.log u) :
+    A * (Real.log u ^ q / Real.sqrt u) / 4 ≤ deriv (envelopeProfile A q) u ∧
+      deriv (envelopeProfile A q) u ≤ A * (Real.log u ^ q / Real.sqrt u) := by
+  rw [(hasDerivAt_envelopeProfile A q hu).deriv]
+  have hℓ : 0 < Real.log u := Real.log_pos hu
+  have hs : 0 < Real.sqrt u := Real.sqrt_pos.mpr (by linarith)
+  have hsne : Real.sqrt u ≠ 0 := hs.ne'
+  have hℓne : Real.log u ≠ 0 := hℓ.ne'
+  have hP : 0 < Real.log u ^ q := Real.rpow_pos_of_pos hℓ q
+  have hsub : Real.log u ^ (q - 1) = Real.log u ^ q / Real.log u := Real.rpow_sub_one hℓne q
+  have hu' : u⁻¹ = 1 / (Real.sqrt u * Real.sqrt u) := by
+    rw [Real.mul_self_sqrt (by linarith), one_div]
+  have key : A * (1 / (2 * Real.sqrt u) * Real.log u ^ q +
+      Real.sqrt u * (u⁻¹ * q * Real.log u ^ (q - 1))) =
+      A * (Real.log u ^ q / Real.sqrt u) * (1 / 2 + q / Real.log u) := by
+    rw [hu', hsub]
+    field_simp
+  rw [key]
+  have hql : q / Real.log u ≤ 1 / 4 := by
+    rw [div_le_iff₀ hℓ]; linarith [le_abs_self q]
+  have hqg : -(1 / 4) ≤ q / Real.log u := by
+    rw [le_div_iff₀ hℓ]; linarith [neg_abs_le q]
+  have hX : 0 < A * (Real.log u ^ q / Real.sqrt u) := mul_pos hA (div_pos hP hs)
+  constructor <;> nlinarith
+
+/-- E26. The profile hypotheses of E24 and E25 for the envelope of g(u) = A √u (log u)^q, A > 0,
+held constant below a large enough threshold U: it is positive and nondecreasing on [1, ∞),
+B(x e^z) ≤ e^(z/4) B(x) for x ≥ 1 and z ≥ 0 (g′ ≤ 1/4 on [U, ∞)), g = log B(e^·) satisfies
+g(L) > 0, g(L/2) ≤ θ g(L) and g(u) − g(v) ≥ c(u − v) g(L)/L on L/2 ≤ v ≤ u ≤ L for L ≥ L₀
+(here θ = 19/25, from g(L/2)/g(L) → 2^(−1/2), and c = 2^(−|q|)/4 from g′ ≥ g/(4u)), and
+log B(x) = o(log x). -/
+theorem envelopeOf_hypotheses {A q : ℝ} (hA : 0 < A) :
+    ∃ U₀ : ℝ, 0 < U₀ ∧ ∀ U : ℝ, U₀ ≤ U →
+      (∀ x : ℝ, 0 < envelopeOf A q U x) ∧
+      MonotoneOn (envelopeOf A q U) (Set.Ici 1) ∧
+      (∀ x : ℝ, 1 ≤ x → ∀ z : ℝ, 0 ≤ z →
+        envelopeOf A q U (x * Real.exp z) ≤ Real.exp (z / 4) * envelopeOf A q U x) ∧
+      (∃ c θ L₀ : ℝ, 0 < c ∧ θ < 1 ∧ 0 < L₀ ∧ ∀ L : ℝ, L₀ ≤ L →
+        0 < Real.log (envelopeOf A q U (Real.exp L)) ∧
+        Real.log (envelopeOf A q U (Real.exp (L / 2))) ≤
+          θ * Real.log (envelopeOf A q U (Real.exp L)) ∧
+        ∀ u v : ℝ, L / 2 ≤ v → v ≤ u → u ≤ L →
+          c * (u - v) * Real.log (envelopeOf A q U (Real.exp L)) / L ≤
+            Real.log (envelopeOf A q U (Real.exp u)) -
+              Real.log (envelopeOf A q U (Real.exp v))) ∧
+      Tendsto (fun x => Real.log (envelopeOf A q U x) / Real.log x) atTop (𝓝 0) := by
+  -- (log u)^q / √u → 0
+  have hlim : Tendsto (fun u : ℝ => Real.log u ^ q / Real.sqrt u) atTop (𝓝 0) := by
+    have h := (isLittleO_log_rpow_rpow_atTop q (by norm_num : (0 : ℝ) < 1 / 2)).tendsto_div_nhds_zero
+    refine h.congr' ?_
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with u hu
+    rw [Real.sqrt_eq_rpow]
+  -- (log(u/2)/log u)^q → 1
+  have hratio : Tendsto (fun u : ℝ => (Real.log (u / 2) / Real.log u) ^ q) atTop (𝓝 1) := by
+    have h0 : Tendsto (fun u : ℝ => Real.log 2 / Real.log u) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop Real.tendsto_log_atTop
+    have h1 : Tendsto (fun u : ℝ => 1 - Real.log 2 / Real.log u) atTop (𝓝 1) := by
+      simpa using h0.const_sub 1
+    have h2 : Tendsto (fun u : ℝ => Real.log (u / 2) / Real.log u) atTop (𝓝 1) := by
+      refine h1.congr' ?_
+      filter_upwards [eventually_gt_atTop (2 : ℝ)] with u hu
+      have hl : 0 < Real.log u := Real.log_pos (by linarith)
+      rw [Real.log_div (by linarith) (by norm_num), sub_div, div_self hl.ne']
+    simpa using h2.rpow_const (p := q) (Or.inl one_ne_zero)
+  have hev : ∀ᶠ u : ℝ in atTop, A * (Real.log u ^ q / Real.sqrt u) ≤ 1 / 4 ∧
+      4 * |q| ≤ Real.log u ∧ 2 ≤ Real.log u ∧
+      (Real.log (u / 2) / Real.log u) ^ q ≤ 21 / 20 := by
+    have e1 : ∀ᶠ u : ℝ in atTop, A * (Real.log u ^ q / Real.sqrt u) ≤ 1 / 4 := by
+      have h := hlim.const_mul A
+      rw [mul_zero] at h
+      exact h.eventually (ge_mem_nhds (by norm_num))
+    have e2 : ∀ᶠ u : ℝ in atTop, 4 * |q| ≤ Real.log u :=
+      Real.tendsto_log_atTop.eventually_ge_atTop _
+    have e3 : ∀ᶠ u : ℝ in atTop, 2 ≤ Real.log u := Real.tendsto_log_atTop.eventually_ge_atTop _
+    have e4 : ∀ᶠ u : ℝ in atTop, (Real.log (u / 2) / Real.log u) ^ q ≤ 21 / 20 :=
+      hratio.eventually (ge_mem_nhds (by norm_num))
+    exact e1.and (e2.and (e3.and e4))
+  obtain ⟨U1, hU1⟩ := eventually_atTop.mp hev
+  refine ⟨max U1 2, lt_of_lt_of_le two_pos (le_max_right _ _), fun U hU => ?_⟩
+  have hUU1 : U1 ≤ U := (le_max_left _ _).trans hU
+  have hU2 : 2 ≤ U := (le_max_right _ _).trans hU
+  have hfacts := fun u (hu : U ≤ u) => hU1 u (hUU1.trans hu)
+  -- derivative on [U, ∞)
+  have hdiff : ∀ u, U ≤ u → HasDerivAt (envelopeProfile A q) (deriv (envelopeProfile A q) u) u :=
+    fun u hu => (hasDerivAt_envelopeProfile A q (by linarith)).differentiableAt.hasDerivAt
+  have hd : ∀ u, U ≤ u → A * (Real.log u ^ q / Real.sqrt u) / 4 ≤ deriv (envelopeProfile A q) u ∧
+      deriv (envelopeProfile A q) u ≤ 1 / 4 := by
+    intro u hu
+    obtain ⟨h1, h2, -, -⟩ := hfacts u hu
+    obtain ⟨d1, d2⟩ := deriv_envelopeProfile_bounds hA (by linarith) h2
+    exact ⟨d1, d2.trans h1⟩
+  have hd0 : ∀ u, U ≤ u → 0 ≤ deriv (envelopeProfile A q) u := by
+    intro u hu
+    have hl : 0 < Real.log u := Real.log_pos (by linarith)
+    have hX : 0 ≤ A * (Real.log u ^ q / Real.sqrt u) / 4 :=
+      div_nonneg (mul_nonneg hA.le (div_nonneg (Real.rpow_pos_of_pos hl q).le
+        (Real.sqrt_nonneg u))) (by norm_num)
+    exact hX.trans (hd u hu).1
+  have hcont : ∀ D : Set ℝ, D ⊆ Set.Ici U → ContinuousOn (envelopeProfile A q) D :=
+    fun D hD u hu => (hdiff u (hD hu)).continuousAt.continuousWithinAt
+  have hdiffOn : ∀ D : Set ℝ, D ⊆ Set.Ici U → DifferentiableOn ℝ (envelopeProfile A q) D :=
+    fun D hD u hu => (hdiff u (hD hu)).differentiableAt.differentiableWithinAt
+  have hintI : interior (Set.Ici U) ⊆ Set.Ici U := interior_subset
+  have hlip : ∀ a b : ℝ, U ≤ a → a ≤ b →
+      envelopeProfile A q b - envelopeProfile A q a ≤ 1 / 4 * (b - a) :=
+    fun a b ha hab => (convex_Ici U).image_sub_le_mul_sub_of_deriv_le (hcont _ subset_rfl)
+      (hdiffOn _ hintI) (fun x hx => (hd x (hintI hx)).2) a ha b (ha.trans hab) hab
+  have hmono : ∀ a b : ℝ, U ≤ a → a ≤ b → envelopeProfile A q a ≤ envelopeProfile A q b := by
+    intro a b ha hab
+    have h := (convex_Ici U).mul_sub_le_image_sub_of_le_deriv (hcont _ subset_rfl)
+      (hdiffOn _ hintI) (fun x hx => hd0 x (hintI hx)) a ha b (ha.trans hab) hab
+    linarith
+  have hlogB : ∀ t, U ≤ t →
+      Real.log (envelopeOf A q U (Real.exp t)) = envelopeProfile A q t := by
+    intro t ht
+    unfold envelopeOf
+    rw [Real.log_exp, Real.log_exp, max_eq_left ht]
+  refine ⟨fun x => Real.exp_pos _, ?_, ?_, ?_, ?_⟩
+  · -- monotone
+    intro x hx y hy hxy
+    unfold envelopeOf
+    exact Real.exp_le_exp.mpr (hmono _ _ (le_max_right _ _)
+      (max_le_max (Real.log_le_log (lt_of_lt_of_le one_pos (Set.mem_Ici.mp hx)) hxy) le_rfl))
+  · -- the 1/4-Lipschitz profile of E24
+    intro x hx z hz
+    have hx0 : 0 < x := lt_of_lt_of_le one_pos hx
+    unfold envelopeOf
+    rw [Real.log_mul hx0.ne' (Real.exp_pos z).ne', Real.log_exp, ← Real.exp_add]
+    refine Real.exp_le_exp.mpr ?_
+    have hab : max (Real.log x) U ≤ max (Real.log x + z) U :=
+      max_le_max (by linarith) le_rfl
+    have hba : max (Real.log x + z) U ≤ max (Real.log x) U + z :=
+      max_le (by linarith [le_max_left (Real.log x) U]) (by linarith [le_max_right (Real.log x) U])
+    have h := hlip _ _ (le_max_right _ _) hab
+    linarith
+  · -- the profile hypotheses of E25
+    have hκ : 0 < (1 / 2 : ℝ) ^ |q| := Real.rpow_pos_of_pos (by norm_num) _
+    have hκ1 : (1 / 2 : ℝ) ^ |q| ≤ 1 := Real.rpow_le_one (by norm_num) (by norm_num) (abs_nonneg q)
+    have hs2 : (1.4 : ℝ) ≤ Real.sqrt 2 := by
+      rw [show (1.4 : ℝ) = Real.sqrt (1.4 ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
+      exact Real.sqrt_le_sqrt (by norm_num)
+    refine ⟨(1 / 2 : ℝ) ^ |q| / 4, 19 / 25, 2 * U, by positivity, by norm_num, by linarith,
+      fun L hL => ?_⟩
+    have hLU : U ≤ L := by linarith
+    have hL2U : U ≤ L / 2 := by linarith
+    obtain ⟨-, -, hlogL, hρ⟩ := hfacts L hLU
+    have hL1 : 1 < L := by linarith
+    have hℓ : 0 < Real.log L := by linarith
+    have hsL : 0 < Real.sqrt L := Real.sqrt_pos.mpr (by linarith)
+    have hPL : 0 < Real.log L ^ q := Real.rpow_pos_of_pos hℓ q
+    have hgL : envelopeProfile A q L = A * (Real.sqrt L * Real.log L ^ q) := rfl
+    have hgpos : 0 < envelopeProfile A q L := by rw [hgL]; positivity
+    rw [hlogB L hLU]
+    refine ⟨hgpos, ?_, ?_⟩
+    · -- g(L/2) ≤ θ g(L)
+      rw [hlogB (L / 2) hL2U]
+      have hℓ2 : 0 < Real.log (L / 2) := Real.log_pos (by linarith)
+      have hρ0 : 0 ≤ (Real.log (L / 2) / Real.log L) ^ q :=
+        Real.rpow_nonneg (div_nonneg hℓ2.le hℓ.le) q
+      have hsplit : Real.log (L / 2) ^ q = (Real.log (L / 2) / Real.log L) ^ q * Real.log L ^ q := by
+        rw [Real.div_rpow hℓ2.le hℓ.le, div_mul_cancel₀ _ hPL.ne']
+      have hsq : Real.sqrt (L / 2) = Real.sqrt L / Real.sqrt 2 := Real.sqrt_div (by linarith) 2
+      have hs2pos : 0 < Real.sqrt 2 := by linarith
+      have hfac : (Real.log (L / 2) / Real.log L) ^ q / Real.sqrt 2 ≤ 19 / 25 := by
+        rw [div_le_iff₀ hs2pos]; nlinarith
+      have heq : envelopeProfile A q (L / 2) = envelopeProfile A q L *
+          ((Real.log (L / 2) / Real.log L) ^ q / Real.sqrt 2) := by
+        unfold envelopeProfile
+        rw [hsplit, hsq]
+        field_simp
+      rw [heq]
+      calc envelopeProfile A q L * ((Real.log (L / 2) / Real.log L) ^ q / Real.sqrt 2)
+          ≤ envelopeProfile A q L * (19 / 25) := mul_le_mul_of_nonneg_left hfac hgpos.le
+        _ = 19 / 25 * envelopeProfile A q L := by ring
+    · -- g(u) − g(v) ≥ c(u − v)g(L)/L on [L/2, L]
+      intro u v hv hvu huL
+      rw [hlogB u (hL2U.trans (hv.trans hvu)), hlogB v (hL2U.trans hv)]
+      have hsub : Set.Icc (L / 2) L ⊆ Set.Ici U := fun x hx => hL2U.trans hx.1
+      have hlow : ∀ x ∈ interior (Set.Icc (L / 2) L),
+          (1 / 2 : ℝ) ^ |q| / 4 * envelopeProfile A q L / L ≤ deriv (envelopeProfile A q) x := by
+        intro x hx
+        rw [interior_Icc] at hx
+        obtain ⟨hx1, hx2⟩ := hx
+        have hxU : U ≤ x := hL2U.trans hx1.le
+        have hx1' : 1 < x := by linarith
+        have hℓx : 0 < Real.log x := Real.log_pos hx1'
+        have hsx : 0 < Real.sqrt x := Real.sqrt_pos.mpr (by linarith)
+        have hsxL : Real.sqrt x ≤ Real.sqrt L := Real.sqrt_le_sqrt hx2.le
+        have hlxL : Real.log x ≤ Real.log L := Real.log_le_log (by linarith) hx2.le
+        -- (log x)^q ≥ (1/2)^|q| (log L)^q
+        have hpow : (1 / 2 : ℝ) ^ |q| * Real.log L ^ q ≤ Real.log x ^ q := by
+          rcases le_total 0 q with hq | hq
+          · rw [abs_of_nonneg hq, ← Real.mul_rpow (by norm_num) hℓ.le]
+            refine Real.rpow_le_rpow (by positivity) ?_ hq
+            have h2 : Real.log (L / 2) ≤ Real.log x := Real.log_le_log (by linarith) hx1.le
+            rw [Real.log_div (by linarith) (by norm_num)] at h2
+            have hlog2 : Real.log 2 < 1 := by
+              have := Real.log_two_lt_d9; linarith
+            linarith
+          · have h1 : Real.log L ^ q ≤ Real.log x ^ q :=
+              Real.rpow_le_rpow_of_nonpos hℓx hlxL hq
+            nlinarith
+        have hderiv := (hd x hxU).1
+        have hgLL : envelopeProfile A q L / L = A * (Real.log L ^ q / Real.sqrt L) := by
+          rw [hgL]
+          calc A * (Real.sqrt L * Real.log L ^ q) / L
+              = A * (Real.sqrt L * Real.log L ^ q) / (Real.sqrt L * Real.sqrt L) := by
+                rw [Real.mul_self_sqrt (by linarith)]
+            _ = A * (Real.log L ^ q / Real.sqrt L) := by
+                rw [mul_div_assoc, mul_div_mul_left _ _ hsL.ne']
+        have hstep : A * (Real.log L ^ q / Real.sqrt L) * (1 / 2) ^ |q| ≤
+            A * (Real.log x ^ q / Real.sqrt x) := by
+          have h1 : (1 / 2 : ℝ) ^ |q| * Real.log L ^ q / Real.sqrt L ≤ Real.log x ^ q / Real.sqrt L :=
+            div_le_div_of_nonneg_right hpow hsL.le
+          have h2 : Real.log x ^ q / Real.sqrt L ≤ Real.log x ^ q / Real.sqrt x :=
+            div_le_div_of_nonneg_left (Real.rpow_pos_of_pos hℓx q).le hsx hsxL
+          calc A * (Real.log L ^ q / Real.sqrt L) * (1 / 2) ^ |q|
+              = A * ((1 / 2 : ℝ) ^ |q| * Real.log L ^ q / Real.sqrt L) := by ring
+            _ ≤ A * (Real.log x ^ q / Real.sqrt x) :=
+                mul_le_mul_of_nonneg_left (h1.trans h2) hA.le
+        calc (1 / 2 : ℝ) ^ |q| / 4 * envelopeProfile A q L / L
+            = A * (Real.log L ^ q / Real.sqrt L) * (1 / 2) ^ |q| / 4 := by
+              rw [mul_div_assoc, hgLL]; ring
+          _ ≤ A * (Real.log x ^ q / Real.sqrt x) / 4 := by linarith
+          _ ≤ deriv (envelopeProfile A q) x := hderiv
+      have h := (convex_Icc (L / 2) L).mul_sub_le_image_sub_of_le_deriv (hcont _ hsub)
+        (hdiffOn _ (interior_subset.trans hsub)) hlow v ⟨hv, hvu.trans huL⟩ u
+        ⟨hv.trans hvu, huL⟩ hvu
+      calc (1 / 2 : ℝ) ^ |q| / 4 * (u - v) * envelopeProfile A q L / L
+          = (1 / 2 : ℝ) ^ |q| / 4 * envelopeProfile A q L / L * (u - v) := by ring
+        _ ≤ _ := h
+  · -- log B(x) = o(log x)
+    have h := (hlim.const_mul A).comp Real.tendsto_log_atTop
+    rw [mul_zero] at h
+    refine h.congr' ?_
+    filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop U] with x hx
+    have ht : 0 < Real.log x := by linarith
+    have hs : Real.sqrt (Real.log x) ≠ 0 := (Real.sqrt_pos.mpr ht).ne'
+    simp only [Function.comp]
+    unfold envelopeOf envelopeProfile
+    rw [Real.log_exp, max_eq_left hx]
+    calc A * (Real.log (Real.log x) ^ q / Real.sqrt (Real.log x))
+        = A * (Real.sqrt (Real.log x) * Real.log (Real.log x) ^ q) /
+            (Real.sqrt (Real.log x) * Real.sqrt (Real.log x)) := by
+          rw [mul_div_assoc, mul_div_mul_left _ _ hs]
+      _ = A * (Real.sqrt (Real.log x) * Real.log (Real.log x) ^ q) / Real.log x := by
+          rw [Real.mul_self_sqrt ht.le]
+
+/-- E26. B_η (Balazard–de Roton) satisfies the hypotheses of E24 and E25 and log B_η = o(log x),
+for every threshold above some U₀. -/
+theorem balazardEnvelope_hypotheses (η : ℝ) :
+    ∃ U₀ : ℝ, 0 < U₀ ∧ ∀ U : ℝ, U₀ ≤ U →
+      (∀ x : ℝ, 0 < balazardEnvelope η U x) ∧
+      MonotoneOn (balazardEnvelope η U) (Set.Ici 1) ∧
+      (∀ x : ℝ, 1 ≤ x → ∀ z : ℝ, 0 ≤ z →
+        balazardEnvelope η U (x * Real.exp z) ≤ Real.exp (z / 4) * balazardEnvelope η U x) ∧
+      (∃ c θ L₀ : ℝ, 0 < c ∧ θ < 1 ∧ 0 < L₀ ∧ ∀ L : ℝ, L₀ ≤ L →
+        0 < Real.log (balazardEnvelope η U (Real.exp L)) ∧
+        Real.log (balazardEnvelope η U (Real.exp (L / 2))) ≤
+          θ * Real.log (balazardEnvelope η U (Real.exp L)) ∧
+        ∀ u v : ℝ, L / 2 ≤ v → v ≤ u → u ≤ L →
+          c * (u - v) * Real.log (balazardEnvelope η U (Real.exp L)) / L ≤
+            Real.log (balazardEnvelope η U (Real.exp u)) -
+              Real.log (balazardEnvelope η U (Real.exp v))) ∧
+      Tendsto (fun x => Real.log (balazardEnvelope η U x) / Real.log x) atTop (𝓝 0) := by
+  obtain ⟨U₀, hU₀, h⟩ := envelopeOf_hypotheses (A := 1) (q := 5 / 2 + η) one_pos
+  refine ⟨U₀, hU₀, fun U hU => ?_⟩
+  have hfun : balazardEnvelope η U = envelopeOf 1 (5 / 2 + η) U :=
+    funext (balazardEnvelope_eq η U)
+  rw [hfun]
+  exact h U hU
+
+/-- E26. B_C (Bui–Florea–Heycock), C > 0, satisfies the hypotheses of E24 and E25 and
+log B_C = o(log x), for every threshold above some U₀. -/
+theorem bfhEnvelope_hypotheses {C : ℝ} (hC : 0 < C) :
+    ∃ U₀ : ℝ, 0 < U₀ ∧ ∀ U : ℝ, U₀ ≤ U →
+      (∀ x : ℝ, 0 < bfhEnvelope C U x) ∧
+      MonotoneOn (bfhEnvelope C U) (Set.Ici 1) ∧
+      (∀ x : ℝ, 1 ≤ x → ∀ z : ℝ, 0 ≤ z →
+        bfhEnvelope C U (x * Real.exp z) ≤ Real.exp (z / 4) * bfhEnvelope C U x) ∧
+      (∃ c θ L₀ : ℝ, 0 < c ∧ θ < 1 ∧ 0 < L₀ ∧ ∀ L : ℝ, L₀ ≤ L →
+        0 < Real.log (bfhEnvelope C U (Real.exp L)) ∧
+        Real.log (bfhEnvelope C U (Real.exp (L / 2))) ≤
+          θ * Real.log (bfhEnvelope C U (Real.exp L)) ∧
+        ∀ u v : ℝ, L / 2 ≤ v → v ≤ u → u ≤ L →
+          c * (u - v) * Real.log (bfhEnvelope C U (Real.exp L)) / L ≤
+            Real.log (bfhEnvelope C U (Real.exp u)) -
+              Real.log (bfhEnvelope C U (Real.exp v))) ∧
+      Tendsto (fun x => Real.log (bfhEnvelope C U x) / Real.log x) atTop (𝓝 0) := by
+  obtain ⟨U₀, hU₀, h⟩ := envelopeOf_hypotheses (A := C) (q := -(1 / 2)) hC
+  refine ⟨max U₀ 2, lt_of_lt_of_le two_pos (le_max_right _ _), fun U hU => ?_⟩
+  have hU1 : 1 < U := by linarith [le_max_right U₀ 2]
+  have hfun : bfhEnvelope C U = envelopeOf C (-(1 / 2)) U := funext (bfhEnvelope_eq C hU1)
+  rw [hfun]
+  exact h U ((le_max_left _ _).trans hU)
+
+end E26
 
 end
 end Farey
