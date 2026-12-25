@@ -15,6 +15,23 @@ Items H4 and H5 of the roadmap, toward the power saving H6–H8 used for Theorem
   Cauchy–Schwarz, and expand ∑_m |w(m)|² as ∑_{j,j'<H} D(j, j') with D(j, j) = ∑ |z(n)|² and
   |D(j, j')| = |∑_{n<N−h} z(n + h) conj z(n)| for h = |j − j'|; there are H − h ordered pairs
   with j' − j = h.
+
+## Proved here (H5)
+
+With e(x) = exp(2πix):
+
+* `second_derivative_test`: if the second differences f(n + 2) − 2f(n + 1) + f(n) lie in [λ, αλ]
+  for all n < N, with 0 < λ ≤ 1, then |∑_{n<N} e(f(n))| ≤ 10(αNλ + 1)(λ^(−1/2) + 1).
+* `second_derivative_test_neg`: the same when −f has such second differences.
+* `exists_second_derivative_test`: the roadmap statement, with an absolute constant A (A = 10)
+  and the hypotheses α ≥ 1, 0 < λ ≤ 1.
+
+The first differences dₙ = f(n + 1) − f(n) grow by at least λ per step and by at most αλ, so they
+increase by at most αNλ over the sum. With θ = √λ/2 ≤ 1/2, group the indices by k = ⌊dₙ + θ⌋:
+there are at most αNλ + 2 groups. In each group the indices with dₙ ∈ [k + θ, k + 1 − θ) form a
+block of consecutive integers, where Kusmin–Landau (C38) bounds the sum by 2/θ = 4λ^(−1/2), and
+the indices with dₙ within θ of k number at most 2θ/λ + 1 = λ^(−1/2) + 1, because dₙ grows by λ
+per step. Hence the sum is at most (αNλ + 2)(5λ^(−1/2) + 1) ≤ 10(αNλ + 1)(λ^(−1/2) + 1).
 -/
 
 namespace Farey
