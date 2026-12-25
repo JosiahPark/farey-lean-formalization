@@ -1904,7 +1904,7 @@
     ]
   },
   "exists_inertSum_bound_of_grh": {
-    "source": "Farey/InertZeros.lean#L66",
+    "source": "Farey/InertZeros.lean#L73",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1912,7 +1912,7 @@
     ]
   },
   "exists_inertRemainder_bound_of_grh": {
-    "source": "Farey/InertZeros.lean#L102",
+    "source": "Farey/InertZeros.lean#L109",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1920,7 +1920,23 @@
     ]
   },
   "exists_inertSmooth_bound_of_grh": {
-    "source": "Farey/InertZeros.lean#L110",
+    "source": "Farey/InertZeros.lean#L117",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inertSmooth_le_exp_of_grh": {
+    "source": "Farey/InertZeros.lean#L129",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inert_family_average_le_exp_of_grh": {
+    "source": "Farey/InertZeros.lean#L145",
     "axioms": [
       "Classical.choice",
       "Quot.sound",

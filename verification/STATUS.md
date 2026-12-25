@@ -1,10 +1,10 @@
 # Lean formalization report
 
-**635 public theorems audited** across 43 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**637 public theorems audited** across 43 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**118 of 140 work items formalized** · 1 partly proved · 8 ready · 13 waiting · [Checklist](../ROADMAP.md)
+**119 of 140 work items formalized** · 1 partly proved · 7 ready · 13 waiting · [Checklist](../ROADMAP.md)
 
-**9 of 17 paper results formalized** · 7 partial · 1 open · [Remaining steps](../ROADMAP.md#paper-results)
+**10 of 17 paper results formalized** · 6 partial · 1 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -25,7 +25,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Gaussian.lean](../Farey/Gaussian.lean) | 66 |
 | [InertPerron.lean](../Farey/InertPerron.lean) | 19 |
 | [InertPrimes.lean](../Farey/InertPrimes.lean) | 31 |
-| [InertZeros.lean](../Farey/InertZeros.lean) | 3 |
+| [InertZeros.lean](../Farey/InertZeros.lean) | 5 |
 | [Karatsuba.lean](../Farey/Karatsuba.lean) | 27 |
 | [Landau.lean](../Farey/Landau.lean) | 6 |
 | [MeanSquare.lean](../Farey/MeanSquare.lean) | 15 |
@@ -298,9 +298,11 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.inertPrimeConstant_eq](../Farey/InertPrimes.lean#L678) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_inertPrimeRemainder_le](../Farey/InertPrimes.lean#L685) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_inertPrimeSmooth_le](../Farey/InertPrimes.lean#L694) | Classical.choice, Quot.sound, propext |
-| [Farey.exists_inertSum_bound_of_grh](../Farey/InertZeros.lean#L66) | Classical.choice, Quot.sound, propext |
-| [Farey.exists_inertRemainder_bound_of_grh](../Farey/InertZeros.lean#L102) | Classical.choice, Quot.sound, propext |
-| [Farey.exists_inertSmooth_bound_of_grh](../Farey/InertZeros.lean#L110) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_inertSum_bound_of_grh](../Farey/InertZeros.lean#L73) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_inertRemainder_bound_of_grh](../Farey/InertZeros.lean#L109) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_inertSmooth_bound_of_grh](../Farey/InertZeros.lean#L117) | Classical.choice, Quot.sound, propext |
+| [Farey.inertSmooth_le_exp_of_grh](../Farey/InertZeros.lean#L129) | Classical.choice, Quot.sound, propext |
+| [Farey.inert_family_average_le_exp_of_grh](../Farey/InertZeros.lean#L145) | Classical.choice, Quot.sound, propext |
 | [Farey.card_shift_le_fibreEnergy](../Farey/Karatsuba.lean#L97) | Classical.choice, Quot.sound, propext |
 | [Farey.fibreEnergy_le_of_cover](../Farey/Karatsuba.lean#L129) | Classical.choice, Quot.sound, propext |
 | [Farey.vinogradovJ_eq_fibreEnergy](../Farey/Karatsuba.lean#L183) | Classical.choice, Quot.sound, propext |
