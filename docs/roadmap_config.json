@@ -1406,7 +1406,8 @@
         "Van der Corput's inequality",
         "For z : ℕ → ℂ and integers 1 ≤ H ≤ N, H² |∑_{n<N} z(n)|² ≤ (N + H)(H ∑_{n<N} |z(n)|² + 2 ∑_{h=1}^{H−1} (H − h) |∑_{n<N−h} z(n + h) conj(z(n))|). Extend z by zero, write H∑z(n) as a sum over N + H − 1 windows of length H, and apply Cauchy–Schwarz.",
         "",
-        "ExponentialSums"
+        "ExponentialSums",
+        "van_der_corput"
       ],
       [
         "Second derivative test",
