@@ -1,5 +1,6 @@
 import Farey.Mellin
 import Farey.PowerSaving
+import Farey.MeanSquare
 import Mathlib.Analysis.PSeries
 
 /-!
@@ -355,6 +356,256 @@ theorem abs_quadJ_le_of_envelope_of_rh (hrh : RiemannHypothesis) {B : ℝ → �
       le_abs_self (smoothV X / Real.sqrt X), neg_abs_le (smoothV X / Real.sqrt X)]
 
 end E24
+
+
+/-! ## E25 · Energy transfer, (5.2) -/
+
+section E25
+
+/-- ∑_{1 ≤ d ≤ n} d^(−σ) ≤ σ/(σ − 1) for σ > 1, from ζ(σ) ≤ σ/(σ − 1). -/
+private lemma sum_one_div_rpow_le {σ : ℝ} (hσ : 1 < σ) (n : ℕ) :
+    ∑ d ∈ Icc 1 n, 1 / (d : ℝ) ^ σ ≤ σ / (σ - 1) := by
+  have hσ' : 1 < ((σ : ℂ)).re := by rwa [Complex.ofReal_re]
+  have hζ : riemannZeta (σ : ℂ) = ((∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ σ : ℝ) : ℂ) := by
+    rw [zeta_eq_tsum_one_div_nat_add_one_cpow hσ', Complex.ofReal_tsum]
+    refine tsum_congr fun k => ?_
+    rw [Complex.ofReal_div, Complex.ofReal_one,
+      Complex.ofReal_cpow (x := (k : ℝ) + 1) (by positivity)]
+    simp
+  have hz := norm_zeta_le_of_one_lt_re hσ'
+  rw [hζ, Complex.norm_real, Real.norm_of_nonneg (tsum_nonneg fun k => by positivity),
+    Complex.ofReal_re] at hz
+  have hs : Summable fun d : ℕ => 1 / (d : ℝ) ^ σ := Real.summable_one_div_nat_rpow.mpr hσ
+  have h1 : ∑ d ∈ Icc 1 n, 1 / (d : ℝ) ^ σ ≤ ∑' d : ℕ, 1 / (d : ℝ) ^ σ :=
+    hs.sum_le_tsum _ (fun d _ => by positivity)
+  have h2 : ∑' d : ℕ, 1 / (d : ℝ) ^ σ = ∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ σ := by
+    rw [hs.tsum_eq_zero_add, Nat.cast_zero, Real.zero_rpow (by linarith), div_zero, zero_add]
+    push_cast
+  linarith
+
+/-- E25. Lemma 2.1 (B3) with w ≤ 1, E23 and m ≥ n²/12 (F1): for n ≥ 1,
+E(n) ≤ Z²C² n⁻¹ ∑_{d≤n} B(n/d)²/d. -/
+theorem energy_le_sum_of_envelope {B : ℝ → ℝ} {C : ℝ} (hB : MonotoneOn B (Set.Ici 1))
+    (hB1 : 0 ≤ B 1) (hM : ∀ n : ℕ, 1 ≤ n → |(mertens n : ℝ)| ≤ C * Real.sqrt n * B n)
+    {n : ℕ} (hn : 1 ≤ n) :
+    energy (positiveNodes n).card (node n) ≤
+      zetaThreeHalves ^ 2 * C ^ 2 / n * ∑ d ∈ Icc 1 n, B ((n : ℝ) / d) ^ 2 / d := by
+  obtain ⟨h12, hG⟩ := lemma_2_1 n hn
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hterm : ∀ d ∈ Icc 1 n, weight d * fareyF (n / d) ^ 2 ≤
+      zetaThreeHalves ^ 2 * C ^ 2 * n * (B ((n : ℝ) / d) ^ 2 / d) := by
+    intro d hd
+    obtain ⟨hd1, hdn⟩ := mem_Icc.mp hd
+    have hd0 : (0 : ℝ) < d := by exact_mod_cast hd1
+    have hx1 : 1 ≤ (n : ℝ) / d := by
+      rw [le_div_iff₀ hd0, one_mul]; exact_mod_cast hdn
+    have hF := abs_fareyF_le_of_envelope hB hB1 hM hx1
+    rw [Nat.floor_div_eq_div] at hF
+    have hF2 : fareyF (n / d) ^ 2 ≤
+        (zetaThreeHalves * C * Real.sqrt ((n : ℝ) / d) * B ((n : ℝ) / d)) ^ 2 := by
+      rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hF 2
+    have hsq : (zetaThreeHalves * C * Real.sqrt ((n : ℝ) / d) * B ((n : ℝ) / d)) ^ 2 =
+        zetaThreeHalves ^ 2 * C ^ 2 * n * (B ((n : ℝ) / d) ^ 2 / d) := by
+      rw [show (zetaThreeHalves * C * Real.sqrt ((n : ℝ) / d) * B ((n : ℝ) / d)) ^ 2 =
+          zetaThreeHalves ^ 2 * C ^ 2 * Real.sqrt ((n : ℝ) / d) ^ 2 * B ((n : ℝ) / d) ^ 2 by ring,
+        Real.sq_sqrt (by positivity)]
+      ring
+    calc weight d * fareyF (n / d) ^ 2 ≤ 1 * fareyF (n / d) ^ 2 :=
+          mul_le_mul_of_nonneg_right (weight_le_one d) (sq_nonneg _)
+      _ ≤ _ := by rw [one_mul, ← hsq]; exact hF2
+  have hsum : gcdForm n ≤
+      zetaThreeHalves ^ 2 * C ^ 2 * n * ∑ d ∈ Icc 1 n, B ((n : ℝ) / d) ^ 2 / d := by
+    rw [hG, mul_sum]; exact sum_le_sum hterm
+  have hcard : (n : ℝ) ^ 2 ≤ 12 * ((positiveNodes n).card : ℝ) := by
+    exact_mod_cast (node_card_bounds n).1
+  have hE0 := energy_nonneg (positiveNodes n).card (node n)
+  have hprod := mul_le_mul_of_nonneg_right hcard hE0
+  have key : (n : ℝ) * (energy (positiveNodes n).card (node n) * n) ≤
+      (n : ℝ) * (zetaThreeHalves ^ 2 * C ^ 2 *
+        ∑ d ∈ Icc 1 n, B ((n : ℝ) / d) ^ 2 / d) := by
+    nlinarith
+  rw [div_mul_eq_mul_div, le_div_iff₀ hn0]
+  exact le_of_mul_le_mul_left key hn0
+
+/-- E25. With B(n/d) ≤ B(n) and ∑_{d≤n} 1/d ≤ 1 + log n:
+E(n) ≤ Z²C² B(n)²(1 + log n)/n for n ≥ 1. -/
+theorem energy_le_log_of_envelope {B : ℝ → ℝ} {C : ℝ} (hB : MonotoneOn B (Set.Ici 1))
+    (hB1 : 0 ≤ B 1) (hM : ∀ n : ℕ, 1 ≤ n → |(mertens n : ℝ)| ≤ C * Real.sqrt n * B n)
+    {n : ℕ} (hn : 1 ≤ n) :
+    energy (positiveNodes n).card (node n) ≤
+      zetaThreeHalves ^ 2 * C ^ 2 * B n ^ 2 * (1 + Real.log n) / n := by
+  have h := energy_le_sum_of_envelope hB hB1 hM hn
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hH : ∑ d ∈ Icc 1 n, (d : ℝ)⁻¹ ≤ 1 + Real.log n := by
+    have h := harmonic_le_one_add_log n
+    rw [harmonic_eq_sum_Icc] at h
+    simpa only [Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] using h
+  have hS : ∑ d ∈ Icc 1 n, B ((n : ℝ) / d) ^ 2 / d ≤ B n ^ 2 * (1 + Real.log n) := by
+    calc ∑ d ∈ Icc 1 n, B ((n : ℝ) / d) ^ 2 / d ≤ ∑ d ∈ Icc 1 n, B n ^ 2 * (d : ℝ)⁻¹ := by
+          refine sum_le_sum fun d hd => ?_
+          obtain ⟨hd1, hdn⟩ := mem_Icc.mp hd
+          have hd0 : (0 : ℝ) < d := by exact_mod_cast hd1
+          have hx1 : 1 ≤ (n : ℝ) / d := by
+            rw [le_div_iff₀ hd0, one_mul]; exact_mod_cast hdn
+          have hxn : (n : ℝ) / d ≤ n := div_le_self hn0.le (by exact_mod_cast hd1)
+          have hBx := envelope_nonneg hB hB1 hx1
+          have hBle : B ((n : ℝ) / d) ≤ B n :=
+            hB (Set.mem_Ici.mpr hx1) (Set.mem_Ici.mpr (hx1.trans hxn)) hxn
+          rw [div_eq_mul_inv]
+          exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hBx hBle 2) (by positivity)
+      _ = B n ^ 2 * ∑ d ∈ Icc 1 n, (d : ℝ)⁻¹ := by rw [mul_sum]
+      _ ≤ B n ^ 2 * (1 + Real.log n) := mul_le_mul_of_nonneg_left hH (sq_nonneg _)
+  have hZC : 0 ≤ zetaThreeHalves ^ 2 * C ^ 2 / n := by positivity
+  refine h.trans (le_of_le_of_eq (mul_le_mul_of_nonneg_left hS hZC) ?_)
+  ring
+
+/-- E25. Theorem 5.1, (5.2), for a general envelope. Let B be positive and nondecreasing on
+[1, ∞) with |M(n)| ≤ C √n B(n), and let g(u) = log B(e^u). Suppose that for some c > 0, θ < 1
+and L₀ > 0, every L ≥ L₀ has g(L) > 0, g(L/2) ≤ θ g(L), and
+g(u) − g(v) ≥ c(u − v) g(L)/L for L/2 ≤ v ≤ u ≤ L. Then there is A with
+E(n) ≤ A B(n)² (1 + L/g(L))/n for L = log n ≥ L₀.
+
+Proof: B(n/d)² ≤ B(n)² d^(−α) with α = 2c g(L)/L when log d ≤ L/2, and B(n/d)² ≤ e^(2θ g(L))
+otherwise; ∑ d^(−1−α) ≤ 1 + 1/α (ζ(1 + α) ≤ (1 + α)/α) and ∑ 1/d ≤ 1 + L, and
+(1 + L) e^(−2(1−θ) g(L)) ≤ (1 + 1/(2(1 − θ)))(1 + L/g(L)). -/
+theorem energy_le_of_envelope_profile {B : ℝ → ℝ} {C c θ L₀ : ℝ}
+    (hB : MonotoneOn B (Set.Ici 1)) (hBpos : ∀ x : ℝ, 1 ≤ x → 0 < B x)
+    (hM : ∀ n : ℕ, 1 ≤ n → |(mertens n : ℝ)| ≤ C * Real.sqrt n * B n)
+    (hc : 0 < c) (hθ : θ < 1) (hL₀ : 0 < L₀)
+    (hg : ∀ L : ℝ, L₀ ≤ L → 0 < Real.log (B (Real.exp L)) ∧
+      Real.log (B (Real.exp (L / 2))) ≤ θ * Real.log (B (Real.exp L)) ∧
+      ∀ u v : ℝ, L / 2 ≤ v → v ≤ u → u ≤ L →
+        c * (u - v) * Real.log (B (Real.exp L)) / L ≤
+          Real.log (B (Real.exp u)) - Real.log (B (Real.exp v))) :
+    ∃ A : ℝ, ∀ n : ℕ, 1 ≤ n → L₀ ≤ Real.log n →
+      energy (positiveNodes n).card (node n) ≤
+        A * B n ^ 2 * (1 + Real.log n / Real.log (B n)) / n := by
+  refine ⟨zetaThreeHalves ^ 2 * C ^ 2 * ((1 + 1 / (2 * c)) + (1 + 1 / (2 * (1 - θ)))),
+    fun n hn hL => ?_⟩
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hB1 : 0 ≤ B 1 := (hBpos 1 le_rfl).le
+  have h := energy_le_sum_of_envelope hB hB1 hM hn
+  have hH : ∑ d ∈ Icc 1 n, (d : ℝ)⁻¹ ≤ 1 + Real.log n := by
+    have h := harmonic_le_one_add_log n
+    rw [harmonic_eq_sum_Icc] at h
+    simpa only [Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] using h
+  obtain ⟨L, hLdef⟩ : ∃ L, L = Real.log n := ⟨_, rfl⟩
+  rw [← hLdef] at hL hH ⊢
+  have hLpos : 0 < L := by linarith
+  have hexpL : Real.exp L = n := by rw [hLdef, Real.exp_log hn0]
+  obtain ⟨hG0, hhalf, hprof⟩ := hg L hL
+  rw [hexpL] at hG0 hhalf hprof
+  obtain ⟨G, hGdef⟩ : ∃ G, G = Real.log (B n) := ⟨_, rfl⟩
+  rw [← hGdef] at hG0 hhalf hprof ⊢
+  have hBn : B n = Real.exp G := by rw [hGdef, Real.exp_log (hBpos n hn1)]
+  obtain ⟨α, hαdef⟩ : ∃ α, α = 2 * c * G / L := ⟨_, rfl⟩
+  have hα0 : 0 < α := by rw [hαdef]; exact div_pos (mul_pos (mul_pos two_pos hc) hG0) hLpos
+  -- each term of the sum
+  have hterm : ∀ d ∈ Icc 1 n, B ((n : ℝ) / d) ^ 2 / d ≤
+      B n ^ 2 * (1 / (d : ℝ) ^ (1 + α)) + Real.exp (2 * θ * G) * (d : ℝ)⁻¹ := by
+    intro d hd
+    obtain ⟨hd1, hdn⟩ := mem_Icc.mp hd
+    have hd0 : (0 : ℝ) < d := by exact_mod_cast hd1
+    have hx1 : 1 ≤ (n : ℝ) / d := by
+      rw [le_div_iff₀ hd0, one_mul]; exact_mod_cast hdn
+    have hx0 : 0 < (n : ℝ) / d := by positivity
+    have hBx : 0 < B ((n : ℝ) / d) := hBpos _ hx1
+    obtain ⟨u, hudef⟩ : ∃ u, u = Real.log ((n : ℝ) / d) := ⟨_, rfl⟩
+    have hexpu : Real.exp u = (n : ℝ) / d := by rw [hudef, Real.exp_log hx0]
+    have hu : u = L - Real.log d := by rw [hudef, Real.log_div hn0.ne' hd0.ne', hLdef]
+    have hlogd : 0 ≤ Real.log d := Real.log_nonneg (by exact_mod_cast hd1)
+    have huL : u ≤ L := by linarith
+    have hT1 : 0 ≤ B n ^ 2 * (1 / (d : ℝ) ^ (1 + α)) := by positivity
+    have hT2 : 0 ≤ Real.exp (2 * θ * G) * (d : ℝ)⁻¹ := by positivity
+    rcases le_or_lt (L / 2) u with hu2 | hu2
+    · have hp := hprof L u hu2 huL le_rfl
+      rw [hexpL, ← hGdef, hexpu] at hp
+      have e1 : B ((n : ℝ) / d) ^ 2 / d =
+          Real.exp (2 * Real.log (B ((n : ℝ) / d)) - Real.log d) := by
+        rw [Real.exp_sub, Real.exp_log hd0, two_mul, Real.exp_add, Real.exp_log hBx, sq]
+      have e2 : B n ^ 2 * (1 / (d : ℝ) ^ (1 + α)) =
+          Real.exp (2 * G - (1 + α) * Real.log d) := by
+        rw [Real.exp_sub, two_mul, Real.exp_add, ← hBn, Real.rpow_def_of_pos hd0,
+          mul_comm (Real.log d), sq]
+        ring
+      have hαl : α * Real.log d = 2 * (c * (L - u) * G / L) := by
+        rw [hαdef, show L - u = Real.log d by linarith]
+        ring
+      have hle : B ((n : ℝ) / d) ^ 2 / d ≤ B n ^ 2 * (1 / (d : ℝ) ^ (1 + α)) := by
+        rw [e1, e2]
+        exact Real.exp_le_exp.mpr (by nlinarith [hp, hαl])
+      linarith
+    · have hxle : (n : ℝ) / d ≤ Real.exp (L / 2) := by
+        rw [← hexpu]; exact Real.exp_le_exp.mpr hu2.le
+      have he1 : 1 ≤ Real.exp (L / 2) := Real.one_le_exp (by linarith)
+      have hBle : B ((n : ℝ) / d) ≤ B (Real.exp (L / 2)) :=
+        hB (Set.mem_Ici.mpr hx1) (Set.mem_Ici.mpr he1) hxle
+      have hBh : B (Real.exp (L / 2)) ≤ Real.exp (θ * G) := by
+        have hpos := hBpos _ he1
+        rw [← Real.exp_log hpos]
+        exact Real.exp_le_exp.mpr hhalf
+      have hsq : B ((n : ℝ) / d) ^ 2 ≤ Real.exp (2 * θ * G) := by
+        calc B ((n : ℝ) / d) ^ 2 ≤ Real.exp (θ * G) ^ 2 :=
+              pow_le_pow_left₀ hBx.le (hBle.trans hBh) 2
+          _ = Real.exp (2 * θ * G) := by rw [sq, ← Real.exp_add]; congr 1; ring
+      have hle : B ((n : ℝ) / d) ^ 2 / d ≤ Real.exp (2 * θ * G) * (d : ℝ)⁻¹ := by
+        rw [div_eq_mul_inv]
+        exact mul_le_mul_of_nonneg_right hsq (by positivity)
+      linarith
+  -- the two sums
+  have hz := sum_one_div_rpow_le (σ := 1 + α) (by linarith) n
+  rw [show 1 + α - 1 = α by ring, add_div, div_self hα0.ne'] at hz
+  have hinv : 1 / α = 1 / (2 * c) * (L / G) := by rw [hαdef, one_div_div]; ring
+  have hP0 : 0 ≤ L / G := div_nonneg hLpos.le hG0.le
+  have hq0 : 0 ≤ 1 / (2 * c) := by positivity
+  have hS : ∑ d ∈ Icc 1 n, B ((n : ℝ) / d) ^ 2 / d ≤
+      B n ^ 2 * (1 + 1 / (2 * c) * (L / G)) + Real.exp (2 * θ * G) * (1 + L) := by
+    calc ∑ d ∈ Icc 1 n, B ((n : ℝ) / d) ^ 2 / d
+        ≤ ∑ d ∈ Icc 1 n, (B n ^ 2 * (1 / (d : ℝ) ^ (1 + α)) +
+            Real.exp (2 * θ * G) * (d : ℝ)⁻¹) := sum_le_sum hterm
+      _ = B n ^ 2 * ∑ d ∈ Icc 1 n, 1 / (d : ℝ) ^ (1 + α) +
+            Real.exp (2 * θ * G) * ∑ d ∈ Icc 1 n, (d : ℝ)⁻¹ := by
+          rw [sum_add_distrib, mul_sum, mul_sum]
+      _ ≤ B n ^ 2 * (1 + 1 / (2 * c) * (L / G)) + Real.exp (2 * θ * G) * (1 + L) := by
+          refine add_le_add (mul_le_mul_of_nonneg_left (by linarith) (sq_nonneg _))
+            (mul_le_mul_of_nonneg_left hH (Real.exp_pos _).le)
+  -- the second sum against B(n)²(1 + L/G)
+  obtain ⟨a, hadef⟩ : ∃ a, a = 2 * (1 - θ) := ⟨_, rfl⟩
+  have ha : 0 < a := by rw [hadef]; linarith
+  have hBn2 : B n ^ 2 = Real.exp (2 * θ * G) * Real.exp (a * G) := by
+    rw [hBn, sq, ← Real.exp_add, ← Real.exp_add]; congr 1; rw [hadef]; ring
+  have hea : 1 + a * G ≤ Real.exp (a * G) := by linarith [Real.add_one_le_exp (a * G)]
+  have hGP : G * (L / G) = L := by rw [mul_comm, div_mul_cancel₀ L hG0.ne']
+  have ha1 : 1 / a * (a * G) = G := by rw [← mul_assoc, one_div_mul_cancel ha.ne', one_mul]
+  have h1 : 1 + L ≤ (1 + G) * (1 + L / G) := by nlinarith
+  have hia : 0 ≤ 1 / a := by positivity
+  have h2 : 1 + G ≤ (1 + 1 / a) * Real.exp (a * G) := by
+    have := mul_le_mul_of_nonneg_left hea (by linarith : (0 : ℝ) ≤ 1 + 1 / a)
+    nlinarith [mul_nonneg ha.le hG0.le]
+  have h3 : Real.exp (2 * θ * G) * (1 + L) ≤ (1 + 1 / a) * B n ^ 2 * (1 + L / G) := by
+    calc Real.exp (2 * θ * G) * (1 + L)
+        ≤ Real.exp (2 * θ * G) * ((1 + G) * (1 + L / G)) :=
+          mul_le_mul_of_nonneg_left h1 (Real.exp_pos _).le
+      _ ≤ Real.exp (2 * θ * G) * ((1 + 1 / a) * Real.exp (a * G) * (1 + L / G)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 (by linarith))
+            (Real.exp_pos _).le
+      _ = (1 + 1 / a) * B n ^ 2 * (1 + L / G) := by rw [hBn2]; ring
+  have h4 : B n ^ 2 * (1 + 1 / (2 * c) * (L / G)) ≤
+      (1 + 1 / (2 * c)) * B n ^ 2 * (1 + L / G) := by
+    have hq : 1 + 1 / (2 * c) * (L / G) ≤ (1 + 1 / (2 * c)) * (1 + L / G) := by nlinarith
+    calc B n ^ 2 * (1 + 1 / (2 * c) * (L / G)) ≤ B n ^ 2 * ((1 + 1 / (2 * c)) * (1 + L / G)) :=
+          mul_le_mul_of_nonneg_left hq (sq_nonneg _)
+      _ = (1 + 1 / (2 * c)) * B n ^ 2 * (1 + L / G) := by ring
+  have hSfin : ∑ d ∈ Icc 1 n, B ((n : ℝ) / d) ^ 2 / d ≤
+      ((1 + 1 / (2 * c)) + (1 + 1 / (2 * (1 - θ)))) * B n ^ 2 * (1 + L / G) := by
+    rw [← hadef]
+    nlinarith [hS, h3, h4]
+  have hZC : 0 ≤ zetaThreeHalves ^ 2 * C ^ 2 / n := by positivity
+  refine h.trans (le_of_le_of_eq (mul_le_mul_of_nonneg_left hSfin hZC) ?_)
+  ring
+
+end E25
 
 end
 end Farey
