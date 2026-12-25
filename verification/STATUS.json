@@ -4488,7 +4488,7 @@
     ]
   },
   "zetaThreeHalves_nonneg": {
-    "source": "Farey/Transfer.lean#L52",
+    "source": "Farey/Transfer.lean#L67",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4496,7 +4496,7 @@
     ]
   },
   "const_nonneg_of_envelope": {
-    "source": "Farey/Transfer.lean#L85",
+    "source": "Farey/Transfer.lean#L100",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4504,7 +4504,7 @@
     ]
   },
   "abs_fareyF_le_of_envelope": {
-    "source": "Farey/Transfer.lean#L97",
+    "source": "Farey/Transfer.lean#L112",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4512,7 +4512,7 @@
     ]
   },
   "mertens_add_fareyF_le_of_envelope": {
-    "source": "Farey/Transfer.lean#L147",
+    "source": "Farey/Transfer.lean#L162",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4520,7 +4520,31 @@
     ]
   },
   "abs_signedV_le_of_envelope": {
-    "source": "Farey/Transfer.lean#L164",
+    "source": "Farey/Transfer.lean#L179",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "transferMoment_nonneg": {
+    "source": "Farey/Transfer.lean#L243",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_smoothV_le_of_envelope": {
+    "source": "Farey/Transfer.lean#L257",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_quadJ_le_of_envelope_of_rh": {
+    "source": "Farey/Transfer.lean#L306",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
