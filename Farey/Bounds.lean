@@ -16,7 +16,10 @@ With L = log X, B(L) = 16 + 9 log(4L) (`smoothBexp`), M(L) = 2B(L) + 1 (`smoothM
 * `abs_smoothV_div_sqrt_le_of_rh`: hence |V*(X)|/√X ≤ 100 · `smoothMajor` (log X), (5.5).
 * `abs_quadJ_le_of_rh`: with Theorem 3.1 under RH (H1, `reconstruction_of_rh`), for K ≥ 0 there
   is C_K with |J_K(X)| ≤ 100 · `smoothMajor` (log X) + C_K e^(−K log log X)/√(log X) for
-  log X ≥ 1, (5.6).
+  log X ≥ 1.
+* `abs_quadJ_le_exp_of_rh`: hence, as in (5.6), there is C with
+  |J_K(X)| ≤ exp(9 log log X · log log log X + C log log X) for log X ≥ e, that is
+  |J_K(X)| ≤ exp{9 log log X log log log X + O_K(log log X)}.
 
 Proof. Under RH the integrand e^(s²/2) V̂(s) X^s of the Gaussian Mellin inversion (C1) is
 holomorphic on Re s > 1/2 and, by the local reciprocal bound (E2) and `gaussian_power_bound`, at
@@ -295,6 +298,136 @@ theorem abs_quadJ_le_of_rh (hrh : RiemannHypothesis) {K : ℝ} (hK : 0 ≤ K) :
     exact abs_smoothV_div_sqrt_le_of_rh hrh hX hL
   have h3 := abs_le.mp h2
   exact abs_le.mpr ⟨by linarith [h1.1, h3.2], by linarith [h1.2, h3.1]⟩
+
+/-! ## E3 · The asymptotic form of (5.6) -/
+
+/-- 1 ≤ `smoothMajor` L for L ≥ 1. -/
+private lemma one_le_smoothMajor {L : ℝ} (hL : 1 ≤ L) : 1 ≤ smoothMajor L := by
+  have hB : 0 ≤ smoothBexp L := by
+    unfold smoothBexp
+    linarith [Real.log_nonneg (by linarith : (1 : ℝ) ≤ 4 * L)]
+  have hm : 0 ≤ smoothMexp L := by unfold smoothMexp; linarith
+  unfold smoothMajor
+  have h1 : 1 ≤ (20 : ℝ) ^ smoothBexp L := Real.one_le_rpow (by norm_num) hB
+  have h2 : 1 ≤ (5 + Real.sqrt (2 * smoothMexp L)) ^ smoothMexp L :=
+    Real.one_le_rpow (by linarith [Real.sqrt_nonneg (2 * smoothMexp L)]) hm
+  nlinarith
+
+/-- For L ≥ e, 100 · `smoothMajor` L ≤ exp(9 log L log log L + 500 log L): with p = log L,
+B ≤ 34 + 9p, M ≤ 69 + 18p, log 20 ≤ 3 and (5 + √(2M))² ≤ 398p. -/
+private lemma hundred_smoothMajor_le_exp {L : ℝ} (hL : Real.exp 1 ≤ L) :
+    100 * smoothMajor L ≤
+      Real.exp (9 * Real.log L * Real.log (Real.log L) + 500 * Real.log L) := by
+  have hL0 : 0 < L := lt_of_lt_of_le (Real.exp_pos 1) hL
+  have hpow : ∀ n : ℕ, (2.7182818283 : ℝ) ^ n ≤ Real.exp 1 ^ n := fun n =>
+    pow_le_pow_left₀ (by norm_num) Real.exp_one_gt_d9.le n
+  have e2 : (4 : ℝ) ≤ Real.exp 2 := by
+    rw [show Real.exp 2 = Real.exp 1 ^ 2 by rw [← Real.exp_nat_mul]; norm_num]
+    exact le_trans (by norm_num) (hpow 2)
+  have e3 : (20 : ℝ) ≤ Real.exp 3 := by
+    rw [show Real.exp 3 = Real.exp 1 ^ 3 by rw [← Real.exp_nat_mul]; norm_num]
+    exact le_trans (by norm_num) (hpow 3)
+  have e5 : (100 : ℝ) ≤ Real.exp 5 := by
+    rw [show Real.exp 5 = Real.exp 1 ^ 5 by rw [← Real.exp_nat_mul]; norm_num]
+    exact le_trans (by norm_num) (hpow 5)
+  have e6 : (398 : ℝ) ≤ Real.exp 6 := by
+    rw [show Real.exp 6 = Real.exp 1 ^ 6 by rw [← Real.exp_nat_mul]; norm_num]
+    exact le_trans (by norm_num) (hpow 6)
+  have hlog4 : Real.log 4 ≤ 2 := (Real.log_le_iff_le_exp (by norm_num)).2 e2
+  have hlog20 : Real.log 20 ≤ 3 := (Real.log_le_iff_le_exp (by norm_num)).2 e3
+  have hlog100 : Real.log 100 ≤ 5 := (Real.log_le_iff_le_exp (by norm_num)).2 e5
+  have hlog398 : Real.log 398 ≤ 6 := (Real.log_le_iff_le_exp (by norm_num)).2 e6
+  have hlog20' : 0 ≤ Real.log 20 := Real.log_nonneg (by norm_num)
+  have hp1 : 1 ≤ Real.log L := by rw [Real.le_log_iff_exp_le hL0]; exact hL
+  have hB : smoothBexp L ≤ 34 + 9 * Real.log L := by
+    unfold smoothBexp
+    rw [Real.log_mul (by norm_num : (4 : ℝ) ≠ 0) hL0.ne']
+    linarith
+  have hB0 : 0 ≤ smoothBexp L := by
+    unfold smoothBexp
+    linarith [Real.log_nonneg (by linarith [Real.add_one_le_exp (1 : ℝ)] : (1 : ℝ) ≤ 4 * L)]
+  have hm : smoothMexp L ≤ 69 + 18 * Real.log L := by unfold smoothMexp; linarith
+  have hm0 : 0 ≤ smoothMexp L := by unfold smoothMexp; linarith
+  obtain ⟨p, hp⟩ : ∃ p : ℝ, p = Real.log L := ⟨_, rfl⟩
+  rw [← hp] at hp1 hB hm ⊢
+  have hbase : 0 < 5 + Real.sqrt (2 * smoothMexp L) := by positivity
+  have hs2 : Real.sqrt (2 * smoothMexp L) ^ 2 = 2 * smoothMexp L := Real.sq_sqrt (by linarith)
+  have hsq : (5 + Real.sqrt (2 * smoothMexp L)) ^ 2 ≤ 398 * p := by
+    nlinarith [sq_nonneg (5 - Real.sqrt (2 * smoothMexp L))]
+  have hlp0 : 0 ≤ Real.log p := Real.log_nonneg hp1
+  have hlp : Real.log p ≤ p - 1 := Real.log_le_sub_one_of_pos (by linarith)
+  have hlb0 : 0 ≤ Real.log (5 + Real.sqrt (2 * smoothMexp L)) :=
+    Real.log_nonneg (by linarith [Real.sqrt_nonneg (2 * smoothMexp L)])
+  have hlb : 2 * Real.log (5 + Real.sqrt (2 * smoothMexp L)) ≤ 6 + Real.log p := by
+    have h := Real.log_le_log (by positivity) hsq
+    rw [Real.log_pow, Real.log_mul (by norm_num : (398 : ℝ) ≠ 0)
+      (by linarith : (0 : ℝ) < p).ne'] at h
+    push_cast at h
+    linarith
+  have hexpo : Real.log 100 + Real.log 20 * smoothBexp L +
+      Real.log (5 + Real.sqrt (2 * smoothMexp L)) * smoothMexp L ≤
+        9 * p * Real.log p + 500 * p := by
+    have h1 : Real.log 20 * smoothBexp L ≤ 3 * (34 + 9 * p) :=
+      mul_le_mul hlog20 hB hB0 (by norm_num)
+    have h2 : Real.log (5 + Real.sqrt (2 * smoothMexp L)) * smoothMexp L ≤
+        Real.log (5 + Real.sqrt (2 * smoothMexp L)) * (69 + 18 * p) :=
+      mul_le_mul_of_nonneg_left hm hlb0
+    have h3 : Real.log (5 + Real.sqrt (2 * smoothMexp L)) * (69 + 18 * p) ≤
+        (6 + Real.log p) / 2 * (69 + 18 * p) :=
+      mul_le_mul_of_nonneg_right (by linarith) (by linarith)
+    nlinarith
+  calc 100 * smoothMajor L
+      = Real.exp (Real.log 100 + Real.log 20 * smoothBexp L +
+          Real.log (5 + Real.sqrt (2 * smoothMexp L)) * smoothMexp L) := by
+        unfold smoothMajor
+        rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 20), Real.rpow_def_of_pos hbase,
+          Real.exp_add, Real.exp_add, Real.exp_log (by norm_num : (0 : ℝ) < 100)]
+        ring
+    _ ≤ Real.exp (9 * p * Real.log p + 500 * p) := Real.exp_le_exp.mpr hexpo
+
+/-- E3, Theorem 5.2, (5.6) in the form of the paper: under RH, for K ≥ 0 there is C with
+|J_K(X)| ≤ exp(9 log log X · log log log X + C log log X) for every X > 0 with log X ≥ e, that is
+|J_K(X)| ≤ exp{9 log log X log log log X + O_K(log log X)} as X → ∞. With L = log X and
+p = log L, (5.5) bounds the smoothed term by exp(9p log p + 500p) and H1 bounds the
+reconstruction error by a constant. -/
+theorem abs_quadJ_le_exp_of_rh (hrh : RiemannHypothesis) {K : ℝ} (hK : 0 ≤ K) :
+    ∃ C : ℝ, ∀ X : ℝ, 0 < X → Real.exp 1 ≤ Real.log X →
+      |quadJ X (cutoffH K X) (cutoffT K X)| ≤
+        Real.exp (9 * Real.log (Real.log X) * Real.log (Real.log (Real.log X)) +
+          C * Real.log (Real.log X)) := by
+  obtain ⟨C, hC⟩ := abs_quadJ_le_of_rh hrh hK
+  refine ⟨500 + Real.log (1 + |C|), fun X hX hLe => ?_⟩
+  have hL1 : 1 ≤ Real.log X := le_trans (Real.one_le_exp (by norm_num)) hLe
+  have hL0 : 0 < Real.log X := by linarith
+  have hp1 : 1 ≤ Real.log (Real.log X) := by rw [Real.le_log_iff_exp_le hL0]; exact hLe
+  have hJ := hC X hX hL1
+  have hM := hundred_smoothMajor_le_exp hLe
+  have hM1 : 1 ≤ 100 * smoothMajor (Real.log X) := by
+    have := one_le_smoothMajor hL1
+    linarith
+  have he : Real.exp (-(K * Real.log (Real.log X))) ≤ 1 :=
+    Real.exp_le_one_iff.mpr (by nlinarith [mul_nonneg hK (by linarith : (0 : ℝ) ≤ Real.log (Real.log X))])
+  have hs : 1 ≤ Real.sqrt (Real.log X) := by
+    rw [show (1 : ℝ) = Real.sqrt 1 by simp]
+    exact Real.sqrt_le_sqrt hL1
+  have hrem : C * Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) ≤ |C| := by
+    rw [div_le_iff₀ (by linarith)]
+    nlinarith [mul_nonneg (sub_nonneg.2 (le_abs_self C)) (Real.exp_pos (-(K * Real.log (Real.log X)))).le,
+      mul_nonneg (abs_nonneg C) (sub_nonneg.2 he), mul_nonneg (abs_nonneg C) (sub_nonneg.2 hs)]
+  have hc0 : 0 ≤ Real.log (1 + |C|) := Real.log_nonneg (by linarith [abs_nonneg C])
+  have hc1 : 0 < 1 + |C| := by linarith [abs_nonneg C]
+  calc |quadJ X (cutoffH K X) (cutoffT K X)|
+      ≤ 100 * smoothMajor (Real.log X) + |C| := by linarith
+    _ ≤ (1 + |C|) * (100 * smoothMajor (Real.log X)) := by nlinarith [abs_nonneg C]
+    _ ≤ (1 + |C|) * Real.exp (9 * Real.log (Real.log X) * Real.log (Real.log (Real.log X)) +
+          500 * Real.log (Real.log X)) := mul_le_mul_of_nonneg_left hM hc1.le
+    _ = Real.exp (Real.log (1 + |C|) + (9 * Real.log (Real.log X) *
+          Real.log (Real.log (Real.log X)) + 500 * Real.log (Real.log X))) := by
+        rw [Real.exp_add (Real.log (1 + |C|)), Real.exp_log hc1]
+    _ ≤ Real.exp (9 * Real.log (Real.log X) * Real.log (Real.log (Real.log X)) +
+          (500 + Real.log (1 + |C|)) * Real.log (Real.log X)) := by
+        refine Real.exp_le_exp.mpr ?_
+        nlinarith [mul_le_mul_of_nonneg_left hp1 hc0]
 
 end
 end Farey

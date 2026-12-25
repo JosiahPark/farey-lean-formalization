@@ -8,6 +8,22 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-25 · E3 · (5.6) in the paper's asymptotic form (live session)
+
+- Item: E3, after Josiah checked pull request 8 against the TeX draft
+  (`Farey_Discrepancy_Mean_Sq.tex`, Theorem thm:quant). (5.5) matched the draft exactly; the
+  draft states (5.6) as |J_K(X)| ≤ exp{9 log log X log log log X + O_K(log log X)}, which pull
+  request 8 had only in explicit form. Branch `claude/farey-e3-asymptotic`, opened as a pull
+  request.
+- Done (appended to `Farey/Bounds.lean`): private `one_le_smoothMajor`,
+  `hundred_smoothMajor_le_exp` (100 · `smoothMajor` L ≤ exp(9 p log p + 500 p) for p = log L,
+  L ≥ e) and `abs_quadJ_le_exp_of_rh` (for K ≥ 0 there is C with |J_K(X)| ≤
+  exp(9 log log X log log log X + C log log X) whenever log X ≥ e), added to E3's names.
+  No statement was changed.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51727701780
+  (passed; the first run, 51726288703, failed only on the step 1 ≤ 4L, now fixed).
+- Next: E4 (Corollary 5.3) needs E3 and C2.
+
 ## 2026-12-25 · E3 · Smoothed bound, Theorem 5.2 (live session)
 
 - Item: E3, first in checklist order, at Josiah's request to prove the next result. Branch
