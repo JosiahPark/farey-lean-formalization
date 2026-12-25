@@ -1352,7 +1352,7 @@
       [
         "Spectral input",
         "Lemma 7.2. Under RH, simplicity and (7.6), establish the spectral approximation needed for the mean square.",
-        "",
+        "F5 F6 F7",
         "Spectrum"
       ],
       [
@@ -1366,6 +1366,26 @@
         "Corollary 7.4. Prove the pointwise estimate and track the resulting transport, quadrature, rank and counting bounds.",
         "F3 A2 A6 B6 B3",
         "Applications"
+      ],
+      [
+        "Trigonometric mean values",
+        "For a finite set of real frequencies γ and coefficients c(γ), with P(u) = ∑ c(γ)e^(iγu), |∫₀^Y |P|² − Y ∑|c(γ)|²| is bounded uniformly in Y by ∑_{γ≠γ'} |c(γ)||c(γ')|·2/|γ − γ'|, so (1/Y)∫₀^Y |P|² → ∑|c(γ)|². This is the step \"distinct frequencies in each finite polynomial satisfy lim ‖P_T‖_Y² = κ_{F,T}\" in the proof of Lemma 7.2.",
+        "",
+        "Spectrum",
+        "abs_integral_trigPoly_sq_sub_le",
+        "tendsto_mean_sq_trigPoly"
+      ],
+      [
+        "Spectral constant",
+        "Under RH, simplicity and (7.6), with c_ρ = ζ(1+ρ)/(ρζ′(ρ)) as in (7.9): the zeros with |γ| ≤ T are finite, dyadic summation and |ζ(1+ρ)| ≤ ζ(3/2) give ∑_{γ>T} |c_ρ|² ≪ 1/T for T ≥ 2, and κ_F = ∑_ρ |c_ρ|² of (7.10) satisfies 0 < κ_F < ∞ (ζ(1+ρ) ≠ 0 and a zero exists).",
+        "",
+        "Spectrum"
+      ],
+      [
+        "Transfer to F",
+        "(7.11). Write e^(−u/2)F(e^u) = ∑_{a≥1} a^(−3/2) U(u − log a) with U(u) = e^(−u/2)M(e^u). From Ng's inputs (7.7) and (7.8), taken as hypotheses, Minkowski's inequality in the norm ‖h‖_Y = ((1/Y)∫₀^Y |h|²)^(1/2), translation by log a for a ≤ A, the tails O(∑_{a>A} a^(−3/2)), and the multiplier ∑_{a≥1} a^(−3/2−iγ) = ζ(1+ρ) give lim_{T→∞} limsup_{Y→∞} ‖e^(−u/2)F(e^u) − P_T‖_Y = 0.",
+        "F1",
+        "Spectrum"
       ]
     ]
   ],

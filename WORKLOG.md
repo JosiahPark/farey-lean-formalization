@@ -8,6 +8,19 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-25 · F5 · Trigonometric mean values (live session)
+
+- Item: F2 (Lemma 7.2), at Josiah's request, split into F5 (trigonometric mean values), F6 (the
+  spectral constant), F7 (the transfer to F, (7.11)) and the assembly F2 ((7.12)); the config,
+  `tools/results.json` and `tools/paper.json` list the new items. Branch
+  `claude/farey-f5-mean-values`, opened as a pull request.
+- Done (new `Farey/Spectrum.lean`, imported in `Farey.lean`): `trigPoly`, `trigPolyBound`,
+  `abs_integral_trigPoly_sq_sub_le`, `tendsto_mean_sq_trigPoly`.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51832805568
+  (passed, standard axioms only).
+- Next: F6 (finiteness of the zeros up to height T, the tail bound from (7.6), 0 < κ_F < ∞), then
+  F7 and the assembly.
+
 ## 2026-12-25 · G12 · Induction on P (live session)
 
 - Item: G12, at Josiah's request. Branch `claude/farey-g12-induction`, opened as a pull request.

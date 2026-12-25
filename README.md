@@ -324,6 +324,10 @@ In [MeanSquare.lean](Farey/MeanSquare.lean), the proof compares the integral at 
 
 The dyadic step groups terms in Lemma 2.1 by the quotient ⌊n/d⌋. Counting denominator multiplicities on the grids through n and ⌊n/4⌋ gives n²/12 ≤ mₙ ≤ n². For the reverse bound, taking N = 4Y² ensures that every quotient j ≤ Y occurs often enough throughout the block. The proof establishes the equivalence unconditionally. Establishing any of the three estimates remains a separate problem.
 
+### Lemma 7.2 and the spectral constant
+
+Lemma 7.2 (F2) is split into F5 (mean values of trigonometric polynomials), F6 (the spectral constant κ_F), F7 (the transfer of Ng's mean-square approximation from M to F, (7.11)) and the assembly F2 ((7.12), I_F(X) ~ κ_F log X). [F5](https://josiahpark.github.io/farey-lean-formalization/#F5) in [Spectrum.lean](Farey/Spectrum.lean) is the step "distinct frequencies in each finite polynomial satisfy lim ‖P_T‖_Y² = κ_{F,T}". For a finite set s of real frequencies and coefficients c, with P(u) = ∑_{γ∈s} c(γ) e^(iγu) (`trigPoly`), `abs_integral_trigPoly_sq_sub_le` bounds \|∫₀^Y \|P\|² − Y ∑ \|c(γ)\|²\| by ∑_{γ≠γ'} \|c(γ)\| \|c(γ')\| · 2/\|γ − γ'\| for every Y, because \|∫₀^Y e^(iδu) du\| ≤ 2/\|δ\| for δ ≠ 0, and `tendsto_mean_sq_trigPoly` gives (1/Y) ∫₀^Y \|P\|² → ∑ \|c(γ)\|². F6, F7 and the assembly are not yet formalized; Ng's estimates (7.7) and (7.8) will enter as hypotheses.
+
 ### Outside Lean developments
 
 Checked on 22 December 2026 against their own repositories, without building them. All are Apache-2.0.
