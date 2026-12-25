@@ -20,6 +20,10 @@ With L = log X, B(L) = 16 + 9 log(4L) (`smoothBexp`), M(L) = 2B(L) + 1 (`smoothM
 * `abs_quadJ_le_exp_of_rh`: hence, as in (5.6), there is C with
   |J_K(X)| ≤ exp(9 log log X · log log log X + C log log X) for log X ≥ e, that is
   |J_K(X)| ≤ exp{9 log log X log log log X + O_K(log log X)}.
+* `abs_quadJ_explicit_cutoff_of_rh` (E4, Corollary 5.3, (5.7)): under RH, for L = log X ≥ 2·10⁷
+  with H = ⌈√X e^(2√L)⌉ and T = 4√L, |J_{H,T}(X)| ≤ e^(3√L). From C2 with |M(n)| ≤ n ≤ H and
+  A = 4√L the reconstruction error is at most 4(L + 2)e^(2√L) + 14, and (5.5) gives
+  |V*(X)|/√X ≤ e^(3√L − 1).
 
 Proof. Under RH the integrand e^(s²/2) V̂(s) X^s of the Gaussian Mellin inversion (C1) is
 holomorphic on Re s > 1/2 and, by the local reciprocal bound (E2) and `gaussian_power_bound`, at
@@ -428,6 +432,213 @@ theorem abs_quadJ_le_exp_of_rh (hrh : RiemannHypothesis) {K : ℝ} (hK : 0 ≤ K
           (500 + Real.log (1 + |C|)) * Real.log (Real.log X)) := by
         refine Real.exp_le_exp.mpr ?_
         nlinarith [mul_le_mul_of_nonneg_left hp1 hc0]
+
+
+/-! ## E4 · Corollary 5.3, the original explicit cutoff -/
+
+/-- For L ≥ 2·10⁷ and p = log L ≥ 33/2: 9 p log p + 500 p + 1 ≤ 3√L. With log p ≤ p − 1 this
+reduces to 9p² + 491p + 1 ≤ 3 e^(p/2), which holds since e^(33/4) ≥ 3700. -/
+private lemma explicit_log_le {L : ℝ} (hL : 20000000 ≤ L) :
+    9 * Real.log L * Real.log (Real.log L) + 500 * Real.log L + 1 ≤ 3 * Real.sqrt L := by
+  have hL0 : 0 < L := by linarith
+  obtain ⟨p, hp⟩ : ∃ p : ℝ, p = Real.log L := ⟨_, rfl⟩
+  rw [← hp]
+  have hsq : Real.exp (p / 2) ^ 2 = L := by
+    rw [sq, ← Real.exp_add, show p / 2 + p / 2 = p by ring, hp, Real.exp_log hL0]
+  have hr : Real.sqrt L = Real.exp (p / 2) := by
+    rw [← hsq, Real.sqrt_sq (Real.exp_pos _).le]
+  have hp16 : (33 / 2 : ℝ) ≤ p := by
+    rw [hp, Real.le_log_iff_exp_le hL0]
+    have h1 : Real.exp 1 ^ 16 ≤ 2.7182818286 ^ 16 :=
+      pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le 16
+    have hh : Real.exp (1 / 2) * Real.exp (1 / 2) = Real.exp 1 := by
+      rw [← Real.exp_add]; norm_num
+    have h2 : Real.exp (1 / 2) ≤ 1.65 := by
+      nlinarith [Real.exp_pos (1 / 2), Real.exp_one_lt_d9, hh]
+    have h3 : Real.exp (33 / 2) = Real.exp 1 ^ 16 * Real.exp (1 / 2) := by
+      rw [← Real.exp_nat_mul, ← Real.exp_add]; norm_num
+    rw [h3]
+    calc Real.exp 1 ^ 16 * Real.exp (1 / 2) ≤ 2.7182818286 ^ 16 * 1.65 :=
+          mul_le_mul h1 h2 (Real.exp_pos _).le (by positivity)
+      _ ≤ 20000000 := by norm_num
+      _ ≤ L := hL
+  have hE8 : 3700 ≤ Real.exp (33 / 4) := by
+    have h1 : (2.7182818283 : ℝ) ^ 8 ≤ Real.exp 1 ^ 8 :=
+      pow_le_pow_left₀ (by norm_num) Real.exp_one_gt_d9.le 8
+    have h2 : 1 / 4 + 1 ≤ Real.exp (1 / 4) := Real.add_one_le_exp _
+    have h3 : Real.exp (33 / 4) = Real.exp 1 ^ 8 * Real.exp (1 / 4) := by
+      rw [← Real.exp_nat_mul, ← Real.exp_add]; norm_num
+    rw [h3]
+    calc (3700 : ℝ) ≤ 2.7182818283 ^ 8 * (1 / 4 + 1) := by norm_num
+      _ ≤ Real.exp 1 ^ 8 * Real.exp (1 / 4) := mul_le_mul h1 h2 (by norm_num) (by positivity)
+  have hsplit : Real.exp (p / 2) =
+      Real.exp (33 / 4) * (Real.exp ((p - 33 / 2) / 4) * Real.exp ((p - 33 / 2) / 4)) := by
+    rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
+  have hle : 1 + (p - 33 / 2) / 4 ≤ Real.exp ((p - 33 / 2) / 4) := by
+    linarith [Real.add_one_le_exp ((p - 33 / 2) / 4)]
+  have hq0 : 0 ≤ 1 + (p - 33 / 2) / 4 := by linarith
+  have hE : 3700 * ((1 + (p - 33 / 2) / 4) * (1 + (p - 33 / 2) / 4)) ≤ Real.exp (p / 2) := by
+    rw [hsplit]
+    exact mul_le_mul hE8 (mul_le_mul hle hle hq0 (Real.exp_pos _).le) (mul_nonneg hq0 hq0)
+      (Real.exp_pos _).le
+  have hlp : Real.log p ≤ p - 1 := Real.log_le_sub_one_of_pos (by linarith)
+  have h9 : 9 * p * Real.log p ≤ 9 * p * (p - 1) := mul_le_mul_of_nonneg_left hlp (by linarith)
+  rw [hr]
+  nlinarith [hE, h9, mul_nonneg (sub_nonneg.2 hp16) (sub_nonneg.2 hp16)]
+
+/-- For r ≥ 4000: 8(r² + 2)e^(2r) + 28 ≤ e^(3r), from e^r ≥ (1 + r/3)³. -/
+private lemma explicit_error_le {r : ℝ} (hr : 4000 ≤ r) :
+    8 * (r ^ 2 + 2) * Real.exp (2 * r) + 28 ≤ Real.exp (3 * r) := by
+  have h3 : 0 ≤ 1 + r / 3 := by linarith
+  have hle : 1 + r / 3 ≤ Real.exp (r / 3) := by linarith [Real.add_one_le_exp (r / 3)]
+  have he : Real.exp r = Real.exp (r / 3) * Real.exp (r / 3) * Real.exp (r / 3) := by
+    rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
+  have h1 : (1 + r / 3) ^ 3 ≤ Real.exp r := by
+    rw [he]
+    calc (1 + r / 3) ^ 3 = (1 + r / 3) * (1 + r / 3) * (1 + r / 3) := by ring
+      _ ≤ _ := mul_le_mul (mul_le_mul hle hle h3 (Real.exp_pos _).le) hle h3 (by positivity)
+  have he2 : 1 ≤ Real.exp (2 * r) := Real.one_le_exp (by linarith)
+  have hpoly : 8 * r ^ 2 + 44 ≤ (1 + r / 3) ^ 3 := by
+    nlinarith [sq_nonneg r, mul_nonneg (by linarith : (0 : ℝ) ≤ r - 4000) (sq_nonneg r)]
+  calc 8 * (r ^ 2 + 2) * Real.exp (2 * r) + 28 ≤ (8 * r ^ 2 + 44) * Real.exp (2 * r) := by
+        nlinarith
+    _ ≤ (1 + r / 3) ^ 3 * Real.exp (2 * r) :=
+        mul_le_mul_of_nonneg_right hpoly (Real.exp_pos _).le
+    _ ≤ Real.exp r * Real.exp (2 * r) := mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
+    _ = Real.exp (3 * r) := by rw [← Real.exp_add]; congr 1; ring
+
+/-- E4 (Corollary 5.3, equation (5.7)). Under RH, for L = log X ≥ 2·10⁷ with the original
+explicit cutoff H = ⌈√X e^(2√L)⌉ and T = 4√L, |J_{H,T}(X)| ≤ e^(3√L).
+
+Proof: C2 with K = H (from |M(n)| ≤ n ≤ H) and A = 4√L bounds |J_{H,T}(X) + V*(X)/√X| by
+4(L + 2)e^(2√L) + 14, and (5.5) with `hundred_smoothMajor_le_exp` bounds |V*(X)|/√X by
+e^(3√L − 1) ≤ e^(3√L)/2. -/
+theorem abs_quadJ_explicit_cutoff_of_rh (hrh : RiemannHypothesis) {X : ℝ} (hX : 0 < X)
+    (hL : 2 * 10 ^ 7 ≤ Real.log X) :
+    |quadJ X ⌈Real.sqrt X * Real.exp (2 * Real.sqrt (Real.log X))⌉₊
+        (4 * Real.sqrt (Real.log X))| ≤ Real.exp (3 * Real.sqrt (Real.log X)) := by
+  obtain ⟨lg, hLX⟩ : ∃ lg, lg = Real.log X := ⟨_, rfl⟩
+  obtain ⟨r, hr⟩ : ∃ r, r = Real.sqrt lg := ⟨_, rfl⟩
+  rw [← hLX, ← hr]
+  rw [← hLX] at hL
+  have hL' : (20000000 : ℝ) ≤ lg := by norm_num at hL; linarith
+  have hL0 : 0 < lg := by linarith
+  have hr2 : r ^ 2 = lg := by rw [hr]; exact Real.sq_sqrt hL0.le
+  have hr0 : 0 ≤ r := by rw [hr]; exact Real.sqrt_nonneg _
+  have hr4 : 4000 ≤ r := by nlinarith [hr0, hr2, hL']
+  have hX1 : 1 ≤ X := by
+    by_contra hc
+    have := Real.log_neg hX (not_le.mp hc)
+    linarith
+  have hs : 0 < Real.sqrt X := Real.sqrt_pos.mpr hX
+  have hsX : Real.sqrt X = Real.exp (lg / 2) := by
+    rw [hLX, ← Real.log_sqrt hX.le, Real.exp_log hs]
+  have hs1 : 1 ≤ Real.sqrt X := by rw [hsX]; exact Real.one_le_exp (by linarith)
+  have hy0 : 0 < Real.sqrt X * Real.exp (2 * r) := mul_pos hs (Real.exp_pos _)
+  have hy1 : 1 ≤ Real.sqrt X * Real.exp (2 * r) := by
+    rw [hsX, ← Real.exp_add]; exact Real.one_le_exp (by linarith)
+  obtain ⟨H, hH⟩ : ∃ H : ℕ, H = ⌈Real.sqrt X * Real.exp (2 * r)⌉₊ := ⟨_, rfl⟩
+  rw [← hH]
+  have hH1 : 1 ≤ H := by rw [hH]; exact Nat.ceil_pos.mpr hy0
+  have hHge : Real.sqrt X * Real.exp (2 * r) ≤ (H : ℝ) := by rw [hH]; exact Nat.le_ceil _
+  have hHlt : (H : ℝ) < Real.sqrt X * Real.exp (2 * r) + 1 := by
+    rw [hH]; exact Nat.ceil_lt_add_one hy0.le
+  have hHle : (H : ℝ) ≤ 2 * (Real.sqrt X * Real.exp (2 * r)) := by linarith
+  have hA : (1 : ℝ) < 4 * r := by linarith
+  have hT : (0 : ℝ) < 4 * r := by linarith
+  have hM : ∀ n ≤ H, |(mertens n : ℝ)| ≤ (H : ℝ) := fun n hn =>
+    (abs_mertens_le n).trans (by exact_mod_cast hn)
+  have h1 := abs_quadJ_add_smoothV_div_le hX1 hA hT hH1 hM
+  rw [← hLX] at h1
+  -- the omitted square
+  have hz1 : ‖riemannZeta ((4 * r : ℝ) : ℂ)‖ ≤ 2 := by
+    have hre : ((4 * r : ℝ) : ℂ).re = 4 * r := Complex.ofReal_re _
+    have h := norm_zeta_le_of_one_lt_re (s := ((4 * r : ℝ) : ℂ)) (by rw [hre]; linarith)
+    rw [hre] at h
+    refine h.trans ?_
+    rw [div_le_iff₀ (by linarith)]
+    linarith
+  have hz2 : ‖riemannZeta (((4 * r : ℝ) : ℂ) + 1)‖ ≤ 2 := by
+    have hre : (((4 * r : ℝ) : ℂ) + 1).re = 4 * r + 1 := by
+      rw [Complex.add_re, Complex.ofReal_re, Complex.one_re]
+    have h := norm_zeta_le_of_one_lt_re (s := ((4 * r : ℝ) : ℂ) + 1) (by rw [hre]; linarith)
+    rw [hre] at h
+    refine h.trans ?_
+    rw [div_le_iff₀ (by linarith)]
+    linarith
+  have hZZ : ‖riemannZeta ((4 * r : ℝ) : ℂ)‖ * ‖riemannZeta (((4 * r : ℝ) : ℂ) + 1)‖ ≤ 4 := by
+    calc _ ≤ 2 * 2 := mul_le_mul hz1 hz2 (norm_nonneg _) zero_le_two
+      _ = 4 := by norm_num
+  have hXA : X ^ (4 * r) = Real.exp (lg * (4 * r)) := by rw [Real.rpow_def_of_pos hX, hLX]
+  have hHA : (H : ℝ) ^ (2 * (1 - 4 * r)) ≤ Real.exp ((lg / 2 + 2 * r) * (2 * (1 - 4 * r))) := by
+    refine (Real.rpow_le_rpow_of_nonpos hy0 hHge (by linarith)).trans (le_of_eq ?_)
+    rw [Real.rpow_def_of_pos hy0, Real.log_mul hs.ne' (Real.exp_pos _).ne', Real.log_exp,
+      Real.log_sqrt hX.le, hLX]
+  have hP : Real.exp ((4 * r) ^ 2 / 2) * X ^ (4 * r) * (H : ℝ) ^ (2 * (1 - 4 * r)) ≤ 1 := by
+    rw [hXA]
+    calc Real.exp ((4 * r) ^ 2 / 2) * Real.exp (lg * (4 * r)) * (H : ℝ) ^ (2 * (1 - 4 * r))
+        ≤ Real.exp ((4 * r) ^ 2 / 2) * Real.exp (lg * (4 * r)) *
+            Real.exp ((lg / 2 + 2 * r) * (2 * (1 - 4 * r))) :=
+          mul_le_mul_of_nonneg_left hHA (by positivity)
+      _ = Real.exp ((4 * r) ^ 2 / 2 + lg * (4 * r) + (lg / 2 + 2 * r) * (2 * (1 - 4 * r))) := by
+          rw [Real.exp_add, Real.exp_add]
+      _ ≤ Real.exp 0 := Real.exp_le_exp.mpr (by
+          rw [← hr2]; nlinarith [mul_nonneg hr0 (sub_nonneg.2 hr4)])
+      _ = 1 := Real.exp_zero
+  have hPn : 0 ≤ Real.exp ((4 * r) ^ 2 / 2) * X ^ (4 * r) * (H : ℝ) ^ (2 * (1 - 4 * r)) :=
+    mul_nonneg (mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg hX.le _))
+      (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+  have hZ : ‖riemannZeta ((4 * r : ℝ) : ℂ)‖ * ‖riemannZeta (((4 * r : ℝ) : ℂ) + 1)‖ *
+      Real.exp ((4 * r) ^ 2 / 2) * X ^ (4 * r) * (H : ℝ) ^ (2 * (1 - 4 * r)) /
+        (4 * r - 1) ^ 2 ≤ 4 := by
+    have hq1 : 1 ≤ (4 * r - 1) ^ 2 := by nlinarith [mul_nonneg hr0 (sub_nonneg.2 hr4)]
+    rw [div_le_iff₀ (by linarith)]
+    have := mul_le_mul hZZ hP hPn (by norm_num : (0 : ℝ) ≤ 4)
+    linarith
+  have hfirst : (2 * (lg + 2) * (H : ℝ) +
+      ‖riemannZeta ((4 * r : ℝ) : ℂ)‖ * ‖riemannZeta (((4 * r : ℝ) : ℂ) + 1)‖ *
+        Real.exp ((4 * r) ^ 2 / 2) * X ^ (4 * r) * (H : ℝ) ^ (2 * (1 - 4 * r)) /
+          (4 * r - 1) ^ 2) / Real.sqrt X ≤ 4 * (lg + 2) * Real.exp (2 * r) + 4 := by
+    rw [div_le_iff₀ hs]
+    have hlin : 2 * (lg + 2) * (H : ℝ) ≤ 4 * (lg + 2) * Real.exp (2 * r) * Real.sqrt X := by
+      have := mul_le_mul_of_nonneg_left hHle (by linarith : (0 : ℝ) ≤ 2 * (lg + 2))
+      linarith
+    linarith
+  -- the vertical tail
+  have hHe : (H : ℝ) * Real.exp (-(1 / 2) * (4 * r) ^ 2) ≤ 2 := by
+    calc (H : ℝ) * Real.exp (-(1 / 2) * (4 * r) ^ 2)
+        ≤ 2 * (Real.sqrt X * Real.exp (2 * r)) * Real.exp (-(1 / 2) * (4 * r) ^ 2) :=
+          mul_le_mul_of_nonneg_right hHle (Real.exp_pos _).le
+      _ = 2 * Real.exp (lg / 2 + 2 * r + -(1 / 2) * (4 * r) ^ 2) := by
+          rw [hsX, Real.exp_add, Real.exp_add]; ring
+      _ ≤ 2 * Real.exp 0 := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by
+          rw [← hr2]; nlinarith [mul_nonneg hr0 (sub_nonneg.2 hr4)])) (by norm_num)
+      _ = 2 := by rw [Real.exp_zero, mul_one]
+  have htail : 20 * (H : ℝ) * Real.exp (-(1 / 2) * (4 * r) ^ 2) / (4 * r) ≤ 10 := by
+    rw [div_le_iff₀ hT]
+    nlinarith [hHe]
+  have herr := h1.trans (add_le_add hfirst htail)
+  rw [← hr2] at herr
+  -- the smoothed term
+  have hV := abs_smoothV_div_sqrt_le_of_rh hrh hX (by rw [← hLX]; linarith)
+  rw [← hLX] at hV
+  have hmaj := hundred_smoothMajor_le_exp (L := lg) (by linarith [Real.exp_one_lt_d9])
+  have hlog := explicit_log_le hL'
+  rw [← hr] at hlog
+  have hw : |smoothV X / Real.sqrt X| ≤ Real.exp (3 * r - 1) := by
+    rw [abs_div, abs_of_pos hs]
+    exact hV.trans (hmaj.trans (Real.exp_le_exp.mpr (by linarith)))
+  have he1 : 2 ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  have hsplit : Real.exp (3 * r) = Real.exp (3 * r - 1) * Real.exp 1 := by
+    rw [← Real.exp_add]; congr 1; ring
+  have h2 : 2 * Real.exp (3 * r - 1) ≤ Real.exp (3 * r) := by
+    rw [hsplit]; nlinarith [Real.exp_pos (3 * r - 1)]
+  have hE := explicit_error_le hr4
+  rw [abs_le]
+  constructor <;>
+    linarith [le_abs_self (quadJ X H (4 * r) + smoothV X / Real.sqrt X),
+      neg_abs_le (quadJ X H (4 * r) + smoothV X / Real.sqrt X),
+      le_abs_self (smoothV X / Real.sqrt X), neg_abs_le (smoothV X / Real.sqrt X)]
 
 end
 end Farey
