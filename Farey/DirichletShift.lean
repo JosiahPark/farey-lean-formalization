@@ -1,4 +1,5 @@
 import Farey.DirichletLogDeriv
+import Farey.ResidueRect
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 /-!
@@ -13,7 +14,7 @@ absolutely convergent sum (6.8). Item E9 is split into E19 (these heights), E20 
 zeros), E21 (the line Re s = 9/20), E22 (the shift for one character) and the assembly E9; E22 is
 split further into E27 (the residues of the integrand), E28 (the rectangle identity), E29 (the
 horizontal sides) and the limit E22. E19–E22 and E27–E29 are planned for this file, and E19–E21
-and E27 are proved here.
+and E27–E29 are proved here.
 
 ## Proved here (E19)
 
@@ -108,9 +109,46 @@ w = −(L′/L) u is holomorphic at 1 (L(1, χ) ≠ 0) and w(1) = r. For χ₀, 
 u′(1) = log y − 1, so u(s) = 1 + (s − 1)(log y − 1) + (s − 1)² dslope (dslope u 1) 1 s and
 g(s) = u(s)/(s − 1)² + h(s)u(s)/(s − 1).
 
+## Proved here (E28)
+
+Assume `DirichletGRH`, let χ be a Dirichlet character modulo N ≥ 1, y > 0 and g as in E27, and let
+T₁ < 0 < T₂ be heights with L(σ + iT_j, χ) ≠ 0 for 9/20 ≤ σ ≤ 2 (as at the good heights of E19).
+Let R = `shiftResidueOne χ y` be the residue of g at 1 (E27): log y − 1 − L₁′/L₁(1) for the
+principal character and −L′/L(1, χ) otherwise.
+
+* `rectIntegral_shiftIntegrand_of_grh`: the zeros ρ of L(s, χ) with 0 < Re ρ < 1 and
+  T₁ < Im ρ < T₂ form a finite set S, all on Re ρ = 1/2, and the boundary integral of g over the
+  rectangle [9/20, 2] × [T₁, T₂] (`rectIntegral`) equals 2πi (R − ∑_{ρ∈S} m_ρ y^(ρ−1)/(ρ(ρ − 1))).
+* `shiftIntegrand_vertical_sub_of_grh`: equivalently, (2π)⁻¹ ∫_{T₁}^{T₂} g(2 + it) dt −
+  (2π)⁻¹ ∫_{T₁}^{T₂} g(9/20 + it) dt = R − ∑_{ρ∈S} m_ρ y^(ρ−1)/(ρ(ρ − 1)) +
+  (2πi)⁻¹ (∫_{9/20}^{2} g(x + iT₂) dx − ∫_{9/20}^{2} g(x + iT₁) dx).
+
+Proof. S is finite by E12 (`finite_zeros_LFunction`, the zeros lie in the compact rectangle
+[0, 1] × [T₁, T₂]) and lies on Re ρ = 1/2 by GRH, so inside the open rectangle. In the closed
+rectangle g is complex differentiable off S ∪ {1} (E27; s ≠ 0 since Re s ≥ 9/20): a zero s there
+has 0 < Re s < 1 (no zeros on Re s ≥ 1), hence Re s = 1/2, and Im s ≠ T₁, T₂ by hypothesis, so
+s ∈ S. E15 (`rectIntegral_eq_residues`) with the poles of E27 (`shiftIntegrand_eq_residue_add` at
+ρ ∈ S; at 1 a simple pole for χ ≠ 1 and a double pole with 1/(s − 1)² for χ₀) gives the identity;
+dividing by 2πi gives the second form.
+
+## Proved here (E29)
+
+* `norm_shiftIntegrand_le_of_logDeriv_le`: for y ≥ 1, σ ≤ 2 and T′ ≠ 0, if
+  |L′/L(σ + iT′, χ)| ≤ K then |g(σ + iT′)| ≤ K y/T′², since |y^(s−1)| = y^(σ−1) ≤ y and
+  |s(s − 1)| ≥ |s||s − 1| ≥ T′².
+* `norm_horizontal_integral_le`: for y ≥ 1, |T| ≥ 4 and T′ ∈ [T, T + 1] with
+  |L′/L(σ + iT′, χ)| ≤ B log²(|T| + 2) for 9/20 ≤ σ ≤ 2 (as in E19),
+  |∫_{9/20}^{2} g(x + iT′) dx| ≤ 4By log²(|T| + 2)/T², using T² ≤ 2T′² and 2 − 9/20 < 2.
+* `exists_good_height_horizontal_of_grh`: combined with E19, under `DirichletGRH` there is B > 0,
+  depending only on N, such that for every χ modulo N and |T| ≥ 4 some T′ ∈ [T, T + 1] has
+  L(σ + iT′, χ) ≠ 0 for 9/20 ≤ σ ≤ 2 and that bound on the horizontal integral for every y ≥ 1.
+* `tendsto_log_sq_div_sq`: log²(|T| + 2)/T² → 0 as |T| → ∞ (along `cocompact ℝ`), since
+  log(|T| + 2) ≤ 4|T|^(1/2) for |T| ≥ 1; so the horizontal integrals tend to zero along good
+  heights.
+
 ## Not proved here
 
-E28 (the rectangle identity), E29 (the horizontal sides), E22 (the shift for one character), E9
+E22 (the shift for one character: the limit T₁ → −∞, T₂ → ∞ along good heights), E9
 and Theorem 6.1 remain open. Only the statements with `DirichletGRH` as a hypothesis are
 conditional. The paper shifts to Re s = 1/4 (or any a < 1/2);
 the line Re s = 9/20 is used here because the local formula of E14 is proved for 9/20 ≤ σ ≤ 2.
@@ -1012,6 +1050,321 @@ theorem shiftIntegrand_eq_residue_add_one (N : ℕ) [NeZero N] {y : ℝ} (hy : 0
   generalize s - 1 = a at ha ⊢
   field_simp
   ring
+
+
+/-! ## E28 · The rectangle identity -/
+
+open scoped Interval
+
+open scoped Classical in
+/-- E28. The residue of g = `shiftIntegrand χ y` at s = 1 (E27): log y − 1 − L₁′/L₁(1) for the
+principal character, with L₁(s) = (s − 1)L(s, χ₀) (`DirichletCharacter.LFunctionTrivChar₁`), and
+−L′/L(1, χ) for every other character. -/
+def shiftResidueOne {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (y : ℝ) : ℂ :=
+  if χ = 1 then (Real.log y : ℂ) - 1 - deriv (DirichletCharacter.LFunctionTrivChar₁ N) 1 /
+      DirichletCharacter.LFunctionTrivChar₁ N 1
+  else -(deriv (DirichletCharacter.LFunction χ) 1 / DirichletCharacter.LFunction χ 1)
+
+open scoped Classical in
+/-- The coefficient of 1/(s − 1)² in g at s = 1: 1 for the principal character, 0 otherwise. -/
+private def shiftDoublePoleOne {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) : ℂ :=
+  if χ = 1 then 1 else 0
+
+/-- The pole of g at s = 1 in the form of E15, from E27. -/
+private lemma shiftIntegrand_pole_one {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {y : ℝ}
+    (hy : 0 < y) :
+    ∃ g : ℂ → ℂ, DifferentiableAt ℂ g 1 ∧ ∀ᶠ s in 𝓝[≠] (1 : ℂ),
+      shiftIntegrand χ y s = shiftResidueOne χ y / (s - 1) +
+        shiftDoublePoleOne χ / (s - 1) ^ 2 + g s := by
+  by_cases hχ : χ = 1
+  · subst hχ
+    obtain ⟨g, hg, hev⟩ := shiftIntegrand_eq_residue_add_one N hy
+    refine ⟨g, hg, hev.mono fun s hs => ?_⟩
+    rw [hs, shiftResidueOne, shiftDoublePoleOne, ite_eq_left rfl, ite_eq_left rfl]
+  · obtain ⟨g, hg, hev⟩ := shiftIntegrand_eq_residue_add_one_of_ne_one hχ hy
+    refine ⟨g, hg, hev.mono fun s hs => ?_⟩
+    rw [hs, shiftResidueOne, shiftDoublePoleOne, ite_eq_right hχ, ite_eq_right hχ, zero_div,
+      add_zero]
+
+/-- E28. The rectangle identity at finite height. Assume `DirichletGRH`, let χ be a Dirichlet
+character modulo N ≥ 1, y > 0, and let T₁ < 0 < T₂ be heights with L(σ + iT_j, χ) ≠ 0 for
+9/20 ≤ σ ≤ 2 (as at the good heights of E19). Let S be the finite set (E12) of zeros ρ of
+L(s, χ) with 0 < Re ρ < 1 and T₁ < Im ρ < T₂; they lie on Re ρ = 1/2. Then E15
+(`rectIntegral_eq_residues`) on the rectangle [9/20, 2] × [T₁, T₂] with the poles of E27 gives
+∮ g = 2πi (R − ∑_{ρ∈S} m_ρ y^(ρ−1)/(ρ(ρ − 1))) with R = `shiftResidueOne χ y`. The only other
+pole in the closed rectangle is s = 1 (s = 0 lies outside); a zero on the sides would have
+Re s = 1/2 under GRH and Im s = T₁ or T₂, which the hypotheses exclude. -/
+theorem rectIntegral_shiftIntegrand_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) {y : ℝ} (hy : 0 < y) {T₁ T₂ : ℝ} (hT₁ : T₁ < 0) (hT₂ : 0 < T₂)
+    (h₁ : ∀ σ : ℝ, 9 / 20 ≤ σ → σ ≤ 2 → DirichletCharacter.LFunction χ ((σ : ℂ) + T₁ * I) ≠ 0)
+    (h₂ : ∀ σ : ℝ, 9 / 20 ≤ σ → σ ≤ 2 → DirichletCharacter.LFunction χ ((σ : ℂ) + T₂ * I) ≠ 0) :
+    ∃ S : Finset ℂ, (∀ ρ : ℂ, ρ ∈ S ↔ DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧
+        ρ.re < 1 ∧ T₁ < ρ.im ∧ ρ.im < T₂) ∧ (∀ ρ ∈ S, ρ.re = 1 / 2) ∧
+      rectIntegral (shiftIntegrand χ y) (((9 / 20 : ℝ) : ℂ) + T₁ * I) (((2 : ℝ) : ℂ) + T₂ * I) =
+        2 * (Real.pi : ℂ) * I * (shiftResidueOne χ y - ∑ ρ ∈ S,
+          (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) * (y : ℂ) ^ (ρ - 1) /
+            (ρ * (ρ - 1))) := by
+  classical
+  have hfin : {ρ : ℂ | DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧
+      T₁ < ρ.im ∧ ρ.im < T₂}.Finite := by
+    refine (finite_zeros_LFunction χ (K := Icc (0 : ℝ) 1 ×ℂ Icc T₁ T₂)
+      (isCompact_Icc.reProdIm isCompact_Icc)).subset ?_
+    intro ρ hρ
+    rw [Set.mem_ofPred_eq] at hρ
+    obtain ⟨hz, h0, h1, hlo, hhi⟩ := hρ
+    rw [Set.mem_ofPred_eq]
+    refine ⟨Complex.mem_reProdIm.mpr ⟨⟨h0.le, h1.le⟩, ⟨hlo.le, hhi.le⟩⟩, ?_, hz⟩
+    rintro rfl
+    simp at h1
+  obtain ⟨S, hmemS⟩ : ∃ S : Finset ℂ, ∀ ρ : ℂ, ρ ∈ S ↔ DirichletCharacter.LFunction χ ρ = 0 ∧
+      0 < ρ.re ∧ ρ.re < 1 ∧ T₁ < ρ.im ∧ ρ.im < T₂ :=
+    ⟨hfin.toFinset, fun ρ => hfin.mem_toFinset⟩
+  have hhalf : ∀ ρ ∈ S, ρ.re = 1 / 2 := fun ρ hρ => by
+    obtain ⟨hz, h0, h1, -, -⟩ := (hmemS ρ).mp hρ
+    exact hGRH N χ ρ h0 h1 hz
+  refine ⟨S, hmemS, hhalf, ?_⟩
+  have h1S : (1 : ℂ) ∉ S := fun h => by
+    have h' := ((hmemS 1).mp h).2.2.1
+    simp at h'
+  have hzre : (((9 / 20 : ℝ) : ℂ) + T₁ * I).re = 9 / 20 := by norm_num
+  have hzim : (((9 / 20 : ℝ) : ℂ) + T₁ * I).im = T₁ := by norm_num
+  have hwre : (((2 : ℝ) : ℂ) + T₂ * I).re = 2 := by norm_num
+  have hwim : (((2 : ℝ) : ℂ) + T₂ * I).im = T₂ := by norm_num
+  have hS' : ∀ ρ ∈ insert (1 : ℂ) S, (((9 / 20 : ℝ) : ℂ) + T₁ * I).re < ρ.re ∧
+      ρ.re < (((2 : ℝ) : ℂ) + T₂ * I).re ∧ (((9 / 20 : ℝ) : ℂ) + T₁ * I).im < ρ.im ∧
+      ρ.im < (((2 : ℝ) : ℂ) + T₂ * I).im := by
+    rw [hzre, hwre, hzim, hwim]
+    intro ρ hρ
+    rcases Finset.mem_insert.mp hρ with rfl | hρ
+    · refine ⟨by norm_num, by norm_num, by simpa using hT₁, by simpa using hT₂⟩
+    · obtain ⟨-, -, -, hlo, hhi⟩ := (hmemS ρ).mp hρ
+      have hre := hhalf ρ hρ
+      exact ⟨by rw [hre]; norm_num, by rw [hre]; norm_num, hlo, hhi⟩
+  have hf' : ∀ s ∈ [[(((9 / 20 : ℝ) : ℂ) + T₁ * I).re, (((2 : ℝ) : ℂ) + T₂ * I).re]] ×ℂ
+      [[(((9 / 20 : ℝ) : ℂ) + T₁ * I).im, (((2 : ℝ) : ℂ) + T₂ * I).im]],
+      s ∉ insert (1 : ℂ) S → DifferentiableAt ℂ (shiftIntegrand χ y) s := by
+    rw [hzre, hwre, hzim, hwim, Set.uIcc_of_le (show (9 / 20 : ℝ) ≤ 2 by norm_num),
+      Set.uIcc_of_le (show T₁ ≤ T₂ by linarith)]
+    intro s hs hsS
+    rw [Complex.mem_reProdIm] at hs
+    obtain ⟨⟨hre1, hre2⟩, ⟨him1, him2⟩⟩ := hs
+    have hs1 : s ≠ 1 := fun h => hsS (by rw [h]; exact Finset.mem_insert_self 1 S)
+    have hs0 : s ≠ 0 := by
+      rintro rfl
+      norm_num at hre1
+    refine differentiableAt_shiftIntegrand χ hy hs0 hs1 fun hz => hsS ?_
+    refine Finset.mem_insert_of_mem ((hmemS s).mpr ?_)
+    have hre0 : 0 < s.re := by linarith
+    have hs12 := zero_re_eq_half_of_grh hGRH χ hre0 (Or.inr hs1) hz
+    refine ⟨hz, hre0, by rw [hs12]; norm_num, ?_, ?_⟩
+    · rcases him1.lt_or_eq with h | h
+      · exact h
+      · exfalso
+        refine h₁ s.re (by linarith) hre2 ?_
+        have hs' : (s.re : ℂ) + T₁ * I = s := by rw [h]; exact Complex.re_add_im s
+        rw [hs']
+        exact hz
+    · rcases him2.lt_or_eq with h | h
+      · exact h
+      · exfalso
+        refine h₂ s.re (by linarith) hre2 ?_
+        have hs' : (s.re : ℂ) + T₂ * I = s := by rw [← h]; exact Complex.re_add_im s
+        rw [hs']
+        exact hz
+  have hpole' : ∀ ρ ∈ insert (1 : ℂ) S, ∃ g : ℂ → ℂ, DifferentiableAt ℂ g ρ ∧
+      ∀ᶠ s in 𝓝[≠] ρ, shiftIntegrand χ y s =
+        (if ρ = 1 then shiftResidueOne χ y else
+          -((analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) * (y : ℂ) ^ (ρ - 1) /
+            (ρ * (ρ - 1)))) / (s - ρ) +
+        (if ρ = 1 then shiftDoublePoleOne χ else 0) / (s - ρ) ^ 2 + g s := by
+    intro ρ hρ
+    rcases Finset.mem_insert.mp hρ with rfl | hρS
+    · obtain ⟨g, hg, hev⟩ := shiftIntegrand_pole_one χ hy
+      refine ⟨g, hg, hev.mono fun s hs => ?_⟩
+      rw [ite_eq_left rfl, ite_eq_left rfl]
+      exact hs
+    · have hρ1 : ρ ≠ 1 := fun h => h1S (h ▸ hρS)
+      have hρ0 : ρ ≠ 0 := by
+        intro h
+        have h' := hhalf ρ hρS
+        rw [h] at h'
+        norm_num at h'
+      obtain ⟨g, hg, hev⟩ := shiftIntegrand_eq_residue_add χ hy hρ0 hρ1
+      refine ⟨g, hg, hev.mono fun s hs => ?_⟩
+      rw [ite_eq_right hρ1, ite_eq_right hρ1, hs, zero_div, add_zero]
+  rw [rectIntegral_eq_residues (insert 1 S) hS' hf'
+    (fun ρ => if ρ = 1 then shiftResidueOne χ y else
+      -((analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) * (y : ℂ) ^ (ρ - 1) /
+        (ρ * (ρ - 1))))
+    (fun ρ => if ρ = 1 then shiftDoublePoleOne χ else 0) hpole', Finset.sum_insert h1S]
+  rw [ite_eq_left rfl, sub_eq_add_neg, ← Finset.sum_neg_distrib]
+  congr 2
+  refine Finset.sum_congr rfl fun ρ hρ => ?_
+  have hρ1 : ρ ≠ 1 := fun h => h1S (h ▸ hρ)
+  rw [ite_eq_right hρ1]
+
+/-- E28 in the form of the paper: with S and R as in `rectIntegral_shiftIntegrand_of_grh`,
+(2π)⁻¹ ∫_{T₁}^{T₂} g(2 + it) dt − (2π)⁻¹ ∫_{T₁}^{T₂} g(9/20 + it) dt
+= R − ∑_{ρ∈S} m_ρ y^(ρ−1)/(ρ(ρ − 1)) + (2πi)⁻¹ (∫_{9/20}^{2} g(x + iT₂) dx − ∫_{9/20}^{2} g(x + iT₁) dx). -/
+theorem shiftIntegrand_vertical_sub_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) {y : ℝ} (hy : 0 < y) {T₁ T₂ : ℝ} (hT₁ : T₁ < 0) (hT₂ : 0 < T₂)
+    (h₁ : ∀ σ : ℝ, 9 / 20 ≤ σ → σ ≤ 2 → DirichletCharacter.LFunction χ ((σ : ℂ) + T₁ * I) ≠ 0)
+    (h₂ : ∀ σ : ℝ, 9 / 20 ≤ σ → σ ≤ 2 → DirichletCharacter.LFunction χ ((σ : ℂ) + T₂ * I) ≠ 0) :
+    ∃ S : Finset ℂ, (∀ ρ : ℂ, ρ ∈ S ↔ DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧
+        ρ.re < 1 ∧ T₁ < ρ.im ∧ ρ.im < T₂) ∧ (∀ ρ ∈ S, ρ.re = 1 / 2) ∧
+      (2 * (Real.pi : ℂ))⁻¹ * (∫ t : ℝ in T₁..T₂, shiftIntegrand χ y (((2 : ℝ) : ℂ) + t * I)) -
+          (2 * (Real.pi : ℂ))⁻¹ *
+            (∫ t : ℝ in T₁..T₂, shiftIntegrand χ y (((9 / 20 : ℝ) : ℂ) + t * I)) =
+        shiftResidueOne χ y - (∑ ρ ∈ S,
+          (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) * (y : ℂ) ^ (ρ - 1) /
+            (ρ * (ρ - 1))) +
+        (2 * (Real.pi : ℂ) * I)⁻¹ *
+          ((∫ x : ℝ in (9 / 20 : ℝ)..2, shiftIntegrand χ y ((x : ℂ) + T₂ * I)) -
+            ∫ x : ℝ in (9 / 20 : ℝ)..2, shiftIntegrand χ y ((x : ℂ) + T₁ * I)) := by
+  obtain ⟨S, hS, hhalf, h⟩ := rectIntegral_shiftIntegrand_of_grh hGRH χ hy hT₁ hT₂ h₁ h₂
+  refine ⟨S, hS, hhalf, ?_⟩
+  have hzre : (((9 / 20 : ℝ) : ℂ) + T₁ * I).re = 9 / 20 := by norm_num
+  have hzim : (((9 / 20 : ℝ) : ℂ) + T₁ * I).im = T₁ := by norm_num
+  have hwre : (((2 : ℝ) : ℂ) + T₂ * I).re = 2 := by norm_num
+  have hwim : (((2 : ℝ) : ℂ) + T₂ * I).im = T₂ := by norm_num
+  rw [rectIntegral, hzre, hzim, hwre, hwim, smul_eq_mul, smul_eq_mul] at h
+  have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+  have hI : I ≠ 0 := Complex.I_ne_zero
+  linear_combination (norm := (field_simp; ring)) (2 * (Real.pi : ℂ) * I)⁻¹ * h
+
+/-! ## E29 · The horizontal sides -/
+
+/-- (Im s)² ≤ |s(s − 1)|. -/
+private lemma sq_im_le_norm_mul_sub_one (s : ℂ) : s.im ^ 2 ≤ ‖s * (s - 1)‖ := by
+  have h1 := Complex.abs_im_le_norm s
+  have h2 := Complex.abs_im_le_norm (s - 1)
+  rw [Complex.sub_im, Complex.one_im, sub_zero] at h2
+  rw [norm_mul, ← sq_abs, sq]
+  exact mul_le_mul h1 h2 (abs_nonneg _) (norm_nonneg _)
+
+/-- For |T| ≥ 4 and T′ ∈ [T, T + 1], T² ≤ 2T′². -/
+private lemma sq_le_two_mul_sq_of_mem_Icc {T u : ℝ} (hT : 4 ≤ |T|) (hu : u ∈ Icc T (T + 1)) :
+    T ^ 2 ≤ 2 * u ^ 2 := by
+  obtain ⟨h1, h2⟩ := hu
+  rcases le_or_gt 0 T with h | h
+  · rw [abs_of_nonneg h] at hT
+    nlinarith [mul_le_mul h1 h1 h (by linarith)]
+  · rw [abs_of_neg h] at hT
+    have hA : -T - 1 ≤ -u := by linarith
+    have hB : 0 ≤ -T - 1 := by linarith
+    have hC : (2 : ℝ) ≤ -T - 2 := by linarith
+    nlinarith [mul_le_mul hA hA hB (by linarith), mul_le_mul hC hC (by norm_num) (by linarith)]
+
+/-- E29. A pointwise bound on a horizontal segment: for y ≥ 1, σ ≤ 2 and T′ ≠ 0, if
+|L′/L(σ + iT′, χ)| ≤ K then |g(σ + iT′)| ≤ K y/T′², since |y^(s−1)| = y^(σ−1) ≤ y and
+|s(s − 1)| ≥ T′². -/
+theorem norm_shiftIntegrand_le_of_logDeriv_le {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+    {y σ T' K : ℝ} (hy : 1 ≤ y) (hσ : σ ≤ 2) (hT' : T' ≠ 0)
+    (hK : ‖deriv (DirichletCharacter.LFunction χ) ((σ : ℂ) + T' * I) /
+      DirichletCharacter.LFunction χ ((σ : ℂ) + T' * I)‖ ≤ K) :
+    ‖shiftIntegrand χ y ((σ : ℂ) + T' * I)‖ ≤ K * y / T' ^ 2 := by
+  have hy0 : 0 < y := by linarith
+  have hK0 : 0 ≤ K := (norm_nonneg _).trans hK
+  have hT'2 : 0 < T' ^ 2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hT'))
+  have him : ((σ : ℂ) + T' * I).im = T' := by simp
+  have hre : ((σ : ℂ) + T' * I - 1).re = σ - 1 := by simp
+  have hnum : ‖(y : ℂ) ^ ((σ : ℂ) + T' * I - 1)‖ ≤ y := by
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos hy0, hre]
+    calc y ^ (σ - 1) ≤ y ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hy (by linarith)
+      _ = y := Real.rpow_one y
+  have hden : T' ^ 2 ≤ ‖((σ : ℂ) + T' * I) * ((σ : ℂ) + T' * I - 1)‖ := by
+    have h := sq_im_le_norm_mul_sub_one ((σ : ℂ) + T' * I)
+    rwa [him] at h
+  have hq : ‖(y : ℂ) ^ ((σ : ℂ) + T' * I - 1) /
+      (((σ : ℂ) + T' * I) * ((σ : ℂ) + T' * I - 1))‖ ≤ y / T' ^ 2 := by
+    rw [norm_div]
+    exact div_le_div₀ hy0.le hnum hT'2 hden
+  rw [shiftIntegrand, norm_mul, norm_neg]
+  refine (mul_le_mul hK hq (norm_nonneg _) hK0).trans (le_of_eq ?_)
+  ring
+
+/-- E29. The horizontal sides at a good height of E19: for y ≥ 1, |T| ≥ 4 and T′ ∈ [T, T + 1]
+with |L′/L(σ + iT′, χ)| ≤ B log²(|T| + 2) for 9/20 ≤ σ ≤ 2,
+|∫_{9/20}^{2} g(x + iT′) dx| ≤ 4By log²(|T| + 2)/T², using T′² ≥ T²/2 and 2 − 9/20 < 2. -/
+theorem norm_horizontal_integral_le {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+    {B T T' y : ℝ} (hy : 1 ≤ y) (hT : 4 ≤ |T|) (hT' : T' ∈ Icc T (T + 1))
+    (hB : ∀ σ : ℝ, 9 / 20 ≤ σ → σ ≤ 2 →
+      ‖deriv (DirichletCharacter.LFunction χ) ((σ : ℂ) + T' * I) /
+        DirichletCharacter.LFunction χ ((σ : ℂ) + T' * I)‖ ≤ B * Real.log (|T| + 2) ^ 2) :
+    ‖∫ x : ℝ in (9 / 20 : ℝ)..2, shiftIntegrand χ y ((x : ℂ) + T' * I)‖ ≤
+      4 * B * y * Real.log (|T| + 2) ^ 2 / T ^ 2 := by
+  have hT'3 := three_le_abs_of_mem_Icc hT hT'
+  have hT'0 : T' ≠ 0 := by
+    intro h
+    rw [h, abs_zero] at hT'3
+    norm_num at hT'3
+  have hT0 : T ≠ 0 := by
+    intro h
+    rw [h, abs_zero] at hT
+    norm_num at hT
+  have hK0 : 0 ≤ B * Real.log (|T| + 2) ^ 2 :=
+    (norm_nonneg _).trans (hB 2 (by norm_num) le_rfl)
+  have hy0 : 0 ≤ y := by linarith
+  have hT2 : 0 < T ^ 2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hT0))
+  have hT'2 : 0 < T' ^ 2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hT'0))
+  have hsq := sq_le_two_mul_sq_of_mem_Icc hT hT'
+  have hpt : ∀ x ∈ Set.uIoc (9 / 20 : ℝ) 2, ‖shiftIntegrand χ y ((x : ℂ) + T' * I)‖ ≤
+      B * Real.log (|T| + 2) ^ 2 * y / T' ^ 2 := by
+    intro x hx
+    rw [Set.uIoc_of_le (show (9 / 20 : ℝ) ≤ 2 by norm_num)] at hx
+    exact norm_shiftIntegrand_le_of_logDeriv_le χ hy hx.2 hT'0 (hB x hx.1.le hx.2)
+  have hint := intervalIntegral.norm_integral_le_of_norm_le_const hpt
+  have habs : |(2 : ℝ) - 9 / 20| = 31 / 20 := by norm_num
+  rw [habs] at hint
+  refine hint.trans ?_
+  have hP0 : 0 ≤ B * Real.log (|T| + 2) ^ 2 * y := mul_nonneg hK0 hy0
+  rw [div_mul_eq_mul_div, div_le_div_iff₀ hT'2 hT2]
+  nlinarith [mul_le_mul_of_nonneg_left hsq hP0, mul_nonneg hP0 (sq_nonneg T')]
+
+/-- E29 at the good heights of E19: under `DirichletGRH` there is B > 0, depending only on N, such
+that for every χ modulo N and every T with |T| ≥ 4 some T′ ∈ [T, T + 1] has L(σ + iT′, χ) ≠ 0
+for 9/20 ≤ σ ≤ 2 and |∫_{9/20}^{2} g(x + iT′) dx| ≤ 4By log²(|T| + 2)/T² for every y ≥ 1. -/
+theorem exists_good_height_horizontal_of_grh (hGRH : DirichletGRH) (N : ℕ) [NeZero N] :
+    ∃ B : ℝ, 0 < B ∧ ∀ (χ : DirichletCharacter ℂ N) (T : ℝ), 4 ≤ |T| →
+      ∃ T' ∈ Icc T (T + 1), (∀ σ : ℝ, 9 / 20 ≤ σ → σ ≤ 2 →
+        DirichletCharacter.LFunction χ ((σ : ℂ) + T' * I) ≠ 0) ∧
+        ∀ y : ℝ, 1 ≤ y →
+          ‖∫ x : ℝ in (9 / 20 : ℝ)..2, shiftIntegrand χ y ((x : ℂ) + T' * I)‖ ≤
+            4 * B * y * Real.log (|T| + 2) ^ 2 / T ^ 2 := by
+  obtain ⟨B, hB, hgood⟩ := exists_good_height_of_grh hGRH N
+  refine ⟨B, hB, fun χ T hT => ?_⟩
+  obtain ⟨T', hT', h⟩ := hgood χ T hT
+  exact ⟨T', hT', fun σ h1 h2 => (h σ h1 h2).1, fun y hy =>
+    norm_horizontal_integral_le χ hy hT hT' fun σ h1 h2 => (h σ h1 h2).2⟩
+
+/-- E29. log²(|T| + 2)/T² → 0 as |T| → ∞, since log(|T| + 2) ≤ 4|T|^(1/2) for |T| ≥ 1: the
+horizontal integrals tend to zero along good heights. -/
+theorem tendsto_log_sq_div_sq :
+    Tendsto (fun T : ℝ => Real.log (|T| + 2) ^ 2 / T ^ 2) (cocompact ℝ) (𝓝 0) := by
+  have hnorm : Tendsto (fun T : ℝ => |T|) (cocompact ℝ) atTop := by
+    have h0 : Tendsto (fun x : ℝ => ‖x‖) (cocompact ℝ) atTop := tendsto_norm_cocompact_atTop
+    simpa only [Real.norm_eq_abs] using h0
+  have h16 : Tendsto (fun T : ℝ => 16 * |T|⁻¹) (cocompact ℝ) (𝓝 0) := by
+    have h := (tendsto_inv_atTop_zero.comp hnorm).const_mul 16
+    rw [mul_zero] at h
+    exact h
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h16
+    (Filter.Eventually.of_forall fun T => by positivity) ?_
+  filter_upwards [hnorm.eventually_ge_atTop 1] with T hT
+  have hl := log_add_two_le_rpow hT
+  have hl0 : 0 ≤ Real.log (|T| + 2) := Real.log_nonneg (by linarith [abs_nonneg T])
+  have hsq : (|T| ^ (1 / 2 : ℝ)) ^ 2 = |T| := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (abs_nonneg T)]
+    norm_num
+  have hl2 : Real.log (|T| + 2) ^ 2 ≤ 16 * |T| := by
+    calc Real.log (|T| + 2) ^ 2 ≤ (4 * |T| ^ (1 / 2 : ℝ)) ^ 2 := pow_le_pow_left₀ hl0 hl 2
+      _ = 16 * |T| := by rw [mul_pow, hsq]; norm_num
+  have hTpos : 0 < |T| := by linarith
+  rw [← sq_abs T, div_le_iff₀ (pow_pos hTpos 2)]
+  calc Real.log (|T| + 2) ^ 2 ≤ 16 * |T| := hl2
+    _ = 16 * |T|⁻¹ * |T| ^ 2 := by
+      rw [show 16 * |T|⁻¹ * |T| ^ 2 = 16 * (|T|⁻¹ * |T|) * |T| by ring,
+        inv_mul_cancel₀ hTpos.ne', mul_one]
 
 end
 

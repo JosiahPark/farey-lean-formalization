@@ -8,6 +8,35 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-24 · E28 and E29 · Rectangle identity and horizontal sides (live session)
+
+- Item: started from a chat request while the scheduled runs are paused. E3 was first in checklist
+  order; E28 and E29 (ready, both in `DirichletShift`, both under 250 lines) were taken together
+  since they finish the pieces of E22. Branch `claude/farey-e28-e29`, opened as a pull request
+  rather than pushed to main.
+- Done (appended to `Farey/DirichletShift.lean`, which now imports `Farey.ResidueRect`):
+  E28: `def shiftResidueOne χ y` (the residue R of g at 1: log y − 1 − L₁′/L₁(1) for χ₀,
+  −L′/L(1, χ) otherwise), `rectIntegral_shiftIntegrand_of_grh` (under `DirichletGRH`, for y > 0,
+  T₁ < 0 < T₂ with L ≠ 0 on both horizontal sides: S = zeros with 0 < Re ρ < 1, T₁ < Im ρ < T₂ is
+  a finite set on Re ρ = 1/2 and `rectIntegral` g over [9/20, 2] × [T₁, T₂] is
+  2πi (R − ∑_S m_ρ y^(ρ−1)/(ρ(ρ − 1)))) and `shiftIntegrand_vertical_sub_of_grh` (the paper's form
+  of E28, divided by 2πi). E29: `norm_shiftIntegrand_le_of_logDeriv_le`,
+  `norm_horizontal_integral_le` (≤ 4By log²(|T| + 2)/T² at a height of E19),
+  `exists_good_height_horizontal_of_grh` (E19 and E29 together) and `tendsto_log_sq_div_sq`
+  (log²(|T| + 2)/T² → 0 along `cocompact ℝ`). Nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51686751118
+  (passed on the first push, with the theorem names in the config; 6 new audited theorems, only
+  propext, Classical.choice and Quot.sound). A second push removed deprecation warnings
+  (`if_pos`/`if_neg` → `ite_eq_left`/`ite_eq_right`, `Set.mem_setOf_eq` → `Set.mem_ofPred_eq`)
+  and added these notes.
+- Next: E22 (the limit for one character) is now ready. Take T₁ = −T′ and T₂ = T′′ from
+  `exists_good_height_horizontal_of_grh` at heights −k and k, apply
+  `shiftIntegrand_vertical_sub_of_grh`, and let k → ∞: the Re s = 2 integral converges by E8
+  (`integrable_logDeriv_contour_integrand`), the Re s = 9/20 integral by E21
+  (`integrable_logDeriv_line_integrand_of_grh`), the horizontal terms vanish by
+  `tendsto_log_sq_div_sq`, and the zero sums converge by E20 (`summable_zero_sum_of_grh`), with
+  |∑| ≤ Z₀ y^(−1/2) (`exists_zero_sum_cpow_bound_of_grh`) and |line| ≤ V₀ y^(−11/20) (E21).
+
 ## 2026-12-23 · E27 · Residues of the integrand (split of E22)
 
 - Item: ROADMAP.md named E3 first in checklist order. When this run read the work log (17:10 UTC)
