@@ -1016,7 +1016,8 @@
         "gaussian_power_bound",
         "abs_smoothV_le_of_rh",
         "abs_smoothV_div_sqrt_le_of_rh",
-        "abs_quadJ_le_of_rh"
+        "abs_quadJ_le_of_rh",
+        "abs_quadJ_le_exp_of_rh"
       ],
       [
         "Explicit cutoff",
