@@ -153,7 +153,7 @@ theorem inert_family_average_le_exp_of_grh (hGRH : DirichletGRH) {q : ℕ} [NeZe
       |inertRemainder q D y| ≤ C * y ^ (-(1 / 2 : ℝ)) := by
     intro D hD
     obtain ⟨hp, h2, hq⟩ := hP D hD
-    haveI : Fact D.Prime := ⟨hp⟩
+    have : Fact D.Prime := ⟨hp⟩
     exact exists_inertRemainder_bound_of_grh hGRH h2 hq
   have hR' : ∀ D ∈ P, ∃ C : ℝ, ∀ y : ℝ, 1 ≤ y →
       |inertPrimeRemainder q D y| ≤ C * y ^ (-(1 / 2 : ℝ)) := by

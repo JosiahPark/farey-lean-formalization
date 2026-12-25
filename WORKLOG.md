@@ -8,6 +8,20 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-25 · E5 · Theorem 6.1 (live session)
+
+- Item: E5, at Josiah's request to update Theorem 6.1 on the roadmap (it showed Partial because
+  E5 was the only open item). Branch `claude/farey-e5-thm61` (an older `claude/farey-e5` branch
+  exists and was left untouched), opened as a pull request.
+- Done (appended to `Farey/InertZeros.lean`): `inertSmooth_le_exp_of_grh` ((6.4) for A_D with all
+  prime powers and primes only, from E9, `abs_inertSmooth_le` and `abs_inertPrimeSmooth_le`) and
+  `inert_family_average_le_exp_of_grh` ((6.5) for a finite set of odd primes D ∤ q, from
+  `family_average_le_exp`). Nothing in the paper was contradicted or weakened.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51710305243
+  (passed; 119 of 140 items). A second push replaced a `haveI` the linter flagged and updated
+  these notes and the README.
+- Next: E3 is first in checklist order.
+
 ## 2026-12-25 · E22 and E9 · Shift for one character and the assembly (live session)
 
 - Item: E22 (ready after E28/E29), then E9 (ready once E22 is), both at Josiah's request in chat.
