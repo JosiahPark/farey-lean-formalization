@@ -1,10 +1,10 @@
 # Lean formalization report
 
-**641 public theorems audited** across 43 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**642 public theorems audited** across 43 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**120 of 140 work items formalized** · 8 ready · 12 waiting · [Checklist](../ROADMAP.md)
+**121 of 140 work items formalized** · 7 ready · 12 waiting · [Checklist](../ROADMAP.md)
 
-**11 of 17 paper results formalized** · 5 partial · 1 open · [Remaining steps](../ROADMAP.md#paper-results)
+**12 of 17 paper results formalized** · 4 partial · 1 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -12,7 +12,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 
 | Module | Audited theorems |
 | --- | ---: |
-| [Bounds.lean](../Farey/Bounds.lean) | 5 |
+| [Bounds.lean](../Farey/Bounds.lean) | 6 |
 | [Contour.lean](../Farey/Contour.lean) | 29 |
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
 | [DirichletGRH.lean](../Farey/DirichletGRH.lean) | 12 |
@@ -60,11 +60,12 @@ A paper result requires every work item listed for it. Several theorems can supp
 
 | Declaration | Kernel dependencies |
 |---|---|
-| [Farey.gaussian_power_bound](../Farey/Bounds.lean#L43) | Classical.choice, Quot.sound, propext |
-| [Farey.abs_smoothV_le_of_rh](../Farey/Bounds.lean#L179) | Classical.choice, Quot.sound, propext |
-| [Farey.abs_smoothV_div_sqrt_le_of_rh](../Farey/Bounds.lean#L275) | Classical.choice, Quot.sound, propext |
-| [Farey.abs_quadJ_le_of_rh](../Farey/Bounds.lean#L288) | Classical.choice, Quot.sound, propext |
-| [Farey.abs_quadJ_le_exp_of_rh](../Farey/Bounds.lean#L393) | Classical.choice, Quot.sound, propext |
+| [Farey.gaussian_power_bound](../Farey/Bounds.lean#L47) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_smoothV_le_of_rh](../Farey/Bounds.lean#L183) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_smoothV_div_sqrt_le_of_rh](../Farey/Bounds.lean#L279) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_quadJ_le_of_rh](../Farey/Bounds.lean#L292) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_quadJ_le_exp_of_rh](../Farey/Bounds.lean#L397) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_quadJ_explicit_cutoff_of_rh](../Farey/Bounds.lean#L516) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_mobiusPoly_le](../Farey/Contour.lean#L120) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_quadWeight_half_le](../Farey/Contour.lean#L143) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_criticalIntegrand_le](../Farey/Contour.lean#L163) | Classical.choice, Quot.sound, propext |

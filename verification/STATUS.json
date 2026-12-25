@@ -1,6 +1,6 @@
 {
   "gaussian_power_bound": {
-    "source": "Farey/Bounds.lean#L43",
+    "source": "Farey/Bounds.lean#L47",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8,7 +8,7 @@
     ]
   },
   "abs_smoothV_le_of_rh": {
-    "source": "Farey/Bounds.lean#L179",
+    "source": "Farey/Bounds.lean#L183",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16,7 +16,7 @@
     ]
   },
   "abs_smoothV_div_sqrt_le_of_rh": {
-    "source": "Farey/Bounds.lean#L275",
+    "source": "Farey/Bounds.lean#L279",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24,7 +24,7 @@
     ]
   },
   "abs_quadJ_le_of_rh": {
-    "source": "Farey/Bounds.lean#L288",
+    "source": "Farey/Bounds.lean#L292",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32,7 +32,15 @@
     ]
   },
   "abs_quadJ_le_exp_of_rh": {
-    "source": "Farey/Bounds.lean#L393",
+    "source": "Farey/Bounds.lean#L397",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_quadJ_explicit_cutoff_of_rh": {
+    "source": "Farey/Bounds.lean#L516",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
