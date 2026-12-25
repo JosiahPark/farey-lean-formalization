@@ -8,6 +8,23 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-25 · E3 · Smoothed bound, Theorem 5.2 (live session)
+
+- Item: E3, first in checklist order, at Josiah's request to prove the next result. Branch
+  `claude/farey-e3-smoothed`, opened as a pull request.
+- Done (`Farey/Bounds.lean`, which now imports `Farey.PowerSaving` for H1):
+  `abs_smoothV_le_of_rh` (|V*(X)| ≤ (6e³/√π) √X `smoothMajor` (log X) for log X ≥ 1; the C1 line
+  Re s = 2 shifted to σ = 1/2 + 1/L with `integral_vertical_eq_of_differentiableOn`, the
+  existing private `shifted_diff`, `shifted_bound`, X^σ = e√X and ∫ e^(−t²/4) = 2√π),
+  `abs_smoothV_div_sqrt_le_of_rh` ((5.5) with the constant 100, from 6e³/√π ≤ 100) and
+  `abs_quadJ_le_of_rh` ((5.6) via `reconstruction_of_rh`). `gaussian_power_bound` now counts as
+  one of E3's names. The paper's wording of (5.5) and (5.6) could not be re-read in this session
+  (arXiv fetches were rate-limited); the statements follow the handover note of 2026-12-23 and the
+  existing `smoothMajor`. Worth a check against the paper.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51720080224
+  (failed only because `field_simp` already closed the last goal; the extra `ring` was removed).
+- Next: E4 (Corollary 5.3) needs E3 and C2.
+
 ## 2026-12-25 · E5 · Theorem 6.1 (live session)
 
 - Item: E5, at Josiah's request to update Theorem 6.1 on the roadmap (it showed Partial because

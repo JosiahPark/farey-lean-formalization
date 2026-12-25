@@ -266,7 +266,6 @@ theorem abs_smoothV_le_of_rh (hrh : RiemannHypothesis) {X : ℝ} (hX : 0 < X)
       have hr0 : r ≠ 0 := by rw [hr]; exact (Real.sqrt_pos.2 Real.pi_pos).ne'
       rw [← hr, hπr]
       field_simp
-      ring
 
 /-- E3, Theorem 5.2, (5.5): under RH, for log X ≥ 1,
 |V*(X)|/√X ≤ 100 · 20^B (5 + √(2M))^M with L = log X, B = 16 + 9 log(4L) and M = 2B + 1. -/
