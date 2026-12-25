@@ -758,5 +758,171 @@ theorem integral_uMertens_sq_le (h77 : WeakMeanSquare mertensReal) :
     linarith
   nlinarith
 
+/-! ### F7 · Pointwise and integral inequalities -/
+
+private lemma norm_add_three_sq_le (x y z : ℂ) :
+    ‖x + y + z‖ ^ 2 ≤ 3 * (‖x‖ ^ 2 + ‖y‖ ^ 2 + ‖z‖ ^ 2) := by
+  have h : ‖x + y + z‖ ≤ ‖x‖ + ‖y‖ + ‖z‖ := (norm_add_le _ _).trans (by
+    have := norm_add_le x y
+    linarith)
+  have h1 : ‖x + y + z‖ ^ 2 ≤ (‖x‖ + ‖y‖ + ‖z‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h 2
+  nlinarith [sq_nonneg (‖x‖ - ‖y‖), sq_nonneg (‖y‖ - ‖z‖), sq_nonneg (‖x‖ - ‖z‖)]
+
+/-- Weighted Cauchy–Schwarz: |∑ wᵢzᵢ|² ≤ (∑ wᵢ)(∑ wᵢ|zᵢ|²) for wᵢ ≥ 0. -/
+private lemma norm_wsum_sq_le {ι : Type*} (s : Finset ι) (w : ι → ℝ) (z : ι → ℂ)
+    (hw : ∀ i ∈ s, 0 ≤ w i) :
+    ‖∑ i ∈ s, (w i : ℂ) * z i‖ ^ 2 ≤ (∑ i ∈ s, w i) * ∑ i ∈ s, w i * ‖z i‖ ^ 2 := by
+  have h1 : ‖∑ i ∈ s, (w i : ℂ) * z i‖ ≤ ∑ i ∈ s, w i * ‖z i‖ := by
+    refine (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun i hi => ?_))
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hw i hi)]
+  have h2 := Finset.sum_mul_sq_le_sq_mul_sq s (fun i => Real.sqrt (w i))
+    (fun i => Real.sqrt (w i) * ‖z i‖)
+  have e1 : ∀ i ∈ s, Real.sqrt (w i) * (Real.sqrt (w i) * ‖z i‖) = w i * ‖z i‖ := fun i hi => by
+    rw [← mul_assoc, Real.mul_self_sqrt (hw i hi)]
+  have e2 : ∀ i ∈ s, Real.sqrt (w i) ^ 2 = w i := fun i hi => Real.sq_sqrt (hw i hi)
+  have e3 : ∀ i ∈ s, (Real.sqrt (w i) * ‖z i‖) ^ 2 = w i * ‖z i‖ ^ 2 := fun i hi => by
+    rw [mul_pow, Real.sq_sqrt (hw i hi)]
+  rw [Finset.sum_congr rfl e1, Finset.sum_congr rfl e2, Finset.sum_congr rfl e3] at h2
+  calc ‖∑ i ∈ s, (w i : ℂ) * z i‖ ^ 2 ≤ (∑ i ∈ s, w i * ‖z i‖) ^ 2 :=
+        pow_le_pow_left₀ (norm_nonneg _) h1 2
+    _ ≤ _ := h2
+
+/-- |a|² ≤ (1 + η)|b|² + (1 + 1/η)|a − b|² for η > 0. -/
+private lemma norm_sq_le_of_eta {a b : ℂ} {η : ℝ} (hη : 0 < η) :
+    ‖a‖ ^ 2 ≤ (1 + η) * ‖b‖ ^ 2 + (1 + 1 / η) * ‖a - b‖ ^ 2 := by
+  have h : ‖a‖ ≤ ‖b‖ + ‖a - b‖ := by
+    calc ‖a‖ = ‖b + (a - b)‖ := by rw [show b + (a - b) = a by ring]
+      _ ≤ _ := norm_add_le _ _
+  have h2 : ‖a‖ ^ 2 ≤ (‖b‖ + ‖a - b‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h 2
+  have key : 2 * ‖b‖ * ‖a - b‖ ≤ η * ‖b‖ ^ 2 + ‖a - b‖ ^ 2 / η := by
+    have h0 : 0 ≤ (η * ‖b‖ - ‖a - b‖) ^ 2 / η := div_nonneg (sq_nonneg _) hη.le
+    have e : (η * ‖b‖ - ‖a - b‖) ^ 2 / η = η * ‖b‖ ^ 2 - 2 * ‖b‖ * ‖a - b‖ + ‖a - b‖ ^ 2 / η := by
+      field_simp
+      ring
+    linarith
+  have e2 : (1 + η) * ‖b‖ ^ 2 + (1 + 1 / η) * ‖a - b‖ ^ 2 =
+      ‖b‖ ^ 2 + ‖a - b‖ ^ 2 + (η * ‖b‖ ^ 2 + ‖a - b‖ ^ 2 / η) := by ring
+  have e3 : (‖b‖ + ‖a - b‖) ^ 2 = ‖b‖ ^ 2 + 2 * ‖b‖ * ‖a - b‖ + ‖a - b‖ ^ 2 := by ring
+  linarith
+
+/-- ∫₀^Y f(u − c) du ≤ cM + ∫₀^Y f for f ≥ 0 with f ≤ M on [−c, 0]. -/
+private lemma integral_shift_le (f : ℝ → ℝ) (hf0 : ∀ v, 0 ≤ f v) {c Y M : ℝ} (hc : 0 ≤ c)
+    (hY : 0 ≤ Y) (hfi : IntervalIntegrable f MeasureTheory.volume (-c) Y)
+    (hM : ∀ v ∈ Set.Icc (-c) 0, f v ≤ M) :
+    ∫ u in (0 : ℝ)..Y, f (u - c) ≤ c * M + ∫ u in (0 : ℝ)..Y, f u := by
+  rw [intervalIntegral.integral_comp_sub_right, zero_sub]
+  have hfi1 : IntervalIntegrable f MeasureTheory.volume (-c) 0 :=
+    hfi.mono_set (Set.uIcc_subset_uIcc Set.left_mem_uIcc
+      (Set.mem_uIcc.mpr (Or.inl ⟨by linarith, hY⟩)))
+  have hfi2 : IntervalIntegrable f MeasureTheory.volume 0 Y :=
+    hfi.mono_set (Set.uIcc_subset_uIcc (Set.mem_uIcc.mpr (Or.inl ⟨by linarith, hY⟩))
+      Set.right_mem_uIcc)
+  have h1 : ∫ x in -c..Y - c, f x ≤ ∫ x in -c..Y, f x :=
+    intervalIntegral.integral_mono_interval le_rfl (by linarith) (by linarith)
+      (ae_of_all _ fun v => hf0 v) hfi
+  have h2 : ∫ x in -c..Y, f x = (∫ x in -c..0, f x) + ∫ x in (0 : ℝ)..Y, f x :=
+    (intervalIntegral.integral_add_adjacent_intervals hfi1 hfi2).symm
+  have h3 : ∫ x in -c..0, f x ≤ c * M := by
+    have := intervalIntegral.integral_mono_on (by linarith) hfi1 intervalIntegrable_const
+      (fun v hv => hM v hv)
+    rw [intervalIntegral.integral_const, smul_eq_mul] at this
+    linarith
+  linarith
+
+/-! ### F7 · The multiplier ζ(1 + ρ) -/
+
+/-- The weights (n + 1)^(−3/2). -/
+private def wt (n : ℕ) : ℝ := ((n : ℝ) + 1) ^ (-(3 / 2 : ℝ))
+
+private lemma wt_nonneg (n : ℕ) : 0 ≤ wt n := Real.rpow_nonneg (by positivity) _
+
+private lemma summable_wt : Summable wt := by
+  have h : Summable fun n : ℕ => ((n : ℝ)) ^ (-(3 / 2 : ℝ)) :=
+    Real.summable_nat_rpow.mpr (by norm_num)
+  have h1 := (summable_nat_add_iff 1).mpr h
+  refine h1.congr fun n => ?_
+  rw [wt, Nat.cast_add, Nat.cast_one]
+
+private lemma summable_wt_shift (A : ℕ) : Summable fun k => wt (k + A) :=
+  (summable_nat_add_iff A).mpr summable_wt
+
+/-- (x)^(−(3/2 + iγ)) e^(iγu) = x^(−3/2) e^(iγ(u − log x)) for x > 0. -/
+private lemma one_div_cpow_mul_exp {x : ℝ} (hx : 0 < x) (γ u : ℝ) :
+    1 / (x : ℂ) ^ (1 + (1 / 2 + (γ : ℂ) * I)) * Complex.exp (((γ * u : ℝ) : ℂ) * I) =
+      ((x ^ (-(3 / 2 : ℝ)) : ℝ) : ℂ) * Complex.exp (((γ * (u - Real.log x) : ℝ) : ℂ) * I) := by
+  have hx0 : (x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hx.ne'
+  rw [Complex.cpow_def_of_ne_zero hx0, ← Complex.ofReal_log hx.le, one_div, ← Complex.exp_neg,
+    ← Complex.exp_add, Real.rpow_def_of_pos hx, Complex.ofReal_exp, ← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+/-- F7. The multiplier: P_T(u) = ∑_{n≥0} (n + 1)^(−3/2) P_{M,T}(u − log(n + 1)), because
+∑_{a≥1} a^(−3/2−iγ) = ζ(1 + ρ) and c_ρ = ζ(1 + ρ)/(ρζ′(ρ)). -/
+theorem spectralPoly_eq_tsum (T u : ℝ) :
+    spectralPoly T u = ∑' n : ℕ, (wt n : ℂ) * ngPoly T (u - Real.log ((n : ℝ) + 1)) := by
+  have hterm : ∀ γ : ℝ, spectralCoeff γ * Complex.exp (((γ * u : ℝ) : ℂ) * I) =
+      ∑' n : ℕ, ngCoeff γ * ((wt n : ℂ) *
+        Complex.exp (((γ * (u - Real.log ((n : ℝ) + 1)) : ℝ) : ℂ) * I)) := by
+    intro γ
+    have hre : 1 < (1 + (1 / 2 + (γ : ℂ) * I)).re := by norm_num
+    have hc : spectralCoeff γ = ngCoeff γ * riemannZeta (1 + (1 / 2 + (γ : ℂ) * I)) := by
+      rw [spectralCoeff, ngCoeff, one_div_mul_eq_div]
+    rw [hc, zeta_eq_tsum_one_div_nat_add_one_cpow hre, mul_assoc, ← tsum_mul_right,
+      ← tsum_mul_left]
+    refine tsum_congr fun n => ?_
+    congr 1
+    have hx : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+    have hcast : ((n : ℂ) + 1) = (((n : ℝ) + 1 : ℝ) : ℂ) := by simp
+    rw [hcast]
+    exact one_div_cpow_mul_exp hx γ u
+  have hsum : ∀ γ ∈ zerosUpTo T, Summable fun n : ℕ => ngCoeff γ * ((wt n : ℂ) *
+      Complex.exp (((γ * (u - Real.log ((n : ℝ) + 1)) : ℝ) : ℂ) * I)) := by
+    intro γ _
+    refine Summable.of_norm ?_
+    refine (summable_wt.mul_left ‖ngCoeff γ‖).congr fun n => ?_
+    rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (wt_nonneg n),
+      norm_exp_ofReal_mul_I', mul_one]
+  rw [spectralPoly, trigPoly]
+  simp only [hterm]
+  first
+    | rw [← Summable.tsum_finsetSum hsum]
+    | rw [← tsum_sum hsum]
+  refine tsum_congr fun n => ?_
+  rw [ngPoly, trigPoly, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun γ _ => ?_
+  ring
+
+private lemma sum_Icc_one_eq_range {M : Type*} [AddCommMonoid M] (f : ℕ → M) (K : ℕ) :
+    ∑ a ∈ Icc 1 K, f a = ∑ n ∈ range K, f (n + 1) := by
+  induction K with
+  | zero => simp
+  | succ K ih => rw [Finset.sum_Icc_succ_top (by omega), ih, Finset.sum_range_succ]
+
+/-- F7. The convolution indexed by n = a − 1. -/
+theorem uFarey_eq_sum_range {u : ℝ} {K : ℕ} (hK : ⌊Real.exp u⌋₊ ≤ K) :
+    uFarey u = ∑ n ∈ range K, wt n * uMertens (u - Real.log ((n : ℝ) + 1)) := by
+  rw [uFarey_eq_sum hK, sum_Icc_one_eq_range]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  rw [wt, Nat.cast_add, Nat.cast_one]
+
+/-- F7. |e^(−u/2) F(e^u)| ≤ Z e^(u/2) with Z = ∑ (n + 1)^(−3/2). -/
+private lemma abs_uFarey_le (u : ℝ) : |uFarey u| ≤ (∑' n, wt n) * Real.exp (u / 2) := by
+  rw [uFarey_eq_sum_range (le_refl ⌊Real.exp u⌋₊)]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  have hb : ∀ n ∈ range ⌊Real.exp u⌋₊,
+      |wt n * uMertens (u - Real.log ((n : ℝ) + 1))| ≤ wt n * Real.exp (u / 2) := by
+    intro n _
+    rw [abs_mul, abs_of_nonneg (wt_nonneg n)]
+    refine mul_le_mul_of_nonneg_left ((abs_uMertens_le _).trans ?_) (wt_nonneg n)
+    refine Real.exp_le_exp.mpr ?_
+    have : 0 ≤ Real.log ((n : ℝ) + 1) :=
+      Real.log_nonneg (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+    linarith
+  refine (Finset.sum_le_sum hb).trans ?_
+  rw [← Finset.sum_mul]
+  exact mul_le_mul_of_nonneg_right
+    (summable_wt.sum_le_tsum _ fun n _ => wt_nonneg n) (Real.exp_pos _).le
+
 end
 end Farey
