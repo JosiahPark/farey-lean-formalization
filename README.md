@@ -19,8 +19,6 @@ The quadratic identity needs nothing from outside: Lemma 2.1 (`lemma_2_1`, B1–
 
 [![Dependency graph of the work items and paper results. Select the image for the interactive graph.](docs/dependencies.svg)](https://josiahpark.github.io/farey-lean-formalization/?view=graph#D4)
 
-**[Dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph#D4)** · [Full SVG](docs/dependencies.svg) · [Work items](https://josiahpark.github.io/farey-lean-formalization/explorer.html) · [Ordered proof checklist](ROADMAP.md) · [Theorems and axioms](verification/STATUS.md) · [Verification runs](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml)
-
 Solid lines connect prerequisites and dashed lines connect work items to paper results. The dependency graph traces prerequisites in teal and consequences in purple. Green indicates a formalized work item. Green with a dashed border marks an unfinished item whose supporting lemmas are already audited (none at present). Amber means all listed prerequisites are formalized, and white means at least one is missing. Every audited theorem is listed under a green item. The counts describe coverage of the roadmap. The remaining items vary in difficulty.
 
 <!-- results:start (written by tools/build_roadmap.py) -->
@@ -34,6 +32,8 @@ Each result is proved in its stated formulation, with its stated hypotheses. Par
 The [interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/) starts with the reduced fractions of orders 1 through 10. Select an order to see the sequence, then open [A5](https://josiahpark.github.io/farey-lean-formalization/#A5) for the Lean definitions and proofs. The discrepancy calculation uses every positive term, including 1/1.
 
 Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero boundary*](https://arxiv.org/abs/2612.25953v1), arXiv:2612.25953v1 [math.NT], 16 December 2026. Result and equation numbers in this repository follow the arXiv version.
+
+**[Dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph#D4)** · [Full SVG](docs/dependencies.svg) · [Work items](https://josiahpark.github.io/farey-lean-formalization/explorer.html) · [Ordered proof checklist](ROADMAP.md) · [Theorems and axioms](verification/STATUS.md) · [Verification runs](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml)
 
 ## Lean formalization status
 
