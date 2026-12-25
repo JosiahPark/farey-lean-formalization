@@ -42,3 +42,4 @@ import Farey.DirichletShift
 import Farey.InertZeros
 import Farey.Transfer
 import Farey.ExponentialSums
+import Farey.Spectrum
