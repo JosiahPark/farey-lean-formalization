@@ -52,7 +52,7 @@ private lemma sum_range_shift (M j : ℕ) (G : ℕ → ℂ) :
 
 private lemma sum_zext_eq (z : ℕ → ℂ) {N K : ℕ} (hK : N ≤ K) :
     ∑ k ∈ range K, zext z N k = ∑ k ∈ range N, z k := by
-  rw [← Finset.sum_subset (f := zext z N) (Finset.range_subset.mpr hK) (fun k _ hk => by
+  rw [← Finset.sum_subset (f := zext z N) (Finset.range_mono hK) (fun k _ hk => by
     rw [Finset.mem_range] at hk
     simp [zext, hk])]
   exact Finset.sum_congr rfl fun k hk => by simp [zext, Finset.mem_range.mp hk]
@@ -73,7 +73,7 @@ private lemma corr_eq (z : ℕ → ℂ) {N H j j' : ℕ} (hjj : j ≤ j') (hj' :
     sum_range_shift (N + H - 1) j'
       (fun k => zext z N (k + (j' - j)) * (starRingEnd ℂ) (zext z N k))]
   have hsub : range (N - (j' - j)) ⊆ range (N + H - 1 - j') :=
-    Finset.range_subset.mpr (by omega)
+    Finset.range_mono (by omega)
   rw [← Finset.sum_subset (f := fun k => zext z N (k + (j' - j)) * (starRingEnd ℂ) (zext z N k))
     hsub (fun k _ hk => by
     rw [Finset.mem_range] at hk
@@ -201,7 +201,9 @@ theorem van_der_corput (z : ℕ → ℂ) (N H : ℕ) :
     have hd : (∑ j ∈ range H, corr z N (N + H - 1) j j).re =
         H * ∑ n ∈ range N, ‖z n‖ ^ 2 := by
       rw [Finset.sum_congr rfl hdiag, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-      simp
+      have hc : ((H : ℂ) * ((∑ n ∈ range N, ‖z n‖ ^ 2 : ℝ) : ℂ)) =
+          (((H : ℝ) * ∑ n ∈ range N, ‖z n‖ ^ 2 : ℝ) : ℂ) := by push_cast; ring
+      rw [hc, Complex.ofReal_re]
     rw [hreal, hsplit, Complex.add_re, hd]
     refine add_le_add le_rfl ?_
     rw [Complex.re_sum]
