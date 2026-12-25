@@ -1,11 +1,11 @@
 # Farey sequences · Lean formalization
 
 <!-- results:start (written by tools/build_roadmap.py) -->
-**12 of 17 paper results proved in Lean** · 648 theorems · 123 of 140 work items
+**13 of 17 paper results proved in Lean** · 656 theorems · 125 of 140 work items
 
-Proved: [Equation 1.1](https://josiahpark.github.io/farey-lean-formalization/#P11), [Equation 1.2](https://josiahpark.github.io/farey-lean-formalization/#P12), [Lemma 2.1](https://josiahpark.github.io/farey-lean-formalization/#L21), [Lemma 2.2](https://josiahpark.github.io/farey-lean-formalization/#L22), [Lemma 4.1](https://josiahpark.github.io/farey-lean-formalization/#L41), [Lemma 4.2](https://josiahpark.github.io/farey-lean-formalization/#L42), [Theorem 4.3](https://josiahpark.github.io/farey-lean-formalization/#T43), [Corollary 4.4](https://josiahpark.github.io/farey-lean-formalization/#C44), [Theorem 5.2](https://josiahpark.github.io/farey-lean-formalization/#T52), [Corollary 5.3](https://josiahpark.github.io/farey-lean-formalization/#C53), [Theorem 6.1](https://josiahpark.github.io/farey-lean-formalization/#T61) and [Theorem 7.1](https://josiahpark.github.io/farey-lean-formalization/#T71).
+Proved: [Equation 1.1](https://josiahpark.github.io/farey-lean-formalization/#P11), [Equation 1.2](https://josiahpark.github.io/farey-lean-formalization/#P12), [Lemma 2.1](https://josiahpark.github.io/farey-lean-formalization/#L21), [Lemma 2.2](https://josiahpark.github.io/farey-lean-formalization/#L22), [Lemma 4.1](https://josiahpark.github.io/farey-lean-formalization/#L41), [Lemma 4.2](https://josiahpark.github.io/farey-lean-formalization/#L42), [Theorem 4.3](https://josiahpark.github.io/farey-lean-formalization/#T43), [Corollary 4.4](https://josiahpark.github.io/farey-lean-formalization/#C44), [Theorem 5.1](https://josiahpark.github.io/farey-lean-formalization/#T51), [Theorem 5.2](https://josiahpark.github.io/farey-lean-formalization/#T52), [Corollary 5.3](https://josiahpark.github.io/farey-lean-formalization/#C53), [Theorem 6.1](https://josiahpark.github.io/farey-lean-formalization/#T61) and [Theorem 7.1](https://josiahpark.github.io/farey-lean-formalization/#T71).
 
-Each result is proved in its stated formulation, with its stated hypotheses. Partly formalized: 4. Open: 1. See the [full table](ROADMAP.md#paper-results).
+Each result is proved in its stated formulation, with its stated hypotheses. Partly formalized: 3. Open: 1. See the [full table](ROADMAP.md#paper-results).
 <!-- results:end -->
 
 The [interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/) starts with the reduced fractions of orders 1 through 10. Select an order to see the sequence, then open [A5](https://josiahpark.github.io/farey-lean-formalization/#A5) for the Lean definitions and proofs. The discrepancy calculation uses every positive term, including 1/1.
@@ -18,7 +18,7 @@ Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the
 **[Interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/)** · [Paper results](ROADMAP.md#paper-results) · [Axiom audit](verification/STATUS.md)
 
 <!-- audit:start (written by tools/build_roadmap.py) -->
-The [Lean audit](verification/STATUS.md) covers **648 theorems** across 43 modules using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **123 of 140 work items formalized**.
+The [Lean audit](verification/STATUS.md) covers **656 theorems** across 43 modules using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **125 of 140 work items formalized**.
 <!-- audit:end -->
 
 ### From Farey discrepancy to Theorem 3.1

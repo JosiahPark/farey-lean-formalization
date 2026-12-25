@@ -1,6 +1,6 @@
 {
   "gaussian_power_bound": {
-    "source": "Farey/Bounds.lean#L47",
+    "source": "Farey/Bounds.lean#L52",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8,7 +8,7 @@
     ]
   },
   "abs_smoothV_le_of_rh": {
-    "source": "Farey/Bounds.lean#L183",
+    "source": "Farey/Bounds.lean#L188",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16,7 +16,7 @@
     ]
   },
   "abs_smoothV_div_sqrt_le_of_rh": {
-    "source": "Farey/Bounds.lean#L279",
+    "source": "Farey/Bounds.lean#L284",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24,7 +24,7 @@
     ]
   },
   "abs_quadJ_le_of_rh": {
-    "source": "Farey/Bounds.lean#L292",
+    "source": "Farey/Bounds.lean#L297",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32,7 +32,7 @@
     ]
   },
   "abs_quadJ_le_exp_of_rh": {
-    "source": "Farey/Bounds.lean#L397",
+    "source": "Farey/Bounds.lean#L402",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -40,7 +40,31 @@
     ]
   },
   "abs_quadJ_explicit_cutoff_of_rh": {
-    "source": "Farey/Bounds.lean#L516",
+    "source": "Farey/Bounds.lean#L521",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mertens_transfer_of_profile": {
+    "source": "Farey/Bounds.lean#L659",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mertens_transfer_balazard": {
+    "source": "Farey/Bounds.lean#L689",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mertens_transfer_bfh": {
+    "source": "Farey/Bounds.lean#L710",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4488,7 +4512,7 @@
     ]
   },
   "zetaThreeHalves_nonneg": {
-    "source": "Farey/Transfer.lean#L79",
+    "source": "Farey/Transfer.lean#L88",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4496,7 +4520,7 @@
     ]
   },
   "const_nonneg_of_envelope": {
-    "source": "Farey/Transfer.lean#L112",
+    "source": "Farey/Transfer.lean#L121",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4504,7 +4528,7 @@
     ]
   },
   "abs_fareyF_le_of_envelope": {
-    "source": "Farey/Transfer.lean#L124",
+    "source": "Farey/Transfer.lean#L133",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4512,7 +4536,7 @@
     ]
   },
   "mertens_add_fareyF_le_of_envelope": {
-    "source": "Farey/Transfer.lean#L174",
+    "source": "Farey/Transfer.lean#L183",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4520,7 +4544,7 @@
     ]
   },
   "abs_signedV_le_of_envelope": {
-    "source": "Farey/Transfer.lean#L191",
+    "source": "Farey/Transfer.lean#L200",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4528,7 +4552,7 @@
     ]
   },
   "transferMoment_nonneg": {
-    "source": "Farey/Transfer.lean#L255",
+    "source": "Farey/Transfer.lean#L264",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4536,7 +4560,7 @@
     ]
   },
   "abs_smoothV_le_of_envelope": {
-    "source": "Farey/Transfer.lean#L269",
+    "source": "Farey/Transfer.lean#L278",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4544,7 +4568,7 @@
     ]
   },
   "abs_quadJ_le_of_envelope_of_rh": {
-    "source": "Farey/Transfer.lean#L318",
+    "source": "Farey/Transfer.lean#L327",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4552,7 +4576,7 @@
     ]
   },
   "energy_le_sum_of_envelope": {
-    "source": "Farey/Transfer.lean#L399",
+    "source": "Farey/Transfer.lean#L408",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4560,7 +4584,7 @@
     ]
   },
   "energy_le_log_of_envelope": {
-    "source": "Farey/Transfer.lean#L451",
+    "source": "Farey/Transfer.lean#L460",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4568,7 +4592,47 @@
     ]
   },
   "energy_le_of_envelope_profile": {
-    "source": "Farey/Transfer.lean#L491",
+    "source": "Farey/Transfer.lean#L500",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "balazardEnvelope_eq": {
+    "source": "Farey/Transfer.lean#L665",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "bfhEnvelope_eq": {
+    "source": "Farey/Transfer.lean#L671",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "envelopeOf_hypotheses": {
+    "source": "Farey/Transfer.lean#L721",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "balazardEnvelope_hypotheses": {
+    "source": "Farey/Transfer.lean#L940",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "bfhEnvelope_hypotheses": {
+    "source": "Farey/Transfer.lean#L964",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
