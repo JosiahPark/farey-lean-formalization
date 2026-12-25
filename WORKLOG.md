@@ -8,6 +8,21 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-25 · E4 · Corollary 5.3, the original explicit cutoff (live session)
+
+- Item: E4, at Josiah's request to prove the E3 explicit cutoff (Corollary 5.3, "Original explicit
+  cutoff" in the TeX draft). Branch `claude/farey-e4-explicit-cutoff`, opened as a pull request.
+- Done (appended to `Farey/Bounds.lean`): private `explicit_log_le` (9 p log p + 500 p + 1 ≤ 3√L
+  for L ≥ 2·10⁷, p = log L, via e^(33/4) ≥ 3700), private `explicit_error_le`
+  (8(r² + 2)e^(2r) + 28 ≤ e^(3r) for r ≥ 4000) and `abs_quadJ_explicit_cutoff_of_rh` ((5.7):
+  under RH, |J_{H,T}(X)| ≤ e^(3√L) for L = log X ≥ 2·10⁷, H = ⌈√X e^(2√L)⌉, T = 4√L).
+  The route differs from the paper's constants but not its statement: C2 with |M(n)| ≤ n ≤ H and
+  A = 4√L gives the error 4(L + 2)e^(2√L) + 14, and (5.5) with `hundred_smoothMajor_le_exp`
+  gives |V*(X)|/√X ≤ e^(3√L − 1) ≤ e^(3√L)/2.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51807465049
+  (passed; 121 of 140 items, standard axioms only).
+- Next: in checklist order, the remaining open items (E1's parts E24–E26, F2–F4).
+
 ## 2026-12-25 · E3 · (5.6) in the paper's asymptotic form (live session)
 
 - Item: E3, after Josiah checked pull request 8 against the TeX draft
