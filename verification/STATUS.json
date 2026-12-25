@@ -1040,7 +1040,31 @@
     ]
   },
   "van_der_corput": {
-    "source": "Farey/ExponentialSums.lean#L133",
+    "source": "Farey/ExponentialSums.lean#L150",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "second_derivative_test": {
+    "source": "Farey/ExponentialSums.lean#L312",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "second_derivative_test_neg": {
+    "source": "Farey/ExponentialSums.lean#L484",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_second_derivative_test": {
+    "source": "Farey/ExponentialSums.lean#L503",
     "axioms": [
       "Classical.choice",
       "Quot.sound",

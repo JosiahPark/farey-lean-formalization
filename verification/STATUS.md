@@ -1,8 +1,8 @@
 # Lean formalization report
 
-**661 theorems audited** across 45 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**664 theorems audited** across 45 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**128 of 143 work items formalized** · 4 ready · 11 waiting · [Checklist](../ROADMAP.md)
+**129 of 143 work items formalized** · 4 ready · 10 waiting · [Checklist](../ROADMAP.md)
 
 **13 of 17 paper results formalized** · 4 partial · 0 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -22,7 +22,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
 | [Exponent.lean](../Farey/Exponent.lean) | 5 |
-| [ExponentialSums.lean](../Farey/ExponentialSums.lean) | 1 |
+| [ExponentialSums.lean](../Farey/ExponentialSums.lean) | 4 |
 | [Gaussian.lean](../Farey/Gaussian.lean) | 66 |
 | [InertPerron.lean](../Farey/InertPerron.lean) | 19 |
 | [InertPrimes.lean](../Farey/InertPrimes.lean) | 31 |
@@ -192,7 +192,10 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.smoothV_le_rpow_of_theta](../Farey/Exponent.lean#L315) | Classical.choice, Quot.sound, propext |
 | [Farey.smoothV_le_rpow_of_one_le](../Farey/Exponent.lean#L327) | Classical.choice, Quot.sound, propext |
 | [Farey.smoothV_upper_exponent](../Farey/Exponent.lean#L334) | Classical.choice, Quot.sound, propext |
-| [Farey.van_der_corput](../Farey/ExponentialSums.lean#L133) | Classical.choice, Quot.sound, propext |
+| [Farey.van_der_corput](../Farey/ExponentialSums.lean#L150) | Classical.choice, Quot.sound, propext |
+| [Farey.second_derivative_test](../Farey/ExponentialSums.lean#L312) | Classical.choice, Quot.sound, propext |
+| [Farey.second_derivative_test_neg](../Farey/ExponentialSums.lean#L484) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_second_derivative_test](../Farey/ExponentialSums.lean#L503) | Classical.choice, Quot.sound, propext |
 | [Farey.smoothV_majorant](../Farey/Gaussian.lean#L24) | Classical.choice, Quot.sound, propext |
 | [Farey.smoothV_hasSum](../Farey/Gaussian.lean#L73) | Classical.choice, Quot.sound, propext |
 | [Farey.integrable_smoothIntegrand](../Farey/Gaussian.lean#L206) | Classical.choice, Quot.sound, propext |
