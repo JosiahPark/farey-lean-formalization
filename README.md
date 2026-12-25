@@ -20,6 +20,19 @@ The [interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/
 
 Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero boundary*](https://arxiv.org/abs/2612.25953v1), arXiv:2612.25953v1 [math.NT], 16 December 2026. Result and equation numbers in this repository follow the arXiv version.
 
+## Outside Lean developments
+
+Checked on 22 December 2026 against their own repositories, without building them. All are Apache-2.0.
+
+| Repository | Relevant result | Decision |
+| --- | --- | --- |
+| [QuantQJ/palomar-powerful-numbers](https://github.com/QuantQJ/palomar-powerful-numbers) (Lean and Mathlib v4.35.0) | `Kerr.PowerfulNumbers.mertens_bound_quasi`: if ζ(s) ≠ 0 for Re s > σ₀ with 1/2 ≤ σ₀ < 1, then M(x) = O(x^(σ₀+ε)). | An alternative route to the upper half of Theorem 4.3. Not imported: its import closure is 26 modules (about 25,700 lines, mostly a copy of PrimeNumberTheoremAnd). D17 now proves the bound by the paper's own contour route, reusing C1, C13 and E2. |
+| [QuantQJ/kerr-zeta-lean](https://github.com/QuantQJ/kerr-zeta-lean) (v4.35.0) | RH ⇒ M(x) = O(x^(1/2+ε)) (`RH_implies_Mertens_growth`), Perron's formula, the explicit formula for ψ, the Hadamard product for ξ and the Riemann–von Mangoldt formula. | **Used** for B13: a Lake dependency pinned to commit `eb80688`, plus two files copied into [Vendor/](Vendor/README.md), whose `Kerr.FirstZero.exists_zero` shows without RH that ζ has a zero 1/2 + iγ with 14 ≤ γ < 15. Perron, the explicit formula and Riemann–von Mangoldt are candidates for F2 later. Theorem 5.1 (E1) needs the sharper cited envelopes, which stay explicit hypotheses. Nothing that uses the claimed Lean proof of RH in its `unconditional/` folder is imported. |
+| [finndoolan-m/rh-lindelof](https://github.com/finndoolan-m/rh-lindelof) | RH ⇒ Lindelöf, with Phragmén–Lindelöf convexity and three circles. | Not needed by any item now. |
+| [EricCoronel/mertens-quadrant-lean4](https://github.com/EricCoronel/mertens-quadrant-lean4) | A quadrant L² equivalence for M. | Not used: Lean v4.38.0-rc1, and it works with Rademacher square waves on [0, 1/4], not Franel's sawtooth on [0, 1]. |
+
+The quadratic identity needs nothing from outside: Lemma 2.1 (`lemma_2_1`, B1–B3) is already formalized, including ∫₀¹ D² = mE + 1/12 (`integral_discrepancy_sq`) and ∫₀¹ D² = vᵀGv/12 (`integral_discrepancy_sq_eq_gcdForm`). Josiah approved outside Lean dependencies on 22 December 2026. kerr-zeta-lean is the only one so far; it is pinned to one commit, and the audit covers the code it supplies through `#print axioms` for the theorems of `Farey/Zeros.lean`. The scheduled runs still do not add dependencies themselves.
+
 ## Lean formalization status
 
 [![Verify Farey on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
@@ -331,19 +344,6 @@ The dyadic step groups terms in Lemma 2.1 by the quotient ⌊n/d⌋. Counting de
 ### Lemma 7.2 and the spectral constant
 
 Lemma 7.2 (F2) is split into F5 (mean values of trigonometric polynomials), F6 (the spectral constant κ_F), F7 (the transfer of Ng's mean-square approximation from M to F, (7.11)) and the assembly F2 ((7.12), I_F(X) ~ κ_F log X). [F5](https://josiahpark.github.io/farey-lean-formalization/#F5) in [Spectrum.lean](Farey/Spectrum.lean) is the step "distinct frequencies in each finite polynomial satisfy lim ‖P_T‖_Y² = κ_{F,T}". For a finite set s of real frequencies and coefficients c, with P(u) = ∑_{γ∈s} c(γ) e^(iγu) (`trigPoly`), `abs_integral_trigPoly_sq_sub_le` bounds \|∫₀^Y \|P\|² − Y ∑ \|c(γ)\|²\| by ∑_{γ≠γ'} \|c(γ)\| \|c(γ')\| · 2/\|γ − γ'\| for every Y, because \|∫₀^Y e^(iδu) du\| ≤ 2/\|δ\| for δ ≠ 0, and `tendsto_mean_sq_trigPoly` gives (1/Y) ∫₀^Y \|P\|² → ∑ \|c(γ)\|². F6, F7 and the assembly are not yet formalized; Ng's estimates (7.7) and (7.8) will enter as hypotheses.
-
-### Outside Lean developments
-
-Checked on 22 December 2026 against their own repositories, without building them. All are Apache-2.0.
-
-| Repository | Relevant result | Decision |
-| --- | --- | --- |
-| [QuantQJ/palomar-powerful-numbers](https://github.com/QuantQJ/palomar-powerful-numbers) (Lean and Mathlib v4.35.0) | `Kerr.PowerfulNumbers.mertens_bound_quasi`: if ζ(s) ≠ 0 for Re s > σ₀ with 1/2 ≤ σ₀ < 1, then M(x) = O(x^(σ₀+ε)). | An alternative route to the upper half of Theorem 4.3. Not imported: its import closure is 26 modules (about 25,700 lines, mostly a copy of PrimeNumberTheoremAnd). D17 now proves the bound by the paper's own contour route, reusing C1, C13 and E2. |
-| [QuantQJ/kerr-zeta-lean](https://github.com/QuantQJ/kerr-zeta-lean) (v4.35.0) | RH ⇒ M(x) = O(x^(1/2+ε)) (`RH_implies_Mertens_growth`), Perron's formula, the explicit formula for ψ, the Hadamard product for ξ and the Riemann–von Mangoldt formula. | **Used** for B13: a Lake dependency pinned to commit `eb80688`, plus two files copied into [Vendor/](Vendor/README.md), whose `Kerr.FirstZero.exists_zero` shows without RH that ζ has a zero 1/2 + iγ with 14 ≤ γ < 15. Perron, the explicit formula and Riemann–von Mangoldt are candidates for F2 later. Theorem 5.1 (E1) needs the sharper cited envelopes, which stay explicit hypotheses. Nothing that uses the claimed Lean proof of RH in its `unconditional/` folder is imported. |
-| [finndoolan-m/rh-lindelof](https://github.com/finndoolan-m/rh-lindelof) | RH ⇒ Lindelöf, with Phragmén–Lindelöf convexity and three circles. | Not needed by any item now. |
-| [EricCoronel/mertens-quadrant-lean4](https://github.com/EricCoronel/mertens-quadrant-lean4) | A quadrant L² equivalence for M. | Not used: Lean v4.38.0-rc1, and it works with Rademacher square waves on [0, 1/4], not Franel's sawtooth on [0, 1]. |
-
-The quadratic identity needs nothing from outside: Lemma 2.1 (`lemma_2_1`, B1–B3) is already formalized, including ∫₀¹ D² = mE + 1/12 (`integral_discrepancy_sq`) and ∫₀¹ D² = vᵀGv/12 (`integral_discrepancy_sq_eq_gcdForm`). Josiah approved outside Lean dependencies on 22 December 2026. kerr-zeta-lean is the only one so far; it is pinned to one commit, and the audit covers the code it supplies through `#print axioms` for the theorems of `Farey/Zeros.lean`. The scheduled runs still do not add dependencies themselves.
 
 ### Arithmetic checks
 
