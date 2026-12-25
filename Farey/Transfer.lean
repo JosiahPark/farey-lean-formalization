@@ -1,4 +1,5 @@
 import Farey.Mellin
+import Farey.PowerSaving
 import Mathlib.Analysis.PSeries
 
 /-!
@@ -29,9 +30,23 @@ With Z = ∑_{a ≥ 1} a^(−3/2) (`zetaThreeHalves`, the value ζ(3/2), which i
 * `abs_signedV_le_of_envelope`: the V half of (5.3), |V(X)| ≤ Z C √X B(X) for X ≥ 1, by
   averaging the bound for F(X/t) over 1 ≤ t ≤ 2 (`signedV_eq_integral`, item B9).
 
+## Proved here (E24)
+
+Assume moreover the 1/4-Lipschitz profile B(x e^z) ≤ e^(z/4) B(x) for x ≥ 1 and z ≥ 0, and let
+`transferMoment` be E[e^(Z/2 + Z₊/4)] for a standard Gaussian Z:
+
+* `transferMoment_nonneg`: this moment is nonnegative (and finite: the weight is at most
+  e^(3z/4) + e^(z/2));
+* `abs_smoothV_le_of_envelope`: the V* half of (5.3), |V*(X)| ≤ C′ √X B(X) for X ≥ 1 with
+  C′ = Z C E[e^(Z/2 + Z₊/4)], from |V(X e^z)| ≤ Z C √X B(X) e^(z/2 + z₊/4) (E23, and V = 0
+  below 1) and Gaussian averaging;
+* `abs_quadJ_le_of_envelope_of_rh`: (5.3) and (5.4) for J_K, under RH and with B(1) > 0: for
+  every K ≥ 0 there is C_K with |J_K(X)| ≤ C_K B(X) whenever log X ≥ 1, from Theorem 3.1 under
+  RH (H1, `reconstruction_of_rh`).
+
 ## Not proved here
 
-The bounds for V* and J_K in (5.3) and (5.4) (E24), the energy bound (5.2) (E25), the properties
+The energy bound (5.2) (E25), the properties
 of the envelopes B_η and B_C (E26), and the cited Mertens bounds themselves, which stay explicit
 hypotheses.
 -/
@@ -188,6 +203,158 @@ theorem abs_signedV_le_of_envelope {B : ℝ → ℝ} {C : ℝ} (hB : MonotoneOn 
         (Real.norm_eq_abs _).symm
     _ ≤ zetaThreeHalves * C * Real.sqrt X * B X * |(2 : ℝ) - 1| := hI
     _ = zetaThreeHalves * C * Real.sqrt X * B X := by norm_num
+
+
+/-! ## E24 · Transfer to V* and J_K -/
+
+section E24
+
+open MeasureTheory ProbabilityTheory
+
+/-- E24. The Gaussian moment E[e^(Z/2 + Z₊/4)] for a standard Gaussian Z, the factor in the
+constant C′ = Z C E[e^(Z/2 + Z₊/4)] of the bound for V*. -/
+def transferMoment : ℝ :=
+  ∫ z, Real.exp (z / 2 + max z 0 / 4) ∂gaussianReal 0 1
+
+private lemma measurable_transferWeight :
+    Measurable fun z : ℝ => Real.exp (z / 2 + max z 0 / 4) :=
+  Real.measurable_exp.comp
+    ((measurable_id.div_const 2).add ((measurable_id.max measurable_const).div_const 4))
+
+private lemma integrable_transferWeight :
+    Integrable (fun z : ℝ => Real.exp (z / 2 + max z 0 / 4)) (gaussianReal 0 1) := by
+  have hi : Integrable (fun z : ℝ => Real.exp ((3 / 4) * z) + Real.exp ((1 / 2) * z))
+      (gaussianReal 0 1) :=
+    (integrable_exp_mul_gaussianReal (3 / 4)).add (integrable_exp_mul_gaussianReal (1 / 2))
+  refine hi.mono' measurable_transferWeight.aestronglyMeasurable (ae_of_all _ fun z => ?_)
+  show ‖Real.exp (z / 2 + max z 0 / 4)‖ ≤ Real.exp ((3 / 4) * z) + Real.exp ((1 / 2) * z)
+  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  rcases le_total 0 z with hz | hz
+  · rw [max_eq_left hz]
+    have : Real.exp (z / 2 + z / 4) = Real.exp ((3 / 4) * z) := by congr 1; ring
+    rw [this]
+    linarith [Real.exp_pos ((1 / 2) * z)]
+  · rw [max_eq_right hz]
+    have : Real.exp (z / 2 + 0 / 4) = Real.exp ((1 / 2) * z) := by congr 1; ring
+    rw [this]
+    linarith [Real.exp_pos ((3 / 4) * z)]
+
+/-- E24. The moment E[e^(Z/2 + Z₊/4)] is nonnegative. -/
+theorem transferMoment_nonneg : 0 ≤ transferMoment :=
+  integral_nonneg fun z => (Real.exp_pos _).le
+
+/-- √(X e^z) = √X e^(z/2). -/
+private lemma sqrt_mul_exp {X : ℝ} (hX : 0 ≤ X) (z : ℝ) :
+    Real.sqrt (X * Real.exp z) = Real.sqrt X * Real.exp (z / 2) := by
+  have h : Real.exp z = Real.exp (z / 2) ^ 2 := by
+    rw [sq, ← Real.exp_add]; congr 1; ring
+  rw [Real.sqrt_mul hX, h, Real.sqrt_sq (Real.exp_pos _).le]
+
+/-- E24. The V* half of (5.3). Let B be nondecreasing on [1, ∞) with B(1) ≥ 0, with the
+1/4-Lipschitz profile B(x e^z) ≤ e^(z/4) B(x) for x ≥ 1 and z ≥ 0, and |M(n)| ≤ C √n B(n) for
+n ≥ 1. Then |V*(X)| ≤ C′ √X B(X) for X ≥ 1 with C′ = Z C E[e^(Z/2 + Z₊/4)]: by E23,
+|V(X e^z)| ≤ Z C √X B(X) e^(z/2 + z₊/4), and V vanishes below 1. -/
+theorem abs_smoothV_le_of_envelope {B : ℝ → ℝ} {C : ℝ} (hB : MonotoneOn B (Set.Ici 1))
+    (hB1 : 0 ≤ B 1) (hM : ∀ n : ℕ, 1 ≤ n → |(mertens n : ℝ)| ≤ C * Real.sqrt n * B n)
+    (hprof : ∀ x : ℝ, 1 ≤ x → ∀ z : ℝ, 0 ≤ z → B (x * Real.exp z) ≤ Real.exp (z / 4) * B x)
+    {X : ℝ} (hX : 1 ≤ X) :
+    |smoothV X| ≤ zetaThreeHalves * C * transferMoment * Real.sqrt X * B X := by
+  have hX0 : 0 < X := by linarith
+  have hC := const_nonneg_of_envelope hB1 hM
+  have hZC : 0 ≤ zetaThreeHalves * C := mul_nonneg zetaThreeHalves_nonneg hC
+  have hBX := envelope_nonneg hB hB1 hX
+  have hK : 0 ≤ zetaThreeHalves * C * Real.sqrt X * B X :=
+    mul_nonneg (mul_nonneg hZC (Real.sqrt_nonneg X)) hBX
+  have hm : Measurable (fun z => signedV (X * Real.exp z)) :=
+    measurable_signedV.comp (measurable_const.mul Real.measurable_exp)
+  have hi : Integrable (fun z => zetaThreeHalves * C * Real.sqrt X * B X *
+      Real.exp (z / 2 + max z 0 / 4)) (gaussianReal 0 1) :=
+    integrable_transferWeight.const_mul _
+  have h (z : ℝ) : ‖signedV (X * Real.exp z)‖ ≤
+      zetaThreeHalves * C * Real.sqrt X * B X * Real.exp (z / 2 + max z 0 / 4) := by
+    rw [Real.norm_eq_abs]
+    rcases lt_or_ge (X * Real.exp z) 1 with hz | hz
+    · rw [signedV_eq_zero hz, abs_zero]
+      exact mul_nonneg hK (Real.exp_pos _).le
+    have hV := abs_signedV_le_of_envelope hB hB1 hM hz
+    have hBz : B (X * Real.exp z) ≤ Real.exp (max z 0 / 4) * B X := by
+      rcases le_total 0 z with hz0 | hz0
+      · rw [max_eq_left hz0]
+        exact hprof X hX z hz0
+      · rw [max_eq_right hz0, zero_div, Real.exp_zero, one_mul]
+        have hle : X * Real.exp z ≤ X :=
+          mul_le_of_le_one_right hX0.le ((Real.exp_le_exp.mpr hz0).trans_eq Real.exp_zero)
+        exact hB (Set.mem_Ici.mpr hz) (Set.mem_Ici.mpr hX) hle
+    refine hV.trans ?_
+    rw [sqrt_mul_exp hX0.le, Real.exp_add]
+    have hs : 0 ≤ zetaThreeHalves * C * (Real.sqrt X * Real.exp (z / 2)) :=
+      mul_nonneg hZC (mul_nonneg (Real.sqrt_nonneg X) (Real.exp_pos _).le)
+    calc zetaThreeHalves * C * (Real.sqrt X * Real.exp (z / 2)) * B (X * Real.exp z)
+        ≤ zetaThreeHalves * C * (Real.sqrt X * Real.exp (z / 2)) *
+            (Real.exp (max z 0 / 4) * B X) := mul_le_mul_of_nonneg_left hBz hs
+      _ = zetaThreeHalves * C * Real.sqrt X * B X *
+            (Real.exp (z / 2) * Real.exp (max z 0 / 4)) := by ring
+  rw [smoothV, ← Real.norm_eq_abs]
+  refine (norm_integral_le_of_norm_le hi (ae_of_all _ h)).trans (le_of_eq ?_)
+  rw [integral_const_mul, transferMoment]
+  ring
+
+/-- E24. The J_K half of (5.3) and (5.4). Under RH and the hypotheses of
+`abs_smoothV_le_of_envelope` with B(1) > 0, for every K ≥ 0 there is C_K with
+|J_K(X)| ≤ C_K B(X) whenever log X ≥ 1, from Theorem 3.1 under RH (H1,
+`reconstruction_of_rh`). -/
+theorem abs_quadJ_le_of_envelope_of_rh (hrh : RiemannHypothesis) {B : ℝ → ℝ} {C : ℝ}
+    (hB : MonotoneOn B (Set.Ici 1)) (hB1 : 0 < B 1)
+    (hM : ∀ n : ℕ, 1 ≤ n → |(mertens n : ℝ)| ≤ C * Real.sqrt n * B n)
+    (hprof : ∀ x : ℝ, 1 ≤ x → ∀ z : ℝ, 0 ≤ z → B (x * Real.exp z) ≤ Real.exp (z / 4) * B x)
+    {K : ℝ} (hK : 0 ≤ K) :
+    ∃ CK : ℝ, ∀ X : ℝ, 0 < X → 1 ≤ Real.log X →
+      |quadJ X (cutoffH K X) (cutoffT K X)| ≤ CK * B X := by
+  obtain ⟨C0, h0⟩ := reconstruction_of_rh hrh hK
+  refine ⟨zetaThreeHalves * C * transferMoment + |C0| / B 1, fun X hX hL => ?_⟩
+  have hX1 : 1 ≤ X := by
+    by_contra hc
+    have := Real.log_neg hX (not_le.mp hc)
+    linarith
+  have hs : 0 < Real.sqrt X := Real.sqrt_pos.mpr hX
+  have hBX : B 1 ≤ B X := hB (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hX1) hX1
+  -- the reconstruction error is at most |C0| ≤ (|C0| / B 1) B(X)
+  have hr := h0 X hX hL
+  have he : Real.exp (-(K * Real.log (Real.log X))) ≤ 1 := by
+    have hll : 0 ≤ Real.log (Real.log X) := Real.log_nonneg hL
+    calc Real.exp (-(K * Real.log (Real.log X))) ≤ Real.exp 0 :=
+          Real.exp_le_exp.mpr (by nlinarith)
+      _ = 1 := Real.exp_zero
+  have hsl : 1 ≤ Real.sqrt (Real.log X) := by
+    have h := Real.sqrt_le_sqrt hL
+    rwa [Real.sqrt_one] at h
+  have hq0 : 0 ≤ Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) :=
+    div_nonneg (Real.exp_pos _).le (by linarith)
+  have hq1 : Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) ≤ 1 :=
+    (div_le_one (by linarith)).mpr (he.trans hsl)
+  have herr : C0 * Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X) ≤
+      |C0| / B 1 * B X := by
+    rw [mul_div_assoc]
+    calc C0 * (Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X))
+        ≤ |C0| * (Real.exp (-(K * Real.log (Real.log X))) / Real.sqrt (Real.log X)) :=
+          mul_le_mul_of_nonneg_right (le_abs_self C0) hq0
+      _ ≤ |C0| * 1 := mul_le_mul_of_nonneg_left hq1 (abs_nonneg C0)
+      _ = |C0| / B 1 * B 1 := by rw [mul_one, div_mul_cancel₀ _ hB1.ne']
+      _ ≤ |C0| / B 1 * B X :=
+          mul_le_mul_of_nonneg_left hBX (div_nonneg (abs_nonneg C0) hB1.le)
+  -- the smoothed term
+  have hV := abs_smoothV_le_of_envelope hB hB1.le hM hprof hX1
+  have hw : |smoothV X / Real.sqrt X| ≤ zetaThreeHalves * C * transferMoment * B X := by
+    rw [abs_div, abs_of_pos hs, div_le_iff₀ hs]
+    calc |smoothV X| ≤ zetaThreeHalves * C * transferMoment * Real.sqrt X * B X := hV
+      _ = zetaThreeHalves * C * transferMoment * B X * Real.sqrt X := by ring
+  rw [add_mul, abs_le]
+  constructor <;>
+    linarith [le_abs_self (quadJ X (cutoffH K X) (cutoffT K X) + smoothV X / Real.sqrt X),
+      neg_abs_le (quadJ X (cutoffH K X) (cutoffT K X) + smoothV X / Real.sqrt X),
+      le_abs_self (smoothV X / Real.sqrt X), neg_abs_le (smoothV X / Real.sqrt X)]
+
+end E24
 
 end
 end Farey
