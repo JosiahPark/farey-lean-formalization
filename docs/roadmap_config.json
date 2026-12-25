@@ -1029,7 +1029,9 @@
         "Inert primes",
         "Theorem 6.1. Assuming Dirichlet GRH, prove (6.4) and (6.5), including removal of higher prime powers.",
         "E6 E7 E8 E9",
-        "InertZeros"
+        "InertZeros",
+        "inertSmooth_le_exp_of_grh",
+        "inert_family_average_le_exp_of_grh"
       ],
       [
         "Inert sums and smoothing",
