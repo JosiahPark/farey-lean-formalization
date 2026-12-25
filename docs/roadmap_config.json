@@ -1264,7 +1264,10 @@
         "Transfer to V* and J_K",
         "Theorem 5.1, the V* half of (5.3) and (5.4). Let B be as in E23 with B(1) > 0 and a 1/4-Lipschitz profile in the form B(xe^z) ≤ e^(z/4) B(x) for x ≥ 1 and z ≥ 0. Then |V(Xe^z)| ≤ ZC√X B(X) e^(z/2 + z₊/4) by E23 (V vanishes below 1), and Gaussian averaging (C1) gives |V*(X)| ≤ C′√X B(X) for X ≥ 1, with C′ = ZC E[e^(Z/2 + Z₊/4)] for a standard Gaussian Z. Under RH, Theorem 3.1 (H1, `reconstruction_of_rh`) then gives, for every K ≥ 0, a constant C_K with |J_K(X)| ≤ C_K B(X) whenever log X ≥ 1.",
         "E23 C1 H1",
-        "Transfer"
+        "Transfer",
+        "transferMoment_nonneg",
+        "abs_smoothV_le_of_envelope",
+        "abs_quadJ_le_of_envelope_of_rh"
       ],
       [
         "Energy transfer",
