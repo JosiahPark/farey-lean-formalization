@@ -1239,7 +1239,9 @@
         "Contour shift for one character",
         "Assume `DirichletGRH`, let χ be a Dirichlet character modulo N ≥ 1, y ≥ 1, g(s) = −L′/L(s, χ) y^(s−1)/(s(s − 1)) and I(χ, y) = (2π)⁻¹ ∫ g(2 + it) dt (E8). For good heights T₁ ≤ −4 and T₂ ≥ 4 (E19), E15 (`rectIntegral_eq_residues`) on the rectangle [9/20, 2] × [T₁, T₂] gives 2πi times the residues of g: −m_ρ y^(ρ−1)/(ρ(ρ − 1)) at the zeros inside (finitely many, on Re ρ = 1/2, E12), and at s = 1 either −L′/L(1, χ) for nonprincipal χ or log y − 1 + h(1) for principal χ, where −L′/L(s, χ) = 1/(s − 1) + h(s) near 1 (a double pole of g, E12). The horizontal integrals are O(y log²|T_j|/T_j²) (E19) and tend to zero; letting T₁ → −∞ and T₂ → ∞, the residues at the zeros contribute at most Z₀ y^(−1/2) (E20) and the integral on Re s = 9/20 at most V₀ y^(−11/20) (E21). Hence, with κ = 1 for principal χ and κ = 0 otherwise, there are constants c_χ and C with |I(χ, y) − κ log y − c_χ| ≤ C y^(−1/2) for y ≥ 1. Split into E27 (the residues of g), E28 (the rectangle identity at finite height) and E29 (the horizontal sides); E22 is the limit T₁ → −∞, T₂ → ∞ along good heights.",
         "E8 E12 E15 E19 E20 E21 E27 E28 E29",
-        "DirichletShift"
+        "DirichletShift",
+        "exists_shift_bound_of_grh",
+        "exists_shift_log_bound_of_grh"
       ],
       [
         "Transfer to F and V",

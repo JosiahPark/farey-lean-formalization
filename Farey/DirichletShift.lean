@@ -13,8 +13,8 @@ horizontal segments and the horizontal integrals tend to zero; the residues at t
 absolutely convergent sum (6.8). Item E9 is split into E19 (these heights), E20 (the sum over
 zeros), E21 (the line Re s = 9/20), E22 (the shift for one character) and the assembly E9; E22 is
 split further into E27 (the residues of the integrand), E28 (the rectangle identity), E29 (the
-horizontal sides) and the limit E22. E19–E22 and E27–E29 are planned for this file, and E19–E21
-and E27–E29 are proved here.
+horizontal sides) and the limit E22. E19–E22 and E27–E29 are planned for this file and
+proved here.
 
 ## Proved here (E19)
 
@@ -146,10 +146,25 @@ dividing by 2πi gives the second form.
   log(|T| + 2) ≤ 4|T|^(1/2) for |T| ≥ 1; so the horizontal integrals tend to zero along good
   heights.
 
+## Proved here (E22)
+
+* `exists_shift_bound_of_grh`: under `DirichletGRH`, for every character χ modulo N ≥ 1 there is
+  C ≥ 0 with |(2π)⁻¹ ∫ g(2 + it) dt − R(y)| ≤ C y^(−1/2) for every y ≥ 1, where g is the
+  integrand of E8 and R(y) = `shiftResidueOne χ y` (E28).
+* `exists_shift_log_bound_of_grh`: equivalently there are c_χ and C with
+  |(2π)⁻¹ ∫ g(2 + it) dt − κ log y − c_χ| ≤ C y^(−1/2) for y ≥ 1, κ = 1 for the principal
+  character and 0 otherwise (c_χ = R(1)).
+
+Proof. At good heights T₁(k) ∈ [−k − 4, −k − 3] and T₂(k) ∈ [k + 4, k + 5] (E19, E29), E28 gives
+(2π)⁻¹ ∫_{T₁}^{T₂} g(2 + it) dt − (2π)⁻¹ ∫_{T₁}^{T₂} g(9/20 + it) dt = R − Σ_k + H_k with Σ_k the
+sum over the zeros between the heights and H_k the horizontal sides. As k → ∞ the vertical
+integrals converge (E8, E21; `intervalIntegral_tendsto_integral`) and H_k → 0 (E29), so Σ_k
+converges, to a limit of norm at most Z₀ y^(−1/2) because every |Σ_k| is (E20). With
+|(2π)⁻¹ ∫ g(9/20 + it) dt| ≤ V₀ y^(−11/20) ≤ V₀ y^(−1/2) (E21), C = Z₀ + V₀.
+
 ## Not proved here
 
-E22 (the shift for one character: the limit T₁ → −∞, T₂ → ∞ along good heights), E9
-and Theorem 6.1 remain open. Only the statements with `DirichletGRH` as a hypothesis are
+E9 (the assembly over the characters of E8) and Theorem 6.1 remain open. Only the statements with `DirichletGRH` as a hypothesis are
 conditional. The paper shifts to Re s = 1/4 (or any a < 1/2);
 the line Re s = 9/20 is used here because the local formula of E14 is proved for 9/20 ≤ σ ≤ 2.
 -/
@@ -1365,6 +1380,151 @@ theorem tendsto_log_sq_div_sq :
     _ = 16 * |T|⁻¹ * |T| ^ 2 := by
       rw [show 16 * |T|⁻¹ * |T| ^ 2 = 16 * (|T|⁻¹ * |T|) * |T| by ring,
         inv_mul_cancel₀ hTpos.ne', mul_one]
+
+
+/-! ## E22 · The shift for one character -/
+
+/-- E22. The contour shift for one character. Assume `DirichletGRH` and let χ be a Dirichlet
+character modulo N ≥ 1. There is C ≥ 0 such that for every y ≥ 1
+|(2π)⁻¹ ∫ g(2 + it) dt − R(y)| ≤ C y^(−1/2), with g = `shiftIntegrand χ y` (the integrand of E8)
+and R(y) = `shiftResidueOne χ y` its residue at 1 (E28). Take good heights T₁(k) ∈ [−k − 4,
+−k − 3] and T₂(k) ∈ [k + 4, k + 5] (E19, E29) and apply E28: as k → ∞ the vertical integrals on
+Re s = 2 (E8) and Re s = 9/20 (E21) converge, and the horizontal sides tend to zero (E29). So the
+zero sums ∑_{ρ∈S_k} m_ρ y^(ρ−1)/(ρ(ρ − 1)) converge, and their limit has norm at most Z₀ y^(−1/2)
+since every partial sum does (E20). With the bound V₀ y^(−11/20) ≤ V₀ y^(−1/2) on Re s = 9/20
+(E21), C = Z₀ + V₀. -/
+theorem exists_shift_bound_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ y : ℝ, 1 ≤ y →
+      ‖(2 * (Real.pi : ℂ))⁻¹ * (∫ t : ℝ, shiftIntegrand χ y (contourPoint 2 t)) -
+          shiftResidueOne χ y‖ ≤ C * y ^ (-(1 / 2 : ℝ)) := by
+  obtain ⟨B, -, hgood⟩ := exists_good_height_horizontal_of_grh hGRH N
+  obtain ⟨Z₀, hZ₀, hZ⟩ := exists_zero_sum_cpow_bound_of_grh hGRH χ
+  obtain ⟨V₀, hV₀, hV⟩ := exists_line_integral_bound_of_grh hGRH χ
+  refine ⟨Z₀ + V₀, add_nonneg hZ₀ hV₀, fun y hy => ?_⟩
+  have hy0 : 0 < y := by linarith
+  have hk4 : ∀ k : ℕ, (4 : ℝ) ≤ |(k : ℝ) + 4| := fun k => by
+    have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+    rw [abs_of_pos (by linarith)]
+    linarith
+  have hk4' : ∀ k : ℕ, (4 : ℝ) ≤ |-((k : ℝ) + 4)| := fun k => by
+    rw [abs_neg]
+    exact hk4 k
+  choose T₂ hT₂ hL₂ hH₂ using fun k : ℕ => hgood χ ((k : ℝ) + 4) (hk4 k)
+  choose T₁ hT₁ hL₁ hH₁ using fun k : ℕ => hgood χ (-((k : ℝ) + 4)) (hk4' k)
+  have hT₁neg : ∀ k, T₁ k < 0 := fun k => by
+    have h1 := (hT₁ k).2
+    have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+    linarith
+  have hT₂pos : ∀ k, 0 < T₂ k := fun k => by
+    have h1 := (hT₂ k).1
+    have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+    linarith
+  choose S hS hhalf hid using fun k : ℕ =>
+    shiftIntegrand_vertical_sub_of_grh hGRH χ hy0 (hT₁neg k) (hT₂pos k) (hL₁ k) (hL₂ k)
+  -- the heights tend to ±∞
+  have hnat : Tendsto (fun k : ℕ => (k : ℝ) + 4) atTop atTop :=
+    tendsto_atTop_add_const_right _ 4 tendsto_natCast_atTop_atTop
+  have hnat' : Tendsto (fun k : ℕ => -((k : ℝ) + 4)) atTop atBot :=
+    tendsto_neg_atTop_atBot.comp hnat
+  have htop : Tendsto T₂ atTop atTop := tendsto_atTop_mono (fun k => (hT₂ k).1) hnat
+  have hbot : Tendsto T₁ atTop atBot :=
+    tendsto_atBot_mono (fun k => (hT₁ k).2) (tendsto_atBot_add_const_right _ 1 hnat')
+  -- the vertical integrals
+  have hint2 : Integrable (fun t : ℝ => shiftIntegrand χ y (((2 : ℝ) : ℂ) + t * I)) :=
+    integrable_logDeriv_contour_integrand χ (c := 2) (by norm_num) hy0
+  have hint920 : Integrable (fun t : ℝ => shiftIntegrand χ y (((9 / 20 : ℝ) : ℂ) + t * I)) :=
+    (hV y hy0).1
+  have hBb : ‖(2 * (Real.pi : ℂ))⁻¹ *
+      (∫ t : ℝ, shiftIntegrand χ y (((9 / 20 : ℝ) : ℂ) + t * I))‖ ≤
+        V₀ * y ^ (-(11 / 20 : ℝ)) :=
+    (hV y hy0).2
+  have hA := (intervalIntegral_tendsto_integral hint2 hbot htop).const_mul
+    (2 * (Real.pi : ℂ))⁻¹
+  have hB := (intervalIntegral_tendsto_integral hint920 hbot htop).const_mul
+    (2 * (Real.pi : ℂ))⁻¹
+  -- the horizontal sides tend to zero
+  have hcocompact : Tendsto (fun T : ℝ => Real.log (|T| + 2) ^ 2 / T ^ 2) (cocompact ℝ) (𝓝 0) :=
+    tendsto_log_sq_div_sq
+  have hu₂ : Tendsto (fun k : ℕ => Real.log (|(k : ℝ) + 4| + 2) ^ 2 / ((k : ℝ) + 4) ^ 2)
+      atTop (𝓝 0) :=
+    hcocompact.comp (hnat.mono_right (by rw [Real.cocompact_eq]; exact le_sup_right))
+  have hu₁ : Tendsto (fun k : ℕ => Real.log (|-((k : ℝ) + 4)| + 2) ^ 2 / (-((k : ℝ) + 4)) ^ 2)
+      atTop (𝓝 0) :=
+    hcocompact.comp (hnat'.mono_right (by rw [Real.cocompact_eq]; exact le_sup_left))
+  have hH : Tendsto (fun k : ℕ => (2 * (Real.pi : ℂ) * I)⁻¹ *
+      ((∫ x : ℝ in (9 / 20 : ℝ)..2, shiftIntegrand χ y ((x : ℂ) + T₂ k * I)) -
+        ∫ x : ℝ in (9 / 20 : ℝ)..2, shiftIntegrand χ y ((x : ℂ) + T₁ k * I))) atTop (𝓝 0) := by
+    apply squeeze_zero_norm (a := fun k : ℕ => ‖(2 * (Real.pi : ℂ) * I)⁻¹‖ *
+      (4 * B * y * (Real.log (|(k : ℝ) + 4| + 2) ^ 2 / ((k : ℝ) + 4) ^ 2) +
+        4 * B * y * (Real.log (|-((k : ℝ) + 4)| + 2) ^ 2 / (-((k : ℝ) + 4)) ^ 2)))
+    · intro k
+      rw [norm_mul]
+      refine mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (add_le_add ?_ ?_))
+        (norm_nonneg _)
+      · rw [← mul_div_assoc]
+        exact hH₂ k y hy
+      · rw [← mul_div_assoc]
+        exact hH₁ k y hy
+    · have h := ((hu₂.const_mul (4 * B * y)).add (hu₁.const_mul (4 * B * y))).const_mul
+        ‖(2 * (Real.pi : ℂ) * I)⁻¹‖
+      rw [mul_zero, add_zero, mul_zero] at h
+      exact h
+  -- the zero sums converge, to a limit of norm at most Z₀ y^(−1/2)
+  have hΣ : Tendsto (fun k : ℕ => ∑ ρ ∈ S k,
+      (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) * (y : ℂ) ^ (ρ - 1) /
+        (ρ * (ρ - 1))) atTop _ :=
+    Tendsto.congr (fun k => by
+        try dsimp only
+        linear_combination -(hid k))
+      (((tendsto_const_nhds : Tendsto (fun _ : ℕ => shiftResidueOne χ y) atTop
+        (𝓝 (shiftResidueOne χ y))).sub (hA.sub hB)).add hH)
+  have hΣb : ∀ k : ℕ, ‖∑ ρ ∈ S k,
+      (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) * (y : ℂ) ^ (ρ - 1) /
+        (ρ * (ρ - 1))‖ ≤ Z₀ * y ^ (-(1 / 2 : ℝ)) := fun k =>
+    hZ (S k) (fun ρ hρ => by
+      obtain ⟨hz, h0, h1, -, -⟩ := (hS k ρ).mp hρ
+      exact ⟨h0, h1, hz⟩) y hy0
+  have hLb := le_of_tendsto hΣ.norm (Filter.Eventually.of_forall hΣb)
+  have hpow : y ^ (-(11 / 20 : ℝ)) ≤ y ^ (-(1 / 2 : ℝ)) :=
+    Real.rpow_le_rpow_of_exponent_le hy (by norm_num)
+  have hfin : ‖(2 * (Real.pi : ℂ))⁻¹ *
+      (∫ t : ℝ, shiftIntegrand χ y (((2 : ℝ) : ℂ) + t * I)) - shiftResidueOne χ y‖ ≤
+        (Z₀ + V₀) * y ^ (-(1 / 2 : ℝ)) := by
+    generalize (2 * (Real.pi : ℂ))⁻¹ *
+      (∫ t : ℝ, shiftIntegrand χ y (((2 : ℝ) : ℂ) + t * I)) = A at hLb ⊢
+    generalize (2 * (Real.pi : ℂ))⁻¹ *
+      (∫ t : ℝ, shiftIntegrand χ y (((9 / 20 : ℝ) : ℂ) + t * I)) = Bv at hLb hBb
+    generalize shiftResidueOne χ y = R at hLb ⊢
+    calc ‖A - R‖ = ‖Bv - (R - (A - Bv) + 0)‖ := by congr 1; ring
+      _ ≤ ‖Bv‖ + ‖R - (A - Bv) + 0‖ := norm_sub_le _ _
+      _ ≤ V₀ * y ^ (-(11 / 20 : ℝ)) + Z₀ * y ^ (-(1 / 2 : ℝ)) := add_le_add hBb hLb
+      _ ≤ (Z₀ + V₀) * y ^ (-(1 / 2 : ℝ)) := by
+        nlinarith [mul_le_mul_of_nonneg_left hpow hV₀]
+  exact hfin
+
+open scoped Classical in
+/-- E22 in the form of the paper: under `DirichletGRH`, for a Dirichlet character χ modulo
+N ≥ 1 there are constants c_χ and C with
+|(2π)⁻¹ ∫ g(2 + it) dt − κ log y − c_χ| ≤ C y^(−1/2) for y ≥ 1, where κ = 1 for the principal
+character and κ = 0 otherwise. Here c_χ = R(1): R(y) = κ log y + R(1) (E28). -/
+theorem exists_shift_log_bound_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) :
+    ∃ c : ℂ, ∃ C : ℝ, 0 ≤ C ∧ ∀ y : ℝ, 1 ≤ y →
+      ‖(2 * (Real.pi : ℂ))⁻¹ * (∫ t : ℝ, shiftIntegrand χ y (contourPoint 2 t)) -
+          (if χ = 1 then (Real.log y : ℂ) else 0) - c‖ ≤ C * y ^ (-(1 / 2 : ℝ)) := by
+  obtain ⟨C, hC, h⟩ := exists_shift_bound_of_grh hGRH χ
+  refine ⟨shiftResidueOne χ 1, C, hC, fun y hy => ?_⟩
+  have hR : shiftResidueOne χ y =
+      (if χ = 1 then (Real.log y : ℂ) else 0) + shiftResidueOne χ 1 := by
+    by_cases hχ : χ = 1
+    · rw [shiftResidueOne, shiftResidueOne, ite_eq_left hχ, ite_eq_left hχ, ite_eq_left hχ,
+        Real.log_one, Complex.ofReal_zero]
+      ring
+    · rw [shiftResidueOne, shiftResidueOne, ite_eq_right hχ, ite_eq_right hχ,
+        ite_eq_right hχ, zero_add]
+  have h' := h y hy
+  rwa [hR, ← sub_sub] at h'
 
 end
 
