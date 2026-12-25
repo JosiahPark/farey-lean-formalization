@@ -1,8 +1,8 @@
 # Lean formalization report
 
-**664 theorems audited** across 45 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**678 theorems audited** across 45 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**129 of 143 work items formalized** · 4 ready · 10 waiting · [Checklist](../ROADMAP.md)
+**130 of 143 work items formalized** · 3 ready · 10 waiting · [Checklist](../ROADMAP.md)
 
 **13 of 17 paper results formalized** · 4 partial · 0 open · [Remaining steps](../ROADMAP.md#paper-results)
 
@@ -44,7 +44,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [SampledExponent.lean](../Farey/SampledExponent.lean) | 18 |
 | [Sampling.lean](../Farey/Sampling.lean) | 2 |
 | [Sobolev.lean](../Farey/Sobolev.lean) | 15 |
-| [Spectrum.lean](../Farey/Spectrum.lean) | 2 |
+| [Spectrum.lean](../Farey/Spectrum.lean) | 16 |
 | [Strip.lean](../Farey/Strip.lean) | 11 |
 | [Subpower.lean](../Farey/Subpower.lean) | 6 |
 | [Transfer.lean](../Farey/Transfer.lean) | 16 |
@@ -615,8 +615,22 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.abs_integral_deriv_mul_kernel_le](../Farey/Sobolev.lean#L319) | Classical.choice, Quot.sound, propext |
 | [Farey.sobolev_worst_case](../Farey/Sobolev.lean#L395) | Classical.choice, Quot.sound, propext |
 | [Farey.sobolev_eq_transport](../Farey/Sobolev.lean#L446) | Classical.choice, Quot.sound, propext |
-| [Farey.abs_integral_trigPoly_sq_sub_le](../Farey/Spectrum.lean#L90) | Classical.choice, Quot.sound, propext |
-| [Farey.tendsto_mean_sq_trigPoly](../Farey/Spectrum.lean#L164) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_integral_trigPoly_sq_sub_le](../Farey/Spectrum.lean#L91) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_mean_sq_trigPoly](../Farey/Spectrum.lean#L165) | Classical.choice, Quot.sound, propext |
+| [Farey.finite_zeta_zeros](../Farey/Spectrum.lean#L197) | Classical.choice, Quot.sound, propext |
+| [Farey.finite_ordinates](../Farey/Spectrum.lean#L237) | Classical.choice, Quot.sound, propext |
+| [Farey.mem_zerosUpTo](../Farey/Spectrum.lean#L262) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_spectralCoeff_sq_le](../Farey/Spectrum.lean#L276) | Classical.choice, Quot.sound, propext |
+| [Farey.spectral_tail_le](../Farey/Spectrum.lean#L308) | Classical.choice, Quot.sound, propext |
+| [Farey.neg_mem_zetaOrdinates](../Farey/Spectrum.lean#L443) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_spectralCoeff_neg](../Farey/Spectrum.lean#L449) | Classical.choice, Quot.sound, propext |
+| [Farey.spectral_tail_abs_le](../Farey/Spectrum.lean#L460) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_zerosUpTo_le](../Farey/Spectrum.lean#L502) | Classical.choice, Quot.sound, propext |
+| [Farey.summable_spectralCoeff](../Farey/Spectrum.lean#L516) | Classical.choice, Quot.sound, propext |
+| [Farey.kappaFT_le_kappaF](../Farey/Spectrum.lean#L533) | Classical.choice, Quot.sound, propext |
+| [Farey.kappaF_le](../Farey/Spectrum.lean#L547) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_kappaFT](../Farey/Spectrum.lean#L569) | Classical.choice, Quot.sound, propext |
+| [Farey.kappaF_pos](../Farey/Spectrum.lean#L584) | Classical.choice, Quot.sound, propext |
 | [Farey.integrableOn_fractIntegrand](../Farey/Strip.lean#L59) | Classical.choice, Quot.sound, propext |
 | [Farey.differentiableAt_fractIntegral](../Farey/Strip.lean#L155) | Classical.choice, Quot.sound, propext |
 | [Farey.zeta_eq_fractIntegral](../Farey/Strip.lean#L164) | Classical.choice, Quot.sound, propext |
