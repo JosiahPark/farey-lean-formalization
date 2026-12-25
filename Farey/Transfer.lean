@@ -695,7 +695,6 @@ private lemma deriv_envelopeProfile_bounds {A q u : ℝ} (hA : 0 < A) (hu : 1 < 
       A * (Real.log u ^ q / Real.sqrt u) * (1 / 2 + q / Real.log u) := by
     rw [hu', hsub]
     field_simp
-    ring
   rw [key]
   have hql : q / Real.log u ≤ 1 / 4 := by
     rw [div_le_iff₀ hℓ]; linarith [le_abs_self q]
@@ -884,9 +883,11 @@ theorem envelopeOf_hypotheses {A q : ℝ} (hA : 0 < A) :
         have hderiv := (hd x hxU).1
         have hgLL : envelopeProfile A q L / L = A * (Real.log L ^ q / Real.sqrt L) := by
           rw [hgL]
-          have hLL : L = Real.sqrt L * Real.sqrt L := (Real.mul_self_sqrt (by linarith)).symm
-          conv_lhs => rw [hLL]
-          field_simp
+          calc A * (Real.sqrt L * Real.log L ^ q) / L
+              = A * (Real.sqrt L * Real.log L ^ q) / (Real.sqrt L * Real.sqrt L) := by
+                rw [Real.mul_self_sqrt (by linarith)]
+            _ = A * (Real.log L ^ q / Real.sqrt L) := by
+                rw [mul_div_assoc, mul_div_mul_left _ _ hsL.ne']
         have hstep : A * (Real.log L ^ q / Real.sqrt L) * (1 / 2) ^ |q| ≤
             A * (Real.log x ^ q / Real.sqrt x) := by
           have h1 : (1 / 2 : ℝ) ^ |q| * Real.log L ^ q / Real.sqrt L ≤ Real.log x ^ q / Real.sqrt L :=
