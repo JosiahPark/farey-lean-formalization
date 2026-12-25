@@ -1273,7 +1273,10 @@
         "Energy transfer",
         "Theorem 5.1, (5.2), for a general envelope. Under the hypotheses of E23, Lemma 2.1 in the form 12mE(n) + 1 = ∑_{d≤n} w(d) F(n/d)² (B3) with w ≤ 1 and E23 give 12mE(n) + 1 ≤ Z²C² n ∑_{d≤n} B(n/d)²/d, and m ≫ n² (F1) gives E(n) ≪ n⁻¹ ∑_{d≤n} B(n/d)²/d ≤ B(n)²(1 + log n)/n. If moreover g(u) = log B(e^u) is positive for large u, satisfies g(u) − g(v) ≥ c(u − v)g(L)/L for L/2 ≤ v ≤ u ≤ L and g(L/2) ≤ θg(L) with θ < 1, then integral comparison and the change of variables u = log(n/t) give ∑_{d≤n} B(n/d)²/d ≪ B(n)²(1 + L/g(L)) with L = log n, which is (5.2).",
         "B3 F1 E23",
-        "Transfer"
+        "Transfer",
+        "energy_le_sum_of_envelope",
+        "energy_le_log_of_envelope",
+        "energy_le_of_envelope_profile"
       ],
       [
         "The cited envelopes",
