@@ -380,7 +380,7 @@ private lemma sum_one_div_rpow_le {σ : ℝ} (hσ : 1 < σ) (n : ℕ) :
     hs.sum_le_tsum _ (fun d _ => by positivity)
   have h2 : ∑' d : ℕ, 1 / (d : ℝ) ^ σ = ∑' k : ℕ, 1 / ((k : ℝ) + 1) ^ σ := by
     rw [hs.tsum_eq_zero_add, Nat.cast_zero, Real.zero_rpow (by linarith), div_zero, zero_add]
-    push_cast
+    exact tsum_congr fun k => by first | rfl | (push_cast; ring) | simp
   linarith
 
 /-- E25. Lemma 2.1 (B3) with w ≤ 1, E23 and m ≥ n²/12 (F1): for n ≥ 1,
@@ -400,7 +400,12 @@ theorem energy_le_sum_of_envelope {B : ℝ → ℝ} {C : ℝ} (hB : MonotoneOn B
     have hx1 : 1 ≤ (n : ℝ) / d := by
       rw [le_div_iff₀ hd0, one_mul]; exact_mod_cast hdn
     have hF := abs_fareyF_le_of_envelope hB hB1 hM hx1
-    rw [Nat.floor_div_eq_div] at hF
+    have hfl : ⌊(n : ℝ) / d⌋₊ = n / d := by
+      first
+      | exact Nat.floor_div_eq_div n d
+      | (rw [Nat.floor_div_nat, Nat.floor_natCast])
+      | exact Nat.floor_natCast_div_natCast n d
+    rw [hfl] at hF
     have hF2 : fareyF (n / d) ^ 2 ≤
         (zetaThreeHalves * C * Real.sqrt ((n : ℝ) / d) * B ((n : ℝ) / d)) ^ 2 := by
       rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hF 2
@@ -423,7 +428,7 @@ theorem energy_le_sum_of_envelope {B : ℝ → ℝ} {C : ℝ} (hB : MonotoneOn B
   have key : (n : ℝ) * (energy (positiveNodes n).card (node n) * n) ≤
       (n : ℝ) * (zetaThreeHalves ^ 2 * C ^ 2 *
         ∑ d ∈ Icc 1 n, B ((n : ℝ) / d) ^ 2 / d) := by
-    nlinarith
+    linarith
   rw [div_mul_eq_mul_div, le_div_iff₀ hn0]
   exact le_of_mul_le_mul_left key hn0
 
@@ -459,6 +464,7 @@ theorem energy_le_log_of_envelope {B : ℝ → ℝ} {C : ℝ} (hB : MonotoneOn B
   refine h.trans (le_of_le_of_eq (mul_le_mul_of_nonneg_left hS hZC) ?_)
   ring
 
+set_option maxHeartbeats 800000 in
 /-- E25. Theorem 5.1, (5.2), for a general envelope. Let B be positive and nondecreasing on
 [1, ∞) with |M(n)| ≤ C √n B(n), and let g(u) = log B(e^u). Suppose that for some c > 0, θ < 1
 and L₀ > 0, every L ≥ L₀ has g(L) > 0, g(L/2) ≤ θ g(L), and
@@ -518,7 +524,7 @@ theorem energy_le_of_envelope_profile {B : ℝ → ℝ} {C c θ L₀ : ℝ}
     have huL : u ≤ L := by linarith
     have hT1 : 0 ≤ B n ^ 2 * (1 / (d : ℝ) ^ (1 + α)) := by positivity
     have hT2 : 0 ≤ Real.exp (2 * θ * G) * (d : ℝ)⁻¹ := by positivity
-    rcases le_or_lt (L / 2) u with hu2 | hu2
+    rcases le_or_gt (L / 2) u with hu2 | hu2
     · have hp := hprof L u hu2 huL le_rfl
       rw [hexpL, ← hGdef, hexpu] at hp
       have e1 : B ((n : ℝ) / d) ^ 2 / d =
@@ -534,7 +540,7 @@ theorem energy_le_of_envelope_profile {B : ℝ → ℝ} {C c θ L₀ : ℝ}
         ring
       have hle : B ((n : ℝ) / d) ^ 2 / d ≤ B n ^ 2 * (1 / (d : ℝ) ^ (1 + α)) := by
         rw [e1, e2]
-        exact Real.exp_le_exp.mpr (by nlinarith [hp, hαl])
+        exact Real.exp_le_exp.mpr (by linarith [hp, hαl])
       linarith
     · have hxle : (n : ℝ) / d ≤ Real.exp (L / 2) := by
         rw [← hexpu]; exact Real.exp_le_exp.mpr hu2.le
@@ -578,11 +584,11 @@ theorem energy_le_of_envelope_profile {B : ℝ → ℝ} {C c θ L₀ : ℝ}
   have hea : 1 + a * G ≤ Real.exp (a * G) := by linarith [Real.add_one_le_exp (a * G)]
   have hGP : G * (L / G) = L := by rw [mul_comm, div_mul_cancel₀ L hG0.ne']
   have ha1 : 1 / a * (a * G) = G := by rw [← mul_assoc, one_div_mul_cancel ha.ne', one_mul]
-  have h1 : 1 + L ≤ (1 + G) * (1 + L / G) := by nlinarith
+  have h1 : 1 + L ≤ (1 + G) * (1 + L / G) := by linarith [hGP, hP0, hG0]
   have hia : 0 ≤ 1 / a := by positivity
   have h2 : 1 + G ≤ (1 + 1 / a) * Real.exp (a * G) := by
     have := mul_le_mul_of_nonneg_left hea (by linarith : (0 : ℝ) ≤ 1 + 1 / a)
-    nlinarith [mul_nonneg ha.le hG0.le]
+    linarith [this, ha1, mul_nonneg ha.le hG0.le, hia]
   have h3 : Real.exp (2 * θ * G) * (1 + L) ≤ (1 + 1 / a) * B n ^ 2 * (1 + L / G) := by
     calc Real.exp (2 * θ * G) * (1 + L)
         ≤ Real.exp (2 * θ * G) * ((1 + G) * (1 + L / G)) :=
@@ -593,14 +599,15 @@ theorem energy_le_of_envelope_profile {B : ℝ → ℝ} {C c θ L₀ : ℝ}
       _ = (1 + 1 / a) * B n ^ 2 * (1 + L / G) := by rw [hBn2]; ring
   have h4 : B n ^ 2 * (1 + 1 / (2 * c) * (L / G)) ≤
       (1 + 1 / (2 * c)) * B n ^ 2 * (1 + L / G) := by
-    have hq : 1 + 1 / (2 * c) * (L / G) ≤ (1 + 1 / (2 * c)) * (1 + L / G) := by nlinarith
+    have hq : 1 + 1 / (2 * c) * (L / G) ≤ (1 + 1 / (2 * c)) * (1 + L / G) := by
+      linarith [hP0, hq0]
     calc B n ^ 2 * (1 + 1 / (2 * c) * (L / G)) ≤ B n ^ 2 * ((1 + 1 / (2 * c)) * (1 + L / G)) :=
           mul_le_mul_of_nonneg_left hq (sq_nonneg _)
       _ = (1 + 1 / (2 * c)) * B n ^ 2 * (1 + L / G) := by ring
   have hSfin : ∑ d ∈ Icc 1 n, B ((n : ℝ) / d) ^ 2 / d ≤
       ((1 + 1 / (2 * c)) + (1 + 1 / (2 * (1 - θ)))) * B n ^ 2 * (1 + L / G) := by
     rw [← hadef]
-    nlinarith [hS, h3, h4]
+    linarith [hS, h3, h4]
   have hZC : 0 ≤ zetaThreeHalves ^ 2 * C ^ 2 / n := by positivity
   refine h.trans (le_of_le_of_eq (mul_le_mul_of_nonneg_left hSfin hZC) ?_)
   ring
