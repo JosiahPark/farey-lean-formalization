@@ -8,7 +8,7 @@ Each item links to its place in the paper: the numbered statement (its proof fol
 
 Follow [the ordered nodes](https://josiahpark.github.io/farey-lean-formalization/#A5) to [the quadratic identity](https://josiahpark.github.io/farey-lean-formalization/#L21), then explore [Gaussian reconstruction](https://josiahpark.github.io/farey-lean-formalization/#T31), [sparse sampling](https://josiahpark.github.io/farey-lean-formalization/#T43) or [the weak Mertens equivalence](https://josiahpark.github.io/farey-lean-formalization/#T71).
 
-**640 public theorems audited** across 43 modules · [Axiom report](verification/STATUS.md)
+**641 public theorems audited** across 43 modules · [Axiom report](verification/STATUS.md)
 
 **120 of 140 work items formalized** · 8 ready · 12 waiting
 
@@ -290,7 +290,7 @@ Follow [the ordered nodes](https://josiahpark.github.io/farey-lean-formalization
   - Needs B4 C6 C23 C26 · [disc_reciprocal_bound](Farey/Reciprocal.lean#L154), [zetaReciprocal_one](Farey/Reciprocal.lean#L187), [zetaReciprocal_eq](Farey/Reciprocal.lean#L190), [analyticAt_zetaReciprocal_one](Farey/Reciprocal.lean#L196), [regularZeta_center_lower](Farey/Reciprocal.lean#L209), [regularZeta_disc_upper](Farey/Reciprocal.lean#L233), [local_reciprocal_disc](Farey/Reciprocal.lean#L266), [local_reciprocal](Farey/Reciprocal.lean#L327), [local_reciprocal_of_upperBound](Farey/Reciprocal.lean#L335), [local_reciprocal_of_rh](Farey/Reciprocal.lean#L350), [local_reciprocal_boundary](Farey/Reciprocal.lean#L358), [local_reciprocal_theta](Farey/Reciprocal.lean#L368), [local_reciprocal_polynomial](Farey/Reciprocal.lean#L381)
   - Paper: [Lemma 4.2](https://arxiv.org/pdf/2612.25953v1#nameddest=theorem.4.2) ([web](https://arxiv.org/html/2612.25953v1#S4.Thmtheorem2))
 - [x] **E3 · Smoothed bound** — Theorem 5.2. Under RH and for log X ≥ 1, prove the explicit bound (5.5) for V*(X)/√X and deduce (5.6) for J_K. The step from (5.5) to (5.6) uses Theorem 3.1 only under RH, where H1 supplies it.
-  - Needs E2 H1 · [gaussian_power_bound](Farey/Bounds.lean#L40), [abs_smoothV_le_of_rh](Farey/Bounds.lean#L176), [abs_smoothV_div_sqrt_le_of_rh](Farey/Bounds.lean#L272), [abs_quadJ_le_of_rh](Farey/Bounds.lean#L285)
+  - Needs E2 H1 · [gaussian_power_bound](Farey/Bounds.lean#L43), [abs_smoothV_le_of_rh](Farey/Bounds.lean#L179), [abs_smoothV_div_sqrt_le_of_rh](Farey/Bounds.lean#L275), [abs_quadJ_le_of_rh](Farey/Bounds.lean#L288), [abs_quadJ_le_exp_of_rh](Farey/Bounds.lean#L393)
   - Paper: [Theorem 5.2](https://arxiv.org/pdf/2612.25953v1#nameddest=theorem.5.2) ([web](https://arxiv.org/html/2612.25953v1#S5.Thmtheorem2))
 - [ ] **E4 · Explicit cutoff** — Corollary 5.3. Under RH, for L = log X ≥ 2 × 10⁷ with H = ⌈√X e^(2√L)⌉ and T = 4√L, verify (5.7): |J_{H,T}(X)| ≤ e^(3√L).
   - Needs E3 C2 · Target `Farey/Bounds.lean`
