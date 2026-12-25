@@ -401,10 +401,13 @@ theorem energy_le_sum_of_envelope {B : ℝ → ℝ} {C : ℝ} (hB : MonotoneOn B
       rw [le_div_iff₀ hd0, one_mul]; exact_mod_cast hdn
     have hF := abs_fareyF_le_of_envelope hB hB1 hM hx1
     have hfl : ⌊(n : ℝ) / d⌋₊ = n / d := by
-      first
-      | exact Nat.floor_div_eq_div n d
-      | (rw [Nat.floor_div_nat, Nat.floor_natCast])
-      | exact Nat.floor_natCast_div_natCast n d
+      rw [Nat.floor_eq_iff (by positivity)]
+      refine ⟨Nat.cast_div_le, ?_⟩
+      have h1 : (d : ℝ) * ((n / d : ℕ) : ℝ) + ((n % d : ℕ) : ℝ) = n := by
+        exact_mod_cast Nat.div_add_mod n d
+      have h2 : ((n % d : ℕ) : ℝ) < d := by exact_mod_cast Nat.mod_lt n (by omega)
+      rw [div_lt_iff₀ hd0]
+      linarith
     rw [hfl] at hF
     have hF2 : fareyF (n / d) ^ 2 ≤
         (zetaThreeHalves * C * Real.sqrt ((n : ℝ) / d) * B ((n : ℝ) / d)) ^ 2 := by
