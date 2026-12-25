@@ -113,14 +113,17 @@ theorem abs_integral_trigPoly_sq_sub_le (s : Finset ℝ) (c : ℝ → ℂ) (Y : 
         ∫ u in (0 : ℝ)..Y, (((‖trigPoly s c u‖ ^ 2 : ℝ)) : ℂ) :=
       intervalIntegral.integral_ofReal.symm
     rw [h1, intervalIntegral.integral_congr fun u _ => hpt u]
-    have h2 := intervalIntegral.integral_finset_sum (μ := MeasureTheory.volume) (a := 0) (b := Y)
+    have h2 := intervalIntegral.integral_finsetSum (μ := MeasureTheory.volume) (a := 0) (b := Y)
       (s := s) (f := fun γ u => ∑ γ' ∈ s, c γ * (starRingEnd ℂ) (c γ') *
         Complex.exp ((((γ - γ') * u : ℝ)) * Complex.I))
-      (fun γ _ => IntervalIntegrable.sum s fun γ' _ => hint γ γ')
+      (fun γ _ => by
+        have h := IntervalIntegrable.sum s fun γ' _ => hint γ γ'
+        rw [Finset.sum_fn] at h
+        exact h)
     try simp only at h2
     rw [h2]
     refine Finset.sum_congr rfl fun γ _ => ?_
-    have h3 := intervalIntegral.integral_finset_sum (μ := MeasureTheory.volume) (a := 0) (b := Y)
+    have h3 := intervalIntegral.integral_finsetSum (μ := MeasureTheory.volume) (a := 0) (b := Y)
       (s := s) (f := fun γ' u => c γ * (starRingEnd ℂ) (c γ') *
         Complex.exp ((((γ - γ') * u : ℝ)) * Complex.I))
       (fun γ' _ => hint γ γ')
