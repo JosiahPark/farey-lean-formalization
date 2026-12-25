@@ -1090,7 +1090,10 @@
         "Zero sum under GRH",
         "Assume Dirichlet GRH as a named hypothesis (every zero of a Dirichlet L-function with 0 < Re s < 1 has real part 1/2), D an odd prime and D ∤ q (for the paper's even q = 18480 every prime D ∤ q is odd). Shift each contour integral of E8 (one per L-function, on Re s = 2) to a line Re s = a with 0 < a < 1/2 (the paper takes a = 1/4; a = 9/20 suffices): L_D has a simple pole at 1 with residue 1/φ(q), since every twist ψχ_D is nonprincipal, and its other poles in Re s > a lie on Re s = 1/2 (E12). Along heights T_j that stay ≫ 1/log T_j from zero ordinates the horizontal integrals tend to zero, and the new vertical integral is O(y^(a−1)). This uses the local formula for L′/L as the sum of 1/(s − ρ) over zeros with |Im ρ − t| ≤ 1 plus O(log(2 + |t|)) on a ≤ σ ≤ 2 and the unit-height zero count O(log(2 + |t|)) (E14, from the growth bounds E13), and residues in rectangles (E15). The double pole at 1 gives log y/φ(q) + b_D − 1/φ(q), and the zero sum (6.8) converges absolutely since |ρ(ρ − 1)| = 1/4 + (Im ρ)², so |S_D(y) − log y/φ(q) − c| ≤ C y^(−1/2) for y ≥ 1 with c = b_D − 1/φ(q). Split into E19 (good heights), E20 (the sum over zeros), E21 (the line Re s = 9/20) and E22 (the shift for one character); E9 is the assembly over the characters ψ and ψχ_D of E8.",
         "E8 E12 E13 E14 E15 E19 E20 E21 E22",
-        "InertZeros"
+        "InertZeros",
+        "exists_inertSum_bound_of_grh",
+        "exists_inertRemainder_bound_of_grh",
+        "exists_inertSmooth_bound_of_grh"
       ],
       [
         "Smoothed Perron identity",

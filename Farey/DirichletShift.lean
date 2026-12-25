@@ -1352,35 +1352,39 @@ theorem exists_good_height_horizontal_of_grh (hGRH : DirichletGRH) (N : ℕ) [Ne
   exact ⟨T', hT', fun σ h1 h2 => (h σ h1 h2).1, fun y hy =>
     norm_horizontal_integral_le χ hy hT hT' fun σ h1 h2 => (h σ h1 h2).2⟩
 
-/-- E29. log²(|T| + 2)/T² → 0 as |T| → ∞, since log(|T| + 2) ≤ 4|T|^(1/2) for |T| ≥ 1: the
-horizontal integrals tend to zero along good heights. -/
-theorem tendsto_log_sq_div_sq :
-    Tendsto (fun T : ℝ => Real.log (|T| + 2) ^ 2 / T ^ 2) (cocompact ℝ) (𝓝 0) := by
-  have hnorm : Tendsto (fun T : ℝ => |T|) (cocompact ℝ) atTop := by
-    have h0 : Tendsto (fun x : ℝ => ‖x‖) (cocompact ℝ) atTop := tendsto_norm_cocompact_atTop
-    simpa only [Real.norm_eq_abs] using h0
-  have h16 : Tendsto (fun T : ℝ => 16 * |T|⁻¹) (cocompact ℝ) (𝓝 0) := by
+/-- log²(|f| + 2)/f² → 0 along any filter on which |f| → ∞, since log(|T| + 2) ≤ 4|T|^(1/2) for
+|T| ≥ 1. -/
+private lemma tendsto_log_sq_div_sq_of_abs {α : Type*} {l : Filter α} {f : α → ℝ}
+    (hnorm : Tendsto (fun a => |f a|) l atTop) :
+    Tendsto (fun a => Real.log (|f a| + 2) ^ 2 / f a ^ 2) l (𝓝 0) := by
+  have h16 : Tendsto (fun a => 16 * |f a|⁻¹) l (𝓝 0) := by
     have h := (tendsto_inv_atTop_zero.comp hnorm).const_mul 16
     rw [mul_zero] at h
     exact h
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h16
-    (Filter.Eventually.of_forall fun T => by positivity) ?_
-  filter_upwards [hnorm.eventually_ge_atTop 1] with T hT
+    (Filter.Eventually.of_forall fun a => by positivity) ?_
+  filter_upwards [hnorm.eventually_ge_atTop 1] with a hT
   have hl := log_add_two_le_rpow hT
-  have hl0 : 0 ≤ Real.log (|T| + 2) := Real.log_nonneg (by linarith [abs_nonneg T])
-  have hsq : (|T| ^ (1 / 2 : ℝ)) ^ 2 = |T| := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul (abs_nonneg T)]
+  have hl0 : 0 ≤ Real.log (|f a| + 2) := Real.log_nonneg (by linarith [abs_nonneg (f a)])
+  have hsq : (|f a| ^ (1 / 2 : ℝ)) ^ 2 = |f a| := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (abs_nonneg (f a))]
     norm_num
-  have hl2 : Real.log (|T| + 2) ^ 2 ≤ 16 * |T| := by
-    calc Real.log (|T| + 2) ^ 2 ≤ (4 * |T| ^ (1 / 2 : ℝ)) ^ 2 := pow_le_pow_left₀ hl0 hl 2
-      _ = 16 * |T| := by rw [mul_pow, hsq]; norm_num
-  have hTpos : 0 < |T| := by linarith
-  rw [← sq_abs T, div_le_iff₀ (pow_pos hTpos 2)]
-  calc Real.log (|T| + 2) ^ 2 ≤ 16 * |T| := hl2
-    _ = 16 * |T|⁻¹ * |T| ^ 2 := by
-      rw [show 16 * |T|⁻¹ * |T| ^ 2 = 16 * (|T|⁻¹ * |T|) * |T| by ring,
+  have hl2 : Real.log (|f a| + 2) ^ 2 ≤ 16 * |f a| := by
+    calc Real.log (|f a| + 2) ^ 2 ≤ (4 * |f a| ^ (1 / 2 : ℝ)) ^ 2 := pow_le_pow_left₀ hl0 hl 2
+      _ = 16 * |f a| := by rw [mul_pow, hsq]; norm_num
+  have hTpos : 0 < |f a| := by linarith
+  rw [← sq_abs (f a), div_le_iff₀ (pow_pos hTpos 2)]
+  calc Real.log (|f a| + 2) ^ 2 ≤ 16 * |f a| := hl2
+    _ = 16 * |f a|⁻¹ * |f a| ^ 2 := by
+      rw [show 16 * |f a|⁻¹ * |f a| ^ 2 = 16 * (|f a|⁻¹ * |f a|) * |f a| by ring,
         inv_mul_cancel₀ hTpos.ne', mul_one]
 
+/-- E29. log²(|T| + 2)/T² → 0 as |T| → ∞, since log(|T| + 2) ≤ 4|T|^(1/2) for |T| ≥ 1: the
+horizontal integrals tend to zero along good heights. -/
+theorem tendsto_log_sq_div_sq :
+    Tendsto (fun T : ℝ => Real.log (|T| + 2) ^ 2 / T ^ 2) (cocompact ℝ) (𝓝 0) := by
+  have h0 : Tendsto (fun x : ℝ => ‖x‖) (cocompact ℝ) atTop := tendsto_norm_cocompact_atTop
+  exact tendsto_log_sq_div_sq_of_abs (f := fun T : ℝ => T) (by simpa only [Real.norm_eq_abs] using h0)
 
 /-! ## E22 · The shift for one character -/
 
@@ -1444,14 +1448,13 @@ theorem exists_shift_bound_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
   have hB := (intervalIntegral_tendsto_integral hint920 hbot htop).const_mul
     (2 * (Real.pi : ℂ))⁻¹
   -- the horizontal sides tend to zero
-  have hcocompact : Tendsto (fun T : ℝ => Real.log (|T| + 2) ^ 2 / T ^ 2) (cocompact ℝ) (𝓝 0) :=
-    tendsto_log_sq_div_sq
   have hu₂ : Tendsto (fun k : ℕ => Real.log (|(k : ℝ) + 4| + 2) ^ 2 / ((k : ℝ) + 4) ^ 2)
       atTop (𝓝 0) :=
-    hcocompact.comp (hnat.mono_right (by rw [Real.cocompact_eq]; exact le_sup_right))
+    tendsto_log_sq_div_sq_of_abs (f := fun k : ℕ => (k : ℝ) + 4) (tendsto_abs_atTop_atTop.comp hnat)
   have hu₁ : Tendsto (fun k : ℕ => Real.log (|-((k : ℝ) + 4)| + 2) ^ 2 / (-((k : ℝ) + 4)) ^ 2)
       atTop (𝓝 0) :=
-    hcocompact.comp (hnat'.mono_right (by rw [Real.cocompact_eq]; exact le_sup_left))
+    tendsto_log_sq_div_sq_of_abs (f := fun k : ℕ => -((k : ℝ) + 4))
+      (tendsto_abs_atBot_atTop.comp hnat')
   have hH : Tendsto (fun k : ℕ => (2 * (Real.pi : ℂ) * I)⁻¹ *
       ((∫ x : ℝ in (9 / 20 : ℝ)..2, shiftIntegrand χ y ((x : ℂ) + T₂ k * I)) -
         ∫ x : ℝ in (9 / 20 : ℝ)..2, shiftIntegrand χ y ((x : ℂ) + T₁ k * I))) atTop (𝓝 0) := by
@@ -1471,7 +1474,7 @@ theorem exists_shift_bound_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
       rw [mul_zero, add_zero, mul_zero] at h
       exact h
   -- the zero sums converge, to a limit of norm at most Z₀ y^(−1/2)
-  have hΣ : Tendsto (fun k : ℕ => ∑ ρ ∈ S k,
+  have hsig : Tendsto (fun k : ℕ => ∑ ρ ∈ S k,
       (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) * (y : ℂ) ^ (ρ - 1) /
         (ρ * (ρ - 1))) atTop _ :=
     Tendsto.congr (fun k => by
@@ -1479,13 +1482,13 @@ theorem exists_shift_bound_of_grh (hGRH : DirichletGRH) {N : ℕ} [NeZero N]
         linear_combination -(hid k))
       (((tendsto_const_nhds : Tendsto (fun _ : ℕ => shiftResidueOne χ y) atTop
         (𝓝 (shiftResidueOne χ y))).sub (hA.sub hB)).add hH)
-  have hΣb : ∀ k : ℕ, ‖∑ ρ ∈ S k,
+  have hsigb : ∀ k : ℕ, ‖∑ ρ ∈ S k,
       (analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℂ) * (y : ℂ) ^ (ρ - 1) /
         (ρ * (ρ - 1))‖ ≤ Z₀ * y ^ (-(1 / 2 : ℝ)) := fun k =>
     hZ (S k) (fun ρ hρ => by
       obtain ⟨hz, h0, h1, -, -⟩ := (hS k ρ).mp hρ
       exact ⟨h0, h1, hz⟩) y hy0
-  have hLb := le_of_tendsto hΣ.norm (Filter.Eventually.of_forall hΣb)
+  have hLb := le_of_tendsto hsig.norm (Filter.Eventually.of_forall hsigb)
   have hpow : y ^ (-(11 / 20 : ℝ)) ≤ y ^ (-(1 / 2 : ℝ)) :=
     Real.rpow_le_rpow_of_exponent_le hy (by norm_num)
   have hfin : ‖(2 * (Real.pi : ℂ))⁻¹ *
