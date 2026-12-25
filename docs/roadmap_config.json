@@ -1282,7 +1282,12 @@
         "The cited envelopes",
         "B_η(x) = exp((log x)^(1/2)(log log x)^(5/2+η)) for η > 0 (Balazard–de Roton) and B_C(x) = exp(C√(log x/log log x)) for C > 0 (Bui–Florea–Heycock), each held constant below a sufficiently large threshold, are positive and nondecreasing on [1, ∞), satisfy the profile hypotheses of E24 and E25 (u g′(u)/g(u) → 1/2 and g(L/2) ~ 2^(−1/2) g(L) for g(u) = log B(e^u)), and log B(x) = o(log x). The cited Mertens bounds themselves stay explicit hypotheses.",
         "E23",
-        "Transfer"
+        "Transfer",
+        "balazardEnvelope_eq",
+        "bfhEnvelope_eq",
+        "envelopeOf_hypotheses",
+        "balazardEnvelope_hypotheses",
+        "bfhEnvelope_hypotheses"
       ],
       [
         "Residues of the integrand",
