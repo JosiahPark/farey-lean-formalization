@@ -8,6 +8,22 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-25 · E24 · Transfer to V* and J_K (live session)
+
+- Item: E24, next in checklist order, at Josiah's request to prove the next tasks. Branch
+  `claude/farey-e24-transfer`, opened as a pull request. `Farey/Transfer.lean` now imports
+  `Farey.PowerSaving` (for `smoothV`, `quadJ`, the cutoffs and H1); nothing imports
+  `Farey.Transfer` except `Farey.lean`, so there is no cycle.
+- Done (appended to `Farey/Transfer.lean`): `transferMoment` (E[e^(Z/2 + Z₊/4)] for a standard
+  Gaussian, finite since the weight is at most e^(3z/4) + e^(z/2)), `transferMoment_nonneg`,
+  `abs_smoothV_le_of_envelope` (|V*(X)| ≤ Z C E[e^(Z/2 + Z₊/4)] √X B(X) for X ≥ 1 under the
+  1/4-Lipschitz profile) and `abs_quadJ_le_of_envelope_of_rh` (under RH with B(1) > 0, for every
+  K ≥ 0 a constant C_K with |J_K(X)| ≤ C_K B(X) when log X ≥ 1; C_K = Z C E[…] + |C0|/B(1)
+  with C0 from `reconstruction_of_rh`).
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51810510077
+  (passed; 122 of 140 items, standard axioms only).
+- Next: E25 (the energy bound (5.2)), then E26.
+
 ## 2026-12-25 · E4 · Corollary 5.3, the original explicit cutoff (live session)
 
 - Item: E4, at Josiah's request to prove the E3 explicit cutoff (Corollary 5.3, "Original explicit

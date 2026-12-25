@@ -3,13 +3,13 @@ import Farey.PowerSaving
 import Mathlib.Analysis.PSeries
 
 /-!
-# E23 · Transfer of a Mertens envelope to F and V (Theorem 5.1, (5.1) and part of (5.3))
+# E23, E24 · Transfer of a Mertens envelope to F, V, V* and J_K (Theorem 5.1, (5.1), (5.3), (5.4))
 
 Source: J. Park, *Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero
 boundary*, arXiv:2612.25953v1 [math.NT], Section 5, Theorem 5.1 and the first paragraph of its
 proof. Item E1 (Theorem 5.1) is split into E23 (this file: the transfer to F and V), E24 (the
 transfer to V* and J_K under RH), E25 (the energy bound (5.2)), E26 (the two cited envelopes) and
-the assembly E1. E24–E26 are planned for this file.
+the assembly E1. E24 is proved below; E25 and E26 are planned for this file.
 
 The envelope B is an arbitrary function that is nondecreasing on [1, ∞) with B(1) ≥ 0 (the paper
 asks for a positive nondecreasing function), and the Mertens input is the hypothesis
