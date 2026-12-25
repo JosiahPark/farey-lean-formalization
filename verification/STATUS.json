@@ -1039,6 +1039,38 @@
       "propext"
     ]
   },
+  "van_der_corput": {
+    "source": "Farey/ExponentialSums.lean#L150",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "second_derivative_test": {
+    "source": "Farey/ExponentialSums.lean#L312",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "second_derivative_test_neg": {
+    "source": "Farey/ExponentialSums.lean#L484",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_second_derivative_test": {
+    "source": "Farey/ExponentialSums.lean#L503",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "smoothV_majorant": {
     "source": "Farey/Gaussian.lean#L24",
     "axioms": [
@@ -2112,7 +2144,7 @@
     ]
   },
   "vinoEta_nonneg": {
-    "source": "Farey/Karatsuba.lean#L1061",
+    "source": "Farey/Karatsuba.lean#L1076",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2120,7 +2152,7 @@
     ]
   },
   "vinoEta_le": {
-    "source": "Farey/Karatsuba.lean#L1067",
+    "source": "Farey/Karatsuba.lean#L1082",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2128,7 +2160,7 @@
     ]
   },
   "vinoEta_succ": {
-    "source": "Farey/Karatsuba.lean#L1075",
+    "source": "Farey/Karatsuba.lean#L1090",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2136,7 +2168,7 @@
     ]
   },
   "vinoEta_div_le": {
-    "source": "Farey/Karatsuba.lean#L1084",
+    "source": "Farey/Karatsuba.lean#L1099",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2144,7 +2176,7 @@
     ]
   },
   "vinoExp_one": {
-    "source": "Farey/Karatsuba.lean#L1102",
+    "source": "Farey/Karatsuba.lean#L1117",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2152,7 +2184,7 @@
     ]
   },
   "vinoExp_succ": {
-    "source": "Farey/Karatsuba.lean#L1111",
+    "source": "Farey/Karatsuba.lean#L1126",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2160,7 +2192,7 @@
     ]
   },
   "vinoExp_excess": {
-    "source": "Farey/Karatsuba.lean#L1118",
+    "source": "Farey/Karatsuba.lean#L1133",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2168,7 +2200,7 @@
     ]
   },
   "le_vinoExp": {
-    "source": "Farey/Karatsuba.lean#L1124",
+    "source": "Farey/Karatsuba.lean#L1139",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2176,7 +2208,7 @@
     ]
   },
   "vinoGap_ge": {
-    "source": "Farey/Karatsuba.lean#L1135",
+    "source": "Farey/Karatsuba.lean#L1150",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2184,7 +2216,7 @@
     ]
   },
   "exists_step_prime": {
-    "source": "Farey/Karatsuba.lean#L1159",
+    "source": "Farey/Karatsuba.lean#L1174",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2192,7 +2224,7 @@
     ]
   },
   "step_quotient_bounds": {
-    "source": "Farey/Karatsuba.lean#L1194",
+    "source": "Farey/Karatsuba.lean#L1209",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2200,7 +2232,7 @@
     ]
   },
   "step_second_term_le": {
-    "source": "Farey/Karatsuba.lean#L1226",
+    "source": "Farey/Karatsuba.lean#L1241",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2208,7 +2240,7 @@
     ]
   },
   "step_first_term_le": {
-    "source": "Farey/Karatsuba.lean#L1343",
+    "source": "Farey/Karatsuba.lean#L1358",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2216,7 +2248,23 @@
     ]
   },
   "vinogradovJ_step_real": {
-    "source": "Farey/Karatsuba.lean#L1418",
+    "source": "Farey/Karatsuba.lean#L1433",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "pow_le_vinoK": {
+    "source": "Farey/Karatsuba.lean#L1474",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinogradovJ_succ_le": {
+    "source": "Farey/Karatsuba.lean#L1619",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4369,6 +4417,22 @@
   },
   "sobolev_eq_transport": {
     "source": "Farey/Sobolev.lean#L446",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_integral_trigPoly_sq_sub_le": {
+    "source": "Farey/Spectrum.lean#L90",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendsto_mean_sq_trigPoly": {
+    "source": "Farey/Spectrum.lean#L164",
     "axioms": [
       "Classical.choice",
       "Quot.sound",

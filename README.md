@@ -2,24 +2,6 @@
 
 [![Formalization progress by paper section. Select the image for the ordered checklist.](docs/roadmap.svg)](ROADMAP.md)
 
-[![Dependency graph of the work items and paper results. Select the image for the interactive graph.](docs/dependencies.svg)](https://josiahpark.github.io/farey-lean-formalization/?view=graph#D4)
-
-**[Dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph#D4)** · [Full SVG](docs/dependencies.svg) · [Work items](https://josiahpark.github.io/farey-lean-formalization/explorer.html) · [Ordered proof checklist](ROADMAP.md) · [Theorems and axioms](verification/STATUS.md) · [Verification runs](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml)
-
-Solid lines connect prerequisites and dashed lines connect work items to paper results. The dependency graph traces prerequisites in teal and consequences in purple. Green indicates a formalized work item. Green with a dashed border marks an unfinished item whose supporting lemmas are already audited (none at present). Amber means all listed prerequisites are formalized, and white means at least one is missing. Every audited theorem is listed under a green item. The counts describe coverage of the roadmap. The remaining items vary in difficulty.
-
-<!-- results:start (written by tools/build_roadmap.py) -->
-**13 of 17 paper results proved in Lean** · 656 theorems · 125 of 140 work items
-
-Proved: [Equation 1.1](https://josiahpark.github.io/farey-lean-formalization/#P11), [Equation 1.2](https://josiahpark.github.io/farey-lean-formalization/#P12), [Lemma 2.1](https://josiahpark.github.io/farey-lean-formalization/#L21), [Lemma 2.2](https://josiahpark.github.io/farey-lean-formalization/#L22), [Lemma 4.1](https://josiahpark.github.io/farey-lean-formalization/#L41), [Lemma 4.2](https://josiahpark.github.io/farey-lean-formalization/#L42), [Theorem 4.3](https://josiahpark.github.io/farey-lean-formalization/#T43), [Corollary 4.4](https://josiahpark.github.io/farey-lean-formalization/#C44), [Theorem 5.1](https://josiahpark.github.io/farey-lean-formalization/#T51), [Theorem 5.2](https://josiahpark.github.io/farey-lean-formalization/#T52), [Corollary 5.3](https://josiahpark.github.io/farey-lean-formalization/#C53), [Theorem 6.1](https://josiahpark.github.io/farey-lean-formalization/#T61) and [Theorem 7.1](https://josiahpark.github.io/farey-lean-formalization/#T71).
-
-Each result is proved in its stated formulation, with its stated hypotheses. Partly formalized: 3. Open: 1. See the [full table](ROADMAP.md#paper-results).
-<!-- results:end -->
-
-The [interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/) starts with the reduced fractions of orders 1 through 10. Select an order to see the sequence, then open [A5](https://josiahpark.github.io/farey-lean-formalization/#A5) for the Lean definitions and proofs. The discrepancy calculation uses every positive term, including 1/1.
-
-Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero boundary*](https://arxiv.org/abs/2612.25953v1), arXiv:2612.25953v1 [math.NT], 16 December 2026. Result and equation numbers in this repository follow the arXiv version.
-
 ## Outside Lean developments
 
 Checked on 22 December 2026 against their own repositories, without building them. All are Apache-2.0.
@@ -33,13 +15,33 @@ Checked on 22 December 2026 against their own repositories, without building the
 
 The quadratic identity needs nothing from outside: Lemma 2.1 (`lemma_2_1`, B1–B3) is already formalized, including ∫₀¹ D² = mE + 1/12 (`integral_discrepancy_sq`) and ∫₀¹ D² = vᵀGv/12 (`integral_discrepancy_sq_eq_gcdForm`). Josiah approved outside Lean dependencies on 22 December 2026. kerr-zeta-lean is the only one so far; it is pinned to one commit, and the audit covers the code it supplies through `#print axioms` for the theorems of `Farey/Zeros.lean`. The scheduled runs still do not add dependencies themselves.
 
+## Dependency graph
+
+[![Dependency graph of the work items and paper results. Select the image for the interactive graph.](docs/dependencies.svg)](https://josiahpark.github.io/farey-lean-formalization/?view=graph#D4)
+
+**[Dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph#D4)** · [Full SVG](docs/dependencies.svg) · [Work items](https://josiahpark.github.io/farey-lean-formalization/explorer.html) · [Ordered proof checklist](ROADMAP.md) · [Theorems and axioms](verification/STATUS.md) · [Verification runs](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml)
+
+Solid lines connect prerequisites and dashed lines connect work items to paper results. The dependency graph traces prerequisites in teal and consequences in purple. Green indicates a formalized work item. Green with a dashed border marks an unfinished item whose supporting lemmas are already audited (none at present). Amber means all listed prerequisites are formalized, and white means at least one is missing. Every audited theorem is listed under a green item. The counts describe coverage of the roadmap. The remaining items vary in difficulty.
+
+<!-- results:start (written by tools/build_roadmap.py) -->
+**13 of 17 paper results proved in Lean** · 664 theorems · 129 of 143 work items
+
+Proved: [Equation 1.1](https://josiahpark.github.io/farey-lean-formalization/#P11), [Equation 1.2](https://josiahpark.github.io/farey-lean-formalization/#P12), [Lemma 2.1](https://josiahpark.github.io/farey-lean-formalization/#L21), [Lemma 2.2](https://josiahpark.github.io/farey-lean-formalization/#L22), [Lemma 4.1](https://josiahpark.github.io/farey-lean-formalization/#L41), [Lemma 4.2](https://josiahpark.github.io/farey-lean-formalization/#L42), [Theorem 4.3](https://josiahpark.github.io/farey-lean-formalization/#T43), [Corollary 4.4](https://josiahpark.github.io/farey-lean-formalization/#C44), [Theorem 5.1](https://josiahpark.github.io/farey-lean-formalization/#T51), [Theorem 5.2](https://josiahpark.github.io/farey-lean-formalization/#T52), [Corollary 5.3](https://josiahpark.github.io/farey-lean-formalization/#C53), [Theorem 6.1](https://josiahpark.github.io/farey-lean-formalization/#T61) and [Theorem 7.1](https://josiahpark.github.io/farey-lean-formalization/#T71).
+
+Each result is proved in its stated formulation, with its stated hypotheses. Partly formalized: 4. Open: 0. See the [full table](ROADMAP.md#paper-results).
+<!-- results:end -->
+
+The [interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/) starts with the reduced fractions of orders 1 through 10. Select an order to see the sequence, then open [A5](https://josiahpark.github.io/farey-lean-formalization/#A5) for the Lean definitions and proofs. The discrepancy calculation uses every positive term, including 1/1.
+
+Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero boundary*](https://arxiv.org/abs/2612.25953v1), arXiv:2612.25953v1 [math.NT], 16 December 2026. Result and equation numbers in this repository follow the arXiv version.
+
 ## Lean formalization status
 
 [![Verify Farey on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 **[Interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/)** · [Paper results](ROADMAP.md#paper-results) · [Axiom audit](verification/STATUS.md)
 
 <!-- audit:start (written by tools/build_roadmap.py) -->
-The [Lean audit](verification/STATUS.md) covers **656 theorems** across 43 modules using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **125 of 140 work items formalized**.
+The [Lean audit](verification/STATUS.md) covers **664 theorems** across 45 modules using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **129 of 143 work items formalized**.
 <!-- audit:end -->
 
 ### From Farey discrepancy to Theorem 3.1
@@ -190,7 +192,7 @@ $$
 
 [H2](https://josiahpark.github.io/farey-lean-formalization/#H2) and [H3](https://josiahpark.github.io/farey-lean-formalization/#H3) in [WideRegion.lean](Farey/WideRegion.lean) concern the unconditional theorem. `WideZeroFreeRegion` says that for every K > 0, at heights |t| ≥ T(K), there are no zeros with σ ≥ 1 − K/log(|t| + 3), and 1/ζ is at most A(K) log(|t| + 3) there. `mertensDecay_of_wideRegion` derives `MertensDecay` from it: with s = √log x, C25 applies at u = 4Bs and a = 1 − 4B/s. `SmallGrowthNearOne` says that for every ε > 0 there are 0 < θ ≤ 1/2 and C with |ζ(σ + it)| ≤ C|t|^(εθ) for σ ≥ 1 − θ and |t| ≥ 3. `wideZeroFreeRegion_of_growth` derives the region from it by the local step of C28, with ε = 1/(6400K). Both properties are hypotheses in Lean; H4–H7 are the plan for proving the second. The constants may depend on ε in any way, which is why Vinogradov's method is not needed.
 
-[H4](https://josiahpark.github.io/farey-lean-formalization/#H4) in [ExponentialSums.lean](Farey/ExponentialSums.lean) is van der Corput's inequality: `van_der_corput` proves H² \|∑_{n<N} z(n)\|² ≤ (N + H)(H ∑_{n<N} \|z(n)\|² + 2 ∑_{h=1}^{H−1} (H − h) \|∑_{n<N−h} z(n + h) conj z(n)\|) for every z : ℕ → ℂ and all naturals N, H. The roadmap item assumes 1 ≤ H ≤ N; the proof needs neither bound. Extending z by zero, H ∑ z(n) is the sum of the N + H − 1 windows w(m) = ∑_{j<H, j≤m} z(m − j); Cauchy–Schwarz and the expansion of ∑ \|w(m)\|² over pairs of shifts, with H − h ordered pairs at distance h, give the bound.
+[H4](https://josiahpark.github.io/farey-lean-formalization/#H4) in [ExponentialSums.lean](Farey/ExponentialSums.lean) is van der Corput's inequality: `van_der_corput` proves H² \|∑_{n<N} z(n)\|² ≤ (N + H)(H ∑_{n<N} \|z(n)\|² + 2 ∑_{h=1}^{H−1} (H − h) \|∑_{n<N−h} z(n + h) conj z(n)\|) for every z : ℕ → ℂ and all naturals N, H. The roadmap item assumes 1 ≤ H ≤ N; the proof needs neither bound. Extending z by zero, H ∑ z(n) is the sum of the N + H − 1 windows w(m) = ∑_{j<H, j≤m} z(m − j); Cauchy–Schwarz and the expansion of ∑ \|w(m)\|² over pairs of shifts, with H − h ordered pairs at distance h, give the bound. [H5](https://josiahpark.github.io/farey-lean-formalization/#H5) is the second derivative test: `second_derivative_test` proves \|∑_{n<N} e(f(n))\| ≤ 10(αNλ + 1)(λ^(−1/2) + 1) when the second differences of f lie in [λ, αλ] for n < N and 0 < λ ≤ 1, `second_derivative_test_neg` the same for −f, and `exists_second_derivative_test` is the roadmap statement with A = 10. The first differences grow by at least λ per step; grouping the indices by the integer nearest to them, the blocks that stay √λ/2 away from that integer get Kusmin–Landau (C38) and the rest are counted.
 
 ### Local estimates near the zero-free boundary
 
