@@ -452,7 +452,7 @@ theorem norm_spectralCoeff_neg (γ : ℝ) : ‖spectralCoeff (-γ)‖ = ‖spect
     have := congrArg Complex.re h
     norm_num at this
   have hc1 : (1 + (1 / 2 + ((-γ : ℝ) : ℂ) * I)) = (starRingEnd ℂ) (1 + (1 / 2 + (γ : ℂ) * I)) := by
-    rw [conj_half_line, map_add, map_one]
+    apply Complex.ext <;> simp
   rw [spectralCoeff, spectralCoeff, hc1, conj_half_line, riemannZeta_conj,
     deriv_riemannZeta_conj hρ1, ← map_mul, ← map_div₀, Complex.norm_conj]
 
@@ -535,27 +535,34 @@ theorem kappaFT_le_kappaF {C : ℝ} (hC : NegativeMoment C) (T : ℝ) : kappaFT 
   have hs := summable_spectralCoeff hC
   have h := hs.sum_le_tsum ((zerosUpTo T).subtype (· ∈ zetaOrdinates))
     (fun _ _ => sq_nonneg _)
-  rw [Finset.sum_subtype_eq_sum_filter, Finset.filter_true_of_mem] at h
-  · exact h
-  · intro γ hγ
-    exact (mem_zerosUpTo.mp hγ).2
+  have e : ∑ i ∈ (zerosUpTo T).subtype (· ∈ zetaOrdinates), ‖spectralCoeff (i : ℝ)‖ ^ 2 =
+      kappaFT T := by
+    rw [kappaFT, Finset.sum_subtype_eq_sum_filter (fun γ => ‖spectralCoeff γ‖ ^ 2),
+      Finset.filter_true_of_mem fun γ hγ => (mem_zerosUpTo.mp hγ).2]
+  rw [e] at h
+  exact h
 
 /-- F6. κ_F ≤ κ_{F,T} + 72C/T for T ≥ 1. -/
 theorem kappaF_le {C : ℝ} (hC : NegativeMoment C) {T : ℝ} (hT : 1 ≤ T) :
     kappaF ≤ kappaFT T + 72 * C / T := by
-  refine tsum_le_of_sum_le (summable_spectralCoeff hC) fun u => ?_
-  rw [show ∑ x ∈ u, ‖spectralCoeff (x : ℝ)‖ ^ 2 = ∑ γ ∈ u.map
-      (Function.Embedding.subtype (· ∈ zetaOrdinates)), ‖spectralCoeff γ‖ ^ 2 from
-    (Finset.sum_map u (Function.Embedding.subtype (· ∈ zetaOrdinates))
-      (fun γ => ‖spectralCoeff γ‖ ^ 2)).symm]
-  refine le_trans ?_ (sum_zerosUpTo_le hC hT (∑ x ∈ u, |(x : ℝ)|))
-  refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun γ _ _ => sq_nonneg _
-  intro γ hγ
-  rw [Finset.mem_map] at hγ
-  obtain ⟨x, hx, rfl⟩ := hγ
-  rw [mem_zerosUpTo]
-  exact ⟨Finset.single_le_sum (f := fun x : zetaOrdinates => |(x : ℝ)|)
-    (fun _ _ => abs_nonneg _) hx, x.2⟩
+  have hbound : ∀ u : Finset zetaOrdinates,
+      ∑ x ∈ u, ‖spectralCoeff (x : ℝ)‖ ^ 2 ≤ kappaFT T + 72 * C / T := by
+    intro u
+    rw [show ∑ x ∈ u, ‖spectralCoeff (x : ℝ)‖ ^ 2 = ∑ γ ∈ u.map
+        (Function.Embedding.subtype (· ∈ zetaOrdinates)), ‖spectralCoeff γ‖ ^ 2 from
+      (Finset.sum_map u (Function.Embedding.subtype (· ∈ zetaOrdinates))
+        (fun γ => ‖spectralCoeff γ‖ ^ 2)).symm]
+    refine le_trans ?_ (sum_zerosUpTo_le hC hT (∑ x ∈ u, |(x : ℝ)|))
+    refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun γ _ _ => sq_nonneg _
+    intro γ hγ
+    rw [Finset.mem_map] at hγ
+    obtain ⟨x, hx, rfl⟩ := hγ
+    rw [mem_zerosUpTo]
+    exact ⟨Finset.single_le_sum (f := fun x : zetaOrdinates => |(x : ℝ)|)
+      (fun _ _ => abs_nonneg _) hx, x.2⟩
+  first
+    | exact (summable_spectralCoeff hC).tsum_le_of_sum_le hbound
+    | exact Real.tsum_le_of_sum_le (fun _ => sq_nonneg _) hbound
 
 /-- F6. κ_{F,T} → κ_F as T → ∞. -/
 theorem tendsto_kappaFT {C : ℝ} (hC : NegativeMoment C) :
