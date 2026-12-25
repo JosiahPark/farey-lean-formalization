@@ -4424,7 +4424,7 @@
     ]
   },
   "abs_integral_trigPoly_sq_sub_le": {
-    "source": "Farey/Spectrum.lean#L90",
+    "source": "Farey/Spectrum.lean#L91",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4432,7 +4432,119 @@
     ]
   },
   "tendsto_mean_sq_trigPoly": {
-    "source": "Farey/Spectrum.lean#L164",
+    "source": "Farey/Spectrum.lean#L165",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "finite_zeta_zeros": {
+    "source": "Farey/Spectrum.lean#L197",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "finite_ordinates": {
+    "source": "Farey/Spectrum.lean#L237",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mem_zerosUpTo": {
+    "source": "Farey/Spectrum.lean#L262",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_spectralCoeff_sq_le": {
+    "source": "Farey/Spectrum.lean#L276",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "spectral_tail_le": {
+    "source": "Farey/Spectrum.lean#L308",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "neg_mem_zetaOrdinates": {
+    "source": "Farey/Spectrum.lean#L443",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_spectralCoeff_neg": {
+    "source": "Farey/Spectrum.lean#L449",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "spectral_tail_abs_le": {
+    "source": "Farey/Spectrum.lean#L460",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sum_zerosUpTo_le": {
+    "source": "Farey/Spectrum.lean#L502",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "summable_spectralCoeff": {
+    "source": "Farey/Spectrum.lean#L516",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "kappaFT_le_kappaF": {
+    "source": "Farey/Spectrum.lean#L533",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "kappaF_le": {
+    "source": "Farey/Spectrum.lean#L547",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendsto_kappaFT": {
+    "source": "Farey/Spectrum.lean#L569",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "kappaF_pos": {
+    "source": "Farey/Spectrum.lean#L584",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
