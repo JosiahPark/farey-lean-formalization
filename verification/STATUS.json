@@ -1,6 +1,30 @@
 {
   "gaussian_power_bound": {
-    "source": "Farey/Bounds.lean#L19",
+    "source": "Farey/Bounds.lean#L40",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_smoothV_le_of_rh": {
+    "source": "Farey/Bounds.lean#L176",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_smoothV_div_sqrt_le_of_rh": {
+    "source": "Farey/Bounds.lean#L272",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_quadJ_le_of_rh": {
+    "source": "Farey/Bounds.lean#L285",
     "axioms": [
       "Classical.choice",
       "Quot.sound",
