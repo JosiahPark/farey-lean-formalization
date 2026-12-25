@@ -117,14 +117,14 @@ theorem abs_integral_trigPoly_sq_sub_le (s : Finset ℝ) (c : ℝ → ℂ) (Y : 
       (s := s) (f := fun γ u => ∑ γ' ∈ s, c γ * (starRingEnd ℂ) (c γ') *
         Complex.exp ((((γ - γ') * u : ℝ)) * Complex.I))
       (fun γ _ => IntervalIntegrable.sum s fun γ' _ => hint γ γ')
-    simp only at h2
+    try simp only at h2
     rw [h2]
     refine Finset.sum_congr rfl fun γ _ => ?_
     have h3 := intervalIntegral.integral_finset_sum (μ := MeasureTheory.volume) (a := 0) (b := Y)
       (s := s) (f := fun γ' u => c γ * (starRingEnd ℂ) (c γ') *
         Complex.exp ((((γ - γ') * u : ℝ)) * Complex.I))
       (fun γ' _ => hint γ γ')
-    simp only at h3
+    try simp only at h3
     rw [h3]
     refine Finset.sum_congr rfl fun γ' _ => ?_
     exact intervalIntegral.integral_const_mul _ _
