@@ -345,7 +345,7 @@ private lemma hundred_smoothMajor_le_exp {L : ℝ} (hL : Real.exp 1 ≤ L) :
     linarith
   have hB0 : 0 ≤ smoothBexp L := by
     unfold smoothBexp
-    linarith [Real.log_nonneg (by linarith : (1 : ℝ) ≤ 4 * L)]
+    linarith [Real.log_nonneg (by linarith [Real.add_one_le_exp (1 : ℝ)] : (1 : ℝ) ≤ 4 * L)]
   have hm : smoothMexp L ≤ 69 + 18 * Real.log L := by unfold smoothMexp; linarith
   have hm0 : 0 ≤ smoothMexp L := by unfold smoothMexp; linarith
   obtain ⟨p, hp⟩ : ∃ p : ℝ, p = Real.log L := ⟨_, rfl⟩
