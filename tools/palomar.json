@@ -53,6 +53,7 @@
     "weak_farey_integral_iff_dyadic"
   ],
   "Lemma 7.2": [
+    "finite_ordinates",
     "lemma_7_2"
   ],
   "Theorem 7.3": [

@@ -1,6 +1,8 @@
 # Farey comparison map
 
-The [Palomar package](https://github.com/JosiahPark/farey-palomar) compares 29 declarations for 17 labels in [the paper](https://arxiv.org/abs/2612.25953v1). The development audit checks each name against its assigned roadmap items and [axiom report](verification/STATUS.md). See [the checklist](ROADMAP.md#paper-results) for exact source lines.
+The [Palomar package](https://github.com/JosiahPark/farey-palomar) compares 30 declarations for 17 labels in [the paper](https://arxiv.org/abs/2612.25953v1). The development audit checks each name against its assigned roadmap items and [axiom report](verification/STATUS.md). See [the checklist](ROADMAP.md#paper-results) for exact source lines.
+
+Each development theorem `Farey.n` has a corresponding target `FareyStatement.n` in the package. The latter restates the full type in the Mathlib context of the Challenge. Its proof applies the original theorem. The finiteness of the set of ordinates up to T is compared explicitly because the negative-moment and spectral inputs depend on that set.
 
 | Source | Declarations in `Farey` | Scope and premises |
 | --- | --- | --- |
@@ -18,7 +20,7 @@ The [Palomar package](https://github.com/JosiahPark/farey-palomar) compares 29 d
 | Corollary 5.3 | [`abs_quadJ_explicit_cutoff_of_rh`](Farey/Bounds.lean) | RH implies the explicit cutoff bound for log X ≥ 2 × 10⁷. |
 | Theorem 6.1 | [`inertSmooth_le_exp_of_grh`](Farey/InertZeros.lean), [`inert_family_average_le_exp_of_grh`](Farey/InertZeros.lean) | Dirichlet GRH implies the individual and finite-family estimates for prime powers and primes, with the stated modulus and prime restrictions. |
 | Theorem 7.1 | [`weak_mertens_iff_farey_integral`](Farey/MeanSquare.lean), [`weak_farey_integral_iff_dyadic`](Farey/MeanSquare.lean) | Two equivalences link the weak Mertens integral, the Farey integral and the dyadic bound. No estimate is established in isolation. |
-| Lemma 7.2 | [`lemma_7_2`](Farey/Spectrum.lean) | `NegativeMoment C`, `SimpleZeros`, `WeakMeanSquare mertensReal` and `SpectralApprox uMertens ngPoly` imply the limit and its positivity. |
+| Lemma 7.2 | [`finite_ordinates`](Farey/Spectrum.lean), [`lemma_7_2`](Farey/Spectrum.lean) | `NegativeMoment C`, `SimpleZeros`, `WeakMeanSquare mertensReal` and `SpectralApprox uMertens ngPoly` imply the limit and its positivity. |
 | Theorem 7.3 | [`theorem_7_3`](Farey/Density.lean), [`theorem_7_3_exceptional`](Farey/Density.lean) | The same four premises give positivity and the dyadic, density and sum limits. The exceptional-set statement omits simplicity. |
 | Corollary 7.4 | [`corollary_7_4`](Farey/Applications.lean) | `NegativeMoment C`, `WeakMeanSquare mertensReal`, `MertensPointwise` and `SpectralApprox uMertens ngPoly` give the two pointwise bounds and the eventual lower bound. |
 

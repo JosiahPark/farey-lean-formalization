@@ -11,7 +11,7 @@ pkg = Path(sys.argv[1])
 groups = json.loads((dev / "tools/palomar.json").read_text())
 audit = json.loads((dev / "verification/STATUS.json").read_text())
 comparison = json.loads((pkg / "comparator.json").read_text())
-expected = ["Farey." + n for group in groups.values() for n in group]
+expected = ["FareyStatement." + n for group in groups.values() for n in group]
 if comparison["theorem_names"] != expected:
     raise SystemExit("Comparator selection or order differs from tools/palomar.json")
 if (dev / "lean-toolchain").read_bytes() != (pkg / "lean-toolchain").read_bytes():
@@ -28,12 +28,13 @@ def signature(source, name):
 
 
 challenge = (pkg / "Challenge.lean").read_text()
+solution = (pkg / "Solution.lean").read_text()
 for target in expected:
-    name = target.removeprefix("Farey.")
+    name = target.removeprefix("FareyStatement.")
     entry = audit[name]
     path = entry["source"].split("#")[0]
     baseline = signature((dev / path).read_text(), name)
-    if signature(challenge, name) != baseline or signature((pkg / path).read_text(), name) != baseline:
+    if any(signature(text, name) != baseline for text in (challenge, solution, (pkg / path).read_text())):
         raise SystemExit(f"Statement drift for {target}")
     if set(entry["axioms"]) - {"propext", "Classical.choice", "Quot.sound"}:
         raise SystemExit(f"Unexpected development axiom for {target}")
