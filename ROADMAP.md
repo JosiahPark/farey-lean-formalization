@@ -8,9 +8,9 @@ Each item links to its place in the paper: the numbered statement (its proof fol
 
 Follow [the ordered nodes](https://josiahpark.github.io/farey-lean-formalization/#A5) to [the quadratic identity](https://josiahpark.github.io/farey-lean-formalization/#L21), then explore [Gaussian reconstruction](https://josiahpark.github.io/farey-lean-formalization/#T31), [sparse sampling](https://josiahpark.github.io/farey-lean-formalization/#T43) or [the weak Mertens equivalence](https://josiahpark.github.io/farey-lean-formalization/#T71).
 
-**864 theorems audited** across 50 modules · [Axiom report](verification/STATUS.md)
+**867 theorems audited** across 50 modules · [Axiom report](verification/STATUS.md)
 
-**138 of 143 work items formalized** · 1 ready · 4 waiting
+**139 of 144 work items formalized** · 1 ready · 4 waiting
 
 **17 of 17 paper results formalized** · 0 partial · 0 open · [Paper results](#paper-results)
 
@@ -186,7 +186,7 @@ Follow [the ordered nodes](https://josiahpark.github.io/farey-lean-formalization
   - Needs C34 C38 C39 · [norm_zeta_sub_short_sum_le](Farey/ZetaGrowth.lean#L813)
   - Paper: Supports the bound cited, without proof, in the proof of [Theorem 3.1](https://arxiv.org/pdf/2612.25953v1#nameddest=theorem.3.1) ([web](https://arxiv.org/html/2612.25953v1#S3.Thmtheorem1))
 - [ ] **C36 · Vinogradov's mean value theorem** — Let J_{s,k}(P) be the number of solutions of x₁^j + … + x_s^j = y₁^j + … + y_s^j (1 ≤ j ≤ k) in integers 1 ≤ xᵢ, yᵢ ≤ P. In Stechkin's form (as cited in Ford 2002, (1.6)): there is an absolute constant C with J_{rk,k}(P) ≤ exp(C min(r, k) k² log k) P^(2rk − k(k+1)/2 + η) and η = k²(1 − 1/k)^r/2, for integers k ≥ 2, r ≥ 1 and P ≥ 1. The constant must be explicit in k, because C37 takes k of order log|t|/log N. Neither Vinogradov's method nor efficient congruencing is in Mathlib v4.35. Karatsuba's p-adic argument (see Cook, Hughes, Li, Mudgal, Robert and Yung, arXiv:2207.01097, §3): C43 gives the counting function, its trivial bounds and translation invariance; G1 Newton–Girard (J_{k,k}(P) ≤ k! P^k, so η = k(k−1)/2 at r = 1); G2 Linnik's lemma; G3 the iteration step. This item is the iteration: r − 1 steps with p ≍ P^(1/k) multiply the excess η by (1 − 1/k) each time, giving η = k(k−1)/2 · (1 − 1/k)^(r−1) = k²(1 − 1/k)^r/2. Split into G10–G12 (appended to group G, since C44 is a result id): G10 adding variables, monotonicity and the pattern count; G11 one step in real exponents; G12 the induction on P. Induction on r from G1 then gives J_{rk,k}(P) ≤ k! K₁ ⋯ K_(r−1) P^(2rk − k(k+1)/2 + η) with the constants K_j of G12, which is exp(C r k² log k) for r ≤ k. For r > k this iteration alone does not give Stechkin's uniform exp(C k³ log k), because every step costs at least k!; that case needs a further argument, still to be planned.
-  - Needs C43 G1 G2 G3 G10 G11 G12 · Target `Farey/Karatsuba.lean`
+  - Needs C43 G1 G2 G3 G10 G11 G12 G13 · Target `Farey/Karatsuba.lean`
   - Paper: Supports the bound cited, without proof, in the proof of [Theorem 3.1](https://arxiv.org/pdf/2612.25953v1#nameddest=theorem.3.1) ([web](https://arxiv.org/html/2612.25953v1#S3.Thmtheorem1))
 - [ ] **C37 · Korobov's exponential-sum bound** — There are absolute constants A, c > 0 such that for real |t| ≥ 3, integers 2 ≤ N ≤ |t| and N < R ≤ 2N, |∑_{N<n≤R} n^(−it)| ≤ A N^(1 − c/λ²) with λ = log|t|/log N (Ford 2002, Theorem 2: A = 9.463, c = 1/133.66). Vinogradov's shift n ↦ n + xy, Taylor expansion of (t/2π) log(1 + xy/n) to degree k ≍ λ, Hölder's inequality and C36.
   - Needs C36 · Target `Farey/Korobov.lean`
@@ -431,6 +431,8 @@ Follow [the ordered nodes](https://josiahpark.github.io/farey-lean-formalization
   - Needs G10 · [vinogradovJ_step_real](Farey/Karatsuba.lean#L1433), [exists_step_prime](Farey/Karatsuba.lean#L1174), [step_quotient_bounds](Farey/Karatsuba.lean#L1209), [step_second_term_le](Farey/Karatsuba.lean#L1241), [step_first_term_le](Farey/Karatsuba.lean#L1358), [vinoEta_nonneg](Farey/Karatsuba.lean#L1076), [vinoEta_le](Farey/Karatsuba.lean#L1082), [vinoEta_succ](Farey/Karatsuba.lean#L1090), [vinoEta_div_le](Farey/Karatsuba.lean#L1099), [vinoExp_one](Farey/Karatsuba.lean#L1117), [vinoExp_succ](Farey/Karatsuba.lean#L1126), [vinoExp_excess](Farey/Karatsuba.lean#L1133), [le_vinoExp](Farey/Karatsuba.lean#L1139), [vinoGap_ge](Farey/Karatsuba.lean#L1150)
 - [x] **G12 · Induction on P** — Ford's Lemma 6.7 (arXiv:1910.08209). Let k ≥ 2, r ≥ 1 and D ≥ 1 with J_{rk,k}(Q) ≤ D Q^(E_r) for every integer Q ≥ 1 (notation of G11). Then J_{(r+1)k,k}(P) ≤ K_r D P^(E_(r+1)) for every integer P ≥ 1, with K_r = 4(2k)^(5k²) C((r+1)k, k)² k! 4^(rk). For P ≤ P₀ = (2k)^(9k), G10 gives J_{(r+1)k,k}(P) ≤ P^(2k) J_{rk,k}(P) ≤ P₀^(η_r/k) D P^(E_(r+1)) with η_r/k ≤ k/2. For P > P₀ use strong induction on P and G11: the first term is at most half the bound because P^(g/k) ≥ (2k)^(9g) ≥ 4(k−1)^(2(r+1)k) 2^(E_(r+1)), and the second is at most half of it.
   - Needs G10 G11 · [pow_le_vinoK](Farey/Karatsuba.lean#L1474), [vinogradovJ_succ_le](Farey/Karatsuba.lean#L1619)
+- [x] **G13 · Iterated bound** — G12 iterated from G1. For k ≥ 2, every r ≥ 0 and every integer P ≥ 1, J_((r+1)k,k)(P) ≤ D_r P^(E_(r+1)), with D₀ = k! and D_(r+1) = K_(r+1) D_r (K_r of G12). D_r grows like exp(O(r k² log k + r² k)), which is Stechkin's constant for r ≪ k log k; C36 asks for exp(O(min(r, k) k² log k)).
+  - Needs G1 G12 · [one_le_vinoK](Farey/Karatsuba.lean#L1705), [one_le_vinoD](Farey/Karatsuba.lean#L1712), [vinogradovJ_iter_le](Farey/Karatsuba.lean#L1725)
 
 ## Paper results
 

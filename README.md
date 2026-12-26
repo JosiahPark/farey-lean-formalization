@@ -23,7 +23,7 @@ The quadratic identity needs nothing from outside: Lemma 2.1 (`lemma_2_1`, B1–
 Solid lines connect prerequisites and dashed lines connect work items to paper results. The dependency graph traces prerequisites in teal and consequences in purple. Green indicates a formalized work item. Green with a dashed border marks an unfinished item whose supporting lemmas are already audited (none at present). Amber means all listed prerequisites are formalized, and white means at least one is missing. Every audited theorem is listed under a green item. The counts describe coverage of the roadmap. The remaining items vary in difficulty.
 
 <!-- results:start (written by tools/build_roadmap.py) -->
-**17 of 17 paper results proved in Lean** · 864 theorems · 138 of 143 work items
+**17 of 17 paper results proved in Lean** · 867 theorems · 139 of 144 work items
 
 Proved: [Equation 1.1](https://josiahpark.github.io/farey-lean-formalization/#P11), [Equation 1.2](https://josiahpark.github.io/farey-lean-formalization/#P12), [Lemma 2.1](https://josiahpark.github.io/farey-lean-formalization/#L21), [Lemma 2.2](https://josiahpark.github.io/farey-lean-formalization/#L22), [Theorem 3.1](https://josiahpark.github.io/farey-lean-formalization/#T31), [Lemma 4.1](https://josiahpark.github.io/farey-lean-formalization/#L41), [Lemma 4.2](https://josiahpark.github.io/farey-lean-formalization/#L42), [Theorem 4.3](https://josiahpark.github.io/farey-lean-formalization/#T43), [Corollary 4.4](https://josiahpark.github.io/farey-lean-formalization/#C44), [Theorem 5.1](https://josiahpark.github.io/farey-lean-formalization/#T51), [Theorem 5.2](https://josiahpark.github.io/farey-lean-formalization/#T52), [Corollary 5.3](https://josiahpark.github.io/farey-lean-formalization/#C53), [Theorem 6.1](https://josiahpark.github.io/farey-lean-formalization/#T61), [Theorem 7.1](https://josiahpark.github.io/farey-lean-formalization/#T71), [Lemma 7.2](https://josiahpark.github.io/farey-lean-formalization/#L72), [Theorem 7.3](https://josiahpark.github.io/farey-lean-formalization/#T73) and [Corollary 7.4](https://josiahpark.github.io/farey-lean-formalization/#C74).
 
@@ -38,7 +38,7 @@ Each result is proved in its stated formulation, with its stated hypotheses. Par
 **[Interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/)** · [Paper results](ROADMAP.md#paper-results) · [Axiom audit](verification/STATUS.md)
 
 <!-- audit:start (written by tools/build_roadmap.py) -->
-The [Lean audit](verification/STATUS.md) covers **864 theorems** across 50 modules using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **138 of 143 work items formalized**.
+The [Lean audit](verification/STATUS.md) covers **867 theorems** across 50 modules using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **139 of 144 work items formalized**.
 <!-- audit:end -->
 
 ### From Farey discrepancy to Theorem 3.1

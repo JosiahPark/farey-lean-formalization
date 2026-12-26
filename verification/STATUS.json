@@ -3247,6 +3247,30 @@
       "propext"
     ]
   },
+  "one_le_vinoK": {
+    "source": "Farey/Karatsuba.lean#L1705",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "one_le_vinoD": {
+    "source": "Farey/Karatsuba.lean#L1712",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "vinogradovJ_iter_le": {
+    "source": "Farey/Karatsuba.lean#L1725",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "laplace_singular_at_abscissa": {
     "source": "Farey/Landau.lean#L52",
     "axioms": [
