@@ -95,9 +95,10 @@ theorem sumIcc_eq_sumRange_of_zero {M : Type*} [AddCommMonoid M] (f : ℕ → M)
     (n : ℕ) : ∑ i ∈ Icc 1 n, f i = ∑ i ∈ range (n + 1), f i := by
   rw [range_eq_Ico, sum_eq_sum_Ico_succ_bot (by omega : 0 < n + 1), hf, zero_add]
   congr 1
-  ext i
-  simp only [mem_Ico, mem_Icc]
-  omega
+  all_goals
+    ext i
+    simp only [mem_Ico, mem_Icc]
+    omega
 
 theorem tendsto_sum_moebius_div_pow {k : ℕ} (hk : 2 ≤ k) :
     Tendsto (fun n : ℕ => ∑ a ∈ Icc 1 n, (moebius a : ℝ) / (a : ℝ) ^ k) atTop
@@ -224,7 +225,7 @@ theorem twist_mul (δ : ℝ) {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
 /-- ∑_{b≤m} b^(−1−iδ). -/
 def twistH (δ : ℝ) (m : ℕ) : ℂ := ∑ b ∈ Icc 1 m, twist δ b / (b : ℂ)
 
-private lemma log_succ_sub_bounds {b : ℕ} (hb : 1 ≤ b) :
+theorem log_succ_sub_bounds' {b : ℕ} (hb : 1 ≤ b) :
     1 / ((b : ℝ) + 1) ≤ Real.log ((b : ℝ) + 1) - Real.log b ∧
       Real.log ((b : ℝ) + 1) - Real.log b ≤ 1 / b := by
   have hbpos : (0 : ℝ) < b := by exact_mod_cast hb
@@ -254,7 +255,7 @@ theorem norm_twist_step (δ : ℝ) {b : ℕ} (hb : 1 ≤ b) :
       (|δ| + δ ^ 2 + (2 + |δ|) * δ ^ 2) / (b : ℝ) ^ 2 := by
   have hbpos : (0 : ℝ) < b := by exact_mod_cast hb
   have hb1 : (1 : ℝ) ≤ b := by exact_mod_cast hb
-  obtain ⟨hxge, hxle⟩ := log_succ_sub_bounds hb
+  obtain ⟨hxge, hxle⟩ := log_succ_sub_bounds' hb
   set x := Real.log ((b : ℝ) + 1) - Real.log b with hx
   have hx0 : 0 ≤ x := le_trans (by positivity) hxge
   have hsplit : twist δ (b + 1) = twist δ b * eI (-(δ * x)) := by
@@ -353,14 +354,14 @@ theorem norm_twistH_sub_le (δ : ℝ) (m : ℕ) :
   | succ m ih =>
     have hstep := norm_twist_step δ (b := m + 1) (by omega)
     rw [twistH, sum_Icc_succ_top (show 1 ≤ m + 1 by omega), ← twistH,
-      sum_Icc_succ_top (show 1 ≤ m + 1 by omega), mul_add]
+      sum_Icc_succ_top (show 1 ≤ m + 1 by omega)]
     have hC : 0 ≤ |δ| + δ ^ 2 + (2 + |δ|) * δ ^ 2 := by positivity
     have heq : Complex.I * δ * (twistH δ m + twist δ (m + 1) / ((m + 1 : ℕ) : ℂ)) -
         (twist δ 1 - twist δ (m + 1 + 1)) =
         (Complex.I * δ * twistH δ m - (twist δ 1 - twist δ (m + 1))) -
           (twist δ (m + 1) - twist δ (m + 1 + 1) -
             Complex.I * δ * (twist δ (m + 1) / ((m + 1 : ℕ) : ℂ))) := by ring
-    rw [heq]
+    rw [heq, mul_add]
     refine (norm_sub_le _ _).trans (add_le_add ih (hstep.trans_eq ?_))
     ring
 
@@ -476,7 +477,7 @@ theorem harmonicR_le (m : ℕ) : harmonicR m ≤ 1 + Real.log m := by
   rw [harmonicR_eq]
   exact harmonic_le_one_add_log m
 
-private lemma div_bounds {n a : ℕ} (ha : a ∈ Icc 1 n) :
+theorem nat_div_bounds {n a : ℕ} (ha : a ∈ Icc 1 n) :
     ((n / a : ℕ) : ℝ) ≤ (n : ℝ) / a ∧ (n : ℝ) / a < ((n / a : ℕ) : ℝ) + 1 ∧
       1 ≤ (n / a : ℕ) := by
   obtain ⟨ha1, han⟩ := mem_Icc.mp ha
@@ -491,7 +492,7 @@ private lemma div_bounds {n a : ℕ} (ha : a ∈ Icc 1 n) :
 theorem harmonicR_div_bounds {n a : ℕ} (ha : a ∈ Icc 1 n) :
     Real.log n - Real.log a ≤ harmonicR (n / a) ∧
       harmonicR (n / a) ≤ Real.log n - Real.log a + 1 := by
-  obtain ⟨hle, hlt, hm1⟩ := div_bounds ha
+  obtain ⟨hle, hlt, hm1⟩ := nat_div_bounds ha
   obtain ⟨ha1, han⟩ := mem_Icc.mp ha
   have hapos : (0 : ℝ) < a := by exact_mod_cast ha1
   have hnpos : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
@@ -541,6 +542,7 @@ theorem abs_weightLog_sub_le (n : ℕ) :
     have hapos : (0 : ℝ) < a := by linarith
     have hloga : 0 ≤ Real.log a := Real.log_nonneg ha1
     have hloga' : Real.log a ≤ a - 1 := Real.log_le_sub_one_of_pos hapos
+    have ha0 : (a : ℝ) ≠ 0 := hapos.ne'
     have heq : (moebius a : ℝ) / (a : ℝ) ^ 2 * (1 / a * harmonicR (n / a)) -
         Real.log n * ((moebius a : ℝ) / (a : ℝ) ^ 3) =
         (moebius a : ℝ) / (a : ℝ) ^ 3 * (harmonicR (n / a) - Real.log n) := by
@@ -698,8 +700,9 @@ theorem tendsto_energyT (s : Finset ℝ) (c : ℝ → ℂ) :
     rw [sum_div]
     refine sum_congr rfl fun γ' _ => ?_
     ring
-  have := (Complex.continuous_re.tendsto _).comp hR
-  simpa using this
+  have h2 := (Complex.continuous_re.tendsto _).comp hR
+  rw [Complex.ofReal_re] at h2
+  exact h2.congr fun n => Complex.ofReal_re _
 
 /-! ### The number of nodes m_n ~ 3n²/π² -/
 
@@ -716,7 +719,7 @@ private lemma grid_count' {m n : ℕ} (hm : m ≤ n) :
       obtain ⟨h1,h2⟩ := mem_Icc.mp hd
       rw [← sum_filter]
       have e := grid_reindex n d h1 (h2.trans hm) (fun _ => 1)
-      simp only [sum_const, nsmul_eq_mul, Nat.card_Icc, Nat.add_sub_cancel] at e
+      simp only [sum_const, nsmul_eq_mul, Nat.card_Icc, Nat.add_sub_cancel, mul_one] at e
       simp only [sum_const, nsmul_eq_mul, Nat.cast_id, mul_one]
       exact_mod_cast e.symm
 
@@ -805,7 +808,7 @@ theorem abs_card_sub_le (n : ℕ) :
       |(moebius a : ℝ) * (((n / a : ℕ) : ℝ) * ((n / a : ℕ) + 1) / 2) -
         (n : ℝ) ^ 2 / 2 * ((moebius a : ℝ) / (a : ℝ) ^ 2)| ≤ (n : ℝ) * (1 / a) := by
     intro a ha
-    obtain ⟨hle, hlt, hm1⟩ := div_bounds ha
+    obtain ⟨hle, hlt, hm1⟩ := nat_div_bounds ha
     have ha1 : (1 : ℝ) ≤ a := by exact_mod_cast (mem_Icc.mp ha).1
     have hapos : (0 : ℝ) < a := by linarith
     have hx1 : 1 ≤ (n : ℝ) / a := by

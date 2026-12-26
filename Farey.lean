@@ -46,3 +46,4 @@ import Farey.Spectrum
 import Farey.DyadicSaving
 import Farey.GrowthNearOne
 import Farey.WeightSums
+import Farey.Density
