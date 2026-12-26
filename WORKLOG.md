@@ -8,6 +8,20 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-26 · F4 · Corollary 7.4 and the Section 1 applications (live session)
+
+- Item: F4. Branch `claude/farey-f4-corollary`, on top of `claude/farey-f3-density`, opened as
+  a pull request.
+- Done: new `Farey/Applications.lean`: `MertensPointwise` (the pointwise half of Ng's (7.7)),
+  `corollary_7_4_F` and `corollary_7_4_E` ((7.20)), the weight count (7.17)
+  (`abs_weightSum_sub_le`), the lower bound from ⌊n/d⌋ ≤ ℓ (`divisorMoment_ge`), I_F as a sum
+  over unit cells (`squareIntegral_eq_sum`), `corollary_7_4_liminf` ((7.21)), `corollary_7_4`,
+  `fareyW2` with `fareyW2_isGreatest`, `fareyW2_pointwise`, `fareyW2_density` ((1.3) and the
+  rank asymptotic), `rank_error_pointwise` and `interval_count_sq_le` ((1.4)).
+- (7.21) uses ℓ = ⌊√n/(1 + log n)⌋ and bounds ∑_{j≤ℓ} F(j)² by Theorem 7.1, so it needs only
+  Theorem 7.3's hypotheses. (7.20) needs `MertensPointwise`.
+- Next: C29, C22 and C18 (Josiah asked for them on 2026-12-26).
+
 ## 2026-12-26 · F3 · Theorem 7.3 (live session)
 
 - Item: F3. Branch `claude/farey-f3-density`, opened as a pull request.

@@ -1376,7 +1376,16 @@
         "Consequences",
         "Corollary 7.4. Prove the pointwise estimate and track the resulting transport, quadrature, rank and counting bounds.",
         "F3 A2 A6 B6 B3",
-        "Applications"
+        "Applications",
+        "corollary_7_4",
+        "corollary_7_4_F",
+        "corollary_7_4_E",
+        "corollary_7_4_liminf",
+        "fareyW2_isGreatest",
+        "fareyW2_pointwise",
+        "fareyW2_density",
+        "rank_error_pointwise",
+        "interval_count_sq_le"
       ],
       [
         "Trigonometric mean values",
