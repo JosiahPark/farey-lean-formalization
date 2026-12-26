@@ -637,7 +637,7 @@
       [
         "Vinogradov's mean value theorem",
         "Let J_{s,k}(P) be the number of solutions of x₁^j + … + x_s^j = y₁^j + … + y_s^j (1 ≤ j ≤ k) in integers 1 ≤ xᵢ, yᵢ ≤ P. In Stechkin's form (as cited in Ford 2002, (1.6)): there is an absolute constant C with J_{rk,k}(P) ≤ exp(C min(r, k) k² log k) P^(2rk − k(k+1)/2 + η) and η = k²(1 − 1/k)^r/2, for integers k ≥ 2, r ≥ 1 and P ≥ 1. The constant must be explicit in k, because C37 takes k of order log|t|/log N. Neither Vinogradov's method nor efficient congruencing is in Mathlib v4.35. Karatsuba's p-adic argument (see Cook, Hughes, Li, Mudgal, Robert and Yung, arXiv:2207.01097, §3): C43 gives the counting function, its trivial bounds and translation invariance; G1 Newton–Girard (J_{k,k}(P) ≤ k! P^k, so η = k(k−1)/2 at r = 1); G2 Linnik's lemma; G3 the iteration step. This item is the iteration: r − 1 steps with p ≍ P^(1/k) multiply the excess η by (1 − 1/k) each time, giving η = k(k−1)/2 · (1 − 1/k)^(r−1) = k²(1 − 1/k)^r/2. Split into G10–G12 (appended to group G, since C44 is a result id): G10 adding variables, monotonicity and the pattern count; G11 one step in real exponents; G12 the induction on P. Induction on r from G1 then gives J_{rk,k}(P) ≤ k! K₁ ⋯ K_(r−1) P^(2rk − k(k+1)/2 + η) with the constants K_j of G12, which is exp(C r k² log k) for r ≤ k. For r > k this iteration alone does not give Stechkin's uniform exp(C k³ log k), because every step costs at least k!; that case needs a further argument, still to be planned.",
-        "C43 G1 G2 G3 G10 G11 G12",
+        "C43 G1 G2 G3 G10 G11 G12 G13",
         "Karatsuba"
       ],
       [
@@ -1627,6 +1627,15 @@
         "Karatsuba",
         "pow_le_vinoK",
         "vinogradovJ_succ_le"
+      ],
+      [
+        "Iterated bound",
+        "G12 iterated from G1. For k ≥ 2, every r ≥ 0 and every integer P ≥ 1, J_((r+1)k,k)(P) ≤ D_r P^(E_(r+1)), with D₀ = k! and D_(r+1) = K_(r+1) D_r (K_r of G12). D_r grows like exp(O(r k² log k + r² k)), which is Stechkin's constant for r ≪ k log k; C36 asks for exp(O(min(r, k) k² log k)).",
+        "G1 G12",
+        "Karatsuba",
+        "one_le_vinoK",
+        "one_le_vinoD",
+        "vinogradovJ_iter_le"
       ]
     ]
   ]
