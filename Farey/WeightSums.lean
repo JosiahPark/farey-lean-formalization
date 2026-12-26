@@ -561,9 +561,9 @@ theorem abs_weightLog_sub_le (n : ℕ) :
           apply mul_le_mul_of_nonneg_left _ (by positivity)
           linarith
       _ = 2 * (1 / (a : ℝ) ^ 2) := by
-          first
-            | (field_simp; ring)
-            | ring
+          rw [div_mul_eq_mul_div, one_mul, mul_one_div,
+            div_eq_div_iff (by positivity) (by positivity)]
+          ring
   calc |∑ a ∈ Icc 1 n, ((moebius a : ℝ) / (a : ℝ) ^ 2 * (1 / a * harmonicR (n / a)) -
         Real.log n * ((moebius a : ℝ) / (a : ℝ) ^ 3))|
       ≤ ∑ a ∈ Icc 1 n, |(moebius a : ℝ) / (a : ℝ) ^ 2 * (1 / a * harmonicR (n / a)) -
