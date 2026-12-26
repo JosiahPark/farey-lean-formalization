@@ -8,6 +8,18 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-26 · H6, H7, H8 and C3 · Theorem 3.1 unconditionally (live session)
+
+- Items: H6, H7, H8 and C3. Branch `claude/farey-h6-dyadic`, opened as a pull request.
+- Done: new `Farey/DyadicSaving.lean` (H6): `phaseSum_sq_le` (one van der Corput step),
+  `exists_iterated_vdc` (j steps), `iterDiffR_bounds` (the mean value theorem j times),
+  `logChain_derivChain`, `blockPhase_second_diff`, `norm_phaseSum_blockPhase_le` (H5 on a
+  j-fold difference), `sum_Ioc_cpow_eq_phaseSum` and `dyadicSaving`. j is chosen with
+  N^(j+1/2) ≤ |t| < N^(j+3/2) and the shifts are below N^(1/(8J+8)).
+  New `Farey/GrowthNearOne.lean`: `abel_bound`, `norm_block_le`, `norm_short_sum_le`,
+  `smallGrowthNearOne` (H7), `mertensDecay` (H8) and `theorem_3_1` (C3, for every K ≥ 0).
+- Next: F3 and F4.
+
 ## 2026-12-25 · F7 and F2 · The transfer (7.11) and Lemma 7.2 (live session)
 
 - Items: F7 and the assembly F2. Branch `claude/farey-f7-transfer`, opened as a pull request.
