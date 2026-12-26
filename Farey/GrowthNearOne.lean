@@ -247,10 +247,9 @@ theorem smallGrowthNearOne : SmallGrowthNearOne := by
     push_neg at hNT
     have hIcc : ∀ n : ℕ, ∑ m ∈ Icc 1 n, (m : ℂ) ^ (-s) = ∑ m ∈ Ioc 0 n, (m : ℂ) ^ (-s) :=
       fun n => by
-        congr 1
-        ext m
-        simp only [Finset.mem_Icc, Finset.mem_Ioc]
-        omega
+        first
+          | (congr 1; done)
+          | (congr 1; ext m; simp only [Finset.mem_Icc, Finset.mem_Ioc]; omega)
     have hsplit : ∑ n ∈ Icc 1 T, (n : ℂ) ^ (-s) =
         ∑ n ∈ Icc 1 N₀, (n : ℂ) ^ (-s) + ∑ n ∈ Ioc N₀ T, (n : ℂ) ^ (-s) := by
       rw [hIcc, hIcc, Finset.sum_Ioc_consecutive _ (Nat.zero_le _) hNT.le]
