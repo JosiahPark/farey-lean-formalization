@@ -1,10 +1,10 @@
 # Lean formalization report
 
-**715 theorems audited** across 47 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**820 theorems audited** across 49 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**136 of 143 work items formalized** · 2 ready · 5 waiting · [Checklist](../ROADMAP.md)
+**137 of 143 work items formalized** · 2 ready · 4 waiting · [Checklist](../ROADMAP.md)
 
-**15 of 17 paper results formalized** · 2 partial · 0 open · [Remaining steps](../ROADMAP.md#paper-results)
+**16 of 17 paper results formalized** · 1 partial · 0 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -15,6 +15,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Bounds.lean](../Farey/Bounds.lean) | 9 |
 | [Contour.lean](../Farey/Contour.lean) | 29 |
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
+| [Density.lean](../Farey/Density.lean) | 57 |
 | [DirichletGRH.lean](../Farey/DirichletGRH.lean) | 12 |
 | [DirichletGrowth.lean](../Farey/DirichletGrowth.lean) | 13 |
 | [DirichletLogDeriv.lean](../Farey/DirichletLogDeriv.lean) | 16 |
@@ -53,6 +54,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Transport.lean](../Farey/Transport.lean) | 9 |
 | [Vinogradov.lean](../Farey/Vinogradov.lean) | 10 |
 | [VinogradovFourier.lean](../Farey/VinogradovFourier.lean) | 5 |
+| [WeightSums.lean](../Farey/WeightSums.lean) | 48 |
 | [WideRegion.lean](../Farey/WideRegion.lean) | 4 |
 | [ZeroFree.lean](../Farey/ZeroFree.lean) | 16 |
 | [Zeros.lean](../Farey/Zeros.lean) | 6 |
@@ -111,6 +113,63 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.zeroRealParts_lub](../Farey/Criterion.lean#L103) | Classical.choice, Quot.sound, propext |
 | [Farey.rh_iff_sparse_of_exact_exponent](../Farey/Criterion.lean#L113) | Classical.choice, Quot.sound, propext |
 | [Farey.frequent_violations_of_not_rh](../Farey/Criterion.lean#L133) | Classical.choice, Quot.sound, propext |
+| [Farey.bSpec_nonneg](../Farey/Density.lean#L35) | Classical.choice, Quot.sound, propext |
+| [Farey.lSpec_nonneg](../Farey/Density.lean#L37) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_spectralPoly_le'](../Farey/Density.lean#L40) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_trigPoly_sub_le](../Farey/Density.lean#L44) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_hT_sub_le](../Farey/Density.lean#L59) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_uFarey_le_of_le](../Farey/Density.lean#L117) | Classical.choice, Quot.sound, propext |
+| [Farey.residual_nonneg](../Farey/Density.lean#L133) | Classical.choice, Quot.sound, propext |
+| [Farey.intervalIntegrable_residual](../Farey/Density.lean#L135) | Classical.choice, Quot.sound, propext |
+| [Farey.sq_div_le_integral](../Farey/Density.lean#L168) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_Icc_one_eq_sum_range_succ](../Farey/Density.lean#L285) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_Icc_inv_cube_le_two](../Farey/Density.lean#L291) | Classical.choice, Quot.sound, propext |
+| [Farey.discreteMoment_resid_le](../Farey/Density.lean#L298) | Classical.choice, Quot.sound, propext |
+| [Farey.weight_nonneg](../Farey/Density.lean#L343) | Classical.choice, Quot.sound, propext |
+| [Farey.divisorMoment_nonneg'](../Farey/Density.lean#L346) | Classical.choice, Quot.sound, propext |
+| [Farey.resT_nonneg](../Farey/Density.lean#L349) | Classical.choice, Quot.sound, propext |
+| [Farey.energyQT_nonneg](../Farey/Density.lean#L352) | Classical.choice, Quot.sound, propext |
+| [Farey.energyQT_eq](../Farey/Density.lean#L355) | Classical.choice, Quot.sound, propext |
+| [Farey.resT_le](../Farey/Density.lean#L370) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_wsum_sq_sub_le](../Farey/Density.lean#L468) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_Q_sub_QT_le](../Farey/Density.lean#L501) | Classical.choice, Quot.sound, propext |
+| [Farey.card_Ioc_two_mul](../Farey/Density.lean#L517) | Classical.choice, Quot.sound, propext |
+| [Farey.dyMean_const](../Farey/Density.lean#L521) | Classical.choice, Quot.sound, propext |
+| [Farey.dyMean_mono](../Farey/Density.lean#L526) | Classical.choice, Quot.sound, propext |
+| [Farey.dyMean_add](../Farey/Density.lean#L530) | Classical.choice, Quot.sound, propext |
+| [Farey.dyMean_nonneg](../Farey/Density.lean#L534) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_dyMean_of_tendsto](../Farey/Density.lean#L538) | Classical.choice, Quot.sound, propext |
+| [Farey.dyMean_mul_le](../Farey/Density.lean#L560) | Classical.choice, Quot.sound, propext |
+| [Farey.dyMean_div_le](../Farey/Density.lean#L593) | Classical.choice, Quot.sound, propext |
+| [Farey.dyMean_Q_le](../Farey/Density.lean#L642) | Classical.choice, Quot.sound, propext |
+| [Farey.dyMean_R_le](../Farey/Density.lean#L663) | Classical.choice, Quot.sound, propext |
+| [Farey.qRat_nonneg](../Farey/Density.lean#L726) | Classical.choice, Quot.sound, propext |
+| [Farey.pRat_nonneg](../Farey/Density.lean#L728) | Classical.choice, Quot.sound, propext |
+| [Farey.rRat_nonneg](../Farey/Density.lean#L730) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_qRat_sub_pRat_le](../Farey/Density.lean#L733) | Classical.choice, Quot.sound, propext |
+| [Farey.dyMean_const_mul](../Farey/Density.lean#L752) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_dyMean_Q](../Farey/Density.lean#L757) | Classical.choice, Quot.sound, propext |
+| [Farey.fareyConst_eq](../Farey/Density.lean#L938) | Classical.choice, Quot.sound, propext |
+| [Farey.fareyConst_pos](../Farey/Density.lean#L943) | Classical.choice, Quot.sound, propext |
+| [Farey.card_pos_of_pos](../Farey/Density.lean#L950) | Classical.choice, Quot.sound, propext |
+| [Farey.nodeRatio_nonneg](../Farey/Density.lean#L956) | Classical.choice, Quot.sound, propext |
+| [Farey.nodeRatio_le_one](../Farey/Density.lean#L960) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_nodeRatio](../Farey/Density.lean#L968) | Classical.choice, Quot.sound, propext |
+| [Farey.nE_div_log_eq](../Farey/Density.lean#L984) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_nE_sub_le](../Farey/Density.lean#L1000) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_one_div_nlogn](../Farey/Density.lean#L1034) | Classical.choice, Quot.sound, propext |
+| [Farey.theorem_7_3_dyadic](../Farey/Density.lean#L1045) | Classical.choice, Quot.sound, propext |
+| [Farey.icc_one_eq_ioc_zero](../Farey/Density.lean#L1062) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_cesaro_of_dyMean](../Farey/Density.lean#L1068) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_density_of_cesaro](../Farey/Density.lean#L1155) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_exceptional_set](../Farey/Density.lean#L1185) | Classical.choice, Quot.sound, propext |
+| [Farey.harmonicR_two_mul_sub](../Farey/Density.lean#L1278) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_sum_inv_Ioc](../Farey/Density.lean#L1284) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_log_two_mul_div_log](../Farey/Density.lean#L1304) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_sum_log_div_Ioc](../Farey/Density.lean#L1316) | Classical.choice, Quot.sound, propext |
+| [Farey.theorem_7_3_sum](../Farey/Density.lean#L1341) | Classical.choice, Quot.sound, propext |
+| [Farey.theorem_7_3](../Farey/Density.lean#L1407) | Classical.choice, Quot.sound, propext |
+| [Farey.theorem_7_3_exceptional](../Farey/Density.lean#L1426) | Classical.choice, Quot.sound, propext |
 | [Farey.inertTwist_ne_one](../Farey/DirichletGRH.lean#L74) | Classical.choice, Quot.sound, propext |
 | [Farey.analyticAt_LFunction](../Farey/DirichletGRH.lean#L115) | Classical.choice, Quot.sound, propext |
 | [Farey.LFunction_ne_zero_of_grh](../Farey/DirichletGRH.lean#L124) | Classical.choice, Quot.sound, propext |
@@ -727,6 +786,54 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.card_mul_pow_eq_sum_norm_sq](../Farey/VinogradovFourier.lean#L142) | Classical.choice, Quot.sound, propext |
 | [Farey.mul_vinoCount_le_sum](../Farey/VinogradovFourier.lean#L285) | Classical.choice, Quot.sound, propext |
 | [Farey.vinoCount_biUnion_le](../Farey/VinogradovFourier.lean#L319) | Classical.choice, Quot.sound, propext |
+| [Farey.summable_one_div_pow](../Farey/WeightSums.lean#L30) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_moebius_le_one_real](../Farey/WeightSums.lean#L34) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_moebius_div_pow_le](../Farey/WeightSums.lean#L38) | Classical.choice, Quot.sound, propext |
+| [Farey.summable_moebius_div_pow](../Farey/WeightSums.lean#L43) | Classical.choice, Quot.sound, propext |
+| [Farey.ofReal_zetaReal](../Farey/WeightSums.lean#L49) | Classical.choice, Quot.sound, propext |
+| [Farey.ofReal_moebiusSum](../Farey/WeightSums.lean#L59) | Classical.choice, Quot.sound, propext |
+| [Farey.zetaReal_mul_moebiusSum](../Farey/WeightSums.lean#L70) | Classical.choice, Quot.sound, propext |
+| [Farey.zetaReal_pos](../Farey/WeightSums.lean#L79) | Classical.choice, Quot.sound, propext |
+| [Farey.moebiusSum_eq](../Farey/WeightSums.lean#L85) | Classical.choice, Quot.sound, propext |
+| [Farey.moebiusSum_pos](../Farey/WeightSums.lean#L88) | Classical.choice, Quot.sound, propext |
+| [Farey.zetaReal_two](../Farey/WeightSums.lean#L92) | Classical.choice, Quot.sound, propext |
+| [Farey.sumIcc_eq_sumRange_of_zero](../Farey/WeightSums.lean#L94) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_sum_moebius_div_pow](../Farey/WeightSums.lean#L103) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_Icc_inv_sq_le_two](../Farey/WeightSums.lean#L111) | Classical.choice, Quot.sound, propext |
+| [Farey.weight_eq_sum](../Farey/WeightSums.lean#L133) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_weight_mul_real](../Farey/WeightSums.lean#L153) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_weight_mul](../Farey/WeightSums.lean#L169) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_eI](../Farey/WeightSums.lean#L190) | Classical.choice, Quot.sound, propext |
+| [Farey.eI_add](../Farey/WeightSums.lean#L192) | Classical.choice, Quot.sound, propext |
+| [Farey.conj_eI](../Farey/WeightSums.lean#L200) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_eI_sub_one_le](../Farey/WeightSums.lean#L206) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_twist](../Farey/WeightSums.lean#L214) | Classical.choice, Quot.sound, propext |
+| [Farey.twist_mul](../Farey/WeightSums.lean#L218) | Classical.choice, Quot.sound, propext |
+| [Farey.log_succ_sub_bounds'](../Farey/WeightSums.lean#L228) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_twist_step](../Farey/WeightSums.lean#L253) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_twistH_sub_le](../Farey/WeightSums.lean#L349) | Classical.choice, Quot.sound, propext |
+| [Farey.twistBound_nonneg](../Farey/WeightSums.lean#L371) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_twistH_le](../Farey/WeightSums.lean#L375) | Classical.choice, Quot.sound, propext |
+| [Farey.weightTwist_zero](../Farey/WeightSums.lean#L408) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_weightTwist_le](../Farey/WeightSums.lean#L415) | Classical.choice, Quot.sound, propext |
+| [Farey.harmonicR_eq](../Farey/WeightSums.lean#L464) | Classical.choice, Quot.sound, propext |
+| [Farey.log_succ_le_harmonicR](../Farey/WeightSums.lean#L470) | Classical.choice, Quot.sound, propext |
+| [Farey.harmonicR_le](../Farey/WeightSums.lean#L476) | Classical.choice, Quot.sound, propext |
+| [Farey.nat_div_bounds](../Farey/WeightSums.lean#L480) | Classical.choice, Quot.sound, propext |
+| [Farey.harmonicR_div_bounds](../Farey/WeightSums.lean#L492) | Classical.choice, Quot.sound, propext |
+| [Farey.weightLog_eq](../Farey/WeightSums.lean#L510) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_weightLog_sub_le](../Farey/WeightSums.lean#L533) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_log_nat](../Farey/WeightSums.lean#L576) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_const_div_log](../Farey/WeightSums.lean#L579) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_weightLog_div_log](../Farey/WeightSums.lean#L583) | Classical.choice, Quot.sound, propext |
+| [Farey.ofReal_norm_trigPoly_sq](../Farey/WeightSums.lean#L603) | Classical.choice, Quot.sound, propext |
+| [Farey.ofReal_energyT](../Farey/WeightSums.lean#L619) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_energyT](../Farey/WeightSums.lean#L655) | Classical.choice, Quot.sound, propext |
+| [Farey.moebius_floor_sum](../Farey/WeightSums.lean#L737) | Classical.choice, Quot.sound, propext |
+| [Farey.card_positiveNodes_eq](../Farey/WeightSums.lean#L753) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_card_sub_le](../Farey/WeightSums.lean#L794) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_log_div_nat](../Farey/WeightSums.lean#L835) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_card_positiveNodes](../Farey/WeightSums.lean#L849) | Classical.choice, Quot.sound, propext |
 | [Farey.mertensDecay_of_wideRegion](../Farey/WideRegion.lean#L48) | Classical.choice, Quot.sound, propext |
 | [Farey.reconstruction_of_wideRegion](../Farey/WideRegion.lean#L127) | Classical.choice, Quot.sound, propext |
 | [Farey.wideZeroFreeRegion_of_growth](../Farey/WideRegion.lean#L271) | Classical.choice, Quot.sound, propext |
