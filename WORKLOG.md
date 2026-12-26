@@ -23,6 +23,15 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - C_F is stated as π²κ_F/(36ζ(3)). The paper's sum over γ > 0 also needs ζ(1/2) ≠ 0.
 - Next: F4. Its bound (7.20) uses Ng's pointwise estimate (7.7) for M(x), a new hypothesis.
 
+## 2026-12-26 · G13 · G12 iterated (live session)
+
+- Item: G13, new in group G and added to C36's deps. Branch `claude/farey-c36-iterate`.
+- Done (appended to `Farey/Karatsuba.lean`): `vinoD`, `one_le_vinoK`, `one_le_vinoD`,
+  `vinogradovJ_iter_le`: J_((r+1)k,k)(P) ≤ D_r P^(E_(r+1)) for every r, with D₀ = k! and
+  D_(r+1) = K_(r+1) D_r.
+- D_r grows like exp(O(r k² log k + r² k)). C36 asks for exp(O(min(r, k) k² log k)), so r > k
+  still needs an argument; C37 and C29 then follow.
+
 ## 2026-12-26 · H6, H7, H8 and C3 · Theorem 3.1 unconditionally (live session)
 
 - Items: H6, H7, H8 and C3. Branch `claude/farey-h6-dyadic`, opened as a pull request.
