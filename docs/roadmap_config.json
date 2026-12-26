@@ -288,7 +288,8 @@
         "Theorem 3.1",
         "For each fixed K ≥ 1, prove J_K(X) + V*(X)/√X = O_K((log X)^(−K−1/2)).",
         "C2 C15 C16 C17 H8",
-        "Gaussian"
+        "GrowthNearOne",
+        "theorem_3_1"
       ],
       [
         "Smoothed Perron formula",
@@ -1465,19 +1466,32 @@
         "Power saving on dyadic blocks",
         "DyadicSaving: for every ε > 0 there are δ > 0 and C with |∑_{N<n≤R} n^(−it)| ≤ C N^(1−δ) for |t| ≥ 3, integers |t|^ε ≤ N ≤ |t| and N < R ≤ 2N. No uniformity in ε is needed. Apply H4 j times to f(n) = −(t/2π) log n with shifts up to a small power of N, then H5: the second differences of the j-th difference have size about |t|h₁⋯h_j/N^(j+2), so there is a saving for N^(j+c) ≤ |t| ≤ N^(j+2−c). These ranges with 0 ≤ j ≤ 1/ε cover N ≤ |t| ≤ N^(1/ε).",
         "H4 H5",
-        "ExponentialSums"
+        "DyadicSaving",
+        "dyadicSaving",
+        "exists_iterated_vdc",
+        "phaseSum_sq_le",
+        "iterDiffR_bounds",
+        "logChain_derivChain",
+        "blockPhase_second_diff",
+        "norm_phaseSum_blockPhase_le",
+        "sum_Ioc_cpow_eq_phaseSum"
       ],
       [
         "Growth near one",
         "SmallGrowthNearOne holds. By C35 it is enough to bound ∑_{n≤|t|} n^(−σ−it) for 1 − θ ≤ σ. Apply H6 with ε/2 and take θ = min(δ, 1/2). The terms n ≤ |t|^(ε/2) contribute at most |t|^(εθ/2)(1 + log|t|), and each of the O(log|t|) dyadic blocks above that is O(N^(θ−δ)) = O(1) by partial summation. The logarithm is absorbed in |t|^(εθ/2).",
         "C35 H6",
-        "ExponentialSums"
+        "GrowthNearOne",
+        "smallGrowthNearOne",
+        "abel_bound",
+        "norm_block_le",
+        "norm_short_sum_le"
       ],
       [
         "Unconditional Mertens decay",
         "MertensDecay holds: for every B > 0 there is C with |M(n)| ≤ C n exp(−B√log n) for all n ≥ 1. Combine H7 with mertensDecay_of_growth. This is weaker than the Vinogradov–Korobov bound C18 cited in the paper and is what C17 uses to prove Theorem 3.1.",
         "H2 H3 H7",
-        "ExponentialSums"
+        "GrowthNearOne",
+        "mertensDecay"
       ]
     ]
   ],
