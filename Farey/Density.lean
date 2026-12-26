@@ -244,7 +244,7 @@ theorem sq_div_le_integral (T : ℝ) {j : ℕ} (hj : 1 ≤ j) :
     have heq : (4 / j * residual T u + 2 * K ^ 2 / (j : ℝ) ^ 3) * (j : ℝ) ^ 2 =
         4 * j * residual T u + 2 * K ^ 2 / j := by
       have hj0 : (j : ℝ) ≠ 0 := hjpos.ne'
-      first | ring | (field_simp; ring) | field_simp
+      first | ring1 | (field_simp; ring1) | field_simp
     rw [heq]
     exact hr3
   have hg : IntervalIntegrable (fun u => 4 / j * residual T u + 2 * K ^ 2 / (j : ℝ) ^ 3) volume
@@ -745,7 +745,7 @@ theorem abs_qRat_sub_pRat_le (T : ℝ) {n : ℕ} (hn : 2 ≤ n) :
       Real.sqrt (energyQT T n) / s) * (s * s) =
       Real.sqrt (resT T n) * (Real.sqrt (divisorMoment fareyF n) + Real.sqrt (energyQT T n)) := by
     have hs0 : s ≠ 0 := hspos.ne'
-    first | ring | (field_simp; ring) | field_simp
+    first | ring1 | (field_simp; ring1) | field_simp
   rw [e]
   exact h
 
@@ -905,7 +905,7 @@ theorem tendsto_dyMean_Q {C : ℝ} (hC : NegativeMoment C)
       rw [← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ 129 * ε), hεdef]
       have hK0ne : K0 ≠ 0 := hK0.ne'
       have e : 129 * (η ^ 2 / (16 * 129 * K0)) * K0 = (η / 4) ^ 2 := by
-        first | ring | (field_simp; ring) | field_simp
+        first | ring1 | (field_simp; ring1) | field_simp
       rw [e, Real.sqrt_sq (by positivity)]
     linarith
   have hmpk : dyMean (fun n => |pRat T n - kappaFT T * moebiusSum 3|) N ≤ η / 4 := by
@@ -938,7 +938,7 @@ def fareyConst : ℝ := Real.pi ^ 2 * kappaF / (36 * zetaReal 3)
 theorem fareyConst_eq : fareyConst = Real.pi ^ 2 / 36 * kappaA := by
   rw [fareyConst, kappaA, moebiusSum_eq (by norm_num)]
   have := (zetaReal_pos (show 2 ≤ 3 by norm_num)).ne'
-  first | ring | (field_simp; ring) | field_simp
+  first | ring1 | (field_simp; ring1) | field_simp
 
 theorem fareyConst_pos {C : ℝ} (hC : NegativeMoment C) (hs : SimpleZeros) : 0 < fareyConst :=
   div_pos (mul_pos (pow_pos Real.pi_pos 2) (kappaF_pos hC hs))
@@ -971,14 +971,14 @@ theorem tendsto_nodeRatio : Tendsto nodeRatio atTop (𝓝 (Real.pi ^ 2 / 36)) :=
   have h2 := (h.const_mul 12).inv₀ h12
   have hval : (12 * (3 / Real.pi ^ 2))⁻¹ = Real.pi ^ 2 / 36 := by
     have : Real.pi ^ 2 ≠ 0 := by positivity
-    first | ring | (field_simp; ring) | field_simp
+    first | ring1 | (field_simp; ring1) | field_simp
   rw [hval] at h2
   refine h2.congr' ?_
   filter_upwards [eventually_ge_atTop 1] with n hn
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
   have hc := (card_pos_of_pos hn).ne'
   rw [nodeRatio]
-  first | ring | (field_simp; ring) | field_simp
+  first | ring1 | (field_simp; ring1) | field_simp
 
 /-- nE(n)/log n = a_n (Q(n)/(n log n) − 1/(n log n)). -/
 theorem nE_div_log_eq {n : ℕ} (hn : 2 ≤ n) :
@@ -994,7 +994,7 @@ theorem nE_div_log_eq {n : ℕ} (hn : 2 ≤ n) :
     have h := lemma_2_1 n (by omega)
     exact (h.1.trans h.2).symm
   rw [nodeRatio, qRat, hQ]
-  first | ring | (field_simp; ring) | field_simp
+  first | ring1 | (field_simp; ring1) | field_simp
 
 /-- |nE(n)/log n − C_F| ≤ |Q(n)/(n log n) − κ_F/ζ(3)| + 1/(n log n) + |a_n − π²/36| κ_F/ζ(3). -/
 theorem abs_nE_sub_le {n : ℕ} (hn : 2 ≤ n) :
@@ -1146,7 +1146,7 @@ theorem tendsto_cesaro_of_dyMean {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
     rw [one_div_mul_eq_div, div_le_iff₀ hXpos]
     have e : (S0 / X + η / 2) * X = S0 + 2 * X * (η / 4) := by
       have := hXpos.ne'
-      first | ring | (field_simp; ring) | field_simp
+      first | ring1 | (field_simp; ring1) | field_simp
     rw [e]
     exact htot
   linarith
@@ -1260,7 +1260,7 @@ theorem exists_exceptional_set {a : ℕ → ℝ}
       _ ≤ (Y / ((idx Y : ℝ) + 1)) / Y := div_le_div_of_nonneg_right hcount hYpos.le
       _ = 1 / ((idx Y : ℝ) + 1) := by
           have := hYpos.ne'
-          first | ring | (field_simp; ring) | field_simp
+          first | ring1 | (field_simp; ring1) | field_simp
       _ < η := hK'
   · intro ε hε
     obtain ⟨K, hK⟩ := exists_nat_gt (1 / ε)
@@ -1311,7 +1311,7 @@ theorem tendsto_log_two_mul_div_log :
   have hl0 : Real.log N ≠ 0 := hN.ne'
   push_cast
   rw [Real.log_mul (by norm_num) hN0]
-  first | ring | (field_simp; ring) | field_simp
+  first | ring1 | (field_simp; ring1) | field_simp
 
 theorem tendsto_sum_log_div_Ioc :
     Tendsto (fun N : ℕ => (∑ n ∈ Ioc N (2 * N), Real.log n / n) / Real.log N) atTop
@@ -1363,7 +1363,7 @@ theorem theorem_7_3_sum {C : ℝ} (hC : NegativeMoment C)
           Real.log n / n * (n * nodeEnergy n / Real.log n - fareyConst) := by
         have := hnpos.ne'
         have := hlogn.ne'
-        first | ring | (field_simp; ring) | field_simp
+        first | ring1 | (field_simp; ring1) | field_simp
       rw [e, abs_mul, abs_of_pos (div_pos hlogn hnpos)]
       apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
       have hl : Real.log n ≤ Real.log ((2 * N : ℕ) : ℝ) :=
@@ -1385,7 +1385,11 @@ theorem theorem_7_3_sum {C : ℝ} (hC : NegativeMoment C)
           rw [dyMean, ← mul_sum]
           have hl0 : Real.log N ≠ 0 := hN.ne'
           have hN0 : (N : ℝ) ≠ 0 := hNpos.ne'
-          first | ring | (field_simp; ring) | field_simp
+          have key : ∀ S : ℝ, Real.log ((2 * N : ℕ) : ℝ) / N * S =
+              Real.log ((2 * N : ℕ) : ℝ) / Real.log N * (1 / N * S) * Real.log N := by
+            intro S
+            first | ring1 | (field_simp; ring1) | field_simp
+          exact key _
   have hsum := hmain.add herr
   rw [add_zero] at hsum
   refine hsum.congr' ?_

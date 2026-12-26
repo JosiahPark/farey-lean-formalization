@@ -8,6 +8,21 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-26 · F3 · Theorem 7.3 (live session)
+
+- Item: F3. Branch `claude/farey-f3-density`, opened as a pull request.
+- Done: new `Farey/WeightSums.lean`: ζ(k) and ∑ μ(a)/a^k as real series (`zetaReal`,
+  `moebiusSum`, `moebiusSum_eq`), w(d) = ∑_{a|d} μ(a)/a² (`weight_eq_sum`), the twisted sums
+  ∑ w(d) d^(−1−iδ) and their bound for δ ≠ 0 (`norm_weightTwist_le`), ∑ w(d)/d ~ log n/ζ(3)
+  (`tendsto_weightLog_div_log`), the finite energy (7.18) (`tendsto_energyT`) and
+  m_n/n² → 3/π² (`tendsto_card_positiveNodes`).
+  New `Farey/Density.lean`: the residual bound (7.19) (`discreteMoment_resid_le`,
+  `dyMean_R_le`), the norm inequality (`abs_Q_sub_QT_le`), dyadic means, `tendsto_dyMean_Q`,
+  `fareyConst` with `fareyConst_pos`, `theorem_7_3_dyadic` (7.14), the density statement (7.15),
+  `theorem_7_3_exceptional`, `theorem_7_3_sum` (7.16) and `theorem_7_3`.
+- C_F is stated as π²κ_F/(36ζ(3)). The paper's sum over γ > 0 also needs ζ(1/2) ≠ 0.
+- Next: F4. Its bound (7.20) uses Ng's pointwise estimate (7.7) for M(x), a new hypothesis.
+
 ## 2026-12-26 · H6, H7, H8 and C3 · Theorem 3.1 unconditionally (live session)
 
 - Items: H6, H7, H8 and C3. Branch `claude/farey-h6-dyadic`, opened as a pull request.

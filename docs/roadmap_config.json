@@ -1363,7 +1363,14 @@
         "Density limit",
         "Theorem 7.3. Under the same hypotheses, obtain the natural-density asymptotic with the specified spectral constant.",
         "F2 B3 F1",
-        "Density"
+        "Density",
+        "theorem_7_3",
+        "theorem_7_3_dyadic",
+        "theorem_7_3_sum",
+        "theorem_7_3_exceptional",
+        "tendsto_dyMean_Q",
+        "fareyConst_pos",
+        "tendsto_nodeRatio"
       ],
       [
         "Consequences",
