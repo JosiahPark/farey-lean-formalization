@@ -8,6 +8,20 @@ theorems added, the CI run on the `claude/farey-work` branch and anything left f
 - None. Josiah lifted the reservation on E3, E4, F2 and F3 on 2026-12-23 (17:10 UTC). This replaces
   every earlier note below that says those items belong to his other session.
 
+## 2026-12-25 · F7 and F2 · The transfer (7.11) and Lemma 7.2 (live session)
+
+- Items: F7 and the assembly F2. Branch `claude/farey-f7-transfer`, opened as a pull request.
+- Done (appended to `Farey/Spectrum.lean`): `uMertens`, `uFarey`, `ngCoeff`, `ngPoly`,
+  `spectralPoly`, `meanSq`, `SpectralApprox`, `uFarey_eq_sum`, `uFarey_eq_sum_range`,
+  `integral_sq_exp_floor`, `integral_uMertens_sq_le`, `spectralPoly_eq_tsum`,
+  `farey_spectral_approx` ((7.11) from Ng's (7.7) and (7.8) as hypotheses),
+  `tendsto_meanSq_uFarey`, `tendsto_fareyIntegral_div_log`, `lemma_7_2`.
+- Lemma 7.2 is stated as I_F(X)/log X → κ_F with κ_F > 0, under (7.6), simplicity and Ng's
+  (7.7) and (7.8); RH enters only through Ng's two estimates.
+- Branch CI: https://github.com/JosiahPark/farey-lean-formalization/actions/runs/51866612203
+  (passed, standard axioms only).
+- Next: C3, which needs H6, H7 and H8.
+
 ## 2026-12-25 · F6 · The spectral constant (live session)
 
 - Item: F6, the second part of Lemma 7.2. Branch `claude/farey-f6-spectral-constant`, opened as

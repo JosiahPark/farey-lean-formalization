@@ -4551,6 +4551,134 @@
       "propext"
     ]
   },
+  "uMertens_of_neg": {
+    "source": "Farey/Spectrum.lean#L631",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_uMertens_le": {
+    "source": "Farey/Spectrum.lean#L637",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_uMertens_le_one": {
+    "source": "Farey/Spectrum.lean#L648",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "measurable_uMertens": {
+    "source": "Farey/Spectrum.lean#L651",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "measurable_uFarey": {
+    "source": "Farey/Spectrum.lean#L656",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "continuous_trigPoly": {
+    "source": "Farey/Spectrum.lean#L661",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_trigPoly_le": {
+    "source": "Farey/Spectrum.lean#L665",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "uFarey_eq_sum": {
+    "source": "Farey/Spectrum.lean#L684",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_sq_exp_floor": {
+    "source": "Farey/Spectrum.lean#L717",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_uMertens_sq_le": {
+    "source": "Farey/Spectrum.lean#L754",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "spectralPoly_eq_tsum": {
+    "source": "Farey/Spectrum.lean#L876",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "uFarey_eq_sum_range": {
+    "source": "Farey/Spectrum.lean#L917",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "farey_spectral_approx": {
+    "source": "Farey/Spectrum.lean#L1117",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendsto_meanSq_uFarey": {
+    "source": "Farey/Spectrum.lean#L1327",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendsto_fareyIntegral_div_log": {
+    "source": "Farey/Spectrum.lean#L1423",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "lemma_7_2": {
+    "source": "Farey/Spectrum.lean#L1436",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "integrableOn_fractIntegrand": {
     "source": "Farey/Strip.lean#L59",
     "axioms": [

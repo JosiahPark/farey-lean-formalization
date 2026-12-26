@@ -1354,7 +1354,10 @@
         "Spectral input",
         "Lemma 7.2. Under RH, simplicity and (7.6), establish the spectral approximation needed for the mean square.",
         "F5 F6 F7",
-        "Spectrum"
+        "Spectrum",
+        "tendsto_meanSq_uFarey",
+        "tendsto_fareyIntegral_div_log",
+        "lemma_7_2"
       ],
       [
         "Density limit",
@@ -1400,7 +1403,13 @@
         "Transfer to F",
         "(7.11). Write e^(−u/2)F(e^u) = ∑_{a≥1} a^(−3/2) U(u − log a) with U(u) = e^(−u/2)M(e^u). From Ng's inputs (7.7) and (7.8), taken as hypotheses, Minkowski's inequality in the norm ‖h‖_Y = ((1/Y)∫₀^Y |h|²)^(1/2), translation by log a for a ≤ A, the tails O(∑_{a>A} a^(−3/2)), and the multiplier ∑_{a≥1} a^(−3/2−iγ) = ζ(1+ρ) give lim_{T→∞} limsup_{Y→∞} ‖e^(−u/2)F(e^u) − P_T‖_Y = 0.",
         "F1",
-        "Spectrum"
+        "Spectrum",
+        "farey_spectral_approx",
+        "spectralPoly_eq_tsum",
+        "uFarey_eq_sum",
+        "uFarey_eq_sum_range",
+        "integral_sq_exp_floor",
+        "integral_uMertens_sq_le"
       ]
     ]
   ],
