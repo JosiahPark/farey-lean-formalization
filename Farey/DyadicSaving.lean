@@ -84,7 +84,7 @@ theorem phaseSum_sq_le (g : ℕ → ℝ) {L H : ℕ} (hH : 1 ≤ H) (hHL : H ≤
     have h4 : (H : ℝ) * (H * X) ≤ H * (2 * L ^ 2 + 4 * L * Sg) := by nlinarith
     exact le_of_mul_le_mul_left h4 hH0
   have e1 : 2 * (L : ℝ) ^ 2 / H + 4 * L / H * Sg = (2 * L ^ 2 + 4 * L * Sg) / H := by
-    rw [div_mul_eq_mul_div, div_add_div_same]
+    rw [div_mul_eq_mul_div, ← add_div]
   rw [e1, le_div_iff₀ hH0]
   linarith
 
@@ -502,7 +502,7 @@ theorem norm_phaseSum_blockPhase_le (t : ℝ) {N L' : ℕ} (hN : 1 ≤ N) (hs : 
       10 * (3 ^ (hs.length + 2) * L' * blockLambda t N hs + 1) *
         (blockLambda t N hs ^ (-(1 / 2 : ℝ)) + 1) := by
   have hb : ∀ n < L', n + hs.sum + 3 ≤ 2 * N := fun n hn => by omega
-  rcases le_or_lt 0 (chainCoeff t hs.length) with hκ | hκ
+  rcases le_or_gt 0 (chainCoeff t hs.length) with hκ | hκ
   · exact second_derivative_test hl0 hl1 fun n hn =>
       ((blockPhase_second_diff t hN hs (hb n hn)).1 hκ)
   · refine second_derivative_test_neg hl0 hl1 fun n hn => ?_
@@ -522,12 +522,16 @@ def DyadicSaving : Prop :=
 /-- ∑_{N<n≤R} n^(−it) is the phase sum of g(m) = −(t/2π) log(N + 1 + m) over m < R − N. -/
 theorem sum_Ioc_cpow_eq_phaseSum (t : ℝ) (N R : ℕ) :
     ∑ n ∈ Ioc N R, (n : ℂ) ^ (-((t : ℂ) * Complex.I)) = phaseSum (blockPhase t N) (R - N) := by
-  rw [← Nat.Ico_succ_succ, Finset.sum_Ico_eq_sum_range, Nat.succ_sub_succ]
+  have hI : Ioc N R = Ico (N + 1) (R + 1) := by
+    ext x
+    simp only [Finset.mem_Ioc, Finset.mem_Ico]
+    omega
+  rw [hI, Finset.sum_Ico_eq_sum_range, show R + 1 - (N + 1) = R - N by omega]
   unfold phaseSum
   refine Finset.sum_congr rfl fun m _ => ?_
-  have hn : ((N.succ + m : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hn : ((N + 1 + m : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   rw [Complex.cpow_def_of_ne_zero hn]
-  have e : ((N.succ + m : ℕ) : ℂ) = (((N : ℝ) + 1 + m : ℝ) : ℂ) := by
+  have e : ((N + 1 + m : ℕ) : ℂ) = (((N : ℝ) + 1 + m : ℝ) : ℂ) := by
     first
       | (push_cast; ring)
       | push_cast
@@ -700,6 +704,7 @@ private lemma list_shift_bounds (hs : List ℕ) (H : ℕ) (h : ∀ x ∈ hs, 1 �
       omega
 
 /-- H6: the power saving on dyadic blocks. -/
+set_option maxHeartbeats 1600000 in
 theorem dyadicSaving : DyadicSaving := by
   intro ε hε
   obtain ⟨J, hJ⟩ : ∃ J : ℕ, ε⁻¹ ≤ J := ⟨⌈ε⁻¹⌉₊, Nat.le_ceil _⟩
@@ -790,8 +795,10 @@ theorem dyadicSaving : DyadicSaving := by
   have hN2 : 2 ≤ N := by
     have h16 : (16 : ℝ) ≤ N := by
       rw [← hq4]
-      have : (2 : ℝ) ≤ q := by linarith
-      nlinarith [pow_le_pow_left₀ (by norm_num) this 4]
+      have h2q : (2 : ℝ) ≤ q := by linarith
+      have h24 := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) h2q 4
+      norm_num at h24
+      linarith
     exact_mod_cast (show (2 : ℝ) ≤ N by linarith)
   -- |t| ≤ N^J
   have htJ : |t| ≤ (N : ℝ) ^ J := by
@@ -807,8 +814,10 @@ theorem dyadicSaving : DyadicSaving := by
   -- the shift range H = ⌊q^η⌋
   have hqη1 : 1 ≤ q ^ η := Real.one_le_rpow hq1 hη0.le
   obtain ⟨hH1, hH2⟩ := floor_bounds hqη1
-  set H := ⌊q ^ η⌋₊ with hHdef
-  have hH3 : (H : ℝ) ≤ q ^ η := Nat.floor_le (by positivity)
+  have hH3' : (⌊q ^ η⌋₊ : ℝ) ≤ q ^ η := Nat.floor_le (by positivity)
+  obtain ⟨H, hHdef⟩ : ∃ H : ℕ, H = ⌊q ^ η⌋₊ := ⟨_, rfl⟩
+  rw [← hHdef] at hH1 hH2 hH3'
+  have hH3 : (H : ℝ) ≤ q ^ η := hH3'
   have hHq : (H : ℝ) ≤ q := hH3.trans (by
     calc q ^ η ≤ q ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hq1 (by linarith)
       _ = q := Real.rpow_one q)
@@ -816,7 +825,10 @@ theorem dyadicSaving : DyadicSaving := by
   have hv0 : 0 < v := Real.sqrt_pos.mpr (by linarith)
   have hvv : v * v = q := Real.mul_self_sqrt (by linarith)
   have hv1 : 1 ≤ v := by rw [hv]; exact Real.one_le_sqrt.mpr hq1
-  have hvq : v ≤ q := by nlinarith
+  have hvq : v ≤ q := by
+    calc v = v * 1 := (mul_one v).symm
+      _ ≤ v * v := mul_le_mul_of_nonneg_left hv1 hv0.le
+      _ = q := hvv
   have hHj : (H : ℝ) ^ j ≤ v := by
     calc (H : ℝ) ^ j ≤ (q ^ η) ^ j := pow_le_pow_left₀ (Nat.cast_nonneg _) hH3 j
       _ = q ^ (η * j) := by rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]
@@ -874,8 +886,12 @@ theorem dyadicSaving : DyadicSaving := by
     have hlam : blockLambda t N hs = (hs.prod : ℝ) * l0 := by
       rw [blockLambda, hlen, hl0]
     have hp1r : (1 : ℝ) ≤ hs.prod := by exact_mod_cast hp1
-    have hp2r : (hs.prod : ℝ) ≤ (H : ℝ) ^ j := by exact_mod_cast hp2
-    have hlamlo : l0 ≤ blockLambda t N hs := by rw [hlam]; nlinarith
+    have hp2r : (hs.prod : ℝ) ≤ (H : ℝ) ^ j := by
+      rw [← Nat.cast_pow]
+      exact Nat.cast_le.mpr hp2
+    have hlamlo : l0 ≤ blockLambda t N hs := by
+      rw [hlam]
+      exact le_mul_of_one_le_left hl0pos.le hp1r
     have hlamhi : blockLambda t N hs ≤ (H : ℝ) ^ j * l0 := by
       rw [hlam]
       exact mul_le_mul_of_nonneg_right hp2r hl0pos.le
@@ -896,9 +912,15 @@ theorem dyadicSaving : DyadicSaving := by
         have hjr : (j : ℝ) ≤ J := by exact_mod_cast hjJ
         have h3 : (j : ℝ) * H ≤ J * q := mul_le_mul hjr hHq (Nat.cast_nonneg _) hJ0
         have h4 : (J : ℝ) * q + 2 ≤ q ^ 4 := by
-          have h5 : (J : ℝ) * q + 2 ≤ (J + 2) * q := by nlinarith
+          have h5 : (J : ℝ) * q + 2 ≤ (J + 2) * q := by
+            have e : (J + 2 : ℝ) * q = J * q + 2 * q := by ring
+            rw [e]
+            linarith
           have h6 : (J + 2 : ℝ) * q ≤ q * q := mul_le_mul_of_nonneg_right hq2 hq0.le
-          have h7 : q * q ≤ q ^ 4 := by nlinarith [pow_le_pow_right₀ hq1 (show 2 ≤ 4 by norm_num)]
+          have h7 : q * q ≤ q ^ 4 := by
+            have h8 := pow_le_pow_right₀ hq1 (show 2 ≤ 4 by norm_num)
+            calc q * q = q ^ 2 := (sq q).symm
+              _ ≤ q ^ 4 := h8
           linarith
         rw [← hq4]
         linarith
@@ -939,7 +961,8 @@ theorem dyadicSaving : DyadicSaving := by
       have hjr : (j : ℝ) + 1 ≤ J + 1 := by
         have : (j : ℝ) ≤ J := by exact_mod_cast hjJ
         linarith
-      nlinarith [mul_le_mul hjr hH3 (Nat.cast_nonneg _) (by linarith)]
+      have h4 := mul_le_mul hjr hH3 (Nat.cast_nonneg _) (by linarith)
+      linarith
     have h3 : q ^ η ≤ (N : ℝ) ^ (1 - δ) := by
       rw [hqN]
       apply hpowN
