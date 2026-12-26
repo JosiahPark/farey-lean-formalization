@@ -507,7 +507,6 @@ theorem norm_phaseSum_blockPhase_le (t : ℝ) {N L' : ℕ} (hN : 1 ≤ N) (hs : 
       ((blockPhase_second_diff t hN hs (hb n hn)).1 hκ)
   · refine second_derivative_test_neg hl0 hl1 fun n hn => ?_
     have h := (blockPhase_second_diff t hN hs (hb n hn)).2 hκ
-    simp only at h
     constructor <;> linarith [h.1, h.2]
 
 /-! ## H6 -/
@@ -703,8 +702,8 @@ private lemma list_shift_bounds (hs : List ℕ) (H : ℕ) (h : ∀ x ∈ hs, 1 �
       generalize xs.length * H = m at h3 ⊢
       omega
 
-/-- H6: the power saving on dyadic blocks. -/
 set_option maxHeartbeats 1600000 in
+/-- H6: the power saving on dyadic blocks. -/
 theorem dyadicSaving : DyadicSaving := by
   intro ε hε
   obtain ⟨J, hJ⟩ : ∃ J : ℕ, ε⁻¹ ≤ J := ⟨⌈ε⁻¹⌉₊, Nat.le_ceil _⟩
@@ -1023,8 +1022,8 @@ theorem dyadicSaving : DyadicSaving := by
     have hN0 : (0 : ℝ) < N := by linarith
     have e : (N : ℝ) * r ^ (1 / p : ℝ) = (N : ℝ) ^ (1 - η / (4 * p)) := by
       rw [hr, ← Real.rpow_mul hq0.le, hqN, Real.rpow_sub hN0, Real.rpow_one]
-      rw [show -η * (1 / (p : ℝ)) / 4 = -(η / (4 * p)) by ring, Real.rpow_neg hN0.le,
-        div_eq_mul_inv]
+      rw [show -η * (1 / (p : ℝ)) / 4 = -(η / (4 * p)) by ring, Real.rpow_neg hN0.le]
+      exact (div_eq_mul_inv _ _).symm
     rw [e]
     apply hpowN
     have hp2 : (p : ℝ) ≤ 2 ^ J := by

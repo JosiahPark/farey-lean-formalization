@@ -44,3 +44,4 @@ import Farey.Transfer
 import Farey.ExponentialSums
 import Farey.Spectrum
 import Farey.DyadicSaving
+import Farey.GrowthNearOne
