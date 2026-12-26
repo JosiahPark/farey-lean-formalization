@@ -39,14 +39,8 @@ def MertensPointwise : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧
     ∀ n : ℕ, |mertensReal n| ≤ C * Real.sqrt n * (1 + Real.log n) ^ ((3 : ℝ) / 2)
 
-/-- ∑ a^{-3/2}. -/
-def zetaThreeHalves : ℝ := ∑' a : ℕ, 1 / (a : ℝ) ^ ((3 : ℝ) / 2)
-
-theorem summable_three_halves : Summable fun a : ℕ => 1 / (a : ℝ) ^ ((3 : ℝ) / 2) :=
+theorem summable_rpow_three_halves : Summable fun a : ℕ => 1 / (a : ℝ) ^ ((3 : ℝ) / 2) :=
   Real.summable_one_div_nat_rpow.mpr (by norm_num)
-
-theorem zetaThreeHalves_nonneg : 0 ≤ zetaThreeHalves :=
-  tsum_nonneg fun a => by positivity
 
 theorem one_le_one_add_log (n : ℕ) : 1 ≤ 1 + Real.log n := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -116,7 +110,7 @@ theorem abs_fareyF_le {C : ℝ} (hC0 : 0 ≤ C)
     _ ≤ C * Real.sqrt n * (1 + Real.log n) ^ ((3 : ℝ) / 2) * zetaThreeHalves := by
         apply mul_le_mul_of_nonneg_left _
           (mul_nonneg (mul_nonneg hC0 (Real.sqrt_nonneg _)) hP0)
-        exact sum_le_tsum _ (fun a _ => by positivity) summable_three_halves
+        exact summable_rpow_three_halves.sum_le_tsum _ (fun a _ => by positivity)
     _ = C * zetaThreeHalves * Real.sqrt n * (1 + Real.log n) ^ ((3 : ℝ) / 2) := by ring
 
 /-- (7.20), first half: |F(n)| ≪ √n (1 + log n)^{3/2}. -/
@@ -344,7 +338,7 @@ theorem mem_fiber_iff {n d j : ℕ} (hj : 1 ≤ j) :
       calc d * j = j * d := Nat.mul_comm d j
         _ ≤ n := h
   · rintro ⟨h1, h2⟩
-    have hd1 : 1 ≤ d := by omega
+    have hd1 : 1 ≤ d := lt_of_le_of_lt (Nat.zero_le _) h1
     have hdn : d ≤ n := le_trans h2 (Nat.div_le_self n j)
     refine ⟨⟨hd1, hdn⟩, le_antisymm ?_ ?_⟩
     · rw [Nat.div_lt_iff_lt_mul (by omega)] at h1
@@ -352,7 +346,7 @@ theorem mem_fiber_iff {n d j : ℕ} (hj : 1 ≤ j) :
         rw [Nat.div_lt_iff_lt_mul (by omega)]
         calc n < d * (j + 1) := h1
           _ = (j + 1) * d := Nat.mul_comm _ _
-      omega
+      exact Nat.lt_succ_iff.mp h3
     · rw [Nat.le_div_iff_mul_le (by omega)]
       rw [Nat.le_div_iff_mul_le (by omega)] at h2
       calc j * d = d * j := Nat.mul_comm _ _
@@ -376,7 +370,7 @@ theorem divisorMoment_ge (n ℓ : ℕ) :
   have hfil : ((Icc 1 n).filter (fun d => n / d ∈ Icc 1 ℓ)).filter (fun d => n / d = j) =
       Ioc (n / (j + 1)) (n / j) := by
     ext d
-    rw [mem_filter, mem_filter, ← mem_fiber_iff hj]
+    rw [mem_filter, mem_filter, ← mem_fiber_iff hj1]
     constructor
     · rintro ⟨⟨h1, -⟩, h2⟩
       exact ⟨h1, h2⟩
@@ -390,7 +384,7 @@ theorem divisorMoment_ge (n ℓ : ℕ) :
       _ ≤ n := Nat.div_mul_le_self n (j + 1)
   rw [hfil, ← sum_Ioc_weight hdiv, mul_sum]
   refine sum_congr rfl fun d hd => ?_
-  have hq : n / d = j := ((mem_fiber_iff hj).mpr hd).2
+  have hq : n / d = j := ((mem_fiber_iff hj1).mpr hd).2
   rw [hq]
   ring
 
@@ -654,7 +648,10 @@ theorem tendsto_err_7_21 (A CF : ℝ) (hA : 0 ≤ A) (hCF : 0 ≤ CF) :
     have hlog2 : Real.log (2 * n) ≤ 2 * Real.log n := by
       have h := Real.log_le_log (by linarith : (0 : ℝ) < 2 * n)
         (by nlinarith : (2 : ℝ) * n ≤ n * n)
-      rw [Real.log_mul (ne_of_gt (by linarith)) (ne_of_gt (by linarith))] at h
+      have hn0 : (n : ℝ) ≠ 0 := ne_of_gt (by linarith)
+      have e : Real.log ((n : ℝ) * n) = 2 * Real.log n := by
+        rw [Real.log_mul hn0 hn0]
+        ring
       linarith
     have hprod : (ellF n : ℝ) ^ 2 * Real.log (2 * n) ≤ 2 * n := by
       calc (ellF n : ℝ) ^ 2 * Real.log (2 * n) ≤ (n / (1 + Real.log n) ^ 2) * (2 * Real.log n) :=
@@ -967,9 +964,11 @@ theorem interval_count_sq_le {n : ℕ} (hn : 0 < n) {h : ℝ} (h0 : 0 ≤ h) (h1
     simp only [hDdef, discrepancy]
     ring
   have hshift : Measurable fun x => D (x + h) := hDm.comp (measurable_id.add_const h)
+  have hm1 : Measurable fun x => (D (x + h) - D x) ^ 2 := (hshift.sub hDm).pow_const 2
+  have hm2 : Measurable fun x => D (x + h) ^ 2 := hshift.pow_const 2
+  have hm3 : Measurable fun x => D x ^ 2 := hDm.pow_const 2
   have hi1 : IntervalIntegrable (fun x => (D (x + h) - D x) ^ 2) volume 0 (1 - h) := by
-    refine intervalIntegrable_of_bdd_on ((hshift.sub hDm).pow_const 2) h1h (C := (2 * B) ^ 2)
-      fun x hx => ?_
+    refine intervalIntegrable_of_bdd_on hm1 h1h (C := (2 * B) ^ 2) fun x hx => ?_
     have ha := abs_le.mp (hDb _ (hmem2 x hx))
     have hb := abs_le.mp (hDb _ (hmem1 x hx))
     rw [abs_pow]
@@ -977,11 +976,11 @@ theorem interval_count_sq_le {n : ℕ} (hn : 0 < n) {h : ℝ} (h0 : 0 ≤ h) (h1
     rw [abs_le]
     constructor <;> linarith [ha.1, ha.2, hb.1, hb.2]
   have hi2 : IntervalIntegrable (fun x => D (x + h) ^ 2) volume 0 (1 - h) :=
-    intervalIntegrable_of_bdd_on (hshift.pow_const 2) h1h fun x hx => hsqb (hDb _ (hmem2 x hx))
+    intervalIntegrable_of_bdd_on hm2 h1h fun x hx => hsqb (hDb _ (hmem2 x hx))
   have hi3 : IntervalIntegrable (fun x => D x ^ 2) volume 0 (1 - h) :=
-    intervalIntegrable_of_bdd_on (hDm.pow_const 2) h1h fun x hx => hsqb (hDb _ (hmem1 x hx))
+    intervalIntegrable_of_bdd_on hm3 h1h fun x hx => hsqb (hDb _ (hmem1 x hx))
   have hi4 : IntervalIntegrable (fun x => D x ^ 2) volume 0 1 :=
-    intervalIntegrable_of_bdd_on (hDm.pow_const 2) zero_le_one fun x hx => hsqb (hDb _ hx)
+    intervalIntegrable_of_bdd_on hm3 zero_le_one fun x hx => hsqb (hDb _ hx)
   have hnn : 0 ≤ᵐ[volume.restrict (Set.Ioc (0 : ℝ) 1)] fun x => D x ^ 2 :=
     Filter.Eventually.of_forall fun x => sq_nonneg (D x)
   have hA : ∫ x in (0 : ℝ)..(1 - h), D (x + h) ^ 2 ≤ ∫ x in (0 : ℝ)..1, D x ^ 2 := by
@@ -994,7 +993,8 @@ theorem interval_count_sq_le {n : ℕ} (hn : 0 < n) {h : ℝ} (h0 : 0 ≤ h) (h1
         (((countBelow n (x + h) : ℝ) - countBelow n x) - (positiveNodes n).card * h) ^ 2
       = ∫ x in (0 : ℝ)..(1 - h), (D (x + h) - D x) ^ 2 := by
         refine intervalIntegral.integral_congr fun x _ => ?_
-        exact e x
+        simp only
+        rw [e x]
     _ ≤ ∫ x in (0 : ℝ)..(1 - h), (2 * D (x + h) ^ 2 + 2 * D x ^ 2) := by
         refine intervalIntegral.integral_mono_on h1h hi1 ((hi2.const_mul 2).add (hi3.const_mul 2))
           fun x _ => ?_
@@ -1002,10 +1002,15 @@ theorem interval_count_sq_le {n : ℕ} (hn : 0 < n) {h : ℝ} (h0 : 0 ≤ h) (h1
     _ = 2 * ∫ x in (0 : ℝ)..(1 - h), D (x + h) ^ 2 + 2 * ∫ x in (0 : ℝ)..(1 - h), D x ^ 2 := by
         rw [intervalIntegral.integral_add (hi2.const_mul 2) (hi3.const_mul 2),
           intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
-    _ ≤ 2 * ∫ x in (0 : ℝ)..1, D x ^ 2 + 2 * ∫ x in (0 : ℝ)..1, D x ^ 2 := by linarith
+        try rfl
+    _ ≤ 2 * ∫ x in (0 : ℝ)..1, D x ^ 2 + 2 * ∫ x in (0 : ℝ)..1, D x ^ 2 :=
+        add_le_add (mul_le_mul_of_nonneg_left hA (by norm_num))
+          (mul_le_mul_of_nonneg_left hB' (by norm_num))
+    _ = 4 * ∫ x in (0 : ℝ)..1, D x ^ 2 := by ring
     _ = 4 * ((positiveNodes n).card * nodeEnergy n) + 1 / 3 := by
-        rw [hDdef, hint]
-        unfold nodeEnergy
+        have hint' : ∫ x in (0 : ℝ)..1, D x ^ 2 =
+            (positiveNodes n).card * nodeEnergy n + 1 / 12 := hint
+        rw [hint']
         ring
 
 end
