@@ -2,16 +2,17 @@
 
 [![Formalization progress by paper section. Select the image for the ordered checklist.](docs/roadmap.svg)](ROADMAP.md)
 
+Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero boundary*](https://arxiv.org/abs/2612.25953v1), arXiv:2612.25953v1 [math.NT], 16 December 2026. Result and equation numbers in this repository follow the arXiv version.
+
+The [interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/) starts with the reduced fractions of orders 1 through 10. Select an order to see the sequence, then open [A5](https://josiahpark.github.io/farey-lean-formalization/#A5) for the Lean definitions and proofs. The discrepancy calculation uses every positive term, including 1/1.
+
 ## Outside Lean developments
 
-Checked on 22 December 2026 against their own repositories, without building them. All are Apache-2.0.
+Checked on 22 December 2026 against its own repository, without building it. It is Apache-2.0.
 
 | Repository | Relevant result | Decision |
 | --- | --- | --- |
-| [QuantQJ/palomar-powerful-numbers](https://github.com/QuantQJ/palomar-powerful-numbers) (Lean and Mathlib v4.35.0) | `Kerr.PowerfulNumbers.mertens_bound_quasi`: if ζ(s) ≠ 0 for Re s > σ₀ with 1/2 ≤ σ₀ < 1, then M(x) = O(x^(σ₀+ε)). | An alternative route to the upper half of Theorem 4.3. Not imported: its import closure is 26 modules (about 25,700 lines, mostly a copy of PrimeNumberTheoremAnd). D17 now proves the bound by the paper's own contour route, reusing C1, C13 and E2. |
 | [QuantQJ/kerr-zeta-lean](https://github.com/QuantQJ/kerr-zeta-lean) (v4.35.0) | RH ⇒ M(x) = O(x^(1/2+ε)) (`RH_implies_Mertens_growth`), Perron's formula, the explicit formula for ψ, the Hadamard product for ξ and the Riemann–von Mangoldt formula. | **Used** for B13: a Lake dependency pinned to commit `eb80688`, plus two files copied into [Vendor/](Vendor/README.md), whose `Kerr.FirstZero.exists_zero` shows without RH that ζ has a zero 1/2 + iγ with 14 ≤ γ < 15. Perron, the explicit formula and Riemann–von Mangoldt are candidates for F2 later. Theorem 5.1 (E1) needs the sharper cited envelopes, which stay explicit hypotheses. Nothing that uses the claimed Lean proof of RH in its `unconditional/` folder is imported. |
-| [finndoolan-m/rh-lindelof](https://github.com/finndoolan-m/rh-lindelof) | RH ⇒ Lindelöf, with Phragmén–Lindelöf convexity and three circles. | Not needed by any item now. |
-| [EricCoronel/mertens-quadrant-lean4](https://github.com/EricCoronel/mertens-quadrant-lean4) | A quadrant L² equivalence for M. | Not used: Lean v4.38.0-rc1, and it works with Rademacher square waves on [0, 1/4], not Franel's sawtooth on [0, 1]. |
 
 The quadratic identity needs nothing from outside: Lemma 2.1 (`lemma_2_1`, B1–B3) is already formalized, including ∫₀¹ D² = mE + 1/12 (`integral_discrepancy_sq`) and ∫₀¹ D² = vᵀGv/12 (`integral_discrepancy_sq_eq_gcdForm`). Josiah approved outside Lean dependencies on 22 December 2026. kerr-zeta-lean is the only one so far; it is pinned to one commit, and the audit covers the code it supplies through `#print axioms` for the theorems of `Farey/Zeros.lean`. The scheduled runs still do not add dependencies themselves.
 
@@ -28,10 +29,6 @@ Proved: [Equation 1.1](https://josiahpark.github.io/farey-lean-formalization/#P1
 
 Each result is proved in its stated formulation, with its stated hypotheses. Partly formalized: 4. Open: 0. See the [full table](ROADMAP.md#paper-results).
 <!-- results:end -->
-
-The [interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/) starts with the reduced fractions of orders 1 through 10. Select an order to see the sequence, then open [A5](https://josiahpark.github.io/farey-lean-formalization/#A5) for the Lean definitions and proofs. The discrepancy calculation uses every positive term, including 1/1.
-
-Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero boundary*](https://arxiv.org/abs/2612.25953v1), arXiv:2612.25953v1 [math.NT], 16 December 2026. Result and equation numbers in this repository follow the arXiv version.
 
 **[Dependency graph](https://josiahpark.github.io/farey-lean-formalization/?view=graph#D4)** · [Full SVG](docs/dependencies.svg) · [Work items](https://josiahpark.github.io/farey-lean-formalization/explorer.html) · [Ordered proof checklist](ROADMAP.md) · [Theorems and axioms](verification/STATUS.md) · [Verification runs](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml)
 
