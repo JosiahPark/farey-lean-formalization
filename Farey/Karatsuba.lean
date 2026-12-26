@@ -1694,4 +1694,48 @@ theorem vinogradovJ_succ_le {k r : ℕ} (hk : 2 ≤ k) (hr : 1 ≤ r) {D : ℝ} 
           add_le_add hT1 hT2
       _ = vinoK k r * D * (P : ℝ) ^ E := by ring
 
+/-! ### G13 · G12 iterated from G1 -/
+
+/-- G13. D₀ = k! and D_(r+1) = K_(r+1) D_r, the constants of the iterated bound. -/
+noncomputable def vinoD (k : ℕ) : ℕ → ℝ
+  | 0 => k.factorial
+  | r + 1 => vinoK k (r + 1) * vinoD k r
+
+/-- G13. K_r ≥ 1 for k ≥ 1. -/
+theorem one_le_vinoK {k : ℕ} (hk : 1 ≤ k) (r : ℕ) : 1 ≤ vinoK k r := by
+  have h2k : (1 : ℝ) ≤ 2 * (k : ℝ) := by
+    have : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    linarith
+  exact (one_le_pow₀ h2k).trans (pow_le_vinoK k r)
+
+/-- G13. D_r ≥ 1 for k ≥ 1. -/
+theorem one_le_vinoD {k : ℕ} (hk : 1 ≤ k) : ∀ r : ℕ, 1 ≤ vinoD k r
+  | 0 => by
+    show (1 : ℝ) ≤ (k.factorial : ℝ)
+    exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero k)
+  | r + 1 => by
+    show 1 ≤ vinoK k (r + 1) * vinoD k r
+    have h1 := one_le_vinoK hk (r + 1)
+    have h2 := one_le_vinoD hk r
+    nlinarith
+
+/-- G13. G12 iterated from G1: J_((r+1)k,k)(P) ≤ D_r P^(E_(r+1)) for k ≥ 2, every r and
+every P ≥ 1. Each step multiplies the constant by K_r, so D_r grows like
+exp(O(r k² log k + r² k)); this is Stechkin's constant exp(O(r k² log k)) for r ≪ k log k. -/
+theorem vinogradovJ_iter_le {k : ℕ} (hk : 2 ≤ k) :
+    ∀ r : ℕ, ∀ P : ℕ, 1 ≤ P →
+      (vinogradovJ ((r + 1) * k) k P : ℝ) ≤ vinoD k r * (P : ℝ) ^ vinoExp k (r + 1)
+  | 0, P, hP => by
+    have hk1 : 1 ≤ k := by omega
+    have h := vinogradovJ_self_le k P
+    have hc : (vinogradovJ k k P : ℝ) ≤ (k.factorial : ℝ) * (P : ℝ) ^ k := by
+      exact_mod_cast h
+    rw [zero_add, one_mul, vinoExp_one hk1, Real.rpow_natCast]
+    exact hc
+  | r + 1, P, hP => by
+    have hk1 : 1 ≤ k := by omega
+    have h := vinogradovJ_succ_le (r := r + 1) hk (by omega) (one_le_vinoD hk1 r)
+      (fun Q hQ => vinogradovJ_iter_le hk r Q hQ) P hP
+    exact h
+
 end Farey
