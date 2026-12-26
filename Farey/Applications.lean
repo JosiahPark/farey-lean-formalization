@@ -993,19 +993,19 @@ theorem interval_count_sq_le {n : ℕ} (hn : 0 < n) {h : ℝ} (h0 : 0 ≤ h) (h1
         (((countBelow n (x + h) : ℝ) - countBelow n x) - (positiveNodes n).card * h) ^ 2
       = ∫ x in (0 : ℝ)..(1 - h), (D (x + h) - D x) ^ 2 := by
         refine intervalIntegral.integral_congr fun x _ => ?_
-        simp only
         rw [e x]
     _ ≤ ∫ x in (0 : ℝ)..(1 - h), (2 * D (x + h) ^ 2 + 2 * D x ^ 2) := by
         refine intervalIntegral.integral_mono_on h1h hi1 ((hi2.const_mul 2).add (hi3.const_mul 2))
           fun x _ => ?_
         nlinarith [sq_nonneg (D (x + h) + D x)]
-    _ = 2 * ∫ x in (0 : ℝ)..(1 - h), D (x + h) ^ 2 + 2 * ∫ x in (0 : ℝ)..(1 - h), D x ^ 2 := by
+    _ = 2 * (∫ x in (0 : ℝ)..(1 - h), D (x + h) ^ 2) +
+          2 * ∫ x in (0 : ℝ)..(1 - h), D x ^ 2 := by
         rw [intervalIntegral.integral_add (hi2.const_mul 2) (hi3.const_mul 2),
           intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
         try rfl
-    _ ≤ 2 * ∫ x in (0 : ℝ)..1, D x ^ 2 + 2 * ∫ x in (0 : ℝ)..1, D x ^ 2 :=
-        add_le_add (mul_le_mul_of_nonneg_left hA (by norm_num))
-          (mul_le_mul_of_nonneg_left hB' (by norm_num))
+    _ ≤ 2 * (∫ x in (0 : ℝ)..1, D x ^ 2) + 2 * ∫ x in (0 : ℝ)..1, D x ^ 2 :=
+        add_le_add (mul_le_mul_of_nonneg_left hA (by norm_num : (0 : ℝ) ≤ 2))
+          (mul_le_mul_of_nonneg_left hB' (by norm_num : (0 : ℝ) ≤ 2))
     _ = 4 * ∫ x in (0 : ℝ)..1, D x ^ 2 := by ring
     _ = 4 * ((positiveNodes n).card * nodeEnergy n) + 1 / 3 := by
         have hint' : ∫ x in (0 : ℝ)..1, D x ^ 2 =
