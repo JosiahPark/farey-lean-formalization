@@ -999,6 +999,118 @@
       "propext"
     ]
   },
+  "norm_phaseSum_le": {
+    "source": "Farey/DyadicSaving.lean#L40",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "phaseSum_sq_le": {
+    "source": "Farey/DyadicSaving.lean#L54",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "exists_iterated_vdc": {
+    "source": "Farey/DyadicSaving.lean#L121",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "iterDiff_comp": {
+    "source": "Farey/DyadicSaving.lean#L276",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "iterDiff_diffSeq": {
+    "source": "Farey/DyadicSaving.lean#L290",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "second_diff_iterDiff": {
+    "source": "Farey/DyadicSaving.lean#L303",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "iterDiffR_bounds": {
+    "source": "Farey/DyadicSaving.lean#L331",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "logChain_derivChain": {
+    "source": "Farey/DyadicSaving.lean#L375",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "logChain_succ_succ": {
+    "source": "Farey/DyadicSaving.lean#L401",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_chainCoeff": {
+    "source": "Farey/DyadicSaving.lean#L404",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "blockPhase_second_diff": {
+    "source": "Farey/DyadicSaving.lean#L425",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_phaseSum_blockPhase_le": {
+    "source": "Farey/DyadicSaving.lean#L498",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sum_Ioc_cpow_eq_phaseSum": {
+    "source": "Farey/DyadicSaving.lean#L522",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "dyadicSaving": {
+    "source": "Farey/DyadicSaving.lean#L707",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "norm_upperIntegrand_le": {
     "source": "Farey/Exponent.lean#L126",
     "axioms": [
@@ -1593,6 +1705,62 @@
   },
   "abs_reconstruction_le_max": {
     "source": "Farey/Gaussian.lean#L2592",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abel_bound": {
+    "source": "Farey/GrowthNearOne.lean#L25",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sum_Ioc_eq_sum_range_shift": {
+    "source": "Farey/GrowthNearOne.lean#L64",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_block_le": {
+    "source": "Farey/GrowthNearOne.lean#L88",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "norm_short_sum_le": {
+    "source": "Farey/GrowthNearOne.lean#L126",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "smallGrowthNearOne": {
+    "source": "Farey/GrowthNearOne.lean#L157",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mertensDecay": {
+    "source": "Farey/GrowthNearOne.lean#L357",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "theorem_3_1": {
+    "source": "Farey/GrowthNearOne.lean#L363",
     "axioms": [
       "Classical.choice",
       "Quot.sound",

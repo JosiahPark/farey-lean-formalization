@@ -1,10 +1,10 @@
 # Lean formalization report
 
-**694 theorems audited** across 45 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**715 theorems audited** across 47 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**132 of 143 work items formalized** · 3 ready · 8 waiting · [Checklist](../ROADMAP.md)
+**136 of 143 work items formalized** · 2 ready · 5 waiting · [Checklist](../ROADMAP.md)
 
-**14 of 17 paper results formalized** · 3 partial · 0 open · [Remaining steps](../ROADMAP.md#paper-results)
+**15 of 17 paper results formalized** · 2 partial · 0 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -21,9 +21,11 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [DirichletShift.lean](../Farey/DirichletShift.lean) | 24 |
 | [Discrepancy.lean](../Farey/Discrepancy.lean) | 4 |
 | [Divisor.lean](../Farey/Divisor.lean) | 9 |
+| [DyadicSaving.lean](../Farey/DyadicSaving.lean) | 14 |
 | [Exponent.lean](../Farey/Exponent.lean) | 5 |
 | [ExponentialSums.lean](../Farey/ExponentialSums.lean) | 4 |
 | [Gaussian.lean](../Farey/Gaussian.lean) | 66 |
+| [GrowthNearOne.lean](../Farey/GrowthNearOne.lean) | 7 |
 | [InertPerron.lean](../Farey/InertPerron.lean) | 19 |
 | [InertPrimes.lean](../Farey/InertPrimes.lean) | 31 |
 | [InertZeros.lean](../Farey/InertZeros.lean) | 5 |
@@ -187,6 +189,20 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.abs_fareyf_le](../Farey/Divisor.lean#L228) | Classical.choice, Quot.sound, propext |
 | [Farey.weight_le_one](../Farey/Divisor.lean#L245) | Classical.choice, Quot.sound, propext |
 | [Farey.inv_zeta_two_le_weight](../Farey/Divisor.lean#L263) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_phaseSum_le](../Farey/DyadicSaving.lean#L40) | Classical.choice, Quot.sound, propext |
+| [Farey.phaseSum_sq_le](../Farey/DyadicSaving.lean#L54) | Classical.choice, Quot.sound, propext |
+| [Farey.exists_iterated_vdc](../Farey/DyadicSaving.lean#L121) | Classical.choice, Quot.sound, propext |
+| [Farey.iterDiff_comp](../Farey/DyadicSaving.lean#L276) | Classical.choice, Quot.sound, propext |
+| [Farey.iterDiff_diffSeq](../Farey/DyadicSaving.lean#L290) | Classical.choice, Quot.sound, propext |
+| [Farey.second_diff_iterDiff](../Farey/DyadicSaving.lean#L303) | Classical.choice, Quot.sound, propext |
+| [Farey.iterDiffR_bounds](../Farey/DyadicSaving.lean#L331) | Classical.choice, Quot.sound, propext |
+| [Farey.logChain_derivChain](../Farey/DyadicSaving.lean#L375) | Classical.choice, Quot.sound, propext |
+| [Farey.logChain_succ_succ](../Farey/DyadicSaving.lean#L401) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_chainCoeff](../Farey/DyadicSaving.lean#L404) | Classical.choice, Quot.sound, propext |
+| [Farey.blockPhase_second_diff](../Farey/DyadicSaving.lean#L425) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_phaseSum_blockPhase_le](../Farey/DyadicSaving.lean#L498) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_Ioc_cpow_eq_phaseSum](../Farey/DyadicSaving.lean#L522) | Classical.choice, Quot.sound, propext |
+| [Farey.dyadicSaving](../Farey/DyadicSaving.lean#L707) | Classical.choice, Quot.sound, propext |
 | [Farey.norm_upperIntegrand_le](../Farey/Exponent.lean#L126) | Classical.choice, Quot.sound, propext |
 | [Farey.smoothV_le_rpow_of_upperBound](../Farey/Exponent.lean#L209) | Classical.choice, Quot.sound, propext |
 | [Farey.smoothV_le_rpow_of_theta](../Farey/Exponent.lean#L315) | Classical.choice, Quot.sound, propext |
@@ -262,6 +278,13 @@ A paper result requires every work item listed for it. Several theorems can supp
 | [Farey.criticalI_le_quadJ](../Farey/Gaussian.lean#L2573) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_quadJ_add_smoothV_div_le_max](../Farey/Gaussian.lean#L2580) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_reconstruction_le_max](../Farey/Gaussian.lean#L2592) | Classical.choice, Quot.sound, propext |
+| [Farey.abel_bound](../Farey/GrowthNearOne.lean#L25) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_Ioc_eq_sum_range_shift](../Farey/GrowthNearOne.lean#L64) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_block_le](../Farey/GrowthNearOne.lean#L88) | Classical.choice, Quot.sound, propext |
+| [Farey.norm_short_sum_le](../Farey/GrowthNearOne.lean#L126) | Classical.choice, Quot.sound, propext |
+| [Farey.smallGrowthNearOne](../Farey/GrowthNearOne.lean#L157) | Classical.choice, Quot.sound, propext |
+| [Farey.mertensDecay](../Farey/GrowthNearOne.lean#L357) | Classical.choice, Quot.sound, propext |
+| [Farey.theorem_3_1](../Farey/GrowthNearOne.lean#L363) | Classical.choice, Quot.sound, propext |
 | [Farey.mellin_inertCut](../Farey/InertPerron.lean#L129) | Classical.choice, Quot.sound, propext |
 | [Farey.integrable_cpow_div_mul_sub_one](../Farey/InertPerron.lean#L209) | Classical.choice, Quot.sound, propext |
 | [Farey.inertCut_eq_contour](../Farey/InertPerron.lean#L244) | Classical.choice, Quot.sound, propext |
