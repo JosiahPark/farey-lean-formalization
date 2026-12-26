@@ -67,12 +67,12 @@ theorem phaseSum_sq_le (g : ℕ → ℝ) {L H : ℕ} (hH : 1 ≤ H) (hHL : H ≤
   set Sg := ∑ h ∈ Ico 1 H, ‖phaseSum (diffSeq h g) (L - h)‖ with hSg
   have hH0 : (0 : ℝ) < H := by exact_mod_cast hH
   have hHL' : (H : ℝ) ≤ L := by exact_mod_cast hHL
-  have hΣ : ∑ h ∈ Ico 1 H, ((H : ℝ) - h) * ‖phaseSum (diffSeq h g) (L - h)‖ ≤ H * Sg := by
+  have hSum : ∑ h ∈ Ico 1 H, ((H : ℝ) - h) * ‖phaseSum (diffSeq h g) (L - h)‖ ≤ H * Sg := by
     rw [hSg, Finset.mul_sum]
     refine Finset.sum_le_sum fun h hh => mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
     have : (1 : ℝ) ≤ h := by exact_mod_cast (Finset.mem_Ico.mp hh).1
     linarith
-  have hΣ0 : 0 ≤ ∑ h ∈ Ico 1 H, ((H : ℝ) - h) * ‖phaseSum (diffSeq h g) (L - h)‖ := by
+  have hSum0 : 0 ≤ ∑ h ∈ Ico 1 H, ((H : ℝ) - h) * ‖phaseSum (diffSeq h g) (L - h)‖ := by
     refine Finset.sum_nonneg fun h hh => mul_nonneg ?_ (norm_nonneg _)
     have : (h : ℝ) < H := by exact_mod_cast (Finset.mem_Ico.mp hh).2
     linarith
