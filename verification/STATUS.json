@@ -1,4 +1,356 @@
 {
+  "summable_rpow_three_halves": {
+    "source": "Farey/Applications.lean#L42",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "one_le_one_add_log": {
+    "source": "Farey/Applications.lean#L45",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "one_add_log_nonneg": {
+    "source": "Farey/Applications.lean#L51",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mul_sqrt_eq_rpow": {
+    "source": "Farey/Applications.lean#L54",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rpow_three_halves_sq": {
+    "source": "Farey/Applications.lean#L58",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_fareyF_le": {
+    "source": "Farey/Applications.lean#L65",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "corollary_7_4_F": {
+    "source": "Farey/Applications.lean#L117",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "fareyF_sq_le": {
+    "source": "Farey/Applications.lean#L123",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "divisorMoment_le_of_sq": {
+    "source": "Farey/Applications.lean#L136",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "nodeEnergy_le_divisorMoment": {
+    "source": "Farey/Applications.lean#L172",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "corollary_7_4_E": {
+    "source": "Farey/Applications.lean#L186",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "weightSum_eq": {
+    "source": "Farey/Applications.lean#L204",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_moebiusSum_sub_le": {
+    "source": "Farey/Applications.lean#L211",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_weightSum_sub_le": {
+    "source": "Farey/Applications.lean#L250",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "sum_Ioc_weight": {
+    "source": "Farey/Applications.lean#L291",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "weightSum_diff_ge": {
+    "source": "Farey/Applications.lean#L298",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "mem_fiber_iff": {
+    "source": "Farey/Applications.lean#L324",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "divisorMoment_ge": {
+    "source": "Farey/Applications.lean#L356",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "integral_cell": {
+    "source": "Farey/Applications.lean#L408",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "squareIntegral_eq_sum": {
+    "source": "Farey/Applications.lean#L441",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "nE_div_log_ge": {
+    "source": "Farey/Applications.lean#L454",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "ellF_le_div": {
+    "source": "Farey/Applications.lean#L527",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "lt_ellF_add_one": {
+    "source": "Farey/Applications.lean#L530",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "ellF_le_sqrt": {
+    "source": "Farey/Applications.lean#L533",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "ellF_le": {
+    "source": "Farey/Applications.lean#L536",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "ellF_sq_le": {
+    "source": "Farey/Applications.lean#L549",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendsto_log_one_add_log_div_log": {
+    "source": "Farey/Applications.lean#L553",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendsto_log_ellF_div_log": {
+    "source": "Farey/Applications.lean#L574",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendsto_ellF_add_one": {
+    "source": "Farey/Applications.lean#L620",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "tendsto_err_7_21": {
+    "source": "Farey/Applications.lean#L631",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "corollary_7_4_liminf": {
+    "source": "Farey/Applications.lean#L679",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "corollary_7_4": {
+    "source": "Farey/Applications.lean#L706",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "fareyW2_nonneg": {
+    "source": "Farey/Applications.lean#L722",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "fareyW2_isGreatest": {
+    "source": "Farey/Applications.lean#L725",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "cube_div_card_sq_le": {
+    "source": "Farey/Applications.lean#L730",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "fareyW2_sq_mul_cube_le": {
+    "source": "Farey/Applications.lean#L746",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "fareyW2_pointwise": {
+    "source": "Farey/Applications.lean#L776",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rank_error_eq": {
+    "source": "Farey/Applications.lean#L802",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rank_error_pointwise": {
+    "source": "Farey/Applications.lean#L810",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "fareyW2_density": {
+    "source": "Farey/Applications.lean#L839",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "intervalIntegrable_of_bdd_on": {
+    "source": "Farey/Applications.lean#L916",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "measurable_discrepancy": {
+    "source": "Farey/Applications.lean#L926",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "abs_discrepancy_le": {
+    "source": "Farey/Applications.lean#L930",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "interval_count_sq_le": {
+    "source": "Farey/Applications.lean#L945",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
   "gaussian_power_bound": {
     "source": "Farey/Bounds.lean#L52",
     "axioms": [

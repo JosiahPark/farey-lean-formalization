@@ -8,15 +8,13 @@ Each item links to its place in the paper: the numbered statement (its proof fol
 
 Follow [the ordered nodes](https://josiahpark.github.io/farey-lean-formalization/#A5) to [the quadratic identity](https://josiahpark.github.io/farey-lean-formalization/#L21), then explore [Gaussian reconstruction](https://josiahpark.github.io/farey-lean-formalization/#T31), [sparse sampling](https://josiahpark.github.io/farey-lean-formalization/#T43) or [the weak Mertens equivalence](https://josiahpark.github.io/farey-lean-formalization/#T71).
 
-**820 theorems audited** across 49 modules · [Axiom report](verification/STATUS.md)
+**864 theorems audited** across 50 modules · [Axiom report](verification/STATUS.md)
 
-**137 of 143 work items formalized** · 2 ready · 4 waiting
+**138 of 143 work items formalized** · 1 ready · 4 waiting
 
-**16 of 17 paper results formalized** · 1 partial · 0 open · [Paper results](#paper-results)
+**17 of 17 paper results formalized** · 0 partial · 0 open · [Paper results](#paper-results)
 
 **Next in checklist order** · [C36 · Vinogradov's mean value theorem](https://josiahpark.github.io/farey-lean-formalization/#C36)
-
-**Also ready** · [F4 · Consequences](https://josiahpark.github.io/farey-lean-formalization/#F4)
 
 ## A · Discrepancy and transport (§1)
 
@@ -358,8 +356,8 @@ Follow [the ordered nodes](https://josiahpark.github.io/farey-lean-formalization
 - [x] **F3 · Density limit** — Theorem 7.3. Under the same hypotheses, obtain the natural-density asymptotic with the specified spectral constant.
   - Needs F2 B3 F1 · [theorem_7_3](Farey/Density.lean#L1407), [theorem_7_3_dyadic](Farey/Density.lean#L1045), [theorem_7_3_sum](Farey/Density.lean#L1341), [theorem_7_3_exceptional](Farey/Density.lean#L1426), [tendsto_dyMean_Q](Farey/Density.lean#L757), [fareyConst_pos](Farey/Density.lean#L943), [tendsto_nodeRatio](Farey/Density.lean#L968)
   - Paper: [Theorem 7.3](https://arxiv.org/pdf/2612.25953v1#nameddest=theorem.7.3) ([web](https://arxiv.org/html/2612.25953v1#S7.Thmtheorem3))
-- [ ] **F4 · Consequences** — Corollary 7.4. Prove the pointwise estimate and track the resulting transport, quadrature, rank and counting bounds.
-  - Needs F3 A2 A6 B6 B3 · Target `Farey/Applications.lean`
+- [x] **F4 · Consequences** — Corollary 7.4. Prove the pointwise estimate and track the resulting transport, quadrature, rank and counting bounds.
+  - Needs F3 A2 A6 B6 B3 · [corollary_7_4](Farey/Applications.lean#L706), [corollary_7_4_F](Farey/Applications.lean#L117), [corollary_7_4_E](Farey/Applications.lean#L186), [corollary_7_4_liminf](Farey/Applications.lean#L679), [fareyW2_isGreatest](Farey/Applications.lean#L725), [fareyW2_pointwise](Farey/Applications.lean#L776), [fareyW2_density](Farey/Applications.lean#L839), [rank_error_pointwise](Farey/Applications.lean#L810), [interval_count_sq_le](Farey/Applications.lean#L945)
   - Paper: [Corollary 7.4](https://arxiv.org/pdf/2612.25953v1#nameddest=theorem.7.4) ([web](https://arxiv.org/html/2612.25953v1#S7.Thmtheorem4))
 - [x] **F5 · Trigonometric mean values** — For a finite set of real frequencies γ and coefficients c(γ), with P(u) = ∑ c(γ)e^(iγu), |∫₀^Y |P|² − Y ∑|c(γ)|²| is bounded uniformly in Y by ∑_{γ≠γ'} |c(γ)||c(γ')|·2/|γ − γ'|, so (1/Y)∫₀^Y |P|² → ∑|c(γ)|². This is the step "distinct frequencies in each finite polynomial satisfy lim ‖P_T‖_Y² = κ_{F,T}" in the proof of Lemma 7.2.
   - Needs no earlier item · [abs_integral_trigPoly_sq_sub_le](Farey/Spectrum.lean#L91), [tendsto_mean_sq_trigPoly](Farey/Spectrum.lean#L165)
@@ -456,7 +454,7 @@ Formalized means all listed items have audited proofs in the stated formulation.
 | [Theorem 7.1](https://josiahpark.github.io/farey-lean-formalization/#T71) · Weak Mertens equivalence · [PDF](https://arxiv.org/pdf/2612.25953v1#nameddest=theorem.7.1), [web](https://arxiv.org/html/2612.25953v1#S7.Thmtheorem1) | Formalized | [B3](https://josiahpark.github.io/farey-lean-formalization/#B3), [F1](https://josiahpark.github.io/farey-lean-formalization/#F1) | — | — |
 | [Lemma 7.2](https://josiahpark.github.io/farey-lean-formalization/#L72) · Spectral approximation · [PDF](https://arxiv.org/pdf/2612.25953v1#nameddest=theorem.7.2), [web](https://arxiv.org/html/2612.25953v1#S7.Thmtheorem2) | Formalized | [F5](https://josiahpark.github.io/farey-lean-formalization/#F5), [F6](https://josiahpark.github.io/farey-lean-formalization/#F6), [F7](https://josiahpark.github.io/farey-lean-formalization/#F7), [F2](https://josiahpark.github.io/farey-lean-formalization/#F2) | — | — |
 | [Theorem 7.3](https://josiahpark.github.io/farey-lean-formalization/#T73) · Conditional density limit · [PDF](https://arxiv.org/pdf/2612.25953v1#nameddest=theorem.7.3), [web](https://arxiv.org/html/2612.25953v1#S7.Thmtheorem3) | Formalized | [F1](https://josiahpark.github.io/farey-lean-formalization/#F1), [F5](https://josiahpark.github.io/farey-lean-formalization/#F5), [F6](https://josiahpark.github.io/farey-lean-formalization/#F6), [F7](https://josiahpark.github.io/farey-lean-formalization/#F7), [F2](https://josiahpark.github.io/farey-lean-formalization/#F2), [B3](https://josiahpark.github.io/farey-lean-formalization/#B3), [F3](https://josiahpark.github.io/farey-lean-formalization/#F3) | — | — |
-| [Corollary 7.4](https://josiahpark.github.io/farey-lean-formalization/#C74) · Bounds and applications · [PDF](https://arxiv.org/pdf/2612.25953v1#nameddest=theorem.7.4), [web](https://arxiv.org/html/2612.25953v1#S7.Thmtheorem4) | Partial | [B3](https://josiahpark.github.io/farey-lean-formalization/#B3), [F3](https://josiahpark.github.io/farey-lean-formalization/#F3) | [F4](https://josiahpark.github.io/farey-lean-formalization/#F4) | [F4](https://josiahpark.github.io/farey-lean-formalization/#F4) |
+| [Corollary 7.4](https://josiahpark.github.io/farey-lean-formalization/#C74) · Bounds and applications · [PDF](https://arxiv.org/pdf/2612.25953v1#nameddest=theorem.7.4), [web](https://arxiv.org/html/2612.25953v1#S7.Thmtheorem4) | Formalized | [B3](https://josiahpark.github.io/farey-lean-formalization/#B3), [F3](https://josiahpark.github.io/farey-lean-formalization/#F3), [F4](https://josiahpark.github.io/farey-lean-formalization/#F4) | — | — |
 
 ## Updating the roadmap
 

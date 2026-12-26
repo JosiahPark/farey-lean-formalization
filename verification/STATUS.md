@@ -1,10 +1,10 @@
 # Lean formalization report
 
-**820 theorems audited** across 49 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
+**864 theorems audited** across 50 modules · [Audit data](STATUS.json) · [CI runs on main](https://github.com/JosiahPark/farey-lean-formalization/actions/workflows/verify.yml?query=branch%3Amain)
 
-**137 of 143 work items formalized** · 2 ready · 4 waiting · [Checklist](../ROADMAP.md)
+**138 of 143 work items formalized** · 1 ready · 4 waiting · [Checklist](../ROADMAP.md)
 
-**16 of 17 paper results formalized** · 1 partial · 0 open · [Remaining steps](../ROADMAP.md#paper-results)
+**17 of 17 paper results formalized** · 0 partial · 0 open · [Remaining steps](../ROADMAP.md#paper-results)
 
 The audit checks each public theorem with `#print axioms`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. Private helpers have no separate row. All hypotheses in the linked statements still apply.
 
@@ -12,6 +12,7 @@ A paper result requires every work item listed for it. Several theorems can supp
 
 | Module | Audited theorems |
 | --- | ---: |
+| [Applications.lean](../Farey/Applications.lean) | 44 |
 | [Bounds.lean](../Farey/Bounds.lean) | 9 |
 | [Contour.lean](../Farey/Contour.lean) | 29 |
 | [Criterion.lean](../Farey/Criterion.lean) | 9 |
@@ -66,6 +67,50 @@ A paper result requires every work item listed for it. Several theorems can supp
 
 | Declaration | Kernel dependencies |
 |---|---|
+| [Farey.summable_rpow_three_halves](../Farey/Applications.lean#L42) | Classical.choice, Quot.sound, propext |
+| [Farey.one_le_one_add_log](../Farey/Applications.lean#L45) | Classical.choice, Quot.sound, propext |
+| [Farey.one_add_log_nonneg](../Farey/Applications.lean#L51) | Classical.choice, Quot.sound, propext |
+| [Farey.mul_sqrt_eq_rpow](../Farey/Applications.lean#L54) | Classical.choice, Quot.sound, propext |
+| [Farey.rpow_three_halves_sq](../Farey/Applications.lean#L58) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_fareyF_le](../Farey/Applications.lean#L65) | Classical.choice, Quot.sound, propext |
+| [Farey.corollary_7_4_F](../Farey/Applications.lean#L117) | Classical.choice, Quot.sound, propext |
+| [Farey.fareyF_sq_le](../Farey/Applications.lean#L123) | Classical.choice, Quot.sound, propext |
+| [Farey.divisorMoment_le_of_sq](../Farey/Applications.lean#L136) | Classical.choice, Quot.sound, propext |
+| [Farey.nodeEnergy_le_divisorMoment](../Farey/Applications.lean#L172) | Classical.choice, Quot.sound, propext |
+| [Farey.corollary_7_4_E](../Farey/Applications.lean#L186) | Classical.choice, Quot.sound, propext |
+| [Farey.weightSum_eq](../Farey/Applications.lean#L204) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_moebiusSum_sub_le](../Farey/Applications.lean#L211) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_weightSum_sub_le](../Farey/Applications.lean#L250) | Classical.choice, Quot.sound, propext |
+| [Farey.sum_Ioc_weight](../Farey/Applications.lean#L291) | Classical.choice, Quot.sound, propext |
+| [Farey.weightSum_diff_ge](../Farey/Applications.lean#L298) | Classical.choice, Quot.sound, propext |
+| [Farey.mem_fiber_iff](../Farey/Applications.lean#L324) | Classical.choice, Quot.sound, propext |
+| [Farey.divisorMoment_ge](../Farey/Applications.lean#L356) | Classical.choice, Quot.sound, propext |
+| [Farey.integral_cell](../Farey/Applications.lean#L408) | Classical.choice, Quot.sound, propext |
+| [Farey.squareIntegral_eq_sum](../Farey/Applications.lean#L441) | Classical.choice, Quot.sound, propext |
+| [Farey.nE_div_log_ge](../Farey/Applications.lean#L454) | Classical.choice, Quot.sound, propext |
+| [Farey.ellF_le_div](../Farey/Applications.lean#L527) | Classical.choice, Quot.sound, propext |
+| [Farey.lt_ellF_add_one](../Farey/Applications.lean#L530) | Classical.choice, Quot.sound, propext |
+| [Farey.ellF_le_sqrt](../Farey/Applications.lean#L533) | Classical.choice, Quot.sound, propext |
+| [Farey.ellF_le](../Farey/Applications.lean#L536) | Classical.choice, Quot.sound, propext |
+| [Farey.ellF_sq_le](../Farey/Applications.lean#L549) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_log_one_add_log_div_log](../Farey/Applications.lean#L553) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_log_ellF_div_log](../Farey/Applications.lean#L574) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_ellF_add_one](../Farey/Applications.lean#L620) | Classical.choice, Quot.sound, propext |
+| [Farey.tendsto_err_7_21](../Farey/Applications.lean#L631) | Classical.choice, Quot.sound, propext |
+| [Farey.corollary_7_4_liminf](../Farey/Applications.lean#L679) | Classical.choice, Quot.sound, propext |
+| [Farey.corollary_7_4](../Farey/Applications.lean#L706) | Classical.choice, Quot.sound, propext |
+| [Farey.fareyW2_nonneg](../Farey/Applications.lean#L722) | Classical.choice, Quot.sound, propext |
+| [Farey.fareyW2_isGreatest](../Farey/Applications.lean#L725) | Classical.choice, Quot.sound, propext |
+| [Farey.cube_div_card_sq_le](../Farey/Applications.lean#L730) | Classical.choice, Quot.sound, propext |
+| [Farey.fareyW2_sq_mul_cube_le](../Farey/Applications.lean#L746) | Classical.choice, Quot.sound, propext |
+| [Farey.fareyW2_pointwise](../Farey/Applications.lean#L776) | Classical.choice, Quot.sound, propext |
+| [Farey.rank_error_eq](../Farey/Applications.lean#L802) | Classical.choice, Quot.sound, propext |
+| [Farey.rank_error_pointwise](../Farey/Applications.lean#L810) | Classical.choice, Quot.sound, propext |
+| [Farey.fareyW2_density](../Farey/Applications.lean#L839) | Classical.choice, Quot.sound, propext |
+| [Farey.intervalIntegrable_of_bdd_on](../Farey/Applications.lean#L916) | Classical.choice, Quot.sound, propext |
+| [Farey.measurable_discrepancy](../Farey/Applications.lean#L926) | Classical.choice, Quot.sound, propext |
+| [Farey.abs_discrepancy_le](../Farey/Applications.lean#L930) | Classical.choice, Quot.sound, propext |
+| [Farey.interval_count_sq_le](../Farey/Applications.lean#L945) | Classical.choice, Quot.sound, propext |
 | [Farey.gaussian_power_bound](../Farey/Bounds.lean#L52) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_smoothV_le_of_rh](../Farey/Bounds.lean#L188) | Classical.choice, Quot.sound, propext |
 | [Farey.abs_smoothV_div_sqrt_le_of_rh](../Farey/Bounds.lean#L284) | Classical.choice, Quot.sound, propext |
