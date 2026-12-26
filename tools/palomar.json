@@ -1,0 +1,65 @@
+{
+  "Equation 1.1": [
+    "transport_formula"
+  ],
+  "Equation 1.2": [
+    "sobolev_eq_transport"
+  ],
+  "Lemma 2.1": [
+    "lemma_2_1"
+  ],
+  "Lemma 2.2": [
+    "laplace_singular_at_abscissa",
+    "laplace_abscissa_le_of_regular",
+    "sampled_singular_at_abscissa",
+    "mellin_singular_at_abscissa"
+  ],
+  "Theorem 3.1": [
+    "theorem_3_1"
+  ],
+  "Lemma 4.1": [
+    "lemma_4_1",
+    "lemma_4_1_unique"
+  ],
+  "Lemma 4.2": [
+    "local_reciprocal",
+    "local_reciprocal_theta_unconditional"
+  ],
+  "Theorem 4.3": [
+    "theorem_4_3"
+  ],
+  "Corollary 4.4": [
+    "corollary_4_4",
+    "corollary_4_4_violations"
+  ],
+  "Theorem 5.1": [
+    "mertens_transfer_of_profile",
+    "mertens_transfer_balazard",
+    "mertens_transfer_bfh"
+  ],
+  "Theorem 5.2": [
+    "abs_smoothV_div_sqrt_le_of_rh",
+    "abs_quadJ_le_exp_of_rh"
+  ],
+  "Corollary 5.3": [
+    "abs_quadJ_explicit_cutoff_of_rh"
+  ],
+  "Theorem 6.1": [
+    "inertSmooth_le_exp_of_grh",
+    "inert_family_average_le_exp_of_grh"
+  ],
+  "Theorem 7.1": [
+    "weak_mertens_iff_farey_integral",
+    "weak_farey_integral_iff_dyadic"
+  ],
+  "Lemma 7.2": [
+    "lemma_7_2"
+  ],
+  "Theorem 7.3": [
+    "theorem_7_3",
+    "theorem_7_3_exceptional"
+  ],
+  "Corollary 7.4": [
+    "corollary_7_4"
+  ]
+}

@@ -107,12 +107,25 @@ def ready_prerequisites(items):
 # Both the checklist and the interactive page use the same paper-result classifications.
 results=json.loads(Path('tools/results.json').read_text())
 if len({r[0] for r in results}) != len(results): raise ValueError('Duplicate result ID')
+# A source label may require several distinct comparison targets.
+targets=json.loads(Path('tools/palomar.json').read_text())
+if list(targets) != [r[1] for r in results]:
+    raise ValueError('Palomar labels differ from the ordered paper results')
+seen_targets=set()
 result_rows=[]
 result_states=Counter()
 for row in results:
     key,name,sub,target,items,main=row
     if key in cards or target not in items or not set(items)<=cards.keys() or len(items)!=len(set(items)):
         raise ValueError(key)
+    selected=targets[name]
+    available={n for item in items for n in cards[item]['names']}
+    if not selected or len(set(selected))!=len(selected) or seen_targets.intersection(selected):
+        raise ValueError('Empty or duplicate comparison target for '+name)
+    if missing:=set(selected)-available:
+        raise ValueError(f'{name} has targets outside its audited items: {sorted(missing)}')
+    seen_targets.update(selected)
+    decl_links=', '.join(f'[`{n}`]({audit[n]["source"]})' for n in selected)
     done=[i for i in items if cards[i]['state']=='Formalized']
     todo=[i for i in items if i not in done]
     state='Formalized' if not todo else ('Partial' if done else 'Open')
@@ -120,7 +133,7 @@ for row in results:
     starts=ready_prerequisites(todo)
     place=paper_place(name)
     row.extend([state, starts, place])
-    result_rows.append(f'| [{name}]({SITE}#{key}) · {sub} · [PDF]({place["pdf"]}), [web]({place["html"]}) | {state} | {item_links(done)} | {item_links(todo)} | {item_links(starts)} |')
+    result_rows.append(f'| [{name}]({SITE}#{key}) · {sub} · [PDF]({place["pdf"]}), [web]({place["html"]}) | {state} | {decl_links} | {item_links(done)} | {item_links(todo)} | {item_links(starts)} |')
 
 total=len(cards)
 count=sum(a['state']=='Formalized' for a in cards.values())
@@ -172,7 +185,9 @@ md+=checklist+[
     '', '## Paper results', '',
     'Formalized means all listed items have audited proofs in the stated formulation. Partial means only some do. '
     'Open means none of the listed items has a proof yet. The last column traces unfinished items back to all ready prerequisites, including indirect ones.', '',
-    '| Paper result | Status | Formalized items | Remaining items | Ready to start |', '| --- | --- | --- | --- | --- |',
+    'The comparison column links the development declarations for the [Palomar package](https://github.com/JosiahPark/farey-palomar). '
+    'The package requires its own build and mechanical verification. See [scope and hypotheses](PALOMAR.md).', '',
+    '| Paper result | Status | Comparison declarations | Formalized items | Remaining items | Ready to start |', '| --- | --- | --- | --- | --- | --- |',
     *result_rows, '', '## Updating the roadmap', '',
     'Choose a ready item and read its hypotheses in the paper. Add its proof to the indicated module, import it in `Farey.lean` '
     'and list its theorem names in [the roadmap data](docs/roadmap_config.json) once the item is complete. '
@@ -186,9 +201,9 @@ def listing(items, last=' and '):
     return items[0] if len(items)==1 else ', '.join(items[:-1])+last+items[-1]
 done_links=[f'[{r[1]}]({SITE}#{r[0]})' for r in results if r[6]=='Formalized']
 front='\n\n'.join([
-    f"**{len(done_links)} of {len(results)} paper results proved in Lean** · {len(audit)} theorems · {count} of {total} work items",
-    *(['Proved: '+listing(done_links)+'.'] if done_links else []),
-    f"Each result is proved in its stated formulation, with its stated hypotheses. Partly formalized: {result_states['Partial']}. "
+    f"**{len(done_links)} of {len(results)} paper results formalized with their stated hypotheses** · {len(audit)} theorems · {count} of {total} work items",
+    *(['Covered here are '+listing(done_links)+'.'] if done_links else []),
+    f"The [comparison map](PALOMAR.md) distinguishes external inputs from proved conclusions. Partly formalized: {result_states['Partial']}. "
     f"Open: {result_states['Open']}. See the [full table](ROADMAP.md#paper-results)."])
 audit_line=(f'The [Lean audit](verification/STATUS.md) covers **{len(audit)} theorems** across {len(modules)} modules '
             f'using only `propext`, `Classical.choice` and `Quot.sound`. The [roadmap](ROADMAP.md) records **{headline}**.')
