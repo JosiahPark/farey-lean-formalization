@@ -6,6 +6,24 @@ Josiah Park, [*Farey discrepancy, Gaussian smoothing, and sparse sampling of the
 
 The [interactive roadmap](https://josiahpark.github.io/farey-lean-formalization/) starts with the reduced fractions of orders 1 through 10. Select an order to see the sequence, then open [A5](https://josiahpark.github.io/farey-lean-formalization/#A5) for the Lean definitions and proofs. The discrepancy calculation uses every positive term, including 1/1.
 
+## Update · 28 December 2026: the Vinogradov–Korobov bound
+
+The Vinogradov–Korobov zero-free region is an established theorem, not an open problem. It goes back to I. M. Vinogradov, *A new estimate of the function ζ(1 + it)*, Izv. Akad. Nauk SSSR Ser. Mat. 22 (1958), 161–164, and N. M. Korobov, *Estimates of trigonometric sums and their applications*, Uspekhi Mat. Nauk 13 (1958), no. 4, 185–192. Here it is only *not yet formalized*: the open items C18, C22, C29, C36 and C37 formalize the bound M(t) ≪ t exp(−c(log t)^(3/5)(log log t)^(−1/5)) that the paper cites. No paper result depends on them, because Theorem 3.1 is proved unconditionally from the weaker `MertensDecay` (H8).
+
+An outside Lean development already proves the growth bound behind C29. [dbsanfte/RiemannGaussian](https://github.com/dbsanfte/RiemannGaussian) (Apache-2.0, Lean v4.34.1, commit `bbcc061`) has [`ZetaVinogradovCubicBound.bound_band_abs`](https://github.com/dbsanfte/RiemannGaussian/blob/bbcc0615a14ece5e6dcc8f80714e7a1e1cdd77b6/RiemannGaussian/ZetaVinogradovCubicBound.lean#L83):
+
+```lean
+theorem bound_band_abs (n : ℕ) (hn : 48 ≤ n) {s : ℂ}
+    (hlo : line n ≤ s.re) (hhi : s.re ≤ line (n + 1))
+    (ht : (heightThreshold (8 * n) : ℝ) ≤ |s.im|) :
+    ‖riemannZeta s‖ ≤ 8192 * |s.im| ^ (320 * (1 - s.re) ^ (3 / 2 : ℝ)) *
+      Real.log |s.im|
+```
+
+Here line n = 1 − δₙ with δₙ = 1/(4096(2n + 1)²), and heightThreshold(m) = (16(2m + 1)²)^(2m). The bound is unconditional: its import closure (about 730 files) declares no `axiom`, `sorry` or `native_decide`, and that repository reports a clean `#print axioms` audit. It covers the bands near Re s = 1 at large heights, which is the range Landau's method uses in C42 (`zeta_large_heights`); C41 already handles bounded heights. The same repository also proves `ZetaVinogradovZeroFree.exists_eventual_nonvanishing`, the zero-free region of Vinogradov–Korobov shape above an unevaluated height, but without a bound for 1/ζ.
+
+**Status:** not imported. It was read on 28 December 2026 without building it. Using it would mean weakening C42's hypothesis from `VinogradovKorobovGrowth A B` to this banded large-height form and vendoring the needed files from Lean v4.34.1 into v4.35.0. C28, C22, C21 and C18 would then follow from the proofs already here, without C36 or C37. Nothing that the repository uses towards its RH programme would be imported.
+
 ## Scope and Palomar verification
 
 This repository audits the Lean development. [The submission package](https://github.com/JosiahPark/farey-palomar) has its own Mathlib-only Challenge, Solution, Comparator and pinned mechanical preflight. Check those runs against the exact submission commit. This repository’s green badge covers only the development tree.
